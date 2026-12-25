@@ -1,16 +1,16 @@
 /**
  * Script kiểm chứng SimEngine trên Node.js
- * Chạy tại thư mục gốc dự án: node tests/test-sim-engine.js
+ * Chạy tại thư mục gốc dự án: node packages/shared-engines/tests/test-sim-engine.js
  */
 const assert = require("assert");
 const path = require("path");
 const fs = require("fs");
 
-const SimEngine = require(path.join(__dirname, "..", "assets", "js", "sim-engine.js"));
-const simData = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "api", "sim-data.json"), "utf8"));
+const SimEngine = require(path.join(__dirname, "..", "engines", "sim-engine.js"));
+const simData = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "sim-data.json"), "utf8"));
 
 let ichingData = null;
-const ichingPath = path.join(__dirname, "..", "api", "iching.json");
+const ichingPath = path.join(__dirname, "..", "data", "iching.json");
 if (fs.existsSync(ichingPath)) {
     ichingData = JSON.parse(fs.readFileSync(ichingPath, "utf8"));
 }

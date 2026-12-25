@@ -1,0 +1,21 @@
+{
+  "name": "lichphongthuy-fullstack",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Lịch Phong Thủy v2 — Monorepo Full-stack (ExpressJS + PostgreSQL 18 + React/Next.js + AI)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=apps/api run dev",
+    "start:api": "npm --workspace=apps/api run start",
+    "db:init": "npm --workspace=apps/api run db:init",
+    "test:api": "npm --workspace=apps/api run test",
+    "test:engines": "npm --workspace=packages/shared-engines run test",
+    "test": "npm run test:engines && npm run test:api"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

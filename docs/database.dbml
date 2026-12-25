@@ -43,7 +43,7 @@ Enum ai_role {
 
 Table users {
   id uuid [pk, default: `gen_random_uuid()`]
-  email varchar(255) [unique, not null]
+  email varchar(255) [unique, not null, note: 'Chuẩn hóa chữ thường; CHECK (email = lower(email))']
   password_hash varchar(255) [not null]
   full_name varchar(120) [not null]
   avatar_url text
@@ -59,16 +59,18 @@ Table users {
   vegan_schedule jsonb [note: 'Cấu hình nhắc ăn chay (2 ngày, 4 ngày, 10 ngày...)']
 
   created_at timestamptz [not null, default: `now()`]
-  updated_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`, note: 'Tự động cập nhật qua trigger set_updated_at()']
 }
 
 Table refresh_tokens {
   id uuid [pk, default: `gen_random_uuid()`]
-  user_id uuid [not null, ref: > users.id]
+  user_id uuid [not null]
   token_hash varchar(255) [unique, not null]
+  replaced_by_token_hash varchar(255) [note: 'Hash của token kế nhiệm khi rotation; dùng để phát hiện reuse bất thường']
   user_agent text
   ip_address varchar(64)
   is_revoked boolean [not null, default: false]
+  revoked_at timestamptz [note: 'Thời điểm token bị thu hồi do rotation, logout hoặc phát hiện reuse']
   expires_at timestamptz [not null]
   created_at timestamptz [not null, default: `now()`]
 
@@ -80,7 +82,7 @@ Table refresh_tokens {
 
 Table email_verifications {
   id uuid [pk, default: `gen_random_uuid()`]
-  user_id uuid [not null, ref: > users.id]
+  user_id uuid [not null]
   token_hash varchar(255) [unique, not null]
   purpose varchar(40) [not null, default: 'verify_email', note: 'verify_email | reset_password']
   expires_at timestamptz [not null]
@@ -94,7 +96,7 @@ Table email_verifications {
 
 Table family_members {
   id uuid [pk, default: `gen_random_uuid()`]
-  user_id uuid [not null, ref: > users.id]
+  user_id uuid [not null]
   full_name varchar(120) [not null]
   relation varchar(60) [not null, note: 'Vợ/Chồng, Con, Bố/Mẹ, Đối tác...']
   birth_date date [not null]
@@ -103,7 +105,7 @@ Table family_members {
   gender gender_type [not null]
   note text
   created_at timestamptz [not null, default: `now()`]
-  updated_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`, note: 'Tự động cập nhật qua trigger set_updated_at()']
 
   Indexes {
     user_id
@@ -112,7 +114,7 @@ Table family_members {
 
 Table saved_readings {
   id uuid [pk, default: `gen_random_uuid()`]
-  user_id uuid [not null, ref: > users.id]
+  user_id uuid [not null]
   feature feature_type [not null]
   title varchar(180) [not null, note: 'VD: SIM 0914.913.187 hoặc Bàn Kỳ Môn 25/12/2026']
   input_payload jsonb [not null, note: 'Đầu vào chuẩn hóa để tra lại hoặc đối chiếu']
@@ -127,14 +129,14 @@ Table saved_readings {
 
 Table ai_sessions {
   id uuid [pk, default: `gen_random_uuid()`]
-  user_id uuid [ref: > users.id, note: 'Nullable nếu cho phép khách vãng lai dùng thử có giới hạn']
+  user_id uuid [note: 'Nullable nếu cho phép khách vãng lai dùng thử có giới hạn']
   feature feature_type [not null]
   title varchar(200) [not null]
   context_snapshot jsonb [not null, note: 'JSON kết quả từ Engine đính kèm phiên hỏi đáp để AI không bịa số']
   provider varchar(40) [not null, note: 'ollama | gemini | openrouter']
   model_name varchar(80) [not null]
   created_at timestamptz [not null, default: `now()`]
-  updated_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`, note: 'Tự động cập nhật qua trigger set_updated_at()']
 
   Indexes {
     (user_id, created_at)
@@ -143,7 +145,7 @@ Table ai_sessions {
 
 Table ai_messages {
   id uuid [pk, default: `gen_random_uuid()`]
-  session_id uuid [not null, ref: > ai_sessions.id]
+  session_id uuid [not null]
   role ai_role [not null]
   content text [not null]
   prompt_tokens int [default: 0]
@@ -169,3 +171,11 @@ Table ai_response_cache {
     expires_at
   }
 }
+
+// Ràng buộc khóa ngoại tường minh (chuẩn cú pháp dbdiagram.io)
+Ref: refresh_tokens.user_id > users.id [delete: cascade]
+Ref: email_verifications.user_id > users.id [delete: cascade]
+Ref: family_members.user_id > users.id [delete: cascade]
+Ref: saved_readings.user_id > users.id [delete: cascade]
+Ref: ai_sessions.user_id > users.id [delete: set null]
+Ref: ai_messages.session_id > ai_sessions.id [delete: cascade]

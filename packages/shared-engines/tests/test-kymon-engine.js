@@ -1,13 +1,13 @@
 /**
  * Bộ 10 ca kiểm chứng KyMonEngine trên Node.js
- * Chạy tại thư mục gốc dự án: node tests/test-kymon-engine.js
+ * Chạy tại thư mục gốc dự án: node packages/shared-engines/tests/test-kymon-engine.js
  */
 const assert = require("assert");
 const path = require("path");
 const fs = require("fs");
 
-const KyMonEngine = require(path.join(__dirname, "..", "assets", "js", "kymon-engine.js"));
-const kymonData = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "api", "kymon-data.json"), "utf8"));
+const KyMonEngine = require(path.join(__dirname, "..", "engines", "kymon-engine.js"));
+const kymonData = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "kymon-data.json"), "utf8"));
 KyMonEngine.setData(kymonData);
 
 console.log("=== BẮT ĐẦU KIỂM THỬ KyMonEngine (Chuyển Bàn • Sách Bổ Pháp • Ký Khôn 2) ===");

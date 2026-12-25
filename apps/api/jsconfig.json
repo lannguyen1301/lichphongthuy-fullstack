@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "baseUrl": ".",
+    "paths": {
+      "#config/*": ["./src/config/*"],
+      "#middlewares/*": ["./src/middlewares/*"],
+      "#routes/*": ["./src/routes/*"],
+      "#controllers/*": ["./src/controllers/*"],
+      "#services/*": ["./src/services/*"],
+      "#repositories/*": ["./src/repositories/*"],
+      "#queues/*": ["./src/queues/*"],
+      "#utils/*": ["./src/utils/*"]
+    }
+  },
+  "include": ["src/**/*", "scripts/**/*", "tests/**/*"],
+  "exclude": ["node_modules"]
+}

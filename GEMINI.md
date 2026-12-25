@@ -28,6 +28,7 @@ Tài liệu này là bộ luật gốc cho Antigravity khi làm việc trong wor
   - **Queue & Cache:** Redis + BullMQ / Queue worker + Cronjob scheduler.
 - **Lõi tính toán dùng chung (`packages/shared-engines`):**
   - Kế thừa trực tiếp các engine JS thuần đã kiểm thử PASS 100% từ v1: `lunar-engine.js`, `sim-engine.js`, `kymon-engine.js`, `phitinh-engine.js` và bộ JSON `api/*.json`.
+  - **Lưu ý đóng gói ở Chặng 2:** Khi đóng gói `packages/shared-engines` cho Backend Node.js, bắt buộc cài npm 2 thư viện lõi `@dqcai/vn-lunar` và `lunar-javascript`, đồng thời bọc UMD (`module.exports`, xử lý fallback khi không có `window`/`localStorage`) cho `lunar-engine.js` và `phitinh-engine.js`.
 - **Tích hợp AI (`apps/api/src/services/ai`):**
   - Dùng mẫu **Provider Adapter**: môi trường Dev ưu tiên **Ollama local** (0 đồng), Production chuyển qua **Gemini API / OpenRouter** chỉ bằng biến `.env`.
   - Giao tiếp stream về Frontend qua **SSE (`text/event-stream`)**.

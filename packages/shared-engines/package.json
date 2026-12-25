@@ -1,0 +1,12 @@
+{
+  "name": "@lichphongthuy/shared-engines",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Lõi tính toán Huyền học deterministic dùng chung cho Backend và Frontend",
+  "main": "./index.js",
+  "scripts": {
+    "test:sim": "node tests/test-sim-engine.js",
+    "test:kymon": "node tests/test-kymon-engine.js",
+    "test": "node tests/test-sim-engine.js && node tests/test-kymon-engine.js"
+  }
+}
