@@ -1,0 +1,104 @@
+// scss/pages/_divination-detail.scss
+// Thành phần dùng chung cho iching-detail.html, tarot-detail.html & numerology-detail.html
+@use "../abstracts" as abs;
+
+.div-detail-hero__subtitle {
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.div-detail-block {
+    &__title {
+        font-size: 1.65rem;
+        font-weight: 800;
+        line-height: 1.35;
+        color: var(--primary-color);
+    }
+
+    &__text {
+        font-size: 1.5rem;
+        line-height: 1.75;
+        color: var(--text-color);
+    }
+}
+
+.div-related-section {
+    @extend %flexColumn;
+    gap: 1.6rem;
+    padding-top: 2rem;
+    border-top: 1px dashed var(--border-color);
+
+    &__head {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    &__title {
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__sub {
+        margin-top: 0.3rem;
+        font-size: 1.35rem;
+        color: var(--text-muted);
+    }
+}
+
+// Lưới 3 Quẻ Biến Kinh Dịch (Hỗ • Thác • Tống)
+.div-related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.div-sidebar-search {
+    width: 100%;
+
+    .util-field__input {
+        height: 4.4rem;
+        font-size: 1.4rem;
+    }
+}
+
+.div-sidebar-chips {
+    @extend %flexWrapGap;
+    gap: 0.65rem;
+}
+
+.div-sidebar-chip {
+    @extend %pillBadge;
+    height: 3.4rem;
+    padding: 0 1.25rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    &.is-active,
+    &[aria-pressed="true"] {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+    }
+}
