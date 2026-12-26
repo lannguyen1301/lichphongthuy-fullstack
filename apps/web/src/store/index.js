@@ -15,6 +15,10 @@ import { baseApi } from "@/store/api/baseApi.js";
 import "@/store/api/authApi.js";
 import "@/store/api/profileApi.js";
 import "@/store/api/familyMemberApi.js";
+import "@/store/api/simApi.js";
+import "@/store/api/kymonApi.js";
+import "@/store/api/phitinhApi.js";
+import "@/store/api/readingApi.js";
 import { createAuthListenerMiddleware } from "@/store/listeners.js";
 import {
   CROSS_TAB_SYNC_KEY,

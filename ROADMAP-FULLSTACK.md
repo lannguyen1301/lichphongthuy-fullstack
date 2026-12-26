@@ -36,7 +36,7 @@
 - [x] **3.1. Khởi tạo `apps/web` (Vite + ReactJS + Dart Sass):** Mang trọn bộ `scss/abstracts`, `scss/base`, `scss/themes` sang để giữ nguyên 5 theme Ngũ Hành & Dark Mode; cấu hình Multiple Layouts (`MainLayout`, `AuthLayout`), React Router, Code Splitting (`React.lazy`) và `ErrorBoundary`.
 - [x] **3.2. Xây dựng bộ Shared Bento Components:** Chuyển các component dùng chung thành React Components sạch: `BentoPicker`, `SlidingPills`, `GenderToggle`, `BentoModal`, `ShareModal`, `Sidebar`, `Header` + custom hooks (`useTheme`, `useDebounce`, `useAuth`).
 - [x] **3.3. Kết nối API, Auth Flow & Form Validation:** Setup Axios instance / RTK Query + Redux Persist, tự động refresh token khi gặp lỗi `401`, xây form Đăng nhập / Đăng ký / Hồ sơ bằng `react-hook-form` + `yup`, bảo vệ trang cá nhân bằng `PrivateRoute`.
-- [ ] **3.4. Chuyển các trang lõi sang React & Tinh chỉnh Animation:**
+- [x] **3.4. Chuyển các trang lõi sang React & Tinh chỉnh Animation:**
   - Trang Tra cứu Phong Thủy SIM (4 tầng + 3 trường phái + 5 ngành nghề + 4 ô hóa giải).
   - Trang Kỳ Môn Độn Giáp (4 Tab Bento + La bàn 24 Sơn + Mặt bằng).
   - Bổ sung chuyển động mượt (Framer Motion / CSS transition) và kiểm tra Responsive Mobile 390px.

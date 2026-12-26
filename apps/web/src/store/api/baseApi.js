@@ -8,6 +8,8 @@ export const API_TAG_TYPES = [
   "NotificationSettings",
   "FamilyMember",
   "FamilyStats",
+  "SavedReading",
+  "ReadingStats",
 ];
 
 let resetCacheHook = null;

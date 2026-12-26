@@ -26,6 +26,17 @@ export const ERROR_CODE_MESSAGES = Object.freeze({
   RESET_TOKEN_EXPIRED: "Liên kết đặt lại mật khẩu đã hết hạn. Vui lòng gửi yêu cầu mới.",
   FAMILY_MEMBER_NOT_FOUND: "Không tìm thấy hồ sơ người thân này (có thể đã bị xóa).",
   FAMILY_MEMBER_LIMIT_REACHED: "Mỗi tài khoản chỉ được lưu tối đa 20 hồ sơ người thân.",
+  INVALID_PHONE_NUMBER:
+    "Số điện thoại không hợp lệ. Vui lòng nhập đủ 10 số di động Việt Nam (hoặc +84) hay 4–6 số đuôi.",
+  DUPLICATE_COMPARE_PHONES: "Hai số điện thoại đối chiếu không được trùng nhau.",
+  PROFILE_BIRTHDATE_MISSING:
+    "Hồ sơ bản mệnh của bạn chưa có ngày sinh. Vui lòng cập nhật tại Hồ sơ Bản mệnh hoặc chọn Nhập nhanh ngày sinh.",
+  READING_NOT_FOUND: "Không tìm thấy bản ghi lịch sử tra cứu này (có thể đã bị xóa).",
+  READING_LIMIT_REACHED:
+    "Mỗi tài khoản chỉ được lưu tối đa 100 bản ghi lịch sử tra cứu. Vui lòng xóa bớt bản ghi cũ.",
+  PINNED_READING_LIMIT_REACHED:
+    "Mỗi tài khoản chỉ được ghim tối đa 20 bản ghi yêu thích.",
+  UNSUPPORTED_READING_FEATURE: "Công cụ này hiện chưa hỗ trợ lưu kết quả tự động.",
   TRANSACTION_CONFLICT: "Hệ thống đang xử lý đồng thời, vui lòng thử lại sau giây lát.",
   DB_UNIQUE_VIOLATION: "Dữ liệu này đã tồn tại trong hệ thống.",
   API_UNREACHABLE: "Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng hoặc thử lại sau.",

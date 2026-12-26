@@ -111,6 +111,15 @@ const QUICK_SEARCH_NAV_ITEMS = [
     to: "/ho-so",
     keywords: "ho so ban menh nguoi than gia dinh cai dat nhac lich",
   },
+  {
+    id: "nav-saved-readings",
+    group: "Tài khoản & Cá nhân hóa",
+    title: "Lịch sử Tra cứu & Lá số Đã lưu",
+    sub: "Xem lại, ghim yêu thích, đổi tên các số SIM, bàn Kỳ Môn & Phi Tinh đã lưu",
+    badge: "Đã lưu",
+    to: "/ho-so?tab=lich-su",
+    keywords: "lich su da luu saved readings yeu thich ghim sim ky mon phi tinh",
+  },
 ];
 
 /**
@@ -794,6 +803,20 @@ export function Header({
                             className="icon"
                           />
                           <span>Hồ sơ Bản mệnh &amp; Người thân</span>
+                        </Link>
+                        <Link
+                          to="/ho-so?tab=lich-su"
+                          role="menuitem"
+                          className="header__profile-link"
+                          onClick={closePopovers}
+                        >
+                          <img
+                            src="/assets/icons/sparkle.svg"
+                            alt=""
+                            aria-hidden="true"
+                            className="icon"
+                          />
+                          <span>Lịch sử tra cứu đã lưu</span>
                         </Link>
                         <Link
                           to="/phong-thuy-sim"

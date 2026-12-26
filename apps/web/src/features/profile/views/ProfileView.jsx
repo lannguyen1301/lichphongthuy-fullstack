@@ -9,13 +9,16 @@ import NotificationSettingsForm from "@/features/profile/components/Notification
 import ProfileBanner from "@/features/profile/components/ProfileBanner.jsx";
 import ProfileCompleteness from "@/features/profile/components/ProfileCompleteness.jsx";
 import VerifyEmailNotice from "@/features/profile/components/VerifyEmailNotice.jsx";
+import SavedReadingsPanel from "@/features/readings/components/SavedReadingsPanel.jsx";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { useGetProfileOverviewQuery } from "@/store/api/profileApi.js";
+import { useGetReadingStatsQuery } from "@/store/api/readingApi.js";
 import { resolveErrorMessage } from "@/utils/errorMessages.js";
 
 export const PROFILE_TABS = [
   { key: "ban-menh", label: "Hồ sơ Bản mệnh" },
-  { key: "nguoi-than", label: "Người thân", showCount: true },
+  { key: "nguoi-than", label: "Người thân", countSource: "family" },
+  { key: "lich-su", label: "Lịch sử đã lưu", countSource: "readings" },
   { key: "thong-bao", label: "Ăn chay & Thông báo" },
   { key: "tai-khoan", label: "Tài khoản & Bảo mật" },
 ];
@@ -36,6 +39,8 @@ export function ProfileView() {
     error,
     refetch,
   } = useGetProfileOverviewQuery();
+
+  const { data: readingStatsData } = useGetReadingStatsQuery();
 
   const handleSelectTab = useCallback(
     (tabKey) => {
@@ -67,6 +72,7 @@ export function ProfileView() {
 
   const profile = overview?.profile || user || null;
   const familyMemberCount = overview?.familyMemberCount ?? 0;
+  const savedReadingCount = readingStatsData?.stats?.total ?? null;
   const notificationSettings = overview?.notificationSettings || null;
 
   return (
@@ -122,8 +128,10 @@ export function ProfileView() {
                       onClick={() => handleSelectTab(tab.key)}
                     >
                       <span>{tab.label}</span>
-                      {tab.showCount ? (
+                      {tab.countSource === "family" ? (
                         <span className="profile-nav-btn__count">{familyMemberCount}</span>
+                      ) : tab.countSource === "readings" && savedReadingCount !== null ? (
+                        <span className="profile-nav-btn__count">{savedReadingCount}</span>
                       ) : null}
                     </button>
                   );
@@ -139,6 +147,8 @@ export function ProfileView() {
               ) : null}
 
               {activeTab === "nguoi-than" ? <FamilyMembersPanel /> : null}
+
+              {activeTab === "lich-su" ? <SavedReadingsPanel /> : null}
 
               {activeTab === "thong-bao" ? (
                 <NotificationSettingsForm
