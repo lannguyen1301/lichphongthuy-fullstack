@@ -1,34 +1,36 @@
-import { Suspense } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Suspense, useCallback, useMemo, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import AppErrorBoundary from "@/components/common/AppErrorBoundary.jsx";
 import PageLoader from "@/components/common/PageLoader.jsx";
-import { useThemeContext } from "@/hooks/useThemeContext.jsx";
+import { BentoModal, Header, ShareModal, Sidebar } from "@/components/bento/index.js";
+import { useTheme } from "@/hooks/useTheme.js";
+import { getDayLunarSnapshot } from "@/services/enginesClient.js";
 
-const PRIMARY_NAV_ITEMS = [
-  { to: "/", label: "Lịch Hôm Nay", shortLabel: "Hôm nay", end: true },
-  { to: "/phong-thuy-sim", label: "Phong Thủy SIM", shortLabel: "SIM" },
-  { to: "/ky-mon", label: "Kỳ Môn", shortLabel: "Kỳ Môn" },
-  { to: "/phi-tinh", label: "Phi Tinh", shortLabel: "Phi Tinh" },
-  { to: "/ho-so", label: "Hồ Sơ", shortLabel: "Hồ sơ" },
-];
+function pad2(num) {
+  return String(num ?? "").padStart(2, "0");
+}
 
 export function MainLayout() {
   const location = useLocation();
-  const {
-    theme,
-    setTheme,
-    elements,
-    activeElementMeta,
-    activeModeMeta,
-    resolvedColorMode,
-    cycleColorMode,
-  } = useThemeContext();
+  const { theme, setTheme, elements } = useTheme();
 
-  const navClassName = ({ isActive }) =>
-    `bento-topbar__nav-link${isActive ? " is-active" : ""}`;
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isDaySummaryOpen, setIsDaySummaryOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
 
-  const dockClassName = ({ isActive }) =>
-    `bento-mobile-dock__link${isActive ? " is-active" : ""}`;
+  const todaySnap = useMemo(() => getDayLunarSnapshot(new Date()), []);
+
+  const handleToggleSidebar = useCallback(() => {
+    setIsSidebarOpen((prev) => !prev);
+  }, []);
+
+  const handleCloseSidebar = useCallback(() => {
+    setIsSidebarOpen(false);
+  }, []);
+
+  const handleOpenDaySummary = useCallback(() => {
+    setIsDaySummaryOpen(true);
+  }, []);
 
   return (
     <div className="app-shell">
@@ -36,47 +38,18 @@ export function MainLayout() {
         Chuyển tới nội dung chính
       </a>
 
-      <header className="bento-topbar">
-        <div className="container">
-          <div className="bento-topbar__inner">
-            <Link to="/" className="bento-topbar__brand" aria-label="Trang chủ Lịch Phong Thủy">
-              <span className="bento-topbar__mark" aria-hidden="true">
-                <img src="/assets/icons/ying-yang-2.svg" alt="" width="22" height="22" />
-              </span>
-              <span className="bento-topbar__brand-copy">
-                <strong className="bento-topbar__brand-name">Lịch Phong Thủy</strong>
-                <span className="bento-topbar__brand-tag">
-                  {activeElementMeta.label} • Nền {resolvedColorMode === "dark" ? "Tối" : "Sáng"}
-                </span>
-              </span>
-            </Link>
+      <Header
+        isSidebarOpen={isSidebarOpen}
+        onToggleSidebar={handleToggleSidebar}
+        onOpenDaySummary={handleOpenDaySummary}
+        isDaySummaryOpen={isDaySummaryOpen}
+      />
 
-            <nav className="bento-topbar__nav" aria-label="Điều hướng chính">
-              {PRIMARY_NAV_ITEMS.map((item) => (
-                <NavLink key={item.to} to={item.to} end={item.end} className={navClassName}>
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-
-            <div className="bento-topbar__actions">
-              <button
-                type="button"
-                className="bento-topbar__mode-btn"
-                onClick={cycleColorMode}
-                title="Đổi chế độ giao diện: Tự động / Sáng / Tối"
-                aria-label={`Chế độ hiển thị hiện tại: ${activeModeMeta.label}. Bấm để chuyển đổi.`}
-              >
-                <span>Giao diện: {activeModeMeta.shortLabel}</span>
-              </button>
-
-              <Link to="/dang-nhap" className="bento-topbar__auth-link">
-                Đăng nhập
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Sidebar
+        isOpen={isSidebarOpen}
+        onClose={handleCloseSidebar}
+        onQuickAction={handleOpenDaySummary}
+      />
 
       <main id="main-content" className="app-shell__main">
         <AppErrorBoundary resetKey={location.pathname}>
@@ -94,37 +67,82 @@ export function MainLayout() {
               Trung lập &amp; thực dụng.
             </p>
 
-            <div
-              className="bento-shell-footer__themes"
-              role="group"
-              aria-label="Chọn nhanh 5 Theme Ngũ Hành"
-            >
-              {elements.map((el) => {
-                const isActive = el.key === theme;
-                return (
-                  <button
-                    key={el.key}
-                    type="button"
-                    className={`bento-surface__chip${isActive ? " is-active" : ""}`}
-                    aria-pressed={isActive}
-                    onClick={() => setTheme(el.key)}
-                  >
-                    {el.shortLabel}
-                  </button>
-                );
-              })}
+            <div className="bento-shell-footer__themes">
+              <div role="group" aria-label="Chọn nhanh 5 Theme Ngũ Hành" className="bento-surface__chips">
+                {elements.map((el) => {
+                  const isActive = el.key === theme;
+                  return (
+                    <button
+                      key={el.key}
+                      type="button"
+                      className={`bento-surface__chip${isActive ? " is-active" : ""}`}
+                      aria-pressed={isActive}
+                      onClick={() => setTheme(el.key)}
+                    >
+                      {el.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                className="bento-surface__chip"
+                onClick={() => setIsShareOpen(true)}
+                aria-label="Mở hộp thoại chia sẻ Lịch Phong Thủy"
+              >
+                <span className="ui-ico ui-ico--share" aria-hidden="true" />
+                <span>Chia sẻ</span>
+              </button>
             </div>
           </div>
         </div>
       </footer>
 
-      <nav className="bento-mobile-dock" aria-label="Điều hướng nhanh trên di động">
-        {PRIMARY_NAV_ITEMS.map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.end} className={dockClassName}>
-            <span>{item.shortLabel}</span>
-          </NavLink>
-        ))}
-      </nav>
+      <BentoModal
+        open={isDaySummaryOpen}
+        onClose={() => setIsDaySummaryOpen(false)}
+        category={`Tiết ${todaySnap.solarTerm} • ${todaySnap.fortuneLabel}`}
+        title={`Dương ${pad2(todaySnap.sDay)}/${pad2(todaySnap.sMonth)}/${todaySnap.sYear} — Âm ${pad2(todaySnap.lunarDay)}/${pad2(todaySnap.lunarMonth)} (${todaySnap.yearCanChi})`}
+        visual={{
+          iconSrc: `/assets/icons/zodiac/${todaySnap.zodiacFile}.svg`,
+          label: `Ngày ${todaySnap.dayCanChi}`,
+          isZodiacFiltered: true,
+        }}
+        metaPills={[
+          { label: `Trực ${todaySnap.trucObj?.name || ""}`, highlight: true },
+          { label: `Nạp âm: ${todaySnap.dayNapAm}` },
+          { label: `Tháng ${todaySnap.monthCanChi}` },
+        ]}
+        primaryAction={{
+          label: "Chia sẻ thông tin ngày",
+          onClick: () => {
+            setIsDaySummaryOpen(false);
+            setIsShareOpen(true);
+          },
+        }}
+      >
+        <div className="day-term-modal__box">
+          <strong className="day-term-modal__box-title">Giờ Hoàng Đạo Trong Ngày</strong>
+          <p className="day-term-modal__desc">{todaySnap.goodHoursStr}</p>
+        </div>
+
+        <div className="day-term-modal__box day-term-modal__box--advice">
+          <strong className="day-term-modal__box-title">Hướng Xuất Hành &amp; Tuổi Hợp</strong>
+          <p className="day-term-modal__advice">
+            Hỷ Thần: <strong>{todaySnap.directions?.hy}</strong> • Tài Thần:{" "}
+            <strong>{todaySnap.directions?.tai}</strong>. Tam hợp: {todaySnap.ageHarmony?.tamHop} •
+            Lục hợp: {todaySnap.ageHarmony?.lucHop}.
+          </p>
+        </div>
+      </BentoModal>
+
+      <ShareModal
+        open={isShareOpen}
+        onClose={() => setIsShareOpen(false)}
+        title={`Lịch Phong Thủy — Ngày ${pad2(todaySnap.sDay)}/${pad2(todaySnap.sMonth)}/${todaySnap.sYear} (Âm ${pad2(todaySnap.lunarDay)}/${pad2(todaySnap.lunarMonth)})`}
+        description={`Ngày ${todaySnap.dayCanChi} (${todaySnap.dayNapAm}) • Giờ Hoàng Đạo: ${todaySnap.goodHoursStr}.`}
+      />
     </div>
   );
 }

@@ -1,0 +1,415 @@
+import test, { after, before } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createServer } from "vite";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const webRoot = path.resolve(__dirname, "..");
+const sharedEnginesBrowserUrl = pathToFileURL(
+  path.resolve(webRoot, "..", "..", "packages", "shared-engines", "browser.mjs")
+).href;
+const VIRTUAL_ENGINES_ID = "\0virtual:lpt-test-shared-engines";
+
+let vite;
+let MemoryRouter;
+let bentoMod;
+let themeHookMod;
+let debounceHookMod;
+let authHookMod;
+let mainLayoutMod;
+
+before(async () => {
+  globalThis.__LPT_TEST_ENGINES__ = await import(sharedEnginesBrowserUrl);
+
+  vite = await createServer({
+    root: webRoot,
+    server: { middlewareMode: true },
+    appType: "custom",
+    logLevel: "error",
+    optimizeDeps: {
+      noDiscovery: true,
+      include: [],
+    },
+    plugins: [
+      {
+        // Engine CJS/UMD không chạy được trong module runner của Vite SSR → nạp bằng Node native
+        // (đúng cách test #2 trong web.smoke.test.mjs) rồi cấp lại qua virtual module.
+        name: "test-native-shared-engines",
+        enforce: "pre",
+        resolveId(source) {
+          if (source === "@lichphongthuy/shared-engines") {
+            return VIRTUAL_ENGINES_ID;
+          }
+          return null;
+        },
+        load(id) {
+          if (id === VIRTUAL_ENGINES_ID) {
+            return [
+              "const m = globalThis.__LPT_TEST_ENGINES__;",
+              "export const LunarEngine = m.LunarEngine;",
+              "export const SimEngine = m.SimEngine;",
+              "export const KyMonEngine = m.KyMonEngine;",
+              "export const PhiTinhEngine = m.PhiTinhEngine;",
+              "export const DestinyEngine = m.DestinyEngine;",
+              "export const ensureEnginesReadyAsync = m.ensureEnginesReadyAsync;",
+            ].join("\n");
+          }
+          return null;
+        },
+      },
+    ],
+    ssr: {
+      noExternal: ["react-router-dom", "react-router"],
+      resolve: {
+        conditions: ["module-sync", "import", "module", "default"],
+      },
+    },
+  });
+
+  const routerMod = await vite.ssrLoadModule("react-router-dom");
+  MemoryRouter = routerMod.MemoryRouter;
+  bentoMod = await vite.ssrLoadModule("/src/components/bento/index.js");
+  themeHookMod = await vite.ssrLoadModule("/src/hooks/useTheme.js");
+  debounceHookMod = await vite.ssrLoadModule("/src/hooks/useDebounce.js");
+  authHookMod = await vite.ssrLoadModule("/src/hooks/useAuth.jsx");
+  mainLayoutMod = await vite.ssrLoadModule("/src/layouts/MainLayout.jsx");
+});
+
+after(async () => {
+  if (vite) {
+    await vite.close();
+  }
+});
+
+function renderWithProviders(element, { route = "/", initialSession = null } = {}) {
+  const { ThemeProvider } = themeHookMod;
+  const { AuthProvider } = authHookMod;
+
+  return renderToStaticMarkup(
+    React.createElement(
+      ThemeProvider,
+      null,
+      React.createElement(
+        AuthProvider,
+        { initialSession },
+        React.createElement(MemoryRouter, { initialEntries: [route] }, element)
+      )
+    )
+  );
+}
+
+test("1. Kiến trúc file Chặng 3.2 đủ 4 hooks + 7 Shared Bento Components & MainLayout đã bỏ .bento-mobile-dock tạm", () => {
+  const requiredFiles = [
+    "src/hooks/useTheme.js",
+    "src/hooks/useDebounce.js",
+    "src/hooks/useAuth.jsx",
+    "src/hooks/useDismissibleLayer.js",
+    "src/components/bento/BentoPicker.jsx",
+    "src/components/bento/SlidingPills.jsx",
+    "src/components/bento/GenderToggle.jsx",
+    "src/components/bento/BentoModal.jsx",
+    "src/components/bento/ShareModal.jsx",
+    "src/components/bento/Sidebar.jsx",
+    "src/components/bento/Header.jsx",
+    "src/components/bento/index.js",
+  ];
+
+  for (const relPath of requiredFiles) {
+    const absPath = path.join(webRoot, relPath);
+    assert.equal(fs.existsSync(absPath), true, `Thiếu file bắt buộc: ${relPath}`);
+  }
+
+  const mainLayoutSource = fs.readFileSync(
+    path.join(webRoot, "src/layouts/MainLayout.jsx"),
+    "utf8"
+  );
+  assert.equal(
+    mainLayoutSource.includes("bento-mobile-dock"),
+    false,
+    "MainLayout phải bỏ thanh .bento-mobile-dock tạm của Chặng 3.1"
+  );
+  assert.equal(
+    mainLayoutSource.includes("bento-topbar"),
+    false,
+    "MainLayout phải thay .bento-topbar tạm bằng <Header /> và <Sidebar /> chính thức"
+  );
+});
+
+test("2. Custom Hooks (useTheme, useDebounce, useAuth) chạy an toàn trên SSR & chuẩn hóa đúng dữ liệu Ngũ Hành / User", () => {
+  const { normalizeElementThemeKey, useTheme } = themeHookMod;
+  const { useDebounce, useDebouncedCallback } = debounceHookMod;
+  const { computeUserInitials, resolveUserElementMeta, useAuth } = authHookMod;
+
+  assert.equal(normalizeElementThemeKey("Mệnh Mộc"), "wood");
+  assert.equal(normalizeElementThemeKey("Thủy"), "water");
+  assert.equal(normalizeElementThemeKey("Hỏa"), "fire");
+  assert.equal(normalizeElementThemeKey("KIM"), "metal");
+  assert.equal(normalizeElementThemeKey("earth"), "earth");
+  assert.equal(normalizeElementThemeKey("khong-hop-le"), null);
+
+  assert.equal(computeUserInitials({ fullName: "Nguyễn Văn An" }), "NA");
+  assert.equal(computeUserInitials({ fullName: "Minh" }), "MI");
+  assert.equal(computeUserInitials({ email: "thanh@lichphongthuy.vn" }), "TH");
+  assert.equal(computeUserInitials(null), "LP");
+  assert.equal(resolveUserElementMeta({ themeElement: "fire" })?.label, "Mệnh Hỏa");
+
+  let captured = null;
+  function HookProbe() {
+    const themeState = useTheme();
+    const authState = useAuth();
+    const debouncedVal = useDebounce("0914681913", 250);
+    const debouncedFn = useDebouncedCallback(() => {}, 200);
+    captured = { themeState, authState, debouncedVal, debouncedFn };
+    return React.createElement("div", { "data-probe": "ok" }, authState.userInitials);
+  }
+
+  const html = renderWithProviders(React.createElement(HookProbe), {
+    initialSession: {
+      user: {
+        id: "u-01",
+        fullName: "Trần Bảo Ngọc",
+        email: "ngoc@lichphongthuy.vn",
+        themeElement: "wood",
+        isVerified: true,
+      },
+      accessToken: "jwt-access-demo",
+    },
+  });
+
+  assert.ok(html.includes("TN"));
+  assert.equal(captured.themeState.theme, "earth");
+  assert.equal(typeof captured.themeState.syncElementTheme, "function");
+  assert.equal(captured.debouncedVal, "0914681913");
+  assert.equal(typeof captured.debouncedFn.cancel, "function");
+  assert.equal(captured.authState.isAuthenticated, true);
+  assert.equal(captured.authState.status, "authenticated");
+  assert.equal(captured.authState.userElementMeta?.key, "wood");
+});
+
+test("3. BentoPicker xuất đúng cấu trúc BEM, phân trang năm (years), lưới Canh Giờ (hours) và chuẩn ARIA listbox", () => {
+  const { BentoPicker } = bentoMod;
+
+  const yearOptions = Array.from({ length: 24 }, (_, idx) => {
+    const year = 1990 + idx;
+    return { value: year, label: `Năm ${year}` };
+  });
+
+  const closedHtml = renderWithProviders(
+    React.createElement(BentoPicker, {
+      value: 1996,
+      options: yearOptions,
+      variant: "years",
+      ariaLabel: "Chọn năm sinh",
+    })
+  );
+
+  assert.ok(closedHtml.includes('class="bento-picker"'));
+  assert.ok(closedHtml.includes('aria-haspopup="listbox"'));
+  assert.ok(closedHtml.includes('aria-expanded="false"'));
+  assert.ok(closedHtml.includes("Năm 1996"));
+
+  const openYearsHtml = renderWithProviders(
+    React.createElement(BentoPicker, {
+      value: 1996,
+      options: yearOptions,
+      variant: "years",
+      size: "sm",
+      headerTitle: "Chọn Năm Sinh Dương Lịch",
+      defaultOpen: true,
+    })
+  );
+
+  assert.ok(openYearsHtml.includes("bento-picker--sm"));
+  assert.ok(openYearsHtml.includes('aria-expanded="true"'));
+  assert.ok(openYearsHtml.includes("bento-picker__popover--years"));
+  assert.ok(openYearsHtml.includes("bento-picker__search"));
+  assert.ok(openYearsHtml.includes("bento-picker__nav"));
+  assert.ok(openYearsHtml.includes('role="listbox"'));
+  assert.ok(openYearsHtml.includes('role="option"'));
+  assert.ok(openYearsHtml.includes('aria-selected="true"'));
+
+  const hourOptions = [
+    { value: "unknown", label: "Không rõ giờ sinh", fullRow: true, dashed: true },
+    { value: "ty", label: "Giờ Tý", subLabel: "23:00 – 00:59" },
+    { value: "suu", label: "Giờ Sửu", subLabel: "01:00 – 02:59" },
+  ];
+
+  const openHoursHtml = renderWithProviders(
+    React.createElement(BentoPicker, {
+      value: "ty",
+      options: hourOptions,
+      variant: "hours",
+      align: "right",
+      defaultOpen: true,
+    })
+  );
+
+  assert.ok(openHoursHtml.includes("bento-picker__popover--hours"));
+  assert.ok(openHoursHtml.includes("bento-picker__popover--align-right"));
+  assert.ok(openHoursHtml.includes("bento-picker__full-row"));
+  assert.ok(openHoursHtml.includes("bento-picker__option--dashed"));
+  assert.ok(openHoursHtml.includes("bento-picker__option--stack"));
+  assert.ok(openHoursHtml.includes("<small>23:00 – 00:59</small>"));
+});
+
+test("4. SlidingPills & GenderToggle tuân thủ chuẩn BEM và WAI-ARIA tablist / radiogroup + roving tabindex", () => {
+  const { SlidingPills, GenderToggle } = bentoMod;
+
+  const pillsHtml = renderWithProviders(
+    React.createElement(SlidingPills, {
+      value: "kymon",
+      fullWidth: true,
+      size: "sm",
+      ariaLabel: "Chọn trường phái",
+      options: [
+        { value: "sim", label: "Bát Cực" },
+        { value: "kymon", label: "Kỳ Môn" },
+        { value: "phitinh", label: "Phi Tinh", disabled: true },
+      ],
+    })
+  );
+
+  assert.ok(pillsHtml.includes("bento-pills bento-pills--full bento-pills--sm"));
+  assert.ok(pillsHtml.includes("bento-pills__indicator"));
+  assert.ok(pillsHtml.includes('role="tablist"'));
+  assert.ok(pillsHtml.includes('role="tab"'));
+  assert.ok(pillsHtml.includes('aria-selected="true"'));
+  assert.ok(pillsHtml.includes('tabindex="0"'));
+  assert.ok(pillsHtml.includes('tabindex="-1"'));
+
+  const genderHtml = renderWithProviders(
+    React.createElement(GenderToggle, {
+      value: "female",
+      size: "sm",
+      pill: true,
+    })
+  );
+
+  assert.ok(
+    genderHtml.includes(
+      "segmented-control bento-gender segmented-control--sm segmented-control--pill"
+    )
+  );
+  assert.ok(genderHtml.includes('role="radiogroup"'));
+  assert.ok(genderHtml.includes("--seg-index:1"));
+  assert.ok(genderHtml.includes("segmented-control__icon--male"));
+  assert.ok(genderHtml.includes("segmented-control__icon--female"));
+  assert.ok(genderHtml.includes('aria-checked="true"'));
+});
+
+test("5. BentoModal (2 cột visual & 1 cột --single) và ShareModal đạt chuẩn ARIA dialog & đủ kênh chia sẻ", () => {
+  const { BentoModal, ShareModal } = bentoMod;
+
+  const closedModalHtml = renderWithProviders(
+    React.createElement(BentoModal, { open: false, title: "Ẩn" })
+  );
+  assert.equal(closedModalHtml, "");
+
+  const visualModalHtml = renderWithProviders(
+    React.createElement(
+      BentoModal,
+      {
+        open: true,
+        disablePortal: true,
+        category: "Tiết Đông Chí",
+        title: "Giải nghĩa Tiết Khí",
+        visual: {
+          iconSrc: "/assets/icons/zodiac/horse.svg",
+          label: "Bính Ngọ",
+          isZodiacFiltered: true,
+        },
+        metaPills: [{ label: "Hoàng Đạo", highlight: true }],
+        primaryAction: { label: "Mở chi tiết", to: "/ky-mon" },
+      },
+      React.createElement("p", null, "Nội dung luận giải trung lập, thực dụng.")
+    )
+  );
+
+  assert.ok(visualModalHtml.includes('role="dialog"'));
+  assert.ok(visualModalHtml.includes('aria-modal="true"'));
+  assert.ok(visualModalHtml.includes("day-term-modal__visual is-zodiac-filtered"));
+  assert.ok(visualModalHtml.includes("day-term-modal__pill--highlight"));
+  assert.ok(visualModalHtml.includes("day-term-modal__btn-seo"));
+  assert.equal(visualModalHtml.includes("day-term-modal__body--single"), false);
+
+  const singleColModalHtml = renderWithProviders(
+    React.createElement(
+      BentoModal,
+      {
+        open: true,
+        disablePortal: true,
+        title: "Hộp thoại 1 cột",
+      },
+      React.createElement("p", null, "Nội dung 1 cột gọn gàng.")
+    )
+  );
+  assert.ok(singleColModalHtml.includes("day-term-modal__body--single"));
+
+  const shareHtml = renderWithProviders(
+    React.createElement(ShareModal, {
+      open: true,
+      disablePortal: true,
+      url: "https://lichphongthuy.vn/phong-thuy-sim",
+      title: "Chia sẻ SIM 0914681913",
+    })
+  );
+
+  assert.ok(shareHtml.includes("bento-share-modal__dialog"));
+  assert.ok(shareHtml.includes('role="dialog"'));
+  assert.ok(shareHtml.includes('aria-modal="true"'));
+  for (const label of ["Thiết bị", "Facebook", "Zalo", "Threads", "X / Twitter"]) {
+    assert.ok(shareHtml.includes(label), `ShareModal phải có kênh: ${label}`);
+  }
+  assert.ok(shareHtml.includes("https://lichphongthuy.vn/phong-thuy-sim"));
+  assert.ok(shareHtml.includes('aria-live="polite"'));
+});
+
+test("6. Header, Sidebar & MainLayout đồng bộ LunarEngine 0ms, active route, Guest Auth và Authenticated Profile", () => {
+  const { buildDeterministicLunarNotifications } = bentoMod;
+  const { MainLayout } = mainLayoutMod;
+
+  const { todaySnap, notifications } = buildDeterministicLunarNotifications(
+    new Date(2026, 11, 26, 9, 0, 0)
+  );
+  assert.equal(todaySnap.sDay, 26);
+  assert.equal(todaySnap.sMonth, 12);
+  assert.equal(todaySnap.sYear, 2026);
+  assert.ok(notifications.length >= 1, "Phải sinh ít nhất 1 thông báo thời vận từ LunarEngine");
+
+  const guestLayoutHtml = renderWithProviders(React.createElement(MainLayout), {
+    route: "/phong-thuy-sim",
+  });
+
+  assert.ok(guestLayoutHtml.includes("app-shell__skip-link"));
+  assert.ok(guestLayoutHtml.includes('class="header"'));
+  assert.ok(guestLayoutHtml.includes("header__burger"));
+  assert.ok(guestLayoutHtml.includes("header__widget-btn"));
+  assert.ok(guestLayoutHtml.includes("Ctrl K"));
+  assert.ok(guestLayoutHtml.includes("header__notif-badge"));
+  assert.ok(guestLayoutHtml.includes("header__auth-guest"));
+  assert.ok(guestLayoutHtml.includes("sidebar__link sidebar__link--active"));
+  assert.ok(guestLayoutHtml.includes("sidebar__mobile-themes"));
+
+  const authedLayoutHtml = renderWithProviders(React.createElement(MainLayout), {
+    route: "/ho-so",
+    initialSession: {
+      user: {
+        id: "u-99",
+        fullName: "Lê Minh Khôi",
+        email: "khoi@lichphongthuy.vn",
+        themeElement: "metal",
+      },
+      accessToken: "token-ok",
+    },
+  });
+
+  assert.equal(authedLayoutHtml.includes("header__auth-guest"), false);
+  assert.ok(authedLayoutHtml.includes("header__profile-summary"));
+  assert.ok(authedLayoutHtml.includes("LK"));
+  assert.ok(authedLayoutHtml.includes("Lê Minh Khôi"));
+  assert.ok(authedLayoutHtml.includes("Mệnh Kim"));
+});

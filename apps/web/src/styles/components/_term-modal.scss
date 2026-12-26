@@ -122,6 +122,10 @@
         touch-action: pan-y;
         align-content: start;
 
+        &--single {
+            grid-template-columns: 1fr;
+        }
+
         @include abs.screen(sm) {
             grid-template-columns: 1fr;
             padding: 1.8rem;
