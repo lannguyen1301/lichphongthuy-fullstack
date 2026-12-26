@@ -1,24 +1,5 @@
 const prismaConfig = require("#config/prisma.js");
-
-/**
- * Chuẩn hóa cột @db.Date (Prisma trả về Date ở mốc 00:00:00.000Z UTC) sang chuỗi "YYYY-MM-DD"
- * để triệt tiêu hoàn toàn sai lệch múi giờ UTC / GMT+7 khi tính Âm lịch & hiển thị API.
- * @param {Date|string|null|undefined} value
- * @returns {string|null}
- */
-function formatDateOnly(value) {
-  if (value === null || value === undefined) {
-    return null;
-  }
-  if (typeof value === "string") {
-    const trimmed = value.trim();
-    return trimmed ? trimmed.slice(0, 10) : null;
-  }
-  if (value instanceof Date && !Number.isNaN(value.getTime())) {
-    return value.toISOString().slice(0, 10);
-  }
-  return null;
-}
+const { formatDateOnly, parseDateOnly } = require("#utils/dateOnly.js");
 
 /**
  * Ánh xạ Prisma User model (camelCase) về DTO bảng users (snake_case)
@@ -187,8 +168,123 @@ async function findVerifiedUsersBatch({ afterId = null, limit = 200 } = {}, tx =
   return records.map(toUserReminderRow);
 }
 
+// ---------------------------------------------------------------------------
+// Hồ sơ Bản mệnh (Chặng 2.2) — select allowlist, TUYỆT ĐỐI không trả passwordHash
+// ---------------------------------------------------------------------------
+const PROFILE_SELECT = Object.freeze({
+  id: true,
+  email: true,
+  fullName: true,
+  avatarUrl: true,
+  role: true,
+  isVerified: true,
+  themeElement: true,
+  birthDate: true,
+  birthHourKnown: true,
+  birthHourKey: true,
+  gender: true,
+  veganSchedule: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+function toProfileDto(record) {
+  if (!record) return null;
+  return {
+    id: record.id,
+    email: record.email,
+    fullName: record.fullName,
+    avatarUrl: record.avatarUrl,
+    role: record.role,
+    isVerified: record.isVerified,
+    themeElement: record.themeElement,
+    birthDate: formatDateOnly(record.birthDate),
+    birthHourKnown: record.birthHourKnown,
+    birthHourKey: record.birthHourKey,
+    gender: record.gender,
+    veganSchedule: record.veganSchedule,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+  };
+}
+
+/**
+ * Đọc hồ sơ của chính user (kèm số người thân qua _count)
+ * @param {string} userId
+ * @param {any} [tx=null]
+ */
+async function findProfileById(userId, tx = null) {
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  const record = await executor.user.findUnique({
+    where: { id: userId },
+    select: { ...PROFILE_SELECT, _count: { select: { familyMembers: true } } },
+  });
+  if (!record) return null;
+  return {
+    ...toProfileDto(record),
+    familyMemberCount: record._count.familyMembers,
+  };
+}
+
+async function updateProfileById(userId, data, tx = null) {
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  try {
+    const updated = await executor.user.update({
+      where: { id: userId },
+      data,
+      select: PROFILE_SELECT,
+    });
+    return toProfileDto(updated);
+  } catch (err) {
+    if (prismaConfig.isRecordNotFoundError(err)) return null;
+    throw err;
+  }
+}
+
+/**
+ * Cập nhật một phần hồ sơ: chỉ các field có trong whitelist mới được ghi xuống DB
+ * @param {string} userId
+ * @param {{ fullName?: string, themeElement?: string, birthDate?: string,
+ *           birthHourKnown?: boolean, birthHourKey?: string|null, gender?: string }} patch
+ * @param {any} [tx=null]
+ */
+async function updateProfile(userId, patch, tx = null) {
+  const data = {};
+  if (patch.fullName !== undefined) data.fullName = patch.fullName;
+  if (patch.themeElement !== undefined) data.themeElement = patch.themeElement;
+  if (patch.birthDate !== undefined) data.birthDate = parseDateOnly(patch.birthDate);
+  if (patch.birthHourKnown !== undefined) data.birthHourKnown = patch.birthHourKnown;
+  if (patch.birthHourKey !== undefined) data.birthHourKey = patch.birthHourKey;
+  if (patch.gender !== undefined) data.gender = patch.gender;
+  return updateProfileById(userId, data, tx);
+}
+
+/**
+ * Xóa thông tin bản mệnh (ngày/giờ sinh/giới tính), không đụng tới tài khoản
+ */
+async function clearBirthInfo(userId, tx = null) {
+  return updateProfileById(
+    userId,
+    { birthDate: null, birthHourKnown: false, birthHourKey: null, gender: null },
+    tx
+  );
+}
+
+/**
+ * Ghi đè cấu hình ăn chay / thông báo (JSONB users.vegan_schedule)
+ * @param {string} userId
+ * @param {object} schedule JSON phẳng đã chuẩn hóa
+ */
+async function updateVeganSchedule(userId, schedule, tx = null) {
+  return updateProfileById(userId, { veganSchedule: schedule }, tx);
+}
+
 module.exports = {
   formatDateOnly,
+  findProfileById,
+  updateProfile,
+  clearBirthInfo,
+  updateVeganSchedule,
   toUserRow,
   findByEmail,
   findById,

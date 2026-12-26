@@ -131,6 +131,7 @@ const resetPasswordBodySchema = z
 
 module.exports = {
   THEME_ELEMENTS,
+  fullNameField,
   registerBodySchema,
   loginBodySchema,
   refreshBodySchema,
