@@ -81,6 +81,16 @@ const parseNonNegativeInt = (rawValue, fallback) => {
   return Number.isInteger(parsed) && parsed >= 0 ? parsed : fallback;
 };
 
+const parseBoolean = (rawValue, fallback) => {
+  if (rawValue === undefined || rawValue === null || String(rawValue).trim() === "") {
+    return fallback;
+  }
+  const normalized = String(rawValue).trim().toLowerCase();
+  if (["true", "1", "yes", "on"].includes(normalized)) return true;
+  if (["false", "0", "no", "off"].includes(normalized)) return false;
+  return fallback;
+};
+
 const appFrontendUrl = (process.env.APP_FRONTEND_URL || "http://localhost:5173")
   .trim()
   .replace(/\/+$/, "");
@@ -135,6 +145,36 @@ const mailDriver =
 const mailFromName = (process.env.MAIL_FROM_NAME || "Lịch Phong Thủy").trim();
 const mailFromAddress = (process.env.MAIL_FROM_ADDRESS || "no-reply@lichphongthuy.vn").trim();
 
+// --- Cấu hình Scheduler / Cronjobs (Chặng 1.6) ---
+const schedulerEnabled =
+  nodeEnv === "test" ? false : parseBoolean(process.env.SCHEDULER_ENABLED, true);
+const schedulerInProcess = parseBoolean(process.env.SCHEDULER_IN_PROCESS, true);
+const schedulerTimezone = (process.env.SCHEDULER_TIMEZONE || "Asia/Ho_Chi_Minh").trim();
+const schedulerBatchSize = parsePositiveInt(process.env.SCHEDULER_BATCH_SIZE, 200);
+const lunarReminderOffsetDays = parseNonNegativeInt(
+  process.env.LUNAR_REMINDER_OFFSET_DAYS,
+  1
+);
+const tokenCleanupGraceHours = parseNonNegativeInt(
+  process.env.TOKEN_CLEANUP_GRACE_HOURS,
+  24
+);
+
+const cronDailyFortune = (process.env.CRON_DAILY_FORTUNE || "0 6 * * *").trim();
+const cronLunarReminder = (process.env.CRON_LUNAR_REMINDER || "0 20 * * *").trim();
+const cronTokenCleanup = (process.env.CRON_TOKEN_CLEANUP || "0 3 * * *").trim();
+const cronDbBackup = (process.env.CRON_DB_BACKUP || "0 2 * * *").trim();
+
+// --- Cấu hình Sao lưu PostgreSQL pg_dump (Chặng 1.6) ---
+const apiRootDir = path.resolve(__dirname, "..", "..");
+const rawBackupDir = (process.env.BACKUP_DIR || "./backups").trim();
+const backupDir = path.isAbsolute(rawBackupDir)
+  ? rawBackupDir
+  : path.resolve(apiRootDir, rawBackupDir);
+const backupCronEnabled = parseBoolean(process.env.BACKUP_CRON_ENABLED, true);
+const backupRetentionDays = parsePositiveInt(process.env.BACKUP_RETENTION_DAYS, 7);
+const pgDumpPath = (process.env.PG_DUMP_PATH || "").trim();
+
 module.exports = {
   nodeEnv,
   isDev: nodeEnv === "development",
@@ -187,5 +227,25 @@ module.exports = {
       user: smtpUser,
       pass: smtpPass,
     },
+  },
+  scheduler: {
+    enabled: schedulerEnabled,
+    inProcess: schedulerInProcess,
+    timezone: schedulerTimezone,
+    batchSize: schedulerBatchSize,
+    lunarReminderOffsetDays,
+    tokenCleanupGraceHours,
+    cron: {
+      dailyFortune: cronDailyFortune,
+      lunarReminder: cronLunarReminder,
+      tokenCleanup: cronTokenCleanup,
+      dbBackup: cronDbBackup,
+    },
+  },
+  backup: {
+    cronEnabled: backupCronEnabled,
+    dir: backupDir,
+    retentionDays: backupRetentionDays,
+    pgDumpPath,
   },
 };

@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
+const LunarEngine = require("./engines/lunar-engine.js");
 const SimEngine = require("./engines/sim-engine.js");
 const KyMonEngine = require("./engines/kymon-engine.js");
 
@@ -17,6 +18,7 @@ function loadEngineData(fileName) {
 }
 
 module.exports = {
+  LunarEngine,
   SimEngine,
   KyMonEngine,
   DATA_DIR,

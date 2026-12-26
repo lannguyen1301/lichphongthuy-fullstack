@@ -1,7 +1,17 @@
 // assets/js/lunar-engine.js
 // Lõi tính toán dùng chung (Service Layer): Đổi Âm <-> Dương 2 chiều, Can Chi, Nạp Âm,
 // 24 Tiết Khí theo kinh độ Mặt Trời, 12 Trực theo tháng Tiết khí, 12 Sao Hoàng/Hắc Đạo & Ngày lễ VN
-(() => {
+(function (root, factory) {
+    if (typeof module === "object" && module.exports) {
+        const exported = factory();
+        module.exports = exported;
+        if (typeof window !== "undefined") {
+            window.LunarEngine = exported;
+        }
+    } else if (root) {
+        root.LunarEngine = factory();
+    }
+})(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : this, function () {
     const INT = (d) => Math.floor(d);
     const pad2 = (n) => String(n ?? 0).padStart(2, "0");
     const viWeekdayFormatter = new Intl.DateTimeFormat("vi-VN", { weekday: "long" });
@@ -814,10 +824,15 @@
         };
     };
 
-    window.LunarEngine = {
+    return {
         THIEN_CAN,
         DIA_CHI,
         ZODIAC_FILES,
+        NAP_AM_LIST,
+        HOUR_SLOTS,
+        AGE_HARMONY_MAP,
+        getNapAm,
+        resolveElementInfo,
         getBranchIndexFromHour,
         getSolarTermInfo,
         getSolarTermDatesForYear,
@@ -827,4 +842,4 @@
         convertLunar2Solar,
         getFullDayInfo,
     };
-})();
+});

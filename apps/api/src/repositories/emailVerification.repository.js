@@ -105,6 +105,20 @@ async function markTokenUsed(id, client = null) {
   return result.rows[0] || null;
 }
 
+/**
+ * Dọn dẹp các bản ghi Email Verification / Reset Password đã quá hạn trước cutoffDate
+ * @param {Date|string} cutoffDate
+ * @param {import('pg').PoolClient|null} [client=null]
+ */
+async function deleteExpiredBefore(cutoffDate, client = null) {
+  const executor = client || db;
+  const result = await executor.query(
+    `DELETE FROM email_verifications WHERE expires_at < $1`,
+    [cutoffDate]
+  );
+  return result.rowCount || 0;
+}
+
 module.exports = {
   VERIFICATION_PURPOSES,
   createVerificationToken,
@@ -112,4 +126,5 @@ module.exports = {
   invalidatePendingByUserAndPurpose,
   findByTokenHashForUpdate,
   markTokenUsed,
+  deleteExpiredBefore,
 };

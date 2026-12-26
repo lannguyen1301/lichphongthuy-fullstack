@@ -86,6 +86,19 @@ async function markEmailVerified(userId, client = null) {
   return result.rows[0] || null;
 }
 
+const USER_REMINDER_COLUMNS = `
+  id,
+  email,
+  full_name,
+  is_verified,
+  theme_element,
+  birth_date,
+  birth_hour_known,
+  birth_hour_key,
+  gender,
+  vegan_schedule
+`;
+
 /**
  * Cập nhật mật khẩu mới đã băm bcrypt cho người dùng
  * @param {string} userId
@@ -106,10 +119,48 @@ async function updatePasswordHash(userId, passwordHash, client = null) {
   return result.rows[0] || null;
 }
 
+/**
+ * Lấy danh sách người dùng đã xác thực email theo lô (UUID cursor pagination)
+ * phục vụ Cronjob gửi nhắc Thời vận sáng & nhắc lịch Rằm / Mùng 1 / Ăn chay.
+ * @param {{ afterId?: string|null, limit?: number }} [params]
+ * @param {import('pg').PoolClient|null} [client=null]
+ */
+async function findVerifiedUsersBatch({ afterId = null, limit = 200 } = {}, client = null) {
+  const executor = client || db;
+  const safeLimit = Math.min(1000, Math.max(1, Number(limit) || 200));
+
+  if (afterId) {
+    const result = await executor.query(
+      `
+        SELECT ${USER_REMINDER_COLUMNS}
+        FROM users
+        WHERE is_verified = true AND id > $1
+        ORDER BY id ASC
+        LIMIT $2
+      `,
+      [afterId, safeLimit]
+    );
+    return result.rows;
+  }
+
+  const result = await executor.query(
+    `
+      SELECT ${USER_REMINDER_COLUMNS}
+      FROM users
+      WHERE is_verified = true
+      ORDER BY id ASC
+      LIMIT $1
+    `,
+    [safeLimit]
+  );
+  return result.rows;
+}
+
 module.exports = {
   findByEmail,
   findById,
   createUser,
   markEmailVerified,
   updatePasswordHash,
+  findVerifiedUsersBatch,
 };

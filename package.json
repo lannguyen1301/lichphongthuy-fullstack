@@ -10,7 +10,10 @@
   "scripts": {
     "dev:api": "npm --workspace=apps/api run dev",
     "start:api": "npm --workspace=apps/api run start",
+    "scheduler:api": "node apps/api/src/queues/scheduler.js",
+    "reminders:run": "node apps/api/scripts/run-reminders.js",
     "db:init": "npm --workspace=apps/api run db:init",
+    "db:backup": "npm --workspace=apps/api run db:backup",
     "test:api": "npm --workspace=apps/api run test",
     "test:engines": "npm --workspace=packages/shared-engines run test",
     "test": "npm run test:engines && npm run test:api"

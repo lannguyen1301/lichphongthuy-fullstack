@@ -7,6 +7,7 @@ const EMAIL_JOBS = Object.freeze({
   SEND_VERIFY_EMAIL: "email:verify",
   SEND_RESET_PASSWORD_EMAIL: "email:reset-password",
   SEND_LUNAR_REMINDER_EMAIL: "email:lunar-reminder",
+  SEND_DAILY_FORTUNE_EMAIL: "email:daily-fortune",
 });
 
 // --- Trạng thái cho Memory Queue Adapter (mặc định cho local dev & test) ---
@@ -156,10 +157,20 @@ function getBullQueue() {
 }
 
 /**
- * Thêm một job gửi email vào hàng đợi (non-blocking)
+ * Chuẩn hóa jobId tùy chỉnh (BullMQ v5/v6 cấm dấu ":" trong custom jobId)
+ */
+function normalizeCustomJobId(rawJobId) {
+  if (rawJobId === undefined || rawJobId === null) return null;
+  const trimmed = String(rawJobId).trim();
+  if (!trimmed) return null;
+  return trimmed.replace(/:/g, "_");
+}
+
+/**
+ * Thêm một job gửi email vào hàng đợi (non-blocking, hỗ trợ jobId chống gửi trùng)
  * @param {string} jobName
  * @param {Record<string, any>} payload
- * @param {{ attempts?: number, backoffDelayMs?: number }} [options]
+ * @param {{ attempts?: number, backoffDelayMs?: number, jobId?: string }} [options]
  */
 async function addEmailJob(jobName, payload, options = {}) {
   const maxAttempts =
@@ -170,25 +181,44 @@ async function addEmailJob(jobName, payload, options = {}) {
     Number.isInteger(options.backoffDelayMs) && options.backoffDelayMs >= 0
       ? options.backoffDelayMs
       : env.queue.backoffDelayMs;
+  const customJobId = normalizeCustomJobId(options.jobId);
 
   if (activeQueueDriver === "bullmq") {
     const queue = getBullQueue();
-    const bullJob = await queue.add(jobName, payload, {
+    const bullOpts = {
       attempts: maxAttempts,
       backoff: {
         type: "exponential",
         delay: backoffDelayMs,
       },
-    });
+    };
+    if (customJobId) {
+      bullOpts.jobId = customJobId;
+    }
+    const bullJob = await queue.add(jobName, payload, bullOpts);
     return {
       id: String(bullJob.id),
       name: jobName,
       driver: "bullmq",
+      deduplicated: false,
     };
   }
 
-  // Memory Queue Adapter
-  const id = crypto.randomUUID();
+  // Memory Queue Adapter — kiểm tra chống trùng theo customJobId (trừ job đã failed để cho phép chạy lại)
+  if (customJobId && memoryState.jobs.has(customJobId)) {
+    const existing = memoryState.jobs.get(customJobId);
+    if (existing && existing.status !== "failed") {
+      return {
+        id: existing.id,
+        name: jobName,
+        driver: "memory",
+        deduplicated: true,
+      };
+    }
+    memoryState.jobs.delete(customJobId);
+  }
+
+  const id = customJobId || crypto.randomUUID();
   const now = new Date().toISOString();
   const record = {
     id,
@@ -223,6 +253,7 @@ async function addEmailJob(jobName, payload, options = {}) {
     id,
     name: jobName,
     driver: "memory",
+    deduplicated: false,
   };
 }
 
@@ -236,6 +267,10 @@ async function enqueueResetPasswordEmail(payload, options) {
 
 async function enqueueLunarReminderEmail(payload, options) {
   return addEmailJob(EMAIL_JOBS.SEND_LUNAR_REMINDER_EMAIL, payload, options);
+}
+
+async function enqueueDailyFortuneEmail(payload, options) {
+  return addEmailJob(EMAIL_JOBS.SEND_DAILY_FORTUNE_EMAIL, payload, options);
 }
 
 /**
@@ -331,10 +366,12 @@ async function closeEmailQueue() {
 module.exports = {
   EMAIL_QUEUE_NAME,
   EMAIL_JOBS,
+  normalizeCustomJobId,
   addEmailJob,
   enqueueVerifyEmail,
   enqueueResetPasswordEmail,
   enqueueLunarReminderEmail,
+  enqueueDailyFortuneEmail,
   registerMemoryProcessor,
   waitForEmailQueueIdle,
   getMemoryQueueSnapshot,

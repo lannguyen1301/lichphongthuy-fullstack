@@ -2,6 +2,7 @@ const env = require("#config/env.js");
 const db = require("#config/db.js");
 const emailQueue = require("#queues/email.queue.js");
 const emailWorker = require("#queues/email.worker.js");
+const scheduler = require("#queues/scheduler.js");
 const mailService = require("#services/mail.service.js");
 const createApp = require("./app.js");
 
@@ -14,6 +15,13 @@ if (env.queue.inProcess) {
   );
 }
 
+if (env.scheduler.enabled && env.scheduler.inProcess) {
+  const { tasks, timezone } = scheduler.startScheduler();
+  console.log(
+    `[Scheduler] Khởi chạy in-process thành công (${tasks.join(", ")}) — timezone: ${timezone}`
+  );
+}
+
 const server = app.listen(env.port, () => {
   console.log(
     `[API Server] Đang chạy tại http://localhost:${env.port}${env.apiPrefix} (env: ${env.nodeEnv})`
@@ -23,6 +31,9 @@ const server = app.listen(env.port, () => {
 async function gracefulShutdown(signal) {
   console.log(`\n[API Server] Nhận tín hiệu ${signal}, đang đóng kết nối an toàn...`);
   server.close(async () => {
+    await scheduler.stopScheduler().catch((err) => {
+      console.error("[API Server] Lỗi khi dừng Scheduler:", err.message);
+    });
     await emailWorker.stopEmailWorker().catch((err) => {
       console.error("[API Server] Lỗi khi dừng Email Worker:", err.message);
     });

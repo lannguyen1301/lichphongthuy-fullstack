@@ -114,10 +114,25 @@ async function revokeAllActiveByUserId(userId, client = null) {
   return result.rowCount;
 }
 
+/**
+ * Dọn dẹp các bản ghi Refresh Token đã quá hạn trước thời điểm cutoffDate
+ * @param {Date|string} cutoffDate
+ * @param {import('pg').PoolClient|null} [client=null]
+ */
+async function deleteExpiredBefore(cutoffDate, client = null) {
+  const executor = client || db;
+  const result = await executor.query(
+    `DELETE FROM refresh_tokens WHERE expires_at < $1`,
+    [cutoffDate]
+  );
+  return result.rowCount || 0;
+}
+
 module.exports = {
   createRefreshToken,
   findByTokenHashForUpdate,
   rotateRefreshToken,
   revokeByTokenHash,
   revokeAllActiveByUserId,
+  deleteExpiredBefore,
 };

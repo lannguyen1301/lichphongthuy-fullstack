@@ -5,6 +5,7 @@ const {
   buildVerifyEmailTemplate,
   buildResetPasswordTemplate,
   buildLunarReminderTemplate,
+  buildDailyFortuneTemplate,
 } = require("#utils/mailTemplates.js");
 
 const MAX_OUTBOX_SIZE = 200;
@@ -176,6 +177,7 @@ async function sendLunarReminderEmail({
   solarDateText,
   note = "",
   calendarUrl = env.app.frontendUrl,
+  isAdvanceNotice = false,
 }) {
   const { subject, text, html } = buildLunarReminderTemplate({
     fullName,
@@ -184,6 +186,7 @@ async function sendLunarReminderEmail({
     solarDateText,
     note,
     calendarUrl,
+    isAdvanceNotice,
   });
 
   return sendMail({
@@ -192,7 +195,49 @@ async function sendLunarReminderEmail({
     text,
     html,
     category: "lunar_reminder",
-    meta: { reminderType, lunarDateText, solarDateText },
+    meta: { reminderType, lunarDateText, solarDateText, isAdvanceNotice },
+  });
+}
+
+async function sendDailyFortuneEmail({
+  to,
+  fullName,
+  solarDateText,
+  lunarDateText,
+  dayCanChi,
+  dayNapAm,
+  solarTerm,
+  fortuneLabel,
+  trucName,
+  trucDesc,
+  goodHoursText,
+  directionsText,
+  personalNote = "",
+  calendarUrl = env.app.frontendUrl,
+}) {
+  const { subject, text, html } = buildDailyFortuneTemplate({
+    fullName,
+    solarDateText,
+    lunarDateText,
+    dayCanChi,
+    dayNapAm,
+    solarTerm,
+    fortuneLabel,
+    trucName,
+    trucDesc,
+    goodHoursText,
+    directionsText,
+    personalNote,
+    calendarUrl,
+  });
+
+  return sendMail({
+    to,
+    subject,
+    text,
+    html,
+    category: "daily_fortune",
+    meta: { solarDateText, lunarDateText, dayCanChi },
   });
 }
 
@@ -230,6 +275,7 @@ module.exports = {
   sendVerifyEmail,
   sendResetPasswordEmail,
   sendLunarReminderEmail,
+  sendDailyFortuneEmail,
   getOutbox,
   clearOutbox,
   setMailDriver,

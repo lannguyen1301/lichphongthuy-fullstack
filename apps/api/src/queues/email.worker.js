@@ -28,6 +28,9 @@ async function processEmailJob(job) {
     case EMAIL_JOBS.SEND_LUNAR_REMINDER_EMAIL:
       return mailService.sendLunarReminderEmail(job.data);
 
+    case EMAIL_JOBS.SEND_DAILY_FORTUNE_EMAIL:
+      return mailService.sendDailyFortuneEmail(job.data);
+
     default:
       throw new Error(`Loại Email Job không hợp lệ hoặc chưa được hỗ trợ: "${job.name}"`);
   }

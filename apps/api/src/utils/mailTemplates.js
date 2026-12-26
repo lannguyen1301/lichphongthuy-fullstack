@@ -171,6 +171,7 @@ function buildLunarReminderTemplate({
   solarDateText,
   note = "",
   calendarUrl = "http://localhost:5173",
+  isAdvanceNotice = false,
 }) {
   const REMINDER_LABELS = {
     ram: {
@@ -198,15 +199,18 @@ function buildLunarReminderTemplate({
   const safeSolar = String(solarDateText || "").trim() || "";
   const safeNote = String(note || "").trim();
   const safeUrl = sanitizeActionUrl(calendarUrl);
+  const timingBanner = isAdvanceNotice ? "Nhắc trước cho ngày mai" : "";
 
   const subject = `[Lịch Phong Thủy] ${meta.subjectPrefix} (${safeLunar})`;
-  const textLines = [
-    `Xin chào ${fullName || "Quý khách"},`,
-    "",
+  const textLines = [`Xin chào ${fullName || "Quý khách"},`, ""];
+  if (timingBanner) {
+    textLines.push(`[${timingBanner}]`);
+  }
+  textLines.push(
     `${meta.badge}: ${safeLunar}${safeSolar ? ` (Dương lịch: ${safeSolar})` : ""}`,
     "",
-    `Gợi ý thực hành: ${meta.suggestion}`,
-  ];
+    `Gợi ý thực hành: ${meta.suggestion}`
+  );
   if (safeNote) {
     textLines.push(`Ghi chú: ${safeNote}`);
   }
@@ -215,7 +219,7 @@ function buildLunarReminderTemplate({
 
   const bodyHtml = `
     <div style="margin:0 0 20px;padding:16px 20px;background-color:#FAF8F4;border-left:4px solid #8C6D46;border-radius:8px;">
-      <div style="font-size:12px;font-weight:600;color:#8C6D46;text-transform:uppercase;letter-spacing:0.8px;">${escapeHtml(meta.badge)}</div>
+      <div style="font-size:12px;font-weight:600;color:#8C6D46;text-transform:uppercase;letter-spacing:0.8px;">${escapeHtml(meta.badge)}${timingBanner ? ` • ${escapeHtml(timingBanner)}` : ""}</div>
       <div style="margin-top:6px;font-size:18px;font-weight:700;color:#2C2621;">Âm lịch: ${escapeHtml(safeLunar)}</div>
       ${
         safeSolar
@@ -235,8 +239,116 @@ function buildLunarReminderTemplate({
   `;
 
   const html = renderBaseEmailLayout({
-    preheader: `${meta.badge} — Âm lịch ${safeLunar}${safeSolar ? ` (${safeSolar})` : ""}.`,
+    preheader: `${meta.badge}${timingBanner ? ` (${timingBanner})` : ""} — Âm lịch ${safeLunar}${safeSolar ? ` (${safeSolar})` : ""}.`,
     heading: meta.badge,
+    greetingName: fullName,
+    bodyHtml,
+  });
+
+  return { subject, text, html };
+}
+
+/**
+ * 4. Mẫu email Nhắc thời vận mỗi sáng (Cronjob 06:00 sáng Chặng 1.6)
+ * Dữ liệu tính 100% deterministic từ LunarEngine; giọng văn trung lập, thực dụng.
+ */
+function buildDailyFortuneTemplate({
+  fullName,
+  solarDateText,
+  lunarDateText,
+  dayCanChi,
+  dayNapAm,
+  solarTerm,
+  fortuneLabel,
+  trucName,
+  trucDesc,
+  goodHoursText,
+  directionsText,
+  personalNote = "",
+  calendarUrl = "http://localhost:5173",
+}) {
+  const safeSolar = String(solarDateText || "").trim() || "Hôm nay";
+  const safeLunar = String(lunarDateText || "").trim() || "";
+  const safeCanChi = String(dayCanChi || "").trim();
+  const safeNapAm = String(dayNapAm || "").trim();
+  const safeTerm = String(solarTerm || "").trim();
+  const safeFortune = String(fortuneLabel || "").trim();
+  const safeTrucName = String(trucName || "").trim();
+  const safeTrucDesc = String(trucDesc || "").trim();
+  const safeGoodHours = String(goodHoursText || "").trim();
+  const safeDirections = String(directionsText || "").trim();
+  const safePersonal = String(personalNote || "").trim();
+  const safeUrl = sanitizeActionUrl(calendarUrl);
+
+  const subject = `[Lịch Phong Thủy] Thời vận ngày mới (${safeSolar})`;
+
+  const textLines = [
+    `Xin chào ${fullName || "Quý khách"},`,
+    "",
+    `Điểm tin Lịch Vạn Niên & Thời vận ngày ${safeSolar}:`,
+    safeLunar ? `- Âm lịch: ${safeLunar}` : null,
+    safeCanChi ? `- Can Chi: ${safeCanChi}` : null,
+    safeNapAm ? `- Ngũ hành Nạp Âm: ${safeNapAm}` : null,
+    safeTerm || safeFortune
+      ? `- Tiết khí & Sao trực: ${[safeTerm ? `Tiết ${safeTerm}` : "", safeFortune].filter(Boolean).join(" • ")}`
+      : null,
+    safeTrucName ? `- Trực ${safeTrucName}: ${safeTrucDesc}` : null,
+    safeGoodHours ? `- Khung giờ Hoàng Đạo: ${safeGoodHours}` : null,
+    safeDirections ? `- Hướng thuận lợi: ${safeDirections}` : null,
+    safePersonal ? `\nGóc nhìn cá nhân: ${safePersonal}` : null,
+    "",
+    `Xem chi tiết Lịch Ngày & Giờ tốt tại: ${safeUrl}`,
+  ].filter((line) => line !== null);
+
+  const text = textLines.join("\n");
+
+  const detailRowsHtml = [
+    safeCanChi
+      ? `<tr><td style="padding:6px 0;color:#7A7067;width:140px;vertical-align:top;">Can Chi</td><td style="padding:6px 0;color:#2C2621;font-weight:600;">${escapeHtml(safeCanChi)}</td></tr>`
+      : "",
+    safeNapAm
+      ? `<tr><td style="padding:6px 0;color:#7A7067;vertical-align:top;">Nạp Âm</td><td style="padding:6px 0;color:#2C2621;">${escapeHtml(safeNapAm)}</td></tr>`
+      : "",
+    safeTerm || safeFortune
+      ? `<tr><td style="padding:6px 0;color:#7A7067;vertical-align:top;">Tiết khí • Sao</td><td style="padding:6px 0;color:#2C2621;">${escapeHtml([safeTerm ? `Tiết ${safeTerm}` : "", safeFortune].filter(Boolean).join(" • "))}</td></tr>`
+      : "",
+    safeTrucName
+      ? `<tr><td style="padding:6px 0;color:#7A7067;vertical-align:top;">Trực ${escapeHtml(safeTrucName)}</td><td style="padding:6px 0;color:#2C2621;">${escapeHtml(safeTrucDesc)}</td></tr>`
+      : "",
+    safeGoodHours
+      ? `<tr><td style="padding:6px 0;color:#7A7067;vertical-align:top;">Giờ Hoàng Đạo</td><td style="padding:6px 0;color:#2C2621;">${escapeHtml(safeGoodHours)}</td></tr>`
+      : "",
+    safeDirections
+      ? `<tr><td style="padding:6px 0;color:#7A7067;vertical-align:top;">Hướng xuất hành</td><td style="padding:6px 0;color:#2C2621;">${escapeHtml(safeDirections)}</td></tr>`
+      : "",
+  ].join("");
+
+  const bodyHtml = `
+    <div style="margin:0 0 20px;padding:16px 20px;background-color:#FAF8F4;border-left:4px solid #8C6D46;border-radius:8px;">
+      <div style="font-size:12px;font-weight:600;color:#8C6D46;text-transform:uppercase;letter-spacing:0.8px;">THỜI VẬN NGÀY MỚI</div>
+      <div style="margin-top:6px;font-size:18px;font-weight:700;color:#2C2621;">${escapeHtml(safeSolar)}</div>
+      ${
+        safeLunar
+          ? `<div style="margin-top:4px;font-size:14px;color:#6E655D;">Âm lịch: ${escapeHtml(safeLunar)}</div>`
+          : ""
+      }
+    </div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 18px;font-size:14px;line-height:1.55;border-collapse:collapse;">
+      ${detailRowsHtml}
+    </table>
+    ${
+      safePersonal
+        ? `<div style="margin:0 0 18px;padding:14px 16px;background-color:#F5F1E8;border-radius:10px;font-size:14px;color:#3D352E;"><strong>Gợi ý thực hành cho bạn:</strong> ${escapeHtml(safePersonal)}</div>`
+        : ""
+    }
+    <p style="margin:20px 0 0;text-align:center;">
+      <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 24px;background-color:#8C6D46;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;border-radius:10px;">Mở Lịch Vạn Niên Hôm Nay</a>
+    </p>
+  `;
+
+  const html = renderBaseEmailLayout({
+    preheader: `Thời vận ${safeSolar}${safeLunar ? ` (Âm lịch ${safeLunar})` : ""} — ${safeFortune || safeTrucName}.`,
+    heading: "Điểm tin Thời vận Buổi sáng",
     greetingName: fullName,
     bodyHtml,
   });
@@ -250,4 +362,5 @@ module.exports = {
   buildVerifyEmailTemplate,
   buildResetPasswordTemplate,
   buildLunarReminderTemplate,
+  buildDailyFortuneTemplate,
 };
