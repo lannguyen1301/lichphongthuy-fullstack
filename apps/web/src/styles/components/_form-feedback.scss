@@ -1,0 +1,106 @@
+// scss/components/_form-feedback.scss
+// Bổ sung trạng thái loading spinner, biến thể thông báo info/warning và hộp thoại xác nhận Bento
+@use "../abstracts" as abs;
+
+.form-spinner {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: lptFormSpin 0.65s linear infinite;
+}
+
+@keyframes lptFormSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.auth-alert,
+.profile-alert {
+    &[data-type="info"] {
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1px solid color-mix(in srgb, var(--primary-color) 38%, var(--border-color));
+        color: var(--text-color);
+    }
+
+    &[data-type="warning"] {
+        background-color: var(--status-warn-bg, rgba(245, 158, 11, 0.12));
+        border: 1px solid var(--status-warn-border, rgba(245, 158, 11, 0.4));
+        color: var(--status-warn-text, var(--color-warning));
+    }
+}
+
+.profile-form__textarea {
+    @extend %bentoInput;
+    min-height: 9.2rem;
+    padding: 1.2rem 1.4rem;
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.5;
+    resize: vertical;
+
+    @include abs.screen(md) {
+        font-size: 1.6rem;
+    }
+
+    &[aria-invalid="true"] {
+        border-color: var(--color-danger);
+    }
+}
+
+.bento-confirm {
+    @extend %flexColumn;
+    gap: 1.6rem;
+
+    &__desc {
+        font-size: 1.4rem;
+        line-height: 1.6;
+        color: var(--text-color);
+    }
+
+    &__actions {
+        @extend %flexWrapGap;
+        justify-content: flex-end;
+        gap: 1rem;
+
+        @include abs.screen(sm) {
+            display: grid;
+            grid-template-columns: 1fr;
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    }
+
+    &__danger-btn {
+        height: 4.2rem;
+        padding: 0 2rem;
+        border-radius: 1.3rem;
+        background-color: var(--color-danger, #ef4444);
+        color: #ffffff;
+        font-size: 1.35rem;
+        font-weight: 800;
+
+        &:hover:not(:disabled) {
+            filter: brightness(0.93);
+            transform: translateY(-1px);
+        }
+
+        &:disabled {
+            opacity: 0.68;
+            pointer-events: none;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .form-spinner {
+        animation-duration: 1.5s;
+    }
+}

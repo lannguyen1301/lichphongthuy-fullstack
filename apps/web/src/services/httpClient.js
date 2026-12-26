@@ -1,12 +1,44 @@
 import { appConfig } from "@/config/env.js";
 
+const NON_FIELD_SEGMENTS = new Set(["body", "query", "params"]);
+
+function extractFieldErrors(details) {
+  const fieldErrors = {};
+  const formErrors = [];
+
+  if (!Array.isArray(details)) {
+    return { fieldErrors, formErrors };
+  }
+
+  for (const item of details) {
+    if (!item || typeof item !== "object") continue;
+    const field = typeof item.field === "string" ? item.field.trim() : "";
+    const issue = typeof item.issue === "string" ? item.issue.trim() : "";
+    if (!issue) continue;
+
+    if (!field || NON_FIELD_SEGMENTS.has(field)) {
+      formErrors.push(issue);
+    } else if (!fieldErrors[field]) {
+      fieldErrors[field] = issue;
+    }
+  }
+
+  return { fieldErrors, formErrors };
+}
+
 export class HttpClientError extends Error {
-  constructor(message, { status = 0, code = "NETWORK_ERROR", details = null } = {}) {
+  constructor(
+    message,
+    { status = 0, code = "NETWORK_ERROR", details = null, fieldErrors = null, formErrors = null } = {}
+  ) {
     super(message);
     this.name = "HttpClientError";
     this.status = status;
     this.code = code;
     this.details = details;
+    const parsed = extractFieldErrors(details);
+    this.fieldErrors = fieldErrors || parsed.fieldErrors;
+    this.formErrors = formErrors || parsed.formErrors;
   }
 }
 
@@ -18,7 +50,11 @@ function buildUrl(endpoint) {
   return `${appConfig.apiBaseUrl}${normalizedPath}`;
 }
 
-async function request(endpoint, { method = "GET", body, headers = {}, signal, timeoutMs = 10000 } = {}) {
+async function request(
+  endpoint,
+  { method = "GET", body, headers = {}, signal, timeoutMs = 10000, fetchImpl } = {}
+) {
+  const fetcher = fetchImpl || globalThis.fetch;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -43,7 +79,7 @@ async function request(endpoint, { method = "GET", body, headers = {}, signal, t
       payloadBody = JSON.stringify(body);
     }
 
-    const response = await fetch(buildUrl(endpoint), {
+    const response = await fetcher(buildUrl(endpoint), {
       method,
       headers: finalHeaders,
       body: payloadBody,
@@ -57,14 +93,22 @@ async function request(endpoint, { method = "GET", body, headers = {}, signal, t
       : null;
 
     if (!response.ok || (json && json.success === false)) {
-      throw new HttpClientError(
-        json?.message || `Yêu cầu API thất bại (HTTP ${response.status})`,
-        {
-          status: response.status,
-          code: json?.error?.code || json?.code || `HTTP_${response.status}`,
-          details: json?.error?.details || null,
-        }
-      );
+      const code =
+        json?.meta?.code || json?.error?.code || json?.code || `HTTP_${response.status}`;
+      const details = json?.meta?.errors ?? json?.error?.details ?? null;
+      const { fieldErrors, formErrors } = extractFieldErrors(details);
+      const message =
+        code === "VALIDATION_ERROR" && formErrors.length > 0
+          ? formErrors.join(". ")
+          : json?.message || `Yêu cầu API thất bại (HTTP ${response.status})`;
+
+      throw new HttpClientError(message, {
+        status: response.status,
+        code,
+        details,
+        fieldErrors,
+        formErrors,
+      });
     }
 
     return json ?? { success: true, data: null };

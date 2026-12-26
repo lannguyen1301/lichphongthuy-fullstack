@@ -1,0 +1,132 @@
+// scss/pages/_auth-status.scss
+// Bổ sung cho các màn Xác thực Email, Quên/Đặt lại mật khẩu và chọn Ngũ Hành khi Đăng ký
+@use "../abstracts" as abs;
+
+.auth-elements {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.65rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &__btn {
+        @extend %inlineFlexCenter;
+        @extend %transInteractive;
+        gap: 0.45rem;
+        height: 4.4rem;
+        padding: 0 0.6rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        font-size: 1.28rem;
+        font-weight: 700;
+        color: var(--text-color);
+        cursor: pointer;
+
+        img {
+            width: 1.7rem;
+            height: 1.7rem;
+            object-fit: contain;
+        }
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+        }
+
+        &.is-active,
+        &[aria-pressed="true"] {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+
+            img {
+                filter: brightness(0) invert(1);
+            }
+        }
+    }
+}
+
+.auth-status {
+    @extend %flexColumn;
+    gap: 1.4rem;
+    padding: 1.6rem 1.8rem;
+    border-radius: 1.8rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+
+    &__row {
+        @extend %flexItemCenter;
+        gap: 1.2rem;
+    }
+
+    &__icon {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        width: 4.2rem;
+        height: 4.2rem;
+        border-radius: 1.2rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--primary-color);
+
+        img {
+            width: 2.2rem;
+            height: 2.2rem;
+            object-fit: contain;
+            filter: var(--icon-filter);
+        }
+    }
+
+    &__title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__desc {
+        font-size: 1.35rem;
+        line-height: 1.55;
+        color: var(--text-muted);
+    }
+
+    &__actions {
+        @extend %flexWrapGap;
+        gap: 0.9rem;
+    }
+}
+
+.auth-link-btn {
+    @extend %inlineFlexCenter;
+    @extend %transInteractive;
+    gap: 0.7rem;
+    height: 4.4rem;
+    padding: 0 1.8rem;
+    border-radius: 1.3rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text-color);
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    &--primary {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+            color: #ffffff;
+        }
+    }
+}

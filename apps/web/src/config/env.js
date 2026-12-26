@@ -5,6 +5,10 @@ export const VALID_COLOR_MODES = ["system", "light", "dark"];
 
 const rawDefaultTheme = String(metaEnv.VITE_DEFAULT_THEME || "earth").trim().toLowerCase();
 const rawDefaultMode = String(metaEnv.VITE_DEFAULT_COLOR_MODE || "system").trim().toLowerCase();
+const parsedCooldown = Number.parseInt(
+  String(metaEnv.VITE_EMAIL_RESEND_COOLDOWN_SECONDS ?? "60"),
+  10
+);
 
 export const appConfig = {
   appName: String(metaEnv.VITE_APP_NAME || "Lịch Phong Thủy").trim(),
@@ -13,6 +17,8 @@ export const appConfig = {
     .replace(/\/+$/, ""),
   defaultTheme: VALID_THEMES.includes(rawDefaultTheme) ? rawDefaultTheme : "earth",
   defaultColorMode: VALID_COLOR_MODES.includes(rawDefaultMode) ? rawDefaultMode : "system",
+  emailResendCooldownSeconds:
+    Number.isFinite(parsedCooldown) && parsedCooldown >= 0 ? parsedCooldown : 60,
   isDev: Boolean(metaEnv.DEV),
   isProd: Boolean(metaEnv.PROD),
 };

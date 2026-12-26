@@ -56,6 +56,23 @@ export default defineConfig(({ mode }) => {
               return "shared-engines";
             }
             if (
+              norm.includes("node_modules/@reduxjs/") ||
+              norm.includes("node_modules/redux/") ||
+              norm.includes("node_modules/react-redux/") ||
+              norm.includes("node_modules/redux-persist/") ||
+              norm.includes("node_modules/immer/") ||
+              norm.includes("node_modules/reselect/")
+            ) {
+              return "vendor-redux";
+            }
+            if (
+              norm.includes("node_modules/react-hook-form/") ||
+              norm.includes("node_modules/@hookform/") ||
+              norm.includes("node_modules/yup/")
+            ) {
+              return "vendor-forms";
+            }
+            if (
               norm.includes("node_modules/react/") ||
               norm.includes("node_modules/react-dom/") ||
               norm.includes("node_modules/react-router")

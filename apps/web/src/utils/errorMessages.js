@@ -1,0 +1,79 @@
+/**
+ * Bảng ánh xạ mã lỗi chuẩn từ Backend (meta.code) sang thông điệp tiếng Việt thân thiện.
+ */
+export const ERROR_CODE_MESSAGES = Object.freeze({
+  INVALID_CREDENTIALS: "Email hoặc mật khẩu không chính xác.",
+  EMAIL_ALREADY_EXISTS: "Email này đã được đăng ký. Vui lòng đăng nhập hoặc dùng email khác.",
+  VALIDATION_ERROR: "Vui lòng kiểm tra lại các trường thông tin chưa hợp lệ.",
+  AUTH_HEADER_MISSING: "Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại.",
+  AUTH_SCHEME_INVALID: "Định dạng xác thực không hợp lệ, vui lòng đăng nhập lại.",
+  AUTH_REQUIRED: "Vui lòng đăng nhập để tiếp tục sử dụng tính năng này.",
+  INSUFFICIENT_PERMISSIONS: "Bạn không có quyền truy cập tài nguyên này.",
+  ACCESS_TOKEN_EXPIRED: "Phiên truy cập đã hết hạn, hệ thống đang làm mới phiên...",
+  ACCESS_TOKEN_INVALID: "Phiên đăng nhập không còn hợp lệ, vui lòng đăng nhập lại.",
+  ACCESS_TOKEN_REVOKED: "Phiên đăng nhập đã được đăng xuất trước đó.",
+  REFRESH_TOKEN_INVALID: "Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại.",
+  REFRESH_TOKEN_REVOKED: "Phiên đăng nhập đã bị thu hồi, vui lòng đăng nhập lại.",
+  REFRESH_TOKEN_EXPIRED: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.",
+  REFRESH_TOKEN_REUSED:
+    "Phát hiện xung đột phiên đăng nhập bất thường. Toàn bộ phiên đã được thu hồi để bảo vệ tài khoản.",
+  USER_NOT_FOUND: "Không tìm thấy tài khoản người dùng hoặc tài khoản không còn hiệu lực.",
+  VERIFICATION_TOKEN_INVALID: "Liên kết xác thực email không hợp lệ hoặc không tồn tại.",
+  VERIFICATION_TOKEN_USED: "Liên kết xác thực email này đã được sử dụng hoặc đã được thay thế.",
+  VERIFICATION_TOKEN_EXPIRED: "Liên kết xác thực email đã hết hạn. Vui lòng yêu cầu gửi lại email mới.",
+  RESET_TOKEN_INVALID: "Liên kết đặt lại mật khẩu không hợp lệ hoặc không tồn tại.",
+  RESET_TOKEN_USED: "Liên kết đặt lại mật khẩu này đã được sử dụng hoặc đã bị thay thế.",
+  RESET_TOKEN_EXPIRED: "Liên kết đặt lại mật khẩu đã hết hạn. Vui lòng gửi yêu cầu mới.",
+  FAMILY_MEMBER_NOT_FOUND: "Không tìm thấy hồ sơ người thân này (có thể đã bị xóa).",
+  FAMILY_MEMBER_LIMIT_REACHED: "Mỗi tài khoản chỉ được lưu tối đa 20 hồ sơ người thân.",
+  TRANSACTION_CONFLICT: "Hệ thống đang xử lý đồng thời, vui lòng thử lại sau giây lát.",
+  DB_UNIQUE_VIOLATION: "Dữ liệu này đã tồn tại trong hệ thống.",
+  API_UNREACHABLE: "Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng hoặc thử lại sau.",
+  NETWORK_ERROR: "Kết nối mạng gián đoạn. Vui lòng kiểm tra đường truyền và thử lại.",
+  REQUEST_ABORTED: "Yêu cầu quá thời gian phản hồi hoặc đã bị hủy.",
+  INTERNAL_SERVER_ERROR: "Máy chủ đang gặp sự cố tạm thời, vui lòng thử lại sau.",
+});
+
+const GENERIC_SERVER_MESSAGES = new Set([
+  "Dữ liệu đầu vào không hợp lệ",
+  "OK",
+  "Error",
+  "Failed to fetch",
+]);
+
+/**
+ * Rút thông điệp tiếng Việt rõ ràng từ lỗi RTK Query hoặc HttpClientError.
+ * @param {any} error
+ * @param {string} [fallback]
+ * @returns {string}
+ */
+export function resolveErrorMessage(error, fallback = "Đã xảy ra lỗi, vui lòng thử lại.") {
+  if (!error) return fallback;
+
+  if (typeof error === "string" && error.trim()) {
+    return error.trim();
+  }
+
+  const code = error?.code || error?.meta?.code || "";
+  const rawMessage = typeof error?.message === "string" ? error.message.trim() : "";
+
+  if (Array.isArray(error?.formErrors) && error.formErrors.length > 0) {
+    return error.formErrors.join(". ");
+  }
+
+  if (
+    rawMessage &&
+    !GENERIC_SERVER_MESSAGES.has(rawMessage) &&
+    !/^Yêu cầu API thất bại/i.test(rawMessage)
+  ) {
+    return rawMessage;
+  }
+
+  if (code && ERROR_CODE_MESSAGES[code]) {
+    return ERROR_CODE_MESSAGES[code];
+  }
+
+  return rawMessage || fallback;
+}
+
+export default resolveErrorMessage;

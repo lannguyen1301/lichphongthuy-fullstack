@@ -1,26 +1,159 @@
-import { Link } from "react-router-dom";
+import { useCallback } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import PageLoader from "@/components/common/PageLoader.jsx";
+import { FormAlert } from "@/components/forms/index.js";
+import AccountPanel from "@/features/profile/components/AccountPanel.jsx";
+import BirthProfileForm from "@/features/profile/components/BirthProfileForm.jsx";
+import FamilyMembersPanel from "@/features/profile/components/FamilyMembersPanel.jsx";
+import NotificationSettingsForm from "@/features/profile/components/NotificationSettingsForm.jsx";
+import ProfileBanner from "@/features/profile/components/ProfileBanner.jsx";
+import ProfileCompleteness from "@/features/profile/components/ProfileCompleteness.jsx";
+import VerifyEmailNotice from "@/features/profile/components/VerifyEmailNotice.jsx";
+import { useAuth } from "@/hooks/useAuth.jsx";
+import { useGetProfileOverviewQuery } from "@/store/api/profileApi.js";
+import { resolveErrorMessage } from "@/utils/errorMessages.js";
+
+export const PROFILE_TABS = [
+  { key: "ban-menh", label: "Hồ sơ Bản mệnh" },
+  { key: "nguoi-than", label: "Người thân", showCount: true },
+  { key: "thong-bao", label: "Ăn chay & Thông báo" },
+  { key: "tai-khoan", label: "Tài khoản & Bảo mật" },
+];
+
+const VALID_TAB_KEYS = new Set(PROFILE_TABS.map((item) => item.key));
 
 export function ProfileView() {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { user, logout } = useAuth();
+
+  const rawTab = searchParams.get("tab") || "ban-menh";
+  const activeTab = VALID_TAB_KEYS.has(rawTab) ? rawTab : "ban-menh";
+
+  const {
+    data: overview,
+    isLoading,
+    error,
+    refetch,
+  } = useGetProfileOverviewQuery();
+
+  const handleSelectTab = useCallback(
+    (tabKey) => {
+      if (!VALID_TAB_KEYS.has(tabKey)) return;
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (tabKey === "ban-menh") {
+            next.delete("tab");
+          } else {
+            next.set("tab", tabKey);
+          }
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
+
+  const handleLogout = useCallback(async () => {
+    await logout();
+    navigate("/dang-nhap", { replace: true });
+  }, [logout, navigate]);
+
+  if (isLoading && !overview) {
+    return <PageLoader label="Đang đồng bộ Hồ sơ Bản mệnh..." />;
+  }
+
+  const profile = overview?.profile || user || null;
+  const familyMemberCount = overview?.familyMemberCount ?? 0;
+  const notificationSettings = overview?.notificationSettings || null;
+
   return (
-    <div className="container">
-      <section className="bento-surface bento-surface--elevated">
-        <span className="bento-surface__eyebrow">Cá Nhân Hóa • Chặng 3.3</span>
-        <h1 className="bento-surface__title">Hồ sơ Bản mệnh &amp; Gia đình</h1>
-        <p className="bento-surface__desc">
-          Khung định tuyến <code>/ho-so</code> đã sẵn sàng. Ở Chặng 3.3 sẽ bảo vệ qua{" "}
-          <code>PrivateRoute</code>, đồng bộ CRUD với <code>/api/v1/profile</code>,{" "}
-          <code>/api/v1/family-members</code> và danh sách lá số đã lưu{" "}
-          <code>/api/v1/readings</code>.
-        </p>
-        <div className="bento-surface__chips">
-          <Link to="/dang-nhap" className="bento-surface__chip is-active">
-            Đăng nhập tài khoản
-          </Link>
-          <Link to="/" className="bento-surface__chip">
-            Về Trang chủ
-          </Link>
+    <div className="profile-page">
+      <div className="container">
+        {error ? (
+          <div style={{ marginBottom: "1.8rem" }}>
+            <FormAlert
+              variant="profile"
+              type="error"
+              message={resolveErrorMessage(error)}
+            />
+            <button
+              type="button"
+              className="btn profile-btn-outline"
+              onClick={() => refetch()}
+            >
+              <span>Thử tải lại hồ sơ</span>
+            </button>
+          </div>
+        ) : null}
+
+        <ProfileBanner
+          profile={profile}
+          familyMemberCount={familyMemberCount}
+          onSelectTab={handleSelectTab}
+          onLogout={handleLogout}
+        />
+
+        <ProfileCompleteness
+          profile={profile}
+          onEditBirthProfile={() => handleSelectTab("ban-menh")}
+        />
+
+        {profile && !profile.isVerified ? (
+          <VerifyEmailNotice email={profile.email} />
+        ) : null}
+
+        <div className="row profile-workspace">
+          <div className="col-3 col-lg-12">
+            <nav className="profile-nav-card" aria-label="Danh mục quản lý Hồ sơ">
+              <div className="profile-nav-list" role="tablist" aria-orientation="vertical">
+                {PROFILE_TABS.map((tab) => {
+                  const isActive = activeTab === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      id={`tab-btn-${tab.key}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`profile-nav-btn${isActive ? " is-active" : ""}`}
+                      onClick={() => handleSelectTab(tab.key)}
+                    >
+                      <span>{tab.label}</span>
+                      {tab.showCount ? (
+                        <span className="profile-nav-btn__count">{familyMemberCount}</span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          </div>
+
+          <div className="col-9 col-lg-12">
+            <section className="profile-content-card">
+              {activeTab === "ban-menh" ? (
+                <BirthProfileForm profile={profile} />
+              ) : null}
+
+              {activeTab === "nguoi-than" ? <FamilyMembersPanel /> : null}
+
+              {activeTab === "thong-bao" ? (
+                <NotificationSettingsForm
+                  notificationSettings={notificationSettings}
+                  isEmailVerified={Boolean(profile?.isVerified)}
+                />
+              ) : null}
+
+              {activeTab === "tai-khoan" ? (
+                <AccountPanel profile={profile} />
+              ) : null}
+            </section>
+          </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

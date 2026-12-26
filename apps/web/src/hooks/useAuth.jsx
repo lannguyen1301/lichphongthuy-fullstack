@@ -4,19 +4,31 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
-import { httpClient } from "@/services/httpClient.js";
+import { Provider as ReduxProvider, ReactReduxContext, useSelector, useStore } from "react-redux";
 import { normalizeElementThemeKey } from "@/hooks/useTheme.js";
-import { ELEMENTS_META } from "@/hooks/useThemeContext.jsx";
+import { ELEMENTS_META, useThemeContext } from "@/hooks/useThemeContext.jsx";
+import { createAppStore } from "@/store/index.js";
+import { baseApi } from "@/store/api/baseApi.js";
+import { authApi } from "@/store/api/authApi.js";
+import { coordinateTokenRefresh } from "@/store/api/refreshCoordinator.js";
+import { toClientError } from "@/store/api/normalizeError.js";
+import {
+  acknowledgeSessionExpired as acknowledgeSessionExpiredAction,
+  clearSession as clearSessionAction,
+  initialAuthState,
+  mergeUser,
+  selectAuthState,
+  setCredentials,
+} from "@/store/slices/authSlice.js";
+import {
+  LEGACY_AUTH_STORAGE_KEY,
+  stripUserForAuthState,
+} from "@/store/storage.js";
 
-export const AUTH_STORAGE_KEY = "lpt_auth_session_v2";
-
-const EMPTY_SESSION = Object.freeze({
-  user: null,
-  accessToken: null,
-  refreshToken: null,
-});
+export const AUTH_STORAGE_KEY = LEGACY_AUTH_STORAGE_KEY;
 
 /**
  * Rút chữ cái viết tắt (1–2 ký tự) hiển thị trên Avatar Bento của người dùng.
@@ -52,46 +64,6 @@ export function resolveUserElementMeta(user) {
   return ELEMENTS_META.find((item) => item.key === key) || null;
 }
 
-function readPersistedSession() {
-  if (typeof window === "undefined") return EMPTY_SESSION;
-  try {
-    const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
-    if (!raw) return EMPTY_SESSION;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return EMPTY_SESSION;
-    const user = parsed.user && typeof parsed.user === "object" ? parsed.user : null;
-    const accessToken =
-      typeof parsed.accessToken === "string" && parsed.accessToken ? parsed.accessToken : null;
-    const refreshToken =
-      typeof parsed.refreshToken === "string" && parsed.refreshToken ? parsed.refreshToken : null;
-
-    if (!user || !accessToken) return EMPTY_SESSION;
-    return { user, accessToken, refreshToken };
-  } catch (_err) {
-    return EMPTY_SESSION;
-  }
-}
-
-function writePersistedSession(session) {
-  if (typeof window === "undefined") return;
-  try {
-    if (!session?.user || !session?.accessToken) {
-      window.localStorage.removeItem(AUTH_STORAGE_KEY);
-      return;
-    }
-    window.localStorage.setItem(
-      AUTH_STORAGE_KEY,
-      JSON.stringify({
-        user: session.user,
-        accessToken: session.accessToken,
-        refreshToken: session.refreshToken || null,
-      })
-    );
-  } catch (_err) {
-    // Bỏ qua lỗi quota / privacy mode
-  }
-}
-
 function buildGuestFallbackContext() {
   const noopAsync = async () => null;
   const noop = () => {};
@@ -102,246 +74,360 @@ function buildGuestFallbackContext() {
     status: "guest",
     isAuthenticated: false,
     isLoading: false,
+    isBootstrapping: false,
+    sessionExpired: false,
     userInitials: "LP",
     userElementMeta: null,
     login: noopAsync,
     register: noopAsync,
     logout: noopAsync,
+    logoutAll: noopAsync,
     refreshSession: noopAsync,
     setSession: noop,
     updateUser: noop,
     clearSession: noop,
+    acknowledgeSessionExpired: noop,
   };
 }
 
 const DEFAULT_AUTH_CONTEXT = buildGuestFallbackContext();
 const AuthContext = createContext(DEFAULT_AUTH_CONTEXT);
 
-/**
- * AuthProvider — Facade Adapter chuẩn bị sẵn giao diện đồng nhất cho Chặng 3.2 & Chặng 3.3.
- * Ở Chặng 3.3 khi gắn Redux Toolkit + RTK Query + Redux Persist, mọi component gọi `useAuth()`
- * (Header, Sidebar, PrivateRoute, ProfileView) giữ nguyên 100% API không cần sửa JSX.
- */
-export function AuthProvider({ children, initialSession = null, syncThemeOnAuth = true }) {
-  const [session, setSessionState] = useState(() => {
-    if (initialSession && initialSession.user && initialSession.accessToken) {
-      return {
-        user: initialSession.user,
-        accessToken: initialSession.accessToken,
-        refreshToken: initialSession.refreshToken || null,
-      };
-    }
-    return readPersistedSession();
-  });
+function buildPreloadedStateFromInitialSession(initialSession) {
+  if (!initialSession || !initialSession.user || !initialSession.accessToken) {
+    return undefined;
+  }
+  return {
+    auth: {
+      ...initialAuthState,
+      user: stripUserForAuthState(initialSession.user),
+      accessToken: initialSession.accessToken,
+      refreshToken: initialSession.refreshToken || null,
+      sessionExpired: false,
+    },
+  };
+}
+
+function AuthFacadeBridge({
+  children,
+  initialSession = null,
+  syncThemeOnAuth = true,
+  bootstrapMe = true,
+}) {
+  const store = useStore();
+  const authState = useSelector(selectAuthState);
+  const { syncElementTheme } = useThemeContext();
 
   const [isBusy, setIsBusy] = useState(false);
+  const [isBootstrapping, setIsBootstrapping] = useState(false);
+  const seededInitialRef = useRef(false);
+  const bootstrappedUserIdRef = useRef(null);
+
+  // Nạp initialSession nếu consumer truyền trực tiếp vào AuthProvider khi đã có sẵn Redux Provider bên ngoài
+  useEffect(() => {
+    if (seededInitialRef.current) return;
+    if (initialSession && initialSession.user && initialSession.accessToken) {
+      seededInitialRef.current = true;
+      const currentAccess = store.getState()?.auth?.accessToken;
+      if (!currentAccess) {
+        store.dispatch(setCredentials(initialSession));
+      }
+    }
+  }, [initialSession, store]);
 
   const applyThemeFromUser = useCallback(
     (nextUser) => {
-      if (!syncThemeOnAuth || typeof document === "undefined") return;
+      if (!syncThemeOnAuth) return;
       const elementKey = normalizeElementThemeKey(nextUser?.themeElement);
-      if (elementKey) {
+      if (!elementKey) return;
+
+      syncElementTheme?.(elementKey);
+      if (typeof document !== "undefined") {
         document.documentElement.setAttribute("data-theme", elementKey);
       }
     },
-    [syncThemeOnAuth]
+    [syncThemeOnAuth, syncElementTheme]
   );
+
+  // Làm mới thông tin tài khoản ngầm (isVerified, role, themeElement) khi khởi động trình duyệt
+  useEffect(() => {
+    if (!bootstrapMe || typeof window === "undefined") return undefined;
+    const currentUserId = authState.user?.id || null;
+    if (!currentUserId || !authState.accessToken) {
+      bootstrappedUserIdRef.current = null;
+      return undefined;
+    }
+
+    if (bootstrappedUserIdRef.current === currentUserId) {
+      return undefined;
+    }
+
+    bootstrappedUserIdRef.current = currentUserId;
+    let isActive = true;
+    setIsBootstrapping(true);
+
+    const sub = store.dispatch(
+      authApi.endpoints.getMe.initiate(undefined, { forceRefetch: true })
+    );
+
+    sub
+      .unwrap()
+      .catch(() => {
+        // Nếu 401 hết hạn, baseQueryWithReauth đã tự xử lý xoay vòng hoặc clearSession
+      })
+      .finally(() => {
+        sub.unsubscribe();
+        if (isActive) {
+          setIsBootstrapping(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [bootstrapMe, authState.user?.id, authState.accessToken, store]);
 
   const setSession = useCallback(
     (nextSession) => {
       if (!nextSession || !nextSession.user || !nextSession.accessToken) {
-        setSessionState(EMPTY_SESSION);
-        writePersistedSession(EMPTY_SESSION);
+        store.dispatch(clearSessionAction({ expired: false }));
+        store.dispatch(baseApi.util.resetApiState());
         return;
       }
-      const normalized = {
-        user: nextSession.user,
-        accessToken: nextSession.accessToken,
-        refreshToken: nextSession.refreshToken || null,
-      };
-      setSessionState(normalized);
-      writePersistedSession(normalized);
-      applyThemeFromUser(normalized.user);
+      store.dispatch(
+        setCredentials({
+          user: nextSession.user,
+          accessToken: nextSession.accessToken,
+          refreshToken: nextSession.refreshToken || null,
+        })
+      );
+      applyThemeFromUser(nextSession.user);
     },
-    [applyThemeFromUser]
+    [store, applyThemeFromUser]
   );
 
-  const clearSession = useCallback(() => {
-    setSessionState(EMPTY_SESSION);
-    writePersistedSession(EMPTY_SESSION);
-  }, []);
+  const clearSession = useCallback(
+    (options = {}) => {
+      store.dispatch(clearSessionAction({ expired: Boolean(options?.expired) }));
+      store.dispatch(baseApi.util.resetApiState());
+    },
+    [store]
+  );
 
   const updateUser = useCallback(
     (partialUser) => {
       if (!partialUser || typeof partialUser !== "object") return;
-      setSessionState((prev) => {
-        if (!prev.user) return prev;
-        const merged = {
-          ...prev,
-          user: { ...prev.user, ...partialUser },
-        };
-        writePersistedSession(merged);
-        applyThemeFromUser(merged.user);
-        return merged;
-      });
+      store.dispatch(mergeUser(partialUser));
+      if (partialUser.themeElement) {
+        applyThemeFromUser(partialUser);
+      }
     },
-    [applyThemeFromUser]
+    [store, applyThemeFromUser]
   );
 
-  // Đồng bộ phiên giữa nhiều tab trình duyệt
-  useEffect(() => {
-    if (typeof window === "undefined") return undefined;
-    const handleStorage = (event) => {
-      if (event.key === AUTH_STORAGE_KEY) {
-        setSessionState(readPersistedSession());
-      }
-    };
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
-  }, []);
+  const acknowledgeSessionExpired = useCallback(() => {
+    store.dispatch(acknowledgeSessionExpiredAction());
+  }, [store]);
 
   const login = useCallback(
     async (credentials) => {
       setIsBusy(true);
       try {
-        const res = await httpClient.post("/auth/login", credentials);
-        const payload = res?.data || {};
-        const nextUser = payload.user || null;
-        const nextAccess = payload.tokens?.accessToken || payload.accessToken || null;
-        const nextRefresh = payload.tokens?.refreshToken || payload.refreshToken || null;
-
-        if (nextUser && nextAccess) {
-          setSession({
-            user: nextUser,
-            accessToken: nextAccess,
-            refreshToken: nextRefresh,
-          });
+        const sub = store.dispatch(authApi.endpoints.login.initiate(credentials));
+        const payload = await sub.unwrap();
+        if (payload?.user) {
+          applyThemeFromUser(payload.user);
         }
         return payload;
+      } catch (err) {
+        throw toClientError(err);
       } finally {
         setIsBusy(false);
       }
     },
-    [setSession]
+    [store, applyThemeFromUser]
   );
 
   const register = useCallback(
     async (payloadInput) => {
       setIsBusy(true);
       try {
-        const res = await httpClient.post("/auth/register", payloadInput);
-        const payload = res?.data || {};
-        const nextUser = payload.user || null;
-        const nextAccess = payload.tokens?.accessToken || payload.accessToken || null;
-        const nextRefresh = payload.tokens?.refreshToken || payload.refreshToken || null;
-
-        if (nextUser && nextAccess) {
-          setSession({
-            user: nextUser,
-            accessToken: nextAccess,
-            refreshToken: nextRefresh,
-          });
+        const sub = store.dispatch(authApi.endpoints.register.initiate(payloadInput));
+        const payload = await sub.unwrap();
+        if (payload?.user) {
+          applyThemeFromUser(payload.user);
         }
         return payload;
+      } catch (err) {
+        throw toClientError(err);
       } finally {
         setIsBusy(false);
       }
     },
-    [setSession]
+    [store, applyThemeFromUser]
   );
 
   const refreshSession = useCallback(async () => {
-    if (!session.refreshToken) {
-      clearSession();
+    const currentState = store.getState()?.auth;
+    if (!currentState?.refreshToken) {
+      clearSession({ expired: true });
       return null;
     }
 
-    const res = await httpClient.post("/auth/refresh", {
-      refreshToken: session.refreshToken,
+    const outcome = await coordinateTokenRefresh({
+      failedAccessToken: null,
+      getState: store.getState,
+      dispatch: store.dispatch,
     });
-    const payload = res?.data || {};
-    const nextAccess = payload.tokens?.accessToken || payload.accessToken || null;
-    const nextRefresh =
-      payload.tokens?.refreshToken || payload.refreshToken || session.refreshToken;
-    const nextUser = payload.user || session.user;
 
-    if (!nextAccess || !nextUser) {
-      clearSession();
-      return null;
+    if (outcome.status === "refreshed" && outcome.accessToken) {
+      const nextAuth = store.getState()?.auth;
+      return {
+        user: nextAuth?.user || null,
+        accessToken: nextAuth?.accessToken || outcome.accessToken,
+        refreshToken: nextAuth?.refreshToken || null,
+      };
     }
 
-    const next = {
-      user: nextUser,
-      accessToken: nextAccess,
-      refreshToken: nextRefresh,
-    };
-    setSession(next);
-    return next;
-  }, [session.refreshToken, session.user, clearSession, setSession]);
+    if (outcome.status === "unauthorized") {
+      clearSession({ expired: true });
+    }
+    return null;
+  }, [store, clearSession]);
 
   const logout = useCallback(async () => {
-    const currentAccess = session.accessToken;
-    const currentRefresh = session.refreshToken;
-    clearSession();
+    const snapshot = store.getState()?.auth || {};
+    const currentAccess = snapshot.accessToken;
+    const currentRefresh = snapshot.refreshToken;
+
+    clearSession({ expired: false });
 
     if (!currentRefresh) return;
     try {
-      await httpClient.post(
-        "/auth/logout",
-        { refreshToken: currentRefresh },
-        {
-          headers: currentAccess ? { Authorization: `Bearer ${currentAccess}` } : {},
-          timeoutMs: 4000,
-        }
+      const sub = store.dispatch(
+        authApi.endpoints.logout.initiate({
+          refreshToken: currentRefresh,
+          accessToken: currentAccess,
+        })
       );
+      await sub.unwrap();
     } catch (_err) {
       // Luôn ưu tiên xóa sạch phiên ở client kể cả khi mạng chập chờn
     }
-  }, [session.accessToken, session.refreshToken, clearSession]);
+  }, [store, clearSession]);
 
-  const isAuthenticated = Boolean(session.user && session.accessToken);
+  const logoutAll = useCallback(async () => {
+    setIsBusy(true);
+    try {
+      const sub = store.dispatch(authApi.endpoints.logoutAll.initiate());
+      const res = await sub.unwrap();
+      return res;
+    } catch (err) {
+      throw toClientError(err);
+    } finally {
+      setIsBusy(false);
+    }
+  }, [store]);
+
+  const isAuthenticated = Boolean(authState.user && authState.accessToken);
   const status = isBusy ? "loading" : isAuthenticated ? "authenticated" : "guest";
-  const userInitials = useMemo(() => computeUserInitials(session.user), [session.user]);
-  const userElementMeta = useMemo(() => resolveUserElementMeta(session.user), [session.user]);
+  const userInitials = useMemo(() => computeUserInitials(authState.user), [authState.user]);
+  const userElementMeta = useMemo(() => resolveUserElementMeta(authState.user), [authState.user]);
 
   const value = useMemo(
     () => ({
-      user: session.user,
-      accessToken: session.accessToken,
-      refreshToken: session.refreshToken,
+      user: authState.user,
+      accessToken: authState.accessToken,
+      refreshToken: authState.refreshToken,
       status,
       isAuthenticated,
       isLoading: isBusy,
+      isBootstrapping,
+      sessionExpired: Boolean(authState.sessionExpired),
       userInitials,
       userElementMeta,
       login,
       register,
       logout,
+      logoutAll,
       refreshSession,
       setSession,
       updateUser,
       clearSession,
+      acknowledgeSessionExpired,
     }),
     [
-      session.user,
-      session.accessToken,
-      session.refreshToken,
+      authState.user,
+      authState.accessToken,
+      authState.refreshToken,
+      authState.sessionExpired,
       status,
       isAuthenticated,
       isBusy,
+      isBootstrapping,
       userInitials,
       userElementMeta,
       login,
       register,
       logout,
+      logoutAll,
       refreshSession,
       setSession,
       updateUser,
       clearSession,
+      acknowledgeSessionExpired,
     ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+/**
+ * AuthProvider — Facade Adapter đồng bộ trực tiếp với Redux Toolkit + RTK Query + Redux Persist.
+ * - Khi nằm trong `<Provider store={...}>` (App.jsx): dùng trực tiếp store toàn cục.
+ * - Khi render độc lập trong môi trường kiểm thử / SSR (`<AuthProvider initialSession={...}>` không bọc Provider):
+ *   tự dựng store cô lập không persist để giữ tương thích ngược 100% với toàn bộ bộ test Chặng 3.2.
+ */
+export function AuthProvider({
+  children,
+  initialSession = null,
+  syncThemeOnAuth = true,
+  bootstrapMe = true,
+}) {
+  const existingReduxContext = useContext(ReactReduxContext);
+
+  const [isolatedStore] = useState(() => {
+    if (existingReduxContext) return null;
+    return createAppStore({
+      persist: false,
+      syncTheme: syncThemeOnAuth,
+      preloadedState: buildPreloadedStateFromInitialSession(initialSession),
+    });
+  });
+
+  if (!existingReduxContext && isolatedStore) {
+    return (
+      <ReduxProvider store={isolatedStore}>
+        <AuthFacadeBridge
+          initialSession={null}
+          syncThemeOnAuth={syncThemeOnAuth}
+          bootstrapMe={false}
+        >
+          {children}
+        </AuthFacadeBridge>
+      </ReduxProvider>
+    );
+  }
+
+  return (
+    <AuthFacadeBridge
+      initialSession={initialSession}
+      syncThemeOnAuth={syncThemeOnAuth}
+      bootstrapMe={bootstrapMe}
+    >
+      {children}
+    </AuthFacadeBridge>
+  );
 }
 
 export function useAuth() {
