@@ -1,3 +1,4 @@
+const crypto = require("node:crypto");
 const bcrypt = require("bcrypt");
 const env = require("#config/env.js");
 const db = require("#config/db.js");
@@ -12,6 +13,10 @@ const {
 const tokenBlacklist = require("#utils/tokenBlacklist.js");
 const userRepository = require("#repositories/user.repository.js");
 const refreshTokenRepository = require("#repositories/refreshToken.repository.js");
+const emailVerificationRepository = require("#repositories/emailVerification.repository.js");
+const emailQueue = require("#queues/email.queue.js");
+
+const { VERIFY_EMAIL, RESET_PASSWORD } = emailVerificationRepository.VERIFICATION_PURPOSES;
 
 // Hash giả định có cùng cost factor để chống Timing Attack dò email khi đăng nhập
 const DUMMY_BCRYPT_HASH = bcrypt.hashSync(
@@ -64,6 +69,62 @@ async function issueSessionTokens(userRow, { userAgent = null, ipAddress = null 
   };
 }
 
+function generateOpaqueEmailToken() {
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  return {
+    rawToken,
+    tokenHash: hashToken(rawToken),
+  };
+}
+
+function buildVerifyEmailUrl(rawToken) {
+  return `${env.app.frontendUrl}/verify-email?token=${encodeURIComponent(rawToken)}`;
+}
+
+function buildResetPasswordUrl(rawToken) {
+  return `${env.app.frontendUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
+}
+
+function isWithinCooldown(latestRecord) {
+  if (!latestRecord || !latestRecord.created_at) {
+    return false;
+  }
+  const cooldownMs = env.emailToken.resendCooldownSeconds * 1000;
+  if (cooldownMs <= 0) {
+    return false;
+  }
+  const elapsedMs = Date.now() - new Date(latestRecord.created_at).getTime();
+  return elapsedMs >= 0 && elapsedMs < cooldownMs;
+}
+
+async function issueAndEnqueueVerificationEmail(userRow, { invalidateExisting = false } = {}) {
+  if (invalidateExisting) {
+    await emailVerificationRepository.invalidatePendingByUserAndPurpose(
+      userRow.id,
+      VERIFY_EMAIL
+    );
+  }
+
+  const { rawToken, tokenHash } = generateOpaqueEmailToken();
+  const expiresAt = new Date(
+    Date.now() + env.emailToken.verifyExpiresHours * 60 * 60 * 1000
+  );
+
+  await emailVerificationRepository.createVerificationToken({
+    userId: userRow.id,
+    tokenHash,
+    purpose: VERIFY_EMAIL,
+    expiresAt,
+  });
+
+  await emailQueue.enqueueVerifyEmail({
+    to: userRow.email,
+    fullName: userRow.full_name,
+    verifyUrl: buildVerifyEmailUrl(rawToken),
+    expiresHours: env.emailToken.verifyExpiresHours,
+  });
+}
+
 /**
  * Đăng ký tài khoản mới và tự động khởi tạo phiên đăng nhập đầu tiên (is_verified = false)
  */
@@ -97,6 +158,19 @@ async function register({ email, password, fullName, themeElement = "earth" }, m
   }
 
   const tokens = await issueSessionTokens(createdUser, meta);
+
+  // Đẩy job gửi email xác thực bất đồng bộ; nếu hàng đợi/SMTP gặp sự cố tạm thời
+  // vẫn giữ nguyên giao dịch tạo tài khoản thành công để người dùng dùng chức năng gửi lại.
+  try {
+    await issueAndEnqueueVerificationEmail(createdUser, { invalidateExisting: false });
+  } catch (err) {
+    if (!env.isTest) {
+      console.error(
+        `[Auth Service] Không thể khởi tạo job email xác thực cho user ${createdUser.id}:`,
+        err.message
+      );
+    }
+  }
 
   return {
     user: sanitizeUser(createdUser),
@@ -288,6 +362,236 @@ async function getMe(userId) {
   };
 }
 
+/**
+ * Xác thực địa chỉ email bằng one-time token (khóa dòng FOR UPDATE trong Transaction)
+ */
+async function verifyEmail({ token }) {
+  const incomingHash = hashToken(token);
+  const client = await db.getClient();
+  let inTransaction = false;
+
+  try {
+    await client.query("BEGIN");
+    inTransaction = true;
+
+    const record = await emailVerificationRepository.findByTokenHashForUpdate(
+      incomingHash,
+      VERIFY_EMAIL,
+      client
+    );
+
+    if (!record) {
+      await client.query("ROLLBACK");
+      inTransaction = false;
+      throw ApiError.badRequest("Mã xác thực email không hợp lệ hoặc không tồn tại", {
+        code: "VERIFICATION_TOKEN_INVALID",
+      });
+    }
+
+    if (record.used_at !== null) {
+      await client.query("ROLLBACK");
+      inTransaction = false;
+      throw ApiError.badRequest("Mã xác thực email này đã được sử dụng hoặc đã bị thay thế", {
+        code: "VERIFICATION_TOKEN_USED",
+      });
+    }
+
+    if (new Date(record.expires_at).getTime() <= Date.now()) {
+      await client.query("ROLLBACK");
+      inTransaction = false;
+      throw ApiError.badRequest("Mã xác thực email đã hết hạn, vui lòng yêu cầu gửi lại", {
+        code: "VERIFICATION_TOKEN_EXPIRED",
+      });
+    }
+
+    const updatedUser = await userRepository.markEmailVerified(record.user_id, client);
+    if (!updatedUser) {
+      await client.query("ROLLBACK");
+      inTransaction = false;
+      throw ApiError.notFound("Không tìm thấy tài khoản người dùng", {
+        code: "USER_NOT_FOUND",
+      });
+    }
+
+    await emailVerificationRepository.markTokenUsed(record.id, client);
+    await emailVerificationRepository.invalidatePendingByUserAndPurpose(
+      record.user_id,
+      VERIFY_EMAIL,
+      client
+    );
+
+    await client.query("COMMIT");
+    inTransaction = false;
+
+    return {
+      user: sanitizeUser(updatedUser),
+    };
+  } catch (err) {
+    if (inTransaction) {
+      await client.query("ROLLBACK").catch(() => {});
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Gửi lại email xác thực tài khoản (chống User Enumeration & áp dụng Cooldown chống spam Queue)
+ */
+async function resendVerificationEmail({ email }) {
+  const normalizedEmail = email.trim().toLowerCase();
+  const userRow = await userRepository.findByEmail(normalizedEmail);
+
+  if (!userRow || userRow.is_verified) {
+    return { accepted: true };
+  }
+
+  const latestRecord = await emailVerificationRepository.findLatestByUserAndPurpose(
+    userRow.id,
+    VERIFY_EMAIL
+  );
+
+  if (isWithinCooldown(latestRecord)) {
+    return { accepted: true, cooldownSkipped: true };
+  }
+
+  await issueAndEnqueueVerificationEmail(userRow, { invalidateExisting: true });
+  return { accepted: true };
+}
+
+/**
+ * Yêu cầu đặt lại mật khẩu qua email (purpose = 'reset_password', chống User Enumeration & Cooldown)
+ */
+async function forgotPassword({ email }) {
+  const normalizedEmail = email.trim().toLowerCase();
+  const userRow = await userRepository.findByEmail(normalizedEmail);
+
+  if (!userRow) {
+    return { accepted: true };
+  }
+
+  const latestRecord = await emailVerificationRepository.findLatestByUserAndPurpose(
+    userRow.id,
+    RESET_PASSWORD
+  );
+
+  if (isWithinCooldown(latestRecord)) {
+    return { accepted: true, cooldownSkipped: true };
+  }
+
+  await emailVerificationRepository.invalidatePendingByUserAndPurpose(
+    userRow.id,
+    RESET_PASSWORD
+  );
+
+  const { rawToken, tokenHash } = generateOpaqueEmailToken();
+  const expiresAt = new Date(
+    Date.now() + env.emailToken.resetExpiresMinutes * 60 * 1000
+  );
+
+  await emailVerificationRepository.createVerificationToken({
+    userId: userRow.id,
+    tokenHash,
+    purpose: RESET_PASSWORD,
+    expiresAt,
+  });
+
+  await emailQueue.enqueueResetPasswordEmail({
+    to: userRow.email,
+    fullName: userRow.full_name,
+    resetUrl: buildResetPasswordUrl(rawToken),
+    expiresMinutes: env.emailToken.resetExpiresMinutes,
+  });
+
+  return { accepted: true };
+}
+
+/**
+ * Đặt lại mật khẩu mới bằng token hợp lệ, đồng thời thu hồi toàn bộ Refresh Token cũ trên mọi thiết bị
+ */
+async function resetPassword({ token, newPassword }) {
+  const incomingHash = hashToken(token);
+  const newPasswordHash = await bcrypt.hash(newPassword, env.auth.bcryptSaltRounds);
+
+  const client = await db.getClient();
+  let inTransaction = false;
+
+  try {
+    await client.query("BEGIN");
+    inTransaction = true;
+
+    const record = await emailVerificationRepository.findByTokenHashForUpdate(
+      incomingHash,
+      RESET_PASSWORD,
+      client
+    );
+
+    if (!record) {
+      await client.query("ROLLBACK");
+      inTransaction = false;
+      throw ApiError.badRequest("Mã đặt lại mật khẩu không hợp lệ hoặc không tồn tại", {
+        code: "RESET_TOKEN_INVALID",
+      });
+    }
+
+    if (record.used_at !== null) {
+      await client.query("ROLLBACK");
+      inTransaction = false;
+      throw ApiError.badRequest("Mã đặt lại mật khẩu này đã được sử dụng hoặc đã bị thay thế", {
+        code: "RESET_TOKEN_USED",
+      });
+    }
+
+    if (new Date(record.expires_at).getTime() <= Date.now()) {
+      await client.query("ROLLBACK");
+      inTransaction = false;
+      throw ApiError.badRequest("Mã đặt lại mật khẩu đã hết hạn, vui lòng gửi yêu cầu mới", {
+        code: "RESET_TOKEN_EXPIRED",
+      });
+    }
+
+    const updatedUser = await userRepository.updatePasswordHash(
+      record.user_id,
+      newPasswordHash,
+      client
+    );
+    if (!updatedUser) {
+      await client.query("ROLLBACK");
+      inTransaction = false;
+      throw ApiError.notFound("Không tìm thấy tài khoản người dùng", {
+        code: "USER_NOT_FOUND",
+      });
+    }
+
+    await emailVerificationRepository.markTokenUsed(record.id, client);
+    await emailVerificationRepository.invalidatePendingByUserAndPurpose(
+      record.user_id,
+      RESET_PASSWORD,
+      client
+    );
+
+    const revokedSessions = await refreshTokenRepository.revokeAllActiveByUserId(
+      record.user_id,
+      client
+    );
+
+    await client.query("COMMIT");
+    inTransaction = false;
+
+    return {
+      revokedSessions,
+    };
+  } catch (err) {
+    if (inTransaction) {
+      await client.query("ROLLBACK").catch(() => {});
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 module.exports = {
   sanitizeUser,
   register,
@@ -296,4 +600,8 @@ module.exports = {
   logout,
   logoutAll,
   getMe,
+  verifyEmail,
+  resendVerificationEmail,
+  forgotPassword,
+  resetPassword,
 };

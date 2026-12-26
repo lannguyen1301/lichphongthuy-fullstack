@@ -71,13 +71,81 @@ const bcryptSaltRounds =
       ? 4
       : 12;
 
+const parsePositiveInt = (rawValue, fallback) => {
+  const parsed = Number(rawValue);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+};
+
+const parseNonNegativeInt = (rawValue, fallback) => {
+  const parsed = Number(rawValue);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : fallback;
+};
+
+const appFrontendUrl = (process.env.APP_FRONTEND_URL || "http://localhost:5173")
+  .trim()
+  .replace(/\/+$/, "");
+
+const emailVerifyExpiresHours = parsePositiveInt(process.env.EMAIL_VERIFY_EXPIRES_HOURS, 24);
+const passwordResetExpiresMinutes = parsePositiveInt(
+  process.env.PASSWORD_RESET_EXPIRES_MINUTES,
+  15
+);
+const emailResendCooldownSeconds = parseNonNegativeInt(
+  process.env.EMAIL_RESEND_COOLDOWN_SECONDS,
+  60
+);
+
+const rawQueueDriver = (process.env.QUEUE_DRIVER || "memory").trim().toLowerCase();
+const queueDriver =
+  nodeEnv === "test" ? "memory" : rawQueueDriver === "bullmq" ? "bullmq" : "memory";
+const queueInProcess =
+  String(process.env.QUEUE_IN_PROCESS ?? "true")
+    .trim()
+    .toLowerCase() !== "false";
+const queueMaxAttempts = parsePositiveInt(process.env.QUEUE_MAX_ATTEMPTS, 3);
+const queueBackoffDelayMs = parseNonNegativeInt(
+  process.env.QUEUE_BACKOFF_DELAY_MS,
+  nodeEnv === "test" ? 20 : 5000
+);
+const redisUrl = (process.env.REDIS_URL || "redis://localhost:6379").trim();
+
+const rawMailDriver = (process.env.MAIL_DRIVER || "console").trim().toLowerCase();
+const smtpHost = (process.env.SMTP_HOST || "").trim();
+const smtpPort = parsePositiveInt(process.env.SMTP_PORT, 587);
+const smtpSecure =
+  String(process.env.SMTP_SECURE || "false")
+    .trim()
+    .toLowerCase() === "true";
+const smtpUser = (process.env.SMTP_USER || "").trim();
+const smtpPass = process.env.SMTP_PASS || "";
+
+if (nodeEnv === "production" && rawMailDriver === "smtp" && !smtpHost) {
+  throw new Error(
+    "[Config Error] Khi MAIL_DRIVER=smtp ở môi trường production, bắt buộc cấu hình SMTP_HOST."
+  );
+}
+
+const mailDriver =
+  nodeEnv === "test"
+    ? "memory"
+    : rawMailDriver === "smtp" && Boolean(smtpHost)
+      ? "smtp"
+      : "console";
+
+const mailFromName = (process.env.MAIL_FROM_NAME || "Lịch Phong Thủy").trim();
+const mailFromAddress = (process.env.MAIL_FROM_ADDRESS || "no-reply@lichphongthuy.vn").trim();
+
 module.exports = {
   nodeEnv,
   isDev: nodeEnv === "development",
   isProd: nodeEnv === "production",
+  isTest: nodeEnv === "test",
   port,
   apiPrefix,
   corsOrigins,
+  app: {
+    frontendUrl: appFrontendUrl,
+  },
   db: {
     host: dbHost,
     port: dbPort,
@@ -95,5 +163,29 @@ module.exports = {
     accessExpiresIn: jwtAccessExpiresIn,
     refreshExpiresIn: jwtRefreshExpiresIn,
     bcryptSaltRounds,
+  },
+  emailToken: {
+    verifyExpiresHours: emailVerifyExpiresHours,
+    resetExpiresMinutes: passwordResetExpiresMinutes,
+    resendCooldownSeconds: emailResendCooldownSeconds,
+  },
+  queue: {
+    driver: queueDriver,
+    inProcess: queueInProcess,
+    maxAttempts: queueMaxAttempts,
+    backoffDelayMs: queueBackoffDelayMs,
+    redisUrl,
+  },
+  mail: {
+    driver: mailDriver,
+    fromName: mailFromName,
+    fromAddress: mailFromAddress,
+    smtp: {
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpSecure,
+      user: smtpUser,
+      pass: smtpPass,
+    },
   },
 };

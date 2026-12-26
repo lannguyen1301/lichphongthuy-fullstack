@@ -18,16 +18,20 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "worker:email": "node src/queues/email.worker.js",
     "db:init": "node scripts/init-db.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "@lichphongthuy/shared-engines": "*",
     "bcrypt": "^5.1.1",
+    "bullmq": "^6.9.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "ioredis": "^6.2.0",
     "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^11.2.1",
     "pg": "^8.13.3",
     "zod": "^3.24.2"
   }

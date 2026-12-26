@@ -72,6 +72,44 @@ const getMe = asyncHandler(async (req, res) => {
   });
 });
 
+const verifyEmail = asyncHandler(async (req, res) => {
+  const result = await authService.verifyEmail(req.body);
+  return sendSuccess(res, {
+    statusCode: 200,
+    data: result,
+    message: "Xác thực địa chỉ email thành công",
+  });
+});
+
+const resendVerification = asyncHandler(async (req, res) => {
+  await authService.resendVerificationEmail(req.body);
+  return sendSuccess(res, {
+    statusCode: 200,
+    data: null,
+    message:
+      "Nếu email tồn tại và chưa xác thực, liên kết xác thực mới đã được gửi vào hộp thư của bạn",
+  });
+});
+
+const forgotPassword = asyncHandler(async (req, res) => {
+  await authService.forgotPassword(req.body);
+  return sendSuccess(res, {
+    statusCode: 200,
+    data: null,
+    message:
+      "Nếu email tồn tại trong hệ thống, hướng dẫn đặt lại mật khẩu đã được gửi vào hộp thư của bạn",
+  });
+});
+
+const resetPassword = asyncHandler(async (req, res) => {
+  const result = await authService.resetPassword(req.body);
+  return sendSuccess(res, {
+    statusCode: 200,
+    data: result,
+    message: "Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại bằng mật khẩu mới",
+  });
+});
+
 module.exports = {
   register,
   login,
@@ -79,4 +117,8 @@ module.exports = {
   logout,
   logoutAll,
   getMe,
+  verifyEmail,
+  resendVerification,
+  forgotPassword,
+  resetPassword,
 };

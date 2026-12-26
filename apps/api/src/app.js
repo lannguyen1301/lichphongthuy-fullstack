@@ -6,6 +6,11 @@ const ApiError = require("#utils/ApiError.js");
 const notFoundHandler = require("#middlewares/notFound.middleware.js");
 const errorHandler = require("#middlewares/error.middleware.js");
 
+// Khởi tạo sẵn Memory Worker in-process khi chạy ở chế độ memory để xử lý job bất đồng bộ
+if (env.queue.inProcess && env.queue.driver === "memory") {
+  require("#queues/email.worker.js");
+}
+
 function createApp() {
   const app = express();
 

@@ -60,6 +60,15 @@ const refreshTokenField = z
   .trim()
   .min(1, "refreshToken không được để trống");
 
+const verificationTokenField = z
+  .string({
+    required_error: "token là bắt buộc",
+    invalid_type_error: "token phải là chuỗi ký tự",
+  })
+  .trim()
+  .min(1, "token không được để trống")
+  .max(256, "token vượt quá độ dài hợp lệ");
+
 const registerBodySchema = z
   .object({
     email: emailField,
@@ -95,10 +104,39 @@ const logoutBodySchema = z
   })
   .strip();
 
+const verifyEmailBodySchema = z
+  .object({
+    token: verificationTokenField,
+  })
+  .strip();
+
+const resendVerificationBodySchema = z
+  .object({
+    email: emailField,
+  })
+  .strip();
+
+const forgotPasswordBodySchema = z
+  .object({
+    email: emailField,
+  })
+  .strip();
+
+const resetPasswordBodySchema = z
+  .object({
+    token: verificationTokenField,
+    newPassword: registerPasswordField,
+  })
+  .strip();
+
 module.exports = {
   THEME_ELEMENTS,
   registerBodySchema,
   loginBodySchema,
   refreshBodySchema,
   logoutBodySchema,
+  verifyEmailBodySchema,
+  resendVerificationBodySchema,
+  forgotPasswordBodySchema,
+  resetPasswordBodySchema,
 };

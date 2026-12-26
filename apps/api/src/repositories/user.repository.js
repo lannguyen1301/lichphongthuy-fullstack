@@ -67,8 +67,49 @@ async function createUser(
   return result.rows[0];
 }
 
+/**
+ * Đánh dấu tài khoản đã xác thực email thành công (is_verified = true)
+ * @param {string} userId
+ * @param {import('pg').PoolClient|null} [client=null]
+ */
+async function markEmailVerified(userId, client = null) {
+  const executor = client || db;
+  const result = await executor.query(
+    `
+      UPDATE users
+      SET is_verified = true
+      WHERE id = $1
+      RETURNING ${USER_COLUMNS}
+    `,
+    [userId]
+  );
+  return result.rows[0] || null;
+}
+
+/**
+ * Cập nhật mật khẩu mới đã băm bcrypt cho người dùng
+ * @param {string} userId
+ * @param {string} passwordHash
+ * @param {import('pg').PoolClient|null} [client=null]
+ */
+async function updatePasswordHash(userId, passwordHash, client = null) {
+  const executor = client || db;
+  const result = await executor.query(
+    `
+      UPDATE users
+      SET password_hash = $2
+      WHERE id = $1
+      RETURNING ${USER_COLUMNS}
+    `,
+    [userId, passwordHash]
+  );
+  return result.rows[0] || null;
+}
+
 module.exports = {
   findByEmail,
   findById,
   createUser,
+  markEmailVerified,
+  updatePasswordHash,
 };

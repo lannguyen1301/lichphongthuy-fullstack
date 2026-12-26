@@ -17,6 +17,7 @@ const notFoundHandler = require("#middlewares/notFound.middleware.js");
 const errorHandler = require("#middlewares/error.middleware.js");
 const userRepository = require("#repositories/user.repository.js");
 const refreshTokenRepository = require("#repositories/refreshToken.repository.js");
+const emailVerificationRepository = require("#repositories/emailVerification.repository.js");
 
 function startTestServer(app) {
   return new Promise((resolve) => {
@@ -43,6 +44,7 @@ function createInMemoryAuthStore() {
   let state = {
     users: [],
     refreshTokens: [],
+    emailVerifications: [],
   };
 
   let txSnapshot = null;
@@ -78,6 +80,7 @@ function createInMemoryAuthStore() {
     rotateRefreshToken: refreshTokenRepository.rotateRefreshToken,
     revokeByTokenHash: refreshTokenRepository.revokeByTokenHash,
     revokeAllActiveByUserId: refreshTokenRepository.revokeAllActiveByUserId,
+    createVerificationToken: emailVerificationRepository.createVerificationToken,
   };
 
   db.getClient = async () => fakeClient;
@@ -212,6 +215,25 @@ function createInMemoryAuthStore() {
     return count;
   };
 
+  emailVerificationRepository.createVerificationToken = async ({
+    userId,
+    tokenHash,
+    purpose = "verify_email",
+    expiresAt,
+  }) => {
+    const record = {
+      id: crypto.randomUUID(),
+      user_id: userId,
+      token_hash: tokenHash,
+      purpose,
+      expires_at: new Date(expiresAt).toISOString(),
+      used_at: null,
+      created_at: new Date().toISOString(),
+    };
+    state.emailVerifications.push(record);
+    return structuredClone(record);
+  };
+
   function restore() {
     db.getClient = originals.getClient;
     Object.assign(userRepository, {
@@ -226,6 +248,7 @@ function createInMemoryAuthStore() {
       revokeByTokenHash: originals.revokeByTokenHash,
       revokeAllActiveByUserId: originals.revokeAllActiveByUserId,
     });
+    emailVerificationRepository.createVerificationToken = originals.createVerificationToken;
     tokenBlacklist.clearAll();
   }
 
