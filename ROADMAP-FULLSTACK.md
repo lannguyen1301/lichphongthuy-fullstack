@@ -33,7 +33,7 @@
 ---
 
 ## Chặng 3 — Frontend ReactJS + SCSS Bento (F8 Bài 45: Day 34–46)
-- [ ] **3.1. Khởi tạo `apps/web` (Vite + ReactJS + Dart Sass):** Mang trọn bộ `scss/abstracts`, `scss/base`, `scss/themes` sang để giữ nguyên 5 theme Ngũ Hành & Dark Mode; cấu hình Multiple Layouts (`MainLayout`, `AuthLayout`), React Router, Code Splitting (`React.lazy`) và `ErrorBoundary`.
+- [x] **3.1. Khởi tạo `apps/web` (Vite + ReactJS + Dart Sass):** Mang trọn bộ `scss/abstracts`, `scss/base`, `scss/themes` sang để giữ nguyên 5 theme Ngũ Hành & Dark Mode; cấu hình Multiple Layouts (`MainLayout`, `AuthLayout`), React Router, Code Splitting (`React.lazy`) và `ErrorBoundary`.
 - [ ] **3.2. Xây dựng bộ Shared Bento Components:** Chuyển các component dùng chung thành React Components sạch: `BentoPicker`, `SlidingPills`, `GenderToggle`, `BentoModal`, `ShareModal`, `Sidebar`, `Header` + custom hooks (`useTheme`, `useDebounce`, `useAuth`).
 - [ ] **3.3. Kết nối API, Auth Flow & Form Validation:** Setup Axios instance / RTK Query + Redux Persist, tự động refresh token khi gặp lỗi `401`, xây form Đăng nhập / Đăng ký / Hồ sơ bằng `react-hook-form` + `yup`, bảo vệ trang cá nhân bằng `PrivateRoute`.
 - [ ] **3.4. Chuyển các trang lõi sang React & Tinh chỉnh Animation:**

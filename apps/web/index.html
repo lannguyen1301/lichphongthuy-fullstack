@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi" data-theme="earth" data-color-mode="system">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Lịch Phong Thủy v2 — Lịch Vạn Niên, Bát Tự, Huyền Không Phi Tinh, Kỳ Môn Độn Giáp, Tra cứu Phong Thủy SIM & Trợ lý AI luận giải thực dụng."
+    />
+    <title>Lịch Phong Thủy — Lịch Vạn Niên, Kỳ Môn, Phi Tinh &amp; Phong Thủy SIM</title>
+
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/ying-yang-2.svg" />
+    <link
+      rel="preload"
+      href="/assets/fonts/PlusJakartaSans-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/PlusJakartaSans-SemiBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/PlusJakartaSans-Bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/PlusJakartaSans-ExtraBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <script>
+      (function () {
+        try {
+          var validThemes = { earth: 1, metal: 1, wood: 1, water: 1, fire: 1 };
+          var validModes = { system: 1, light: 1, dark: 1 };
+          var savedTheme = localStorage.getItem("lpt_theme");
+          var savedMode = localStorage.getItem("lpt_color_mode");
+          var root = document.documentElement;
+          root.setAttribute("data-theme", validThemes[savedTheme] ? savedTheme : "earth");
+          root.setAttribute("data-color-mode", validModes[savedMode] ? savedMode : "system");
+        } catch (_e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

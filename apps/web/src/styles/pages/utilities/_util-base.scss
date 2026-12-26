@@ -631,8 +631,8 @@ body.is-util-modal-open {
 
     @each $name, $file in $util-mask-icons {
         &--#{$name} {
-            -webkit-mask-image: url("../icons/#{$file}");
-            mask-image: url("../icons/#{$file}");
+            -webkit-mask-image: url("/assets/icons/#{$file}");
+            mask-image: url("/assets/icons/#{$file}");
         }
     }
 

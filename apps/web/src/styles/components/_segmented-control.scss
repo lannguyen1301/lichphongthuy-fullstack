@@ -114,13 +114,13 @@
             transform 0.22s ease;
 
         &--male {
-            -webkit-mask-image: url("../icons/ui/gender-male.svg");
-            mask-image: url("../icons/ui/gender-male.svg");
+            -webkit-mask-image: url("/assets/icons/ui/gender-male.svg");
+            mask-image: url("/assets/icons/ui/gender-male.svg");
         }
 
         &--female {
-            -webkit-mask-image: url("../icons/ui/gender-female.svg");
-            mask-image: url("../icons/ui/gender-female.svg");
+            -webkit-mask-image: url("/assets/icons/ui/gender-female.svg");
+            mask-image: url("/assets/icons/ui/gender-female.svg");
         }
     }
 

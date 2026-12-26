@@ -4,6 +4,20 @@
   "private": true,
   "description": "Lõi tính toán Huyền học deterministic dùng chung cho Backend và Frontend",
   "main": "./index.js",
+  "browser": "./browser.js",
+  "exports": {
+    ".": {
+      "browser": "./browser.js",
+      "default": "./index.js"
+    },
+    "./browser": "./browser.mjs",
+    "./browser.js": "./browser.js",
+    "./browser.mjs": "./browser.mjs",
+    "./index.js": "./index.js",
+    "./engines/*": "./engines/*",
+    "./data/*": "./data/*",
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "test:sim": "node tests/test-sim-engine.js",
     "test:kymon": "node tests/test-kymon-engine.js",

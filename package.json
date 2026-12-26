@@ -8,6 +8,9 @@
     "packages/*"
   ],
   "scripts": {
+    "dev:web": "npm --workspace=apps/web run dev",
+    "build:web": "npm --workspace=apps/web run build",
+    "preview:web": "npm --workspace=apps/web run preview",
     "dev:api": "npm --workspace=apps/api run dev",
     "start:api": "npm --workspace=apps/api run start",
     "scheduler:api": "node apps/api/src/queues/scheduler.js",
@@ -22,7 +25,8 @@
     "db:backup": "npm --workspace=apps/api run db:backup",
     "test:api": "npm --workspace=apps/api run test",
     "test:engines": "npm --workspace=packages/shared-engines run test",
-    "test": "npm run test:engines && npm run test:api"
+    "test:web": "npm --workspace=apps/web run test",
+    "test": "npm run test:engines && npm run test:api && npm run test:web"
   },
   "engines": {
     "node": ">=22.0.0"

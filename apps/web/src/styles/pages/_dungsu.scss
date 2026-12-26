@@ -66,8 +66,8 @@ body.is-ds-modal-open {
     }
 
     &--sparkle {
-        -webkit-mask-image: url("../icons/sparkle.svg");
-        mask-image: url("../icons/sparkle.svg");
+        -webkit-mask-image: url("/assets/icons/sparkle.svg");
+        mask-image: url("/assets/icons/sparkle.svg");
     }
 
     &--p-store {

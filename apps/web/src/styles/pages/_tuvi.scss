@@ -456,28 +456,28 @@ body.is-tuvi-modal-open {
         mask-size: contain;
 
         &--kim {
-            -webkit-mask-image: url("../icons/metal.svg");
-            mask-image: url("../icons/metal.svg");
+            -webkit-mask-image: url("/assets/icons/metal.svg");
+            mask-image: url("/assets/icons/metal.svg");
         }
         &--moc {
-            -webkit-mask-image: url("../icons/wood.svg");
-            mask-image: url("../icons/wood.svg");
+            -webkit-mask-image: url("/assets/icons/wood.svg");
+            mask-image: url("/assets/icons/wood.svg");
         }
         &--thuy {
-            -webkit-mask-image: url("../icons/water.svg");
-            mask-image: url("../icons/water.svg");
+            -webkit-mask-image: url("/assets/icons/water.svg");
+            mask-image: url("/assets/icons/water.svg");
         }
         &--hoa {
-            -webkit-mask-image: url("../icons/fire.svg");
-            mask-image: url("../icons/fire.svg");
+            -webkit-mask-image: url("/assets/icons/fire.svg");
+            mask-image: url("/assets/icons/fire.svg");
         }
         &--tho {
-            -webkit-mask-image: url("../icons/earth.svg");
-            mask-image: url("../icons/earth.svg");
+            -webkit-mask-image: url("/assets/icons/earth.svg");
+            mask-image: url("/assets/icons/earth.svg");
         }
         &--luu {
-            -webkit-mask-image: url("../icons/sparkle.svg");
-            mask-image: url("../icons/sparkle.svg");
+            -webkit-mask-image: url("/assets/icons/sparkle.svg");
+            mask-image: url("/assets/icons/sparkle.svg");
         }
     }
 }

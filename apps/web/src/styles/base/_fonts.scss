@@ -1,0 +1,29 @@
+// scss/base/_fonts.scss
+// Khai báo chuẩn dải font-weight 200..800 cho Plus Jakarta Sans từ public/assets/fonts
+
+@mixin _plus-jakarta-face($file-stem, $weight, $style: normal) {
+    @font-face {
+        font-family: "Plus Jakarta Sans";
+        src:
+            url("/assets/fonts/#{$file-stem}.woff2") format("woff2"),
+            url("/assets/fonts/#{$file-stem}.woff") format("woff");
+        font-weight: $weight;
+        font-style: $style;
+        font-display: swap;
+    }
+}
+
+@include _plus-jakarta-face("PlusJakartaSans-ExtraLight", 200, normal);
+@include _plus-jakarta-face("PlusJakartaSans-ExtraLightItalic", 200, italic);
+@include _plus-jakarta-face("PlusJakartaSans-Light", 300, normal);
+@include _plus-jakarta-face("PlusJakartaSans-LightItalic", 300, italic);
+@include _plus-jakarta-face("PlusJakartaSans-Regular", 400, normal);
+@include _plus-jakarta-face("PlusJakartaSans-Italic", 400, italic);
+@include _plus-jakarta-face("PlusJakartaSans-Medium", 500, normal);
+@include _plus-jakarta-face("PlusJakartaSans-MediumItalic", 500, italic);
+@include _plus-jakarta-face("PlusJakartaSans-SemiBold", 600, normal);
+@include _plus-jakarta-face("PlusJakartaSans-SemiBoldItalic", 600, italic);
+@include _plus-jakarta-face("PlusJakartaSans-Bold", 700, normal);
+@include _plus-jakarta-face("PlusJakartaSans-BoldItalic", 700, italic);
+@include _plus-jakarta-face("PlusJakartaSans-ExtraBold", 800, normal);
+@include _plus-jakarta-face("PlusJakartaSans-ExtraBoldItalic", 800, italic);

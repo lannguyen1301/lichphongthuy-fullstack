@@ -25,13 +25,13 @@
     mask-size: contain;
 
     &--sparkle {
-        -webkit-mask-image: url("../icons/sparkle.svg");
-        mask-image: url("../icons/sparkle.svg");
+        -webkit-mask-image: url("/assets/icons/sparkle.svg");
+        mask-image: url("/assets/icons/sparkle.svg");
     }
 
     &--chev-down {
-        -webkit-mask-image: url("../icons/arrow-down.svg");
-        mask-image: url("../icons/arrow-down.svg");
+        -webkit-mask-image: url("/assets/icons/arrow-down.svg");
+        mask-image: url("/assets/icons/arrow-down.svg");
     }
 
     &--chev-left {

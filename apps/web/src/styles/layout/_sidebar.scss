@@ -103,33 +103,33 @@ html.is-sidebar-booting .sidebar {
             transform 0.18s ease;
 
         &--home {
-            -webkit-mask-image: url("../icons/calendarCheck.svg");
-            mask-image: url("../icons/calendarCheck.svg");
+            -webkit-mask-image: url("/assets/icons/calendarCheck.svg");
+            mask-image: url("/assets/icons/calendarCheck.svg");
         }
 
         &--calendar {
-            -webkit-mask-image: url("../icons/calendarRange.svg");
-            mask-image: url("../icons/calendarRange.svg");
+            -webkit-mask-image: url("/assets/icons/calendarRange.svg");
+            mask-image: url("/assets/icons/calendarRange.svg");
         }
 
         &--menhly {
-            -webkit-mask-image: url("../icons/ying-yang-2.svg");
-            mask-image: url("../icons/ying-yang-2.svg");
+            -webkit-mask-image: url("/assets/icons/ying-yang-2.svg");
+            mask-image: url("/assets/icons/ying-yang-2.svg");
         }
 
         &--phongthuy {
-            -webkit-mask-image: url("../icons/phitinh/luoshu-grid.svg");
-            mask-image: url("../icons/phitinh/luoshu-grid.svg");
+            -webkit-mask-image: url("/assets/icons/phitinh/luoshu-grid.svg");
+            mask-image: url("/assets/icons/phitinh/luoshu-grid.svg");
         }
 
         &--vanhan {
-            -webkit-mask-image: url("../icons/sparkle.svg");
-            mask-image: url("../icons/sparkle.svg");
+            -webkit-mask-image: url("/assets/icons/sparkle.svg");
+            mask-image: url("/assets/icons/sparkle.svg");
         }
 
         &--utilities {
-            -webkit-mask-image: url("../icons/utilities.svg");
-            mask-image: url("../icons/utilities.svg");
+            -webkit-mask-image: url("/assets/icons/utilities.svg");
+            mask-image: url("/assets/icons/utilities.svg");
         }
     }
 

@@ -31,6 +31,79 @@ $zodiac-active-filters: (
         contrast(96%),
 );
 
+// Mixin nội bộ sinh bộ token Dark Mode cho một mệnh cụ thể
+@mixin _emit-dark-theme-tokens(
+    $theme-data,
+    $dark-primary,
+    $dark-primary-hover,
+    $dark-tint-weight,
+    $zodiac-filter,
+    $zodiac-filter-active
+) {
+    color-scheme: dark;
+
+    $dark-neutral: color.mix(#090a0f, map.get($theme-data, "neutral", 900), 45%);
+    $dark-surface-neutral: color.mix(#12141a, map.get($theme-data, "neutral", 800), 50%);
+
+    --body-bg: #{color.mix(map.get($theme-data, "primary", 900), $dark-neutral, $dark-tint-weight)};
+    --bg-surface: #{color.mix(map.get($theme-data, "primary", 900), $dark-surface-neutral, $dark-tint-weight)};
+    --text-color: #{map.get($theme-data, "neutral", 100)};
+    --text-muted: #{color.mix(map.get($theme-data, "neutral", 300), map.get($theme-data, "neutral", 400), 55%)};
+    --border-color: #{color.mix(
+            map.get($theme-data, "primary", 500),
+            map.get($theme-data, "neutral", 700),
+            18%
+        )};
+
+    --primary-color: #{$dark-primary};
+    --secondary-color: #{map.get($theme-data, "secondary", 400)};
+    --accent-color: #{map.get($theme-data, "accent", 400)};
+
+    --color-success: #{map.get($theme-data, "success", 400)};
+    --color-warning: #{map.get($theme-data, "warning", 400)};
+    --color-danger: #{map.get($theme-data, "danger", 400)};
+    --color-info: #{map.get($theme-data, "info", 400)};
+
+    --status-good-bg: #{color.change(map.get($theme-data, "success", 400), $alpha: 0.16)};
+    --status-good-border: #{color.change(map.get($theme-data, "success", 400), $alpha: 0.42)};
+    --status-good-text: #{map.get($theme-data, "success", 300)};
+
+    --status-info-bg: #{color.change(map.get($theme-data, "info", 400), $alpha: 0.16)};
+    --status-info-border: #{color.change(map.get($theme-data, "info", 400), $alpha: 0.42)};
+    --status-info-text: #{map.get($theme-data, "info", 300)};
+
+    --status-warn-bg: #{color.change(map.get($theme-data, "warning", 400), $alpha: 0.16)};
+    --status-warn-border: #{color.change(map.get($theme-data, "warning", 400), $alpha: 0.42)};
+    --status-warn-text: #{map.get($theme-data, "warning", 300)};
+
+    --status-bad-bg: #{color.change(map.get($theme-data, "danger", 400), $alpha: 0.16)};
+    --status-bad-border: #{color.change(map.get($theme-data, "danger", 400), $alpha: 0.42)};
+    --status-bad-text: #{map.get($theme-data, "danger", 300)};
+
+    --primary-hover: #{$dark-primary-hover};
+    --primary-active: #{map.get($theme-data, "primary", 700)};
+    --primary-soft-bg: #{color.change(map.get($theme-data, "primary", 400), $alpha: 0.16)};
+    --primary-subtle-btn: rgba(255, 255, 255, 0.14);
+
+    --hero-box-bg: rgba(0, 0, 0, 0.28);
+    --hero-chip-bg: rgba(0, 0, 0, 0.38);
+    --hero-border-color: rgba(255, 255, 255, 0.24);
+    --hero-text-soft: rgba(255, 255, 255, 0.88);
+
+    --bg-disabled: #{map.get($theme-data, "neutral", 800)};
+    --text-disabled: #{map.get($theme-data, "neutral", 500)};
+
+    --icon-filter: brightness(0) invert(0.92);
+    --shadow-color: rgba(0, 0, 0, 0.55);
+    --overlay-bg: rgba(0, 0, 0, 0.72);
+    --zodiac-filter: #{$zodiac-filter} brightness(1.3);
+    --zodiac-filter-active: #{$zodiac-filter-active};
+
+    --tooltip-bg: #{color.mix(map.get($theme-data, "primary", 900), $dark-neutral, 34%)};
+    --tooltip-text: #{map.get($theme-data, "neutral", 100)};
+    --tooltip-border: #{map.get($theme-data, "primary", 400)};
+}
+
 @mixin generate-theme($element-name, $is-default: false) {
     $theme-data: map.get(pal.$feng-shui-themes, $element-name);
     $zodiac-filter: map.get($zodiac-theme-filters, $element-name);
@@ -137,73 +210,44 @@ $zodiac-active-filters: (
         --tooltip-border: #{map.get($theme-data, "primary", 400)};
 
         /* ==============================================================
-           DARK MODE TỰ ĐỘNG THEO HỆ ĐIỀU HÀNH / TRÌNH DUYỆT
+           6A. DARK MODE CHUYỂN TAY (data-color-mode="dark")
+           ============================================================== */
+        &[data-color-mode="dark"] {
+            @include _emit-dark-theme-tokens(
+                $theme-data,
+                $dark-primary,
+                $dark-primary-hover,
+                $dark-tint-weight,
+                $zodiac-filter,
+                $zodiac-filter-active
+            );
+        }
+
+        /* ==============================================================
+           6B. DARK MODE TỰ ĐỘNG THEO HỆ ĐIỀU HÀNH (KHI KHÔNG ÉP LIGHT)
            ============================================================== */
         @media (prefers-color-scheme: dark) {
-            color-scheme: dark;
-
-            $dark-neutral: color.mix(#090a0f, map.get($theme-data, "neutral", 900), 45%);
-            $dark-surface-neutral: color.mix(#12141a, map.get($theme-data, "neutral", 800), 50%);
-
-            --body-bg: #{color.mix(map.get($theme-data, "primary", 900), $dark-neutral, $dark-tint-weight)};
-            --bg-surface: #{color.mix(map.get($theme-data, "primary", 900), $dark-surface-neutral, $dark-tint-weight)};
-            --text-color: #{map.get($theme-data, "neutral", 100)};
-            --text-muted: #{color.mix(map.get($theme-data, "neutral", 300), map.get($theme-data, "neutral", 400), 55%)};
-            --border-color: #{color.mix(
-                    map.get($theme-data, "primary", 500),
-                    map.get($theme-data, "neutral", 700),
-                    18%
-                )};
-
-            --primary-color: #{$dark-primary};
-            --secondary-color: #{map.get($theme-data, "secondary", 400)};
-            --accent-color: #{map.get($theme-data, "accent", 400)};
-
-            --color-success: #{map.get($theme-data, "success", 400)};
-            --color-warning: #{map.get($theme-data, "warning", 400)};
-            --color-danger: #{map.get($theme-data, "danger", 400)};
-            --color-info: #{map.get($theme-data, "info", 400)};
-
-            --status-good-bg: #{color.change(map.get($theme-data, "success", 400), $alpha: 0.16)};
-            --status-good-border: #{color.change(map.get($theme-data, "success", 400), $alpha: 0.42)};
-            --status-good-text: #{map.get($theme-data, "success", 300)};
-
-            --status-info-bg: #{color.change(map.get($theme-data, "info", 400), $alpha: 0.16)};
-            --status-info-border: #{color.change(map.get($theme-data, "info", 400), $alpha: 0.42)};
-            --status-info-text: #{map.get($theme-data, "info", 300)};
-
-            --status-warn-bg: #{color.change(map.get($theme-data, "warning", 400), $alpha: 0.16)};
-            --status-warn-border: #{color.change(map.get($theme-data, "warning", 400), $alpha: 0.42)};
-            --status-warn-text: #{map.get($theme-data, "warning", 300)};
-
-            --status-bad-bg: #{color.change(map.get($theme-data, "danger", 400), $alpha: 0.16)};
-            --status-bad-border: #{color.change(map.get($theme-data, "danger", 400), $alpha: 0.42)};
-            --status-bad-text: #{map.get($theme-data, "danger", 300)};
-
-            --primary-hover: #{$dark-primary-hover};
-            --primary-active: #{map.get($theme-data, "primary", 700)};
-            --primary-soft-bg: #{color.change(map.get($theme-data, "primary", 400), $alpha: 0.16)};
-            --primary-subtle-btn: rgba(255, 255, 255, 0.14);
-
-            --hero-box-bg: rgba(0, 0, 0, 0.28);
-            --hero-chip-bg: rgba(0, 0, 0, 0.38);
-            --hero-border-color: rgba(255, 255, 255, 0.24);
-            --hero-text-soft: rgba(255, 255, 255, 0.88);
-
-            --bg-disabled: #{map.get($theme-data, "neutral", 800)};
-            --text-disabled: #{map.get($theme-data, "neutral", 500)};
-
-            --icon-filter: brightness(0) invert(0.92);
-            --shadow-color: rgba(0, 0, 0, 0.55);
-            --overlay-bg: rgba(0, 0, 0, 0.72);
-            --zodiac-filter: #{$zodiac-filter} brightness(1.3);
-            --zodiac-filter-active: #{$zodiac-filter-active};
-
-            --tooltip-bg: #{color.mix(map.get($theme-data, "primary", 900), $dark-neutral, 34%)};
-            --tooltip-text: #{map.get($theme-data, "neutral", 100)};
-            --tooltip-border: #{map.get($theme-data, "primary", 400)};
+            &:not([data-color-mode="light"]) {
+                @include _emit-dark-theme-tokens(
+                    $theme-data,
+                    $dark-primary,
+                    $dark-primary-hover,
+                    $dark-tint-weight,
+                    $zodiac-filter,
+                    $zodiac-filter-active
+                );
+            }
         }
     }
+}
+
+@mixin _emit-dark-element-tokens {
+    --el-kim: #cbd5e1;
+    --el-moc: #4ade80;
+    --el-thuy: #60a5fa;
+    --el-hoa: #f87171;
+    --el-tho: #fbbf24;
+    --el-luu: #c4b5fd;
 }
 
 // Hệ màu định danh Ngũ Hành & Lưu Niên dùng chung toàn site (dùng cho Tử Vi, Kinh Dịch, lịch...)
@@ -215,12 +259,13 @@ $zodiac-active-filters: (
     --el-tho: #b45309;
     --el-luu: #7c3aed;
 
+    &[data-color-mode="dark"] {
+        @include _emit-dark-element-tokens;
+    }
+
     @media (prefers-color-scheme: dark) {
-        --el-kim: #cbd5e1;
-        --el-moc: #4ade80;
-        --el-thuy: #60a5fa;
-        --el-hoa: #f87171;
-        --el-tho: #fbbf24;
-        --el-luu: #c4b5fd;
+        &:not([data-color-mode="light"]) {
+            @include _emit-dark-element-tokens;
+        }
     }
 }
