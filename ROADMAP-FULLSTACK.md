@@ -14,8 +14,8 @@
 ## Chặng 1 — Nền tảng Backend ExpressJS, PostgreSQL & Auth (F8 Day 50–57)
 - [x] **1.1. Chốt Database Schema & Tạo DB PostgreSQL:** Review `docs/database.dbml`, tạo database `lichphongthuy_dev` trên PostgreSQL 18 (kiểm tra bằng pgAdmin / TablePlus / DBeaver).
 - [x] **1.2. Dựng khung ExpressJS (MVCS + Repository Pattern):** Setup Express, `dotenv`, CORS, alias path, middleware xử lý lỗi tập trung (`errorHandler`), chuẩn hóa response JSON (`{ success, data, message, meta }`).
-- [ ] **1.3. Authentication cơ bản (Day 53–54):** Đăng ký (`bcrypt` hash password), Đăng nhập trả `accessToken` (15–30 phút) + `refreshToken` (7–30 ngày), Middleware `requireAuth` đọc `Authorization: Bearer`.
-- [ ] **1.4. Refresh Token Rotation & Blacklist (Day 57):** API `/auth/refresh` cấp lại token mới, thu hồi token cũ khi logout hoặc phát hiện tái sử dụng bất thường.
+- [x] **1.3. Authentication cơ bản (Day 53–54):** Đăng ký (`bcrypt` hash password), Đăng nhập trả `accessToken` (15–30 phút) + `refreshToken` (7–30 ngày), Middleware `requireAuth` đọc `Authorization: Bearer`.
+- [x] **1.4. Refresh Token Rotation & Blacklist (Day 57):** API `/auth/refresh` cấp lại token mới, thu hồi token cũ khi logout hoặc phát hiện tái sử dụng bất thường.
 - [ ] **1.5. Verify Email & Queue Jobs (Day 55):** Tạo hàng đợi xử lý nền (Queue) gửi email xác thực tài khoản và email nhắc lịch Rằm / Mùng 1 / ngày ăn chay.
 - [ ] **1.6. Scheduler & Backup DB (Day 56):** Cronjob tự động gửi nhắc thời vận mỗi sáng và script sao lưu PostgreSQL (`pg_dump`) định kỳ.
 

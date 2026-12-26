@@ -31,6 +31,46 @@ const isDbConfigured =
   Boolean(connectionUrlOverride) ||
   (Boolean(dbPassword) && dbPassword !== "YOUR_POSTGRES_PASSWORD");
 
+const DEV_DEFAULT_ACCESS_SECRET = "lpt_v2_dev_access_secret_only_for_local_32chars";
+const DEV_DEFAULT_REFRESH_SECRET = "lpt_v2_dev_refresh_secret_only_for_local_32chars";
+
+const rawAccessSecret = (process.env.JWT_ACCESS_SECRET || "").trim();
+const rawRefreshSecret = (process.env.JWT_REFRESH_SECRET || "").trim();
+
+const isPlaceholderSecret = (val) =>
+  !val || val.startsWith("CHANGE_ME_") || val.length < 32;
+
+if (nodeEnv === "production") {
+  if (isPlaceholderSecret(rawAccessSecret) || isPlaceholderSecret(rawRefreshSecret)) {
+    throw new Error(
+      "[Config Error] Môi trường production bắt buộc cấu hình JWT_ACCESS_SECRET và JWT_REFRESH_SECRET tối thiểu 32 ký tự."
+    );
+  }
+  if (rawAccessSecret === rawRefreshSecret) {
+    throw new Error(
+      "[Config Error] JWT_ACCESS_SECRET và JWT_REFRESH_SECRET không được trùng nhau."
+    );
+  }
+}
+
+const jwtAccessSecret = !isPlaceholderSecret(rawAccessSecret)
+  ? rawAccessSecret
+  : DEV_DEFAULT_ACCESS_SECRET;
+
+const jwtRefreshSecret = !isPlaceholderSecret(rawRefreshSecret)
+  ? rawRefreshSecret
+  : DEV_DEFAULT_REFRESH_SECRET;
+
+const jwtAccessExpiresIn = (process.env.JWT_ACCESS_EXPIRES_IN || "15m").trim();
+const jwtRefreshExpiresIn = (process.env.JWT_REFRESH_EXPIRES_IN || "7d").trim();
+const parsedSaltRounds = Number(process.env.BCRYPT_SALT_ROUNDS);
+const bcryptSaltRounds =
+  Number.isInteger(parsedSaltRounds) && parsedSaltRounds >= 4 && parsedSaltRounds <= 15
+    ? parsedSaltRounds
+    : nodeEnv === "test"
+      ? 4
+      : 12;
+
 module.exports = {
   nodeEnv,
   isDev: nodeEnv === "development",
@@ -48,5 +88,12 @@ module.exports = {
     connectionUrlOverride,
     connectionString,
     isConfigured: isDbConfigured,
+  },
+  auth: {
+    accessSecret: jwtAccessSecret,
+    refreshSecret: jwtRefreshSecret,
+    accessExpiresIn: jwtAccessExpiresIn,
+    refreshExpiresIn: jwtRefreshExpiresIn,
+    bcryptSaltRounds,
   },
 };
