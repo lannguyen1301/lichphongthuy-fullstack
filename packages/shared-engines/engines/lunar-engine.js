@@ -8,10 +8,13 @@
         if (typeof window !== "undefined") {
             window.LunarEngine = exported;
         }
+    } else if (typeof define === "function" && define.amd) {
+        define([], factory);
     } else if (root) {
         root.LunarEngine = factory();
     }
 })(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : this, function () {
+    "use strict";
     const INT = (d) => Math.floor(d);
     const pad2 = (n) => String(n ?? 0).padStart(2, "0");
     const viWeekdayFormatter = new Intl.DateTimeFormat("vi-VN", { weekday: "long" });

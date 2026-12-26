@@ -7,6 +7,11 @@
   "scripts": {
     "test:sim": "node tests/test-sim-engine.js",
     "test:kymon": "node tests/test-kymon-engine.js",
-    "test": "node tests/test-sim-engine.js && node tests/test-kymon-engine.js"
+    "test:lunar-phitinh": "node tests/test-lunar-phitinh-destiny.js",
+    "test": "node tests/test-sim-engine.js && node tests/test-kymon-engine.js && node tests/test-lunar-phitinh-destiny.js"
+  },
+  "dependencies": {
+    "@dqcai/vn-lunar": "^1.0.1",
+    "lunar-javascript": "^1.7.9"
   }
 }

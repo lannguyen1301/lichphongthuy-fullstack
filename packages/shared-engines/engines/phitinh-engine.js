@@ -1,10 +1,70 @@
 // assets/js/phitinh-engine.js
-// Lõi toán học Huyền Không Phi Tinh (100% Client-side, độc lập & tương thích LunarEngine / ReminderEngine):
+// Lõi toán học Huyền Không Phi Tinh (UMD: Client-side & Node.js, độc lập & tương thích LunarEngine / ReminderEngine):
 // - Chế độ 1: Thời Không Phi Tinh (Niên - Nguyệt - Nhật - Thời) chuẩn Lập Xuân, 12 Tiết lệnh & Nhị Chí (Đông/Hạ Chí)
 // - Chế độ 2: Tinh Bàn Nhà Ở (Vận 1–9, 24 Sơn hướng, tự động nhận diện Kiêm hướng, hỗ trợ Hạ Quái & Thế Quái Thẩm Thị)
 // - Tự nhận diện 4 Đại Cách Cục, Hợp Thập, Phục Ngâm / Phản Ngâm & Cá nhân hóa theo Cung Phi Bát Trạch từ Profile
-(() => {
+(function (root, factory) {
+    if (typeof module === "object" && module.exports) {
+        let lunarDep = null;
+        try {
+            lunarDep = require("./lunar-engine.js");
+        } catch (_err) {
+            lunarDep = null;
+        }
+        const exported = factory(lunarDep);
+        module.exports = exported;
+        if (typeof window !== "undefined") {
+            window.PhiTinhEngine = exported;
+        }
+    } else if (typeof define === "function" && define.amd) {
+        define(["./lunar-engine"], factory);
+    } else if (root) {
+        root.PhiTinhEngine = factory(root.LunarEngine || null);
+    }
+})(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : this, function (injectedLunarEngine) {
+    "use strict";
+
     const USER_STORAGE_KEY = "feng_shui_user_session";
+
+    const _cache = {
+        phitinhData: null,
+        loadingPromise: null,
+    };
+
+    const setData = (phitinhData) => {
+        if (phitinhData) _cache.phitinhData = phitinhData;
+    };
+
+    const isReady = () => Boolean(_cache.phitinhData);
+
+    const init = (options = {}) => {
+        if (options.phitinhData) setData(options.phitinhData);
+        if (_cache.phitinhData) return Promise.resolve(_cache.phitinhData);
+        if (_cache.loadingPromise) return _cache.loadingPromise;
+
+        const url = options.phitinhDataUrl || "./api/phitinh-data.json";
+        if (typeof fetch !== "function") {
+            return Promise.reject(
+                new Error("PhiTinhEngine.init cần fetch hoặc gọi PhiTinhEngine.setData()."),
+            );
+        }
+
+        _cache.loadingPromise = fetch(url)
+            .then((r) => {
+                if (!r.ok) throw new Error("Không tải được " + url);
+                return r.json();
+            })
+            .then((json) => {
+                _cache.phitinhData = json;
+                return json;
+            })
+            .catch((err) => {
+                _cache.loadingPromise = null;
+                throw err;
+            });
+
+        return _cache.loadingPromise;
+    };
 
     // Thứ tự chuẩn 9 cung theo vòng Lượng Thiên Xích (5 -> 6 -> 7 -> 8 -> 9 -> 1 -> 2 -> 3 -> 4)
     const LUOSHU_ORDER = [5, 6, 7, 8, 9, 1, 2, 3, 4];
@@ -450,12 +510,41 @@
 
     // ==================== 3. TÍNH TỨ TRỤ PHONG THỦY (THEO TIẾT KHÍ) & 4 LỚP PHI TINH THỜI GIAN ====================
     const getFourPillarsAndFlight = (dateObj, hour24 = null, minute = null) => {
-        const d = dateObj instanceof Date ? dateObj : new Date();
-        const year = d.getFullYear();
-        const month = d.getMonth() + 1;
-        const day = d.getDate();
-        const h = hour24 !== null ? Number(hour24) : d.getHours();
-        const min = minute !== null ? Number(minute) : d.getMinutes();
+        let year;
+        let month;
+        let day;
+        let h;
+        let min;
+
+        if (
+            dateObj &&
+            typeof dateObj === "object" &&
+            !(dateObj instanceof Date) &&
+            dateObj.year != null
+        ) {
+            year = Number(dateObj.year);
+            month = Number(dateObj.month);
+            day = Number(dateObj.day);
+            h =
+                dateObj.hour != null
+                    ? Number(dateObj.hour)
+                    : hour24 !== null
+                      ? Number(hour24)
+                      : 12;
+            min =
+                dateObj.minute != null
+                    ? Number(dateObj.minute)
+                    : minute !== null
+                      ? Number(minute)
+                      : 0;
+        } else {
+            const d = dateObj instanceof Date ? dateObj : new Date();
+            year = d.getFullYear();
+            month = d.getMonth() + 1;
+            day = d.getDate();
+            h = hour24 !== null ? Number(hour24) : d.getHours();
+            min = minute !== null ? Number(minute) : d.getMinutes();
+        }
 
         // Canh giờ (23:00–00:59 là giờ Tý; từ 23:00 bước sang ngày Can Chi kế tiếp trong Huyền Không)
         const isLateRat = h >= 23;
@@ -572,14 +661,122 @@
     };
 
     // ==================== 4. CÁ NHÂN HÓA CUNG PHI BÁT TRẠCH TỪ PROFILE ====================
-    const getUserCungPhi = () => {
+    const QUAI_BY_NUM = {
+        1: { quai: "Khảm", group: "Đông Tứ Mệnh", element: "Thủy", elementKey: "water" },
+        2: { quai: "Khôn", group: "Tây Tứ Mệnh", element: "Thổ", elementKey: "earth" },
+        3: { quai: "Chấn", group: "Đông Tứ Mệnh", element: "Mộc", elementKey: "wood" },
+        4: { quai: "Tốn", group: "Đông Tứ Mệnh", element: "Mộc", elementKey: "wood" },
+        6: { quai: "Càn", group: "Tây Tứ Mệnh", element: "Kim", elementKey: "metal" },
+        7: { quai: "Đoài", group: "Tây Tứ Mệnh", element: "Kim", elementKey: "metal" },
+        8: { quai: "Cấn", group: "Tây Tứ Mệnh", element: "Thổ", elementKey: "earth" },
+        9: { quai: "Ly", group: "Đông Tứ Mệnh", element: "Hỏa", elementKey: "fire" },
+    };
+
+    const resolveLunarEngine = () => {
+        if (injectedLunarEngine) return injectedLunarEngine;
+        if (typeof window !== "undefined" && window.LunarEngine) return window.LunarEngine;
+        return null;
+    };
+
+    /**
+     * Tính Cung Phi Bát Trạch thuần hàm (stateless, dùng chung cho Node.js & Browser)
+     * @param {{ fullName?: string, name?: string, birthDate?: string|{year:number,month:number,day:number}, birthdate?: string, gender?: string, quai?: string, group?: string, element?: string }} profileInput
+     */
+    const computeCungPhi = (profileInput) => {
+        if (!profileInput || typeof profileInput !== "object") return null;
+
+        const displayName = profileInput.fullName || profileInput.name || "Bạn";
+        if (profileInput.quai && CUNG_PHI_GOOD_DIRS[profileInput.quai]) {
+            const quai = profileInput.quai;
+            return {
+                name: displayName,
+                quai,
+                group: profileInput.group || "",
+                element: profileInput.element || "",
+                goodDirs: CUNG_PHI_GOOD_DIRS[quai] || [],
+                starByDir: CUNG_PHI_STAR_BY_QUAI[quai] || {},
+            };
+        }
+
+        const rawBirth = profileInput.birthDate || profileInput.birthdate;
+        if (!rawBirth) return null;
+
+        let by;
+        let bm;
+        let bd;
+        if (typeof rawBirth === "object" && !(rawBirth instanceof Date) && rawBirth.year) {
+            by = Number(rawBirth.year);
+            bm = Number(rawBirth.month) || 0;
+            bd = Number(rawBirth.day) || 0;
+        } else {
+            const str =
+                rawBirth instanceof Date ? rawBirth.toISOString().slice(0, 10) : String(rawBirth).trim();
+            const parts = str.split("-").map(Number);
+            by = parts[0];
+            bm = parts[1] || 0;
+            bd = parts[2] || 0;
+        }
+        if (!by) return null;
+
+        let lunarYear = by;
+        const lunarEngine = resolveLunarEngine();
+        if (bm && bd && lunarEngine) {
+            if (typeof lunarEngine.convertSolar2Lunar === "function") {
+                const conv = lunarEngine.convertSolar2Lunar(bd, bm, by);
+                if (conv?.lunarYear) lunarYear = conv.lunarYear;
+            } else if (typeof lunarEngine.getFullDayInfo === "function") {
+                const lInfo = lunarEngine.getFullDayInfo(bd, bm, by);
+                if (lInfo?.lunarYear) lunarYear = lInfo.lunarYear;
+            }
+        }
+
+        let sum = String(lunarYear)
+            .split("")
+            .reduce((acc, ch) => acc + Number(ch), 0);
+        while (sum > 9) {
+            sum = String(sum)
+                .split("")
+                .reduce((acc, ch) => acc + Number(ch), 0);
+        }
+
+        const isMale = (profileInput.gender || "male") !== "female";
+        let num = isMale ? (11 - sum) % 9 : (sum + 4) % 9;
+        if (num === 0) num = 9;
+        if (num === 5) num = isMale ? 2 : 8;
+
+        const q = QUAI_BY_NUM[num];
+        if (!q) return null;
+
+        return {
+            name: displayName,
+            lunarYear,
+            quaiNum: num,
+            quai: q.quai,
+            group: q.group,
+            element: q.element,
+            elementKey: q.elementKey,
+            goodDirs: CUNG_PHI_GOOD_DIRS[q.quai] || [],
+            starByDir: CUNG_PHI_STAR_BY_QUAI[q.quai] || {},
+        };
+    };
+
+    const getUserCungPhi = (profileInput = undefined) => {
         try {
+            // Chế độ truyền tường minh (Node.js Backend hoặc React State) -> không đụng localStorage
+            if (profileInput !== undefined) {
+                return profileInput ? computeCungPhi(profileInput) : null;
+            }
+
+            // Fallback đọc trình duyệt cho bản tĩnh v1; trên Node.js trả null an toàn
+            if (typeof window === "undefined" || typeof localStorage === "undefined") {
+                return null;
+            }
+
             const raw = localStorage.getItem(USER_STORAGE_KEY);
             if (!raw) return null;
             const user = JSON.parse(raw);
-            if (!user?.birthdate) return null;
+            if (!user?.birthdate && !user?.birthDate) return null;
 
-            // Tận dụng trực tiếp ReminderEngine nếu đã nạp trên trang
             if (window.ReminderEngine?.buildUserDestinyProfile) {
                 const destiny = window.ReminderEngine.buildUserDestinyProfile(user);
                 if (destiny?.cungPhi?.quai) {
@@ -595,49 +792,8 @@
                 }
             }
 
-            // Fallback tự tính Cung Phi theo năm sinh Âm lịch (xử lý chuẩn người sinh trước Tết) & giới tính
-            const [by, bm, bd] = String(user.birthdate).split("-").map(Number);
-            if (!by) return null;
-            let lunarYear = by;
-            if (bm && bd && window.LunarEngine?.getFullDayInfo) {
-                const lInfo = window.LunarEngine.getFullDayInfo(bd, bm, by);
-                if (lInfo?.lunarYear) lunarYear = lInfo.lunarYear;
-            }
-            let sum = String(lunarYear)
-                .split("")
-                .reduce((acc, ch) => acc + Number(ch), 0);
-            while (sum > 9) {
-                sum = String(sum)
-                    .split("")
-                    .reduce((acc, ch) => acc + Number(ch), 0);
-            }
-            const isMale = (user.gender || "male") !== "female";
-            let num = isMale ? (11 - sum) % 9 : (sum + 4) % 9;
-            if (num === 0) num = 9;
-            if (num === 5) num = isMale ? 2 : 8;
-
-            const quaiByNum = {
-                1: { quai: "Khảm", group: "Đông Tứ Mệnh", element: "Thủy" },
-                2: { quai: "Khôn", group: "Tây Tứ Mệnh", element: "Thổ" },
-                3: { quai: "Chấn", group: "Đông Tứ Mệnh", element: "Mộc" },
-                4: { quai: "Tốn", group: "Đông Tứ Mệnh", element: "Mộc" },
-                6: { quai: "Càn", group: "Tây Tứ Mệnh", element: "Kim" },
-                7: { quai: "Đoài", group: "Tây Tứ Mệnh", element: "Kim" },
-                8: { quai: "Cấn", group: "Tây Tứ Mệnh", element: "Thổ" },
-                9: { quai: "Ly", group: "Đông Tứ Mệnh", element: "Hỏa" },
-            };
-            const q = quaiByNum[num];
-            if (!q) return null;
-
-            return {
-                name: user.name || "Bạn",
-                quai: q.quai,
-                group: q.group,
-                element: q.element,
-                goodDirs: CUNG_PHI_GOOD_DIRS[q.quai] || [],
-                starByDir: CUNG_PHI_STAR_BY_QUAI[q.quai] || {},
-            };
-        } catch (err) {
+            return computeCungPhi(user);
+        } catch (_err) {
             return null;
         }
     };
@@ -659,14 +815,19 @@
         dateObj,
         hour24,
         minute,
-        data,
+        data = null,
         activeLayers = { year: true, month: true, day: true, hour: true },
+        options = {},
     ) => {
+        const effectiveData = data || options?.phitinhData || _cache.phitinhData;
         const calc = getFourPillarsAndFlight(dateObj, hour24, minute);
-        const userCungPhi = getUserCungPhi();
-        const palacesList = data?.palaces || [];
-        const starsList = data?.stars || [];
-        const combos = data?.combinations81 || {};
+        const userCungPhi =
+            options && Object.prototype.hasOwnProperty.call(options, "userProfile")
+                ? getUserCungPhi(options.userProfile)
+                : getUserCungPhi();
+        const palacesList = effectiveData?.palaces || [];
+        const starsList = effectiveData?.stars || [];
+        const combos = effectiveData?.combinations81 || {};
 
         const getStarMeta = (num) =>
             starsList.find((s) => s.num === num) || { num, name: `Sao ${num}`, nature: "neutral" };
@@ -898,9 +1059,13 @@
      * @param {Object} opts { period, degree, useSubstitute, annualYear, monthlyDate }
      */
     const buildHouseChart = (opts = {}, data = null) => {
+        const effectiveData = data || opts?.phitinhData || _cache.phitinhData;
         const period = Math.min(9, Math.max(1, Number(opts.period) || 9));
-        const list = data?.mountains24?.length === 24 ? data.mountains24 : MOUNTAINS_FALLBACK;
-        const resolved = resolveMountainByDegree(opts.degree ?? 180, data);
+        const list =
+            effectiveData?.mountains24?.length === 24
+                ? effectiveData.mountains24
+                : MOUNTAINS_FALLBACK;
+        const resolved = resolveMountainByDegree(opts.degree ?? 180, effectiveData);
 
         // Chế độ Hạ Quái hay Thế Quái (nếu opts.useSubstitute === "auto" thì tự bật khi isKiem)
         const isSubstitute = opts.useSubstitute === "auto" ? resolved.isKiem : Boolean(opts.useSubstitute);
@@ -952,10 +1117,12 @@
             facingMap,
         );
 
-        const userCungPhi = getUserCungPhi();
-        const palacesList = data?.palaces || [];
-        const starsList = data?.stars || [];
-        const combos = data?.combinations81 || {};
+        const userCungPhi = Object.prototype.hasOwnProperty.call(opts, "userProfile")
+            ? getUserCungPhi(opts.userProfile)
+            : getUserCungPhi();
+        const palacesList = effectiveData?.palaces || [];
+        const starsList = effectiveData?.stars || [];
+        const combos = effectiveData?.combinations81 || {};
         const getStarMeta = (num) =>
             starsList.find((s) => s.num === num) || { num, name: `Sao ${num}`, nature: "neutral" };
 
@@ -1027,7 +1194,10 @@
         };
     };
 
-    window.PhiTinhEngine = {
+    return {
+        init,
+        setData,
+        isReady,
         LUOSHU_ORDER,
         GRID_LUOSHU_ORDER,
         PALACE_ID_BY_LUOSHU,
@@ -1039,8 +1209,9 @@
         getPeriodRangeLabel,
         getFourPillarsAndFlight,
         resolveMountainByDegree,
+        computeCungPhi,
         getUserCungPhi,
         buildTimeChart,
         buildHouseChart,
     };
-})();
+});

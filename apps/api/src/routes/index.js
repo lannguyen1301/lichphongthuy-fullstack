@@ -3,6 +3,10 @@ const healthRouter = require("#routes/health.route.js");
 const authRouter = require("#routes/auth.route.js");
 const profileRouter = require("#routes/profile.route.js");
 const familyMemberRouter = require("#routes/familyMember.route.js");
+const simRouter = require("#routes/sim.route.js");
+const kymonRouter = require("#routes/kymon.route.js");
+const phitinhRouter = require("#routes/phitinh.route.js");
+const readingRouter = require("#routes/reading.route.js");
 
 const router = express.Router();
 
@@ -10,5 +14,9 @@ router.use("/health", healthRouter);
 router.use("/auth", authRouter);
 router.use("/profile", profileRouter);
 router.use("/family-members", familyMemberRouter);
+router.use("/sim", simRouter);
+router.use("/kymon", kymonRouter);
+router.use("/phitinh", phitinhRouter);
+router.use("/readings", readingRouter);
 
 module.exports = router;
