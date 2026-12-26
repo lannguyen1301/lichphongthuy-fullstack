@@ -31,6 +31,11 @@ const isDbConfigured =
   Boolean(connectionUrlOverride) ||
   (Boolean(dbPassword) && dbPassword !== "YOUR_POSTGRES_PASSWORD");
 
+// Tự động đồng bộ DATABASE_URL cho Prisma Client & Prisma CLI khi người dùng chỉ cấu hình DB_*
+if (!connectionUrlOverride && isDbConfigured) {
+  process.env.DATABASE_URL = connectionString;
+}
+
 const DEV_DEFAULT_ACCESS_SECRET = "lpt_v2_dev_access_secret_only_for_local_32chars";
 const DEV_DEFAULT_REFRESH_SECRET = "lpt_v2_dev_refresh_secret_only_for_local_32chars";
 

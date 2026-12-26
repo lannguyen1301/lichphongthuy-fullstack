@@ -1,7 +1,7 @@
 const crypto = require("node:crypto");
 const bcrypt = require("bcrypt");
 const env = require("#config/env.js");
-const db = require("#config/db.js");
+const prismaConfig = require("#config/prisma.js");
 const ApiError = require("#utils/ApiError.js");
 const {
   hashToken,
@@ -149,7 +149,7 @@ async function register({ email, password, fullName, themeElement = "earth" }, m
       themeElement,
     });
   } catch (err) {
-    if (err && err.code === "23505") {
+    if (prismaConfig.isUniqueConstraintError(err)) {
       throw ApiError.conflict("Email này đã được sử dụng", {
         code: "EMAIL_ALREADY_EXISTS",
       });
@@ -208,27 +208,19 @@ async function login({ email, password }, meta = {}) {
 }
 
 /**
- * Refresh Token Rotation trong Transaction PostgreSQL kèm cơ chế phát hiện Reuse bất thường
+ * Refresh Token Rotation trong Transaction Prisma/PostgreSQL kèm cơ chế phát hiện Reuse bất thường
  */
 async function refresh({ refreshToken }, meta = {}) {
   const { payload, isJwtExpired } = verifyRefreshTokenSignature(refreshToken);
   const incomingHash = hashToken(refreshToken);
 
-  const client = await db.getClient();
-  let inTransaction = false;
-
-  try {
-    await client.query("BEGIN");
-    inTransaction = true;
-
+  return prismaConfig.runInTransaction(async (tx) => {
     const storedToken = await refreshTokenRepository.findByTokenHashForUpdate(
       incomingHash,
-      client
+      tx
     );
 
     if (!storedToken) {
-      await client.query("ROLLBACK");
-      inTransaction = false;
       throw ApiError.unauthorized("Refresh Token không tồn tại hoặc không hợp lệ", {
         code: "REFRESH_TOKEN_INVALID",
       });
@@ -238,44 +230,42 @@ async function refresh({ refreshToken }, meta = {}) {
     // Token này đã từng được xoay vòng sang token mới trước đó nhưng bị đem gọi lại.
     // Bắt buộc thu hồi toàn bộ phiên của user_id và COMMIT trước khi ném lỗi 401.
     if (storedToken.replaced_by_token_hash !== null) {
-      await refreshTokenRepository.revokeAllActiveByUserId(storedToken.user_id, client);
-      await client.query("COMMIT");
-      inTransaction = false;
-      throw ApiError.unauthorized(
-        "Phát hiện tái sử dụng Refresh Token bất thường. Toàn bộ phiên đăng nhập đã bị thu hồi để bảo vệ tài khoản.",
-        { code: "REFRESH_TOKEN_REUSED" }
+      await refreshTokenRepository.revokeAllActiveByUserId(storedToken.user_id, tx);
+      return prismaConfig.commitAndThrow(
+        ApiError.unauthorized(
+          "Phát hiện tái sử dụng Refresh Token bất thường. Toàn bộ phiên đăng nhập đã bị thu hồi để bảo vệ tài khoản.",
+          { code: "REFRESH_TOKEN_REUSED" }
+        )
       );
     }
 
     // 2. Token đã bị thu hồi chủ động (do logout / logout-all hoặc sự cố trước đó)
     if (storedToken.is_revoked) {
-      await client.query("ROLLBACK");
-      inTransaction = false;
       throw ApiError.unauthorized("Refresh Token đã bị thu hồi", {
         code: "REFRESH_TOKEN_REVOKED",
       });
     }
 
-    // 3. Kiểm tra thời hạn token
+    // 3. Kiểm tra thời hạn token -> thu hồi và COMMIT trước khi ném 401
     const isDbExpired = new Date(storedToken.expires_at).getTime() <= Date.now();
     if (isJwtExpired || isDbExpired) {
-      await refreshTokenRepository.revokeByTokenHash(incomingHash, client);
-      await client.query("COMMIT");
-      inTransaction = false;
-      throw ApiError.unauthorized("Refresh Token đã hết hạn, vui lòng đăng nhập lại", {
-        code: "REFRESH_TOKEN_EXPIRED",
-      });
+      await refreshTokenRepository.revokeByTokenHash(incomingHash, tx);
+      return prismaConfig.commitAndThrow(
+        ApiError.unauthorized("Refresh Token đã hết hạn, vui lòng đăng nhập lại", {
+          code: "REFRESH_TOKEN_EXPIRED",
+        })
+      );
     }
 
     // 4. Đảm bảo chủ sở hữu token vẫn tồn tại hợp lệ
-    const userRow = await userRepository.findById(storedToken.user_id, client);
+    const userRow = await userRepository.findById(storedToken.user_id, tx);
     if (!userRow || userRow.id !== payload.sub) {
-      await refreshTokenRepository.revokeByTokenHash(incomingHash, client);
-      await client.query("COMMIT");
-      inTransaction = false;
-      throw ApiError.unauthorized("Tài khoản người dùng không còn hợp lệ", {
-        code: "USER_NOT_FOUND",
-      });
+      await refreshTokenRepository.revokeByTokenHash(incomingHash, tx);
+      return prismaConfig.commitAndThrow(
+        ApiError.unauthorized("Tài khoản người dùng không còn hợp lệ", {
+          code: "USER_NOT_FOUND",
+        })
+      );
     }
 
     // 5. Xoay vòng cấp cặp token mới và liên kết replaced_by_token_hash
@@ -291,11 +281,8 @@ async function refresh({ refreshToken }, meta = {}) {
         ipAddress: meta.ipAddress || null,
         expiresAt: nextRefresh.expiresAt,
       },
-      client
+      tx
     );
-
-    await client.query("COMMIT");
-    inTransaction = false;
 
     return {
       tokens: {
@@ -304,14 +291,7 @@ async function refresh({ refreshToken }, meta = {}) {
         expiresIn: nextAccess.expiresInSeconds,
       },
     };
-  } catch (err) {
-    if (inTransaction) {
-      await client.query("ROLLBACK").catch(() => {});
-    }
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -367,73 +347,50 @@ async function getMe(userId) {
  */
 async function verifyEmail({ token }) {
   const incomingHash = hashToken(token);
-  const client = await db.getClient();
-  let inTransaction = false;
 
-  try {
-    await client.query("BEGIN");
-    inTransaction = true;
-
+  return prismaConfig.runInTransaction(async (tx) => {
     const record = await emailVerificationRepository.findByTokenHashForUpdate(
       incomingHash,
       VERIFY_EMAIL,
-      client
+      tx
     );
 
     if (!record) {
-      await client.query("ROLLBACK");
-      inTransaction = false;
       throw ApiError.badRequest("Mã xác thực email không hợp lệ hoặc không tồn tại", {
         code: "VERIFICATION_TOKEN_INVALID",
       });
     }
 
     if (record.used_at !== null) {
-      await client.query("ROLLBACK");
-      inTransaction = false;
       throw ApiError.badRequest("Mã xác thực email này đã được sử dụng hoặc đã bị thay thế", {
         code: "VERIFICATION_TOKEN_USED",
       });
     }
 
     if (new Date(record.expires_at).getTime() <= Date.now()) {
-      await client.query("ROLLBACK");
-      inTransaction = false;
       throw ApiError.badRequest("Mã xác thực email đã hết hạn, vui lòng yêu cầu gửi lại", {
         code: "VERIFICATION_TOKEN_EXPIRED",
       });
     }
 
-    const updatedUser = await userRepository.markEmailVerified(record.user_id, client);
+    const updatedUser = await userRepository.markEmailVerified(record.user_id, tx);
     if (!updatedUser) {
-      await client.query("ROLLBACK");
-      inTransaction = false;
       throw ApiError.notFound("Không tìm thấy tài khoản người dùng", {
         code: "USER_NOT_FOUND",
       });
     }
 
-    await emailVerificationRepository.markTokenUsed(record.id, client);
+    await emailVerificationRepository.markTokenUsed(record.id, tx);
     await emailVerificationRepository.invalidatePendingByUserAndPurpose(
       record.user_id,
       VERIFY_EMAIL,
-      client
+      tx
     );
-
-    await client.query("COMMIT");
-    inTransaction = false;
 
     return {
       user: sanitizeUser(updatedUser),
     };
-  } catch (err) {
-    if (inTransaction) {
-      await client.query("ROLLBACK").catch(() => {});
-    }
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -514,38 +471,26 @@ async function resetPassword({ token, newPassword }) {
   const incomingHash = hashToken(token);
   const newPasswordHash = await bcrypt.hash(newPassword, env.auth.bcryptSaltRounds);
 
-  const client = await db.getClient();
-  let inTransaction = false;
-
-  try {
-    await client.query("BEGIN");
-    inTransaction = true;
-
+  return prismaConfig.runInTransaction(async (tx) => {
     const record = await emailVerificationRepository.findByTokenHashForUpdate(
       incomingHash,
       RESET_PASSWORD,
-      client
+      tx
     );
 
     if (!record) {
-      await client.query("ROLLBACK");
-      inTransaction = false;
       throw ApiError.badRequest("Mã đặt lại mật khẩu không hợp lệ hoặc không tồn tại", {
         code: "RESET_TOKEN_INVALID",
       });
     }
 
     if (record.used_at !== null) {
-      await client.query("ROLLBACK");
-      inTransaction = false;
       throw ApiError.badRequest("Mã đặt lại mật khẩu này đã được sử dụng hoặc đã bị thay thế", {
         code: "RESET_TOKEN_USED",
       });
     }
 
     if (new Date(record.expires_at).getTime() <= Date.now()) {
-      await client.query("ROLLBACK");
-      inTransaction = false;
       throw ApiError.badRequest("Mã đặt lại mật khẩu đã hết hạn, vui lòng gửi yêu cầu mới", {
         code: "RESET_TOKEN_EXPIRED",
       });
@@ -554,42 +499,30 @@ async function resetPassword({ token, newPassword }) {
     const updatedUser = await userRepository.updatePasswordHash(
       record.user_id,
       newPasswordHash,
-      client
+      tx
     );
     if (!updatedUser) {
-      await client.query("ROLLBACK");
-      inTransaction = false;
       throw ApiError.notFound("Không tìm thấy tài khoản người dùng", {
         code: "USER_NOT_FOUND",
       });
     }
 
-    await emailVerificationRepository.markTokenUsed(record.id, client);
+    await emailVerificationRepository.markTokenUsed(record.id, tx);
     await emailVerificationRepository.invalidatePendingByUserAndPurpose(
       record.user_id,
       RESET_PASSWORD,
-      client
+      tx
     );
 
     const revokedSessions = await refreshTokenRepository.revokeAllActiveByUserId(
       record.user_id,
-      client
+      tx
     );
-
-    await client.query("COMMIT");
-    inTransaction = false;
 
     return {
       revokedSessions,
     };
-  } catch (err) {
-    if (inTransaction) {
-      await client.query("ROLLBACK").catch(() => {});
-    }
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 module.exports = {

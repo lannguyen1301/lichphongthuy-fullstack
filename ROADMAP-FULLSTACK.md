@@ -22,7 +22,7 @@
 ---
 
 ## Chặng 2 — Prisma ORM & API Lõi Huyền Học (F8 Day 58–59)
-- [ ] **2.1. Tích hợp Prisma ORM (Day 59):** Chuyển `docs/database.dbml` sang `prisma/schema.prisma`, chạy `prisma migrate dev`, tạo seed dữ liệu mẫu.
+- [x] **2.1. Tích hợp Prisma ORM (Day 59):** Chuyển `docs/database.dbml` sang `prisma/schema.prisma`, chạy `prisma migrate dev`, tạo seed dữ liệu mẫu.
 - [ ] **2.2. API Hồ sơ Bản mệnh & Người thân:** CRUD `/api/v1/profile` và `/api/v1/family-members` (thay thế hoàn toàn `localStorage` của v1, hỗ trợ truy vấn JOIN / thống kê).
 - [ ] **2.3. API Tra cứu SIM, Kỳ Môn, Phi Tinh & Lịch sử:**
   - **Ghi chú đóng gói `packages/shared-engines`:** Cài npm 2 thư viện lõi `@dqcai/vn-lunar` và `lunar-javascript`; đồng thời bọc UMD (`module.exports`, fallback khi không có `window`/`localStorage`) cho `lunar-engine.js` và `phitinh-engine.js`.

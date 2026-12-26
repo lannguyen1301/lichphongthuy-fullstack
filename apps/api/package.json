@@ -22,11 +22,22 @@
     "scheduler": "node src/queues/scheduler.js",
     "reminders:run": "node scripts/run-reminders.js",
     "db:init": "node scripts/init-db.js",
+    "db:generate": "node scripts/prisma-cli.js generate",
+    "db:sync": "node scripts/prisma-cli.js sync",
+    "db:migrate": "node scripts/prisma-cli.js migrate dev",
+    "db:migrate:deploy": "node scripts/prisma-cli.js migrate deploy",
+    "db:migrate:status": "node scripts/prisma-cli.js migrate status",
+    "db:seed": "node scripts/prisma-cli.js db seed",
+    "db:studio": "node scripts/prisma-cli.js studio",
     "db:backup": "node scripts/backup-db.js",
     "test": "node --test tests/*.test.js"
   },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
   "dependencies": {
     "@lichphongthuy/shared-engines": "*",
+    "@prisma/client": "^6.19.3",
     "bcrypt": "^5.1.1",
     "bullmq": "^6.9.2",
     "cors": "^2.8.5",
@@ -38,5 +49,8 @@
     "nodemailer": "^11.2.1",
     "pg": "^8.13.3",
     "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.3"
   }
 }

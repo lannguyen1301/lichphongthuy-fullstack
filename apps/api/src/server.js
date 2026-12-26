@@ -1,5 +1,6 @@
 const env = require("#config/env.js");
 const db = require("#config/db.js");
+const prismaConfig = require("#config/prisma.js");
 const emailQueue = require("#queues/email.queue.js");
 const emailWorker = require("#queues/email.worker.js");
 const scheduler = require("#queues/scheduler.js");
@@ -41,6 +42,9 @@ async function gracefulShutdown(signal) {
       console.error("[API Server] Lỗi khi đóng Email Queue:", err.message);
     });
     mailService.closeMailTransporter();
+    await prismaConfig.disconnectPrisma().catch((err) => {
+      console.error("[API Server] Lỗi khi đóng PrismaClient:", err.message);
+    });
     await db.closePool().catch((err) => {
       console.error("[API Server] Lỗi khi đóng PostgreSQL Pool:", err.message);
     });

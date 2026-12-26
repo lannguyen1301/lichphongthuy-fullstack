@@ -9,6 +9,7 @@
  */
 const env = require("#config/env.js");
 const db = require("#config/db.js");
+const prismaConfig = require("#config/prisma.js");
 const emailQueue = require("#queues/email.queue.js");
 const emailWorker = require("#queues/email.worker.js");
 const mailService = require("#services/mail.service.js");
@@ -80,6 +81,7 @@ async function main() {
     await emailWorker.stopEmailWorker().catch(() => {});
     await emailQueue.closeEmailQueue().catch(() => {});
     mailService.closeMailTransporter();
+    await prismaConfig.disconnectPrisma().catch(() => {});
     await db.closePool().catch(() => {});
   }
 }

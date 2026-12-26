@@ -1,0 +1,202 @@
+// ============================================================================
+// apps/api/prisma/schema.prisma
+// Schema Prisma ORM v6 cho Lịch Phong Thủy Full-stack (v2) — PostgreSQL 18
+// Đồng bộ 100% (5 Enums, 8 Tables, FKs, Indexes & Defaults) với:
+//   - docs/database.dbml
+//   - apps/api/sql/001_init_schema.sql
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  user
+  admin
+
+  @@map("user_role")
+}
+
+enum GenderType {
+  male
+  female
+
+  @@map("gender_type")
+}
+
+enum ElementType {
+  wood
+  fire
+  earth
+  metal
+  water
+
+  @@map("element_type")
+}
+
+enum FeatureType {
+  sim
+  kymon
+  phitinh
+  bazi
+  tuvi
+  iching
+
+  @@map("feature_type")
+}
+
+enum AiRole {
+  system
+  user
+  assistant
+  tool
+
+  @@map("ai_role")
+}
+
+model User {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email          String      @unique(map: "users_email_key") @db.VarChar(255)
+  passwordHash   String      @map("password_hash") @db.VarChar(255)
+  fullName       String      @map("full_name") @db.VarChar(120)
+  avatarUrl      String?     @map("avatar_url")
+  role           UserRole    @default(user)
+  isVerified     Boolean     @default(false) @map("is_verified")
+  themeElement   ElementType @default(earth) @map("theme_element")
+  birthDate      DateTime?   @map("birth_date") @db.Date
+  birthHourKnown Boolean     @default(false) @map("birth_hour_known")
+  birthHourKey   String?     @map("birth_hour_key") @db.VarChar(20)
+  gender         GenderType?
+  veganSchedule  Json?       @map("vegan_schedule")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  refreshTokens      RefreshToken[]
+  emailVerifications EmailVerification[]
+  familyMembers      FamilyMember[]
+  savedReadings      SavedReading[]
+  aiSessions         AiSession[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId              String    @map("user_id") @db.Uuid
+  tokenHash           String    @unique(map: "refresh_tokens_token_hash_key") @map("token_hash") @db.VarChar(255)
+  replacedByTokenHash String?   @map("replaced_by_token_hash") @db.VarChar(255)
+  userAgent           String?   @map("user_agent")
+  ipAddress           String?   @map("ip_address") @db.VarChar(64)
+  isRevoked           Boolean   @default(false) @map("is_revoked")
+  revokedAt           DateTime? @map("revoked_at") @db.Timestamptz(6)
+  expiresAt           DateTime  @map("expires_at") @db.Timestamptz(6)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "refresh_tokens_user_id_fkey")
+
+  @@index([userId], map: "idx_refresh_tokens_user_id")
+  @@index([expiresAt], map: "idx_refresh_tokens_expires_at")
+  @@map("refresh_tokens")
+}
+
+model EmailVerification {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique(map: "email_verifications_token_hash_key") @map("token_hash") @db.VarChar(255)
+  purpose   String    @default("verify_email") @db.VarChar(40)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "email_verifications_user_id_fkey")
+
+  @@index([userId], map: "idx_email_verifications_user_id")
+  @@map("email_verifications")
+}
+
+model FamilyMember {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String     @map("user_id") @db.Uuid
+  fullName       String     @map("full_name") @db.VarChar(120)
+  relation       String     @db.VarChar(60)
+  birthDate      DateTime   @map("birth_date") @db.Date
+  birthHourKnown Boolean    @default(false) @map("birth_hour_known")
+  birthHourKey   String?    @map("birth_hour_key") @db.VarChar(20)
+  gender         GenderType
+  note           String?
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "family_members_user_id_fkey")
+
+  @@index([userId], map: "idx_family_members_user_id")
+  @@map("family_members")
+}
+
+model SavedReading {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String      @map("user_id") @db.Uuid
+  feature        FeatureType
+  title          String      @db.VarChar(180)
+  inputPayload   Json        @map("input_payload")
+  resultSnapshot Json        @map("result_snapshot")
+  isPinned       Boolean     @default(false) @map("is_pinned")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "saved_readings_user_id_fkey")
+
+  @@index([userId, feature, createdAt], map: "idx_saved_readings_user_feature_created")
+  @@map("saved_readings")
+}
+
+model AiSession {
+  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String?     @map("user_id") @db.Uuid
+  feature         FeatureType
+  title           String      @db.VarChar(200)
+  contextSnapshot Json        @map("context_snapshot")
+  provider        String      @db.VarChar(40)
+  modelName       String      @map("model_name") @db.VarChar(80)
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User?       @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "ai_sessions_user_id_fkey")
+  messages AiMessage[]
+
+  @@index([userId, createdAt], map: "idx_ai_sessions_user_created")
+  @@map("ai_sessions")
+}
+
+model AiMessage {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId        String   @map("session_id") @db.Uuid
+  role             AiRole
+  content          String
+  promptTokens     Int?     @default(0) @map("prompt_tokens")
+  completionTokens Int?     @default(0) @map("completion_tokens")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  session AiSession @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "ai_messages_session_id_fkey")
+
+  @@index([sessionId, createdAt], map: "idx_ai_messages_session_created")
+  @@map("ai_messages")
+}
+
+model AiResponseCache {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  feature      FeatureType
+  inputHash    String      @unique(map: "ai_response_cache_input_hash_key") @map("input_hash") @db.VarChar(64)
+  responseText String      @map("response_text")
+  modelName    String      @map("model_name") @db.VarChar(80)
+  hitCount     Int         @default(1) @map("hit_count")
+  expiresAt    DateTime    @map("expires_at") @db.Timestamptz(6)
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([expiresAt], map: "idx_ai_response_cache_expires_at")
+  @@map("ai_response_cache")
+}

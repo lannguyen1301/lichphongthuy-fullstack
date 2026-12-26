@@ -2,6 +2,13 @@ const { Pool } = require("pg");
 const env = require("#config/env.js");
 
 let pool = null;
+const closeHooks = new Set();
+
+function registerCloseHook(hookFn) {
+  if (typeof hookFn === "function") {
+    closeHooks.add(hookFn);
+  }
+}
 
 /**
  * Khởi tạo lười (lazy singleton) pg.Pool kết nối PostgreSQL 18
@@ -47,14 +54,24 @@ async function query(text, params = []) {
 /**
  * Lấy client riêng phục vụ Transaction (BEGIN / COMMIT / ROLLBACK)
  */
-async function getClient() {
+async function defaultGetClient() {
   return getPool().connect();
 }
 
 /**
- * Đóng toàn bộ kết nối trong Pool khi tắt server (Graceful Shutdown)
+ * Kiểm tra xem db.getClient có đang bị unit test monkey-patch (createInMemoryAuthStore) hay không
+ */
+function isGetClientMocked() {
+  return module.exports.getClient !== defaultGetClient;
+}
+
+/**
+ * Đóng toàn bộ kết nối trong Pool & các ORM hook (Prisma) khi tắt server hoặc kết thúc test
  */
 async function closePool() {
+  for (const hookFn of closeHooks) {
+    await hookFn().catch(() => {});
+  }
   if (pool) {
     await pool.end();
     pool = null;
@@ -64,6 +81,8 @@ async function closePool() {
 module.exports = {
   getPool,
   query,
-  getClient,
+  getClient: defaultGetClient,
+  isGetClientMocked,
+  registerCloseHook,
   closePool,
 };
