@@ -10,6 +10,7 @@ export const API_TAG_TYPES = [
   "FamilyStats",
   "SavedReading",
   "ReadingStats",
+  "Floorplans",
 ];
 
 let resetCacheHook = null;

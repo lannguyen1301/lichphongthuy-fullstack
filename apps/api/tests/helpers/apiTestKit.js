@@ -50,11 +50,14 @@ function createTestKit(label) {
   /**
    * @returns {Promise<{ status: number, body: any }>}
    */
-  async function request(method, path, { token = null, body, rawBody } = {}) {
+  async function request(method, path, { token = null, body, rawBody, formData } = {}) {
     const headers = {};
     if (token) headers.Authorization = `Bearer ${token}`;
     let payload;
-    if (rawBody !== undefined) {
+    if (formData !== undefined) {
+      // fetch tự sinh Content-Type multipart/form-data kèm boundary
+      payload = formData;
+    } else if (rawBody !== undefined) {
       payload = rawBody;
       headers["Content-Type"] = "application/json";
     } else if (body !== undefined) {
@@ -76,6 +79,14 @@ function createTestKit(label) {
     return { status: res.status, body: parsed };
   }
 
+  /**
+   * Gọi thẳng URL gốc (không gắn apiPrefix) và trả về Response thô — dùng kiểm thử static /uploads
+   * @returns {Promise<Response>}
+   */
+  async function fetchRaw(path, { method = "GET", headers = {} } = {}) {
+    return fetch(`${baseUrl}${path}`, { method, headers });
+  }
+
   async function cleanup() {
     if (server) {
       await new Promise((resolve) => server.close(resolve));
@@ -94,6 +105,7 @@ function createTestKit(label) {
     start,
     createUser,
     request,
+    fetchRaw,
     cleanup,
     prisma: () => prismaConfig.getPrismaClient(),
   };

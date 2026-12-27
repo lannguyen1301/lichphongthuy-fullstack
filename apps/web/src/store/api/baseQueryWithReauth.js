@@ -36,12 +36,24 @@ function readExistingAuthHeader(headers) {
   return null;
 }
 
+function isFormDataBody(body) {
+  return typeof FormData !== "undefined" && body instanceof FormData;
+}
+
 function withBearerHeader(args, accessToken) {
   const normalized = normalizeArgsObject(args);
   const nextHeaders = {
     Accept: "application/json",
     ...(normalized.headers || {}),
   };
+
+  // Upload multipart: để trình duyệt tự sinh `Content-Type: multipart/form-data; boundary=...`,
+  // tuyệt đối không ép cứng application/json (sẽ phá boundary).
+  if (isFormDataBody(normalized.body)) {
+    for (const key of Object.keys(nextHeaders)) {
+      if (key.toLowerCase() === "content-type") delete nextHeaders[key];
+    }
+  }
 
   if (accessToken) {
     nextHeaders.Authorization = `Bearer ${accessToken}`;

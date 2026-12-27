@@ -5,6 +5,7 @@ import { useTheme } from "@/hooks/useTheme.js";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { useDebounce } from "@/hooks/useDebounce.js";
 import { useDismissibleLayer } from "@/hooks/useDismissibleLayer.js";
+import UserAvatar from "@/components/common/UserAvatar.jsx";
 import { getDayLunarSnapshot } from "@/services/enginesClient.js";
 
 function pad2(num) {
@@ -749,9 +750,11 @@ export function Header({
                     aria-label={`Tài khoản ${user?.fullName || user?.email}`}
                     onClick={() => togglePopover("profile")}
                   >
-                    <span className="header__profile-avatar" aria-hidden="true">
-                      {userInitials}
-                    </span>
+                    <UserAvatar
+                      user={user}
+                      initials={userInitials}
+                      className="header__profile-avatar"
+                    />
                     <span className="header__profile-meta">
                       <strong className="header__profile-name">
                         {user?.fullName || user?.email}
@@ -775,9 +778,11 @@ export function Header({
                       aria-label="Menu tài khoản cá nhân"
                     >
                       <div className="header__profile-card">
-                        <span className="header__profile-card-avatar" aria-hidden="true">
-                          {userInitials}
-                        </span>
+                        <UserAvatar
+                          user={user}
+                          initials={userInitials}
+                          className="header__profile-card-avatar"
+                        />
                         <div className="header__profile-card-info">
                           <strong className="header__profile-card-name">
                             {user?.fullName || "Thành viên Lịch Phong Thủy"}

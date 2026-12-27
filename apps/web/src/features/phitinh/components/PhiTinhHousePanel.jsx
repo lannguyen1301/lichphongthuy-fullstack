@@ -1,6 +1,12 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { BentoPicker, SlidingPills } from "@/components/bento/index.js";
+import {
+  FloorplanCanvas,
+  FloorplanControls,
+  useFloorplanManager,
+} from "@/features/floorplan/index.js";
 import { starNumberToneClass } from "@/features/phitinh/components/PhiTinhTimePanel.jsx";
+import { useAuth } from "@/hooks/useAuth.jsx";
 import { PhiTinhEngine } from "@/services/enginesClient.js";
 
 const PERIOD_MODE_PILLS = [
@@ -60,7 +66,14 @@ export function PhiTinhHousePanel({
   onChangeHouseState,
   chart = null,
   onSelectCell,
+  floorplan = null,
 }) {
+  const { isAuthenticated } = useAuth();
+  const internalFloorplan = useFloorplanManager({
+    isAuthenticated: !floorplan && isAuthenticated,
+  });
+  const fp = floorplan || internalFloorplan;
+  const [overlayOpacity, setOverlayOpacity] = useState(86);
   const {
     degree = 180,
     periodMode = "period",
@@ -385,6 +398,97 @@ export function PhiTinhHousePanel({
               <span>▼ PHƯƠNG BẮC (KHẢM 1)</span>
             </div>
           </div>
+
+          {/* ÁP TINH BÀN NHÀ Ở LÊN MẶT BẰNG THỰC TẾ (SVG HOẶC ẢNH TẢI LÊN) */}
+          <section
+            className="pt-floor-card"
+            aria-label="Áp Tinh Bàn Huyền Không lên mặt bằng nhà ở"
+          >
+            <header className="pt-floor-card__head">
+              <div>
+                <span className="pt-floor-card__eyebrow">
+                  Thực địa Trạch Bàn • Tọa {previewResolved.sitting?.name} Hướng{" "}
+                  {previewResolved.facing?.name}
+                </span>
+                <h3 className="pt-floor-card__title">
+                  Áp Lưới Cửu Cung Lên Mặt Bằng Kiến Trúc
+                </h3>
+              </div>
+              <span className="pt-pill pt-pill--accent">Nam trên • Bắc dưới</span>
+            </header>
+
+            <div className="pt-floor-stage">
+              <div className="pt-floor-stage__controls">
+                <FloorplanControls
+                  floorplan={fp}
+                  overlayOpacity={overlayOpacity}
+                  onChangeOverlayOpacity={setOverlayOpacity}
+                />
+              </div>
+
+              <div className="pt-floor-stage__preview">
+                <div className="pt-floor-viewport">
+                  <FloorplanCanvas
+                    floorplan={fp}
+                    bgClassName="pt-floor-bg"
+                    imgClassName="pt-floor-img"
+                    alt="Mặt bằng nhà ở áp Tinh bàn Huyền Không Phi Tinh"
+                  />
+
+                  <div
+                    className="pt-floor-grid"
+                    style={{ opacity: overlayOpacity / 100 }}
+                  >
+                    {(chart.cells || []).map((cell) => {
+                      const fcellCls = [
+                        "pt-fcell",
+                        cell.luoshu === 5 ? "is-center" : "",
+                        cell.tone === "good"
+                          ? "is-good"
+                          : cell.tone === "danger"
+                            ? "is-danger"
+                            : "",
+                        cell.isDoubleLucky ? "is-double-lucky" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ");
+
+                      return (
+                        <button
+                          key={`fp-${cell.luoshu}`}
+                          type="button"
+                          className={fcellCls}
+                          onClick={() => onSelectCell?.(cell)}
+                        >
+                          <span className="pt-fcell__pill">
+                            <span className="pt-fcell__dir">
+                              {cell.palace?.name}
+                              {cell.isFacingPalace
+                                ? " • Hướng"
+                                : cell.isSittingPalace
+                                  ? " • Tọa"
+                                  : ""}
+                            </span>
+                            <strong className="pt-fcell__stars">
+                              S{cell.stars?.mountain} • H{cell.stars?.facing}
+                            </strong>
+                            <span className="pt-fcell__meta">
+                              V{cell.stars?.period} • Năm {cell.stars?.annual}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <p className="pt-floor-caption">
+                  Đặt tâm nhà trùng Trung Cung 5, xoay ảnh mặt bằng để hướng Nam ở cạnh trên, hướng
+                  Bắc ở cạnh dưới rồi chạm vào từng khu vực để xem luận giải Sơn – Hướng tinh.
+                </p>
+              </div>
+            </div>
+          </section>
         </>
       ) : null}
     </div>

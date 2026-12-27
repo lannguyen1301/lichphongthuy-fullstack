@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import UserAvatar from "@/components/common/UserAvatar.jsx";
 import { computeUserInitials, resolveUserElementMeta } from "@/hooks/useAuth.jsx";
 import { MAX_FAMILY_MEMBERS } from "@/features/profile/schemas/profile.schema.js";
 import { buildBirthDestinySnapshot } from "@/features/profile/utils/destinySnapshot.js";
@@ -19,9 +20,7 @@ export function ProfileBanner({
     <section className="profile-banner" aria-label="Tổng quan Hồ sơ Bản mệnh">
       <div className="profile-banner__left">
         <div className="profile-banner__avatar-wrap">
-          <div className="profile-banner__avatar" aria-hidden="true">
-            {initials}
-          </div>
+          <UserAvatar user={profile} initials={initials} className="profile-banner__avatar" />
           {destinySnap ? (
             <span
               className="profile-banner__zodiac-badge"

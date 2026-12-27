@@ -200,6 +200,28 @@ export function buildPhiTinhHouseChartBody(raw = {}) {
 }
 
 /**
+ * Trích ảnh mặt bằng đính kèm (chỉ dùng khi Lưu bản ghi; KHÔNG gửi lên endpoint tính toán Engine).
+ * Backend sẽ kiểm tra lại mẫu đường dẫn & quyền sở hữu theo user đang đăng nhập.
+ */
+export function extractFloorplanFields(raw = {}) {
+  const url = typeof raw.floorplanUrl === "string" ? raw.floorplanUrl.trim() : "";
+  if (!url.startsWith("/uploads/floorplans/")) return {};
+  const out = { floorplanUrl: url };
+  const rotation = Number(raw.floorplanRotation);
+  if (
+    raw.floorplanRotation !== undefined &&
+    raw.floorplanRotation !== null &&
+    raw.floorplanRotation !== "" &&
+    Number.isFinite(rotation) &&
+    rotation >= 0 &&
+    rotation <= 360
+  ) {
+    out.floorplanRotation = Math.round(rotation * 10) / 10;
+  }
+  return out;
+}
+
+/**
  * Đóng gói `inputPayload` chuẩn Deterministic cho `POST /api/v1/readings`.
  */
 export function buildSavedReadingInputPayload(feature, rawInput = {}) {
@@ -214,20 +236,32 @@ export function buildSavedReadingInputPayload(feature, rawInput = {}) {
 
   if (feature === "kymon") {
     if (mode === "match_phone" || (!mode && "phone" in rawInput && rawInput.phone)) {
-      return { mode: "match_phone", ...buildKyMonMatchPhoneBody(rawInput) };
+      return {
+        mode: "match_phone",
+        ...buildKyMonMatchPhoneBody(rawInput),
+        ...extractFloorplanFields(rawInput),
+      };
     }
     if (mode === "purpose" || (!mode && rawInput.purposeId)) {
-      return { mode: "purpose", ...buildKyMonPurposeBody(rawInput) };
+      return {
+        mode: "purpose",
+        ...buildKyMonPurposeBody(rawInput),
+        ...extractFloorplanFields(rawInput),
+      };
     }
     const chartBody = buildKyMonChartBody(rawInput);
     delete chartBody.purposeId;
-    return { mode: "chart", ...chartBody };
+    return { mode: "chart", ...chartBody, ...extractFloorplanFields(rawInput) };
   }
 
   if (feature === "phitinh") {
     const isHouse = mode === "house" || (!mode && "degree" in rawInput);
     return isHouse
-      ? { mode: "house", ...buildPhiTinhHouseChartBody(rawInput) }
+      ? {
+          mode: "house",
+          ...buildPhiTinhHouseChartBody(rawInput),
+          ...extractFloorplanFields(rawInput),
+        }
       : { mode: "time", ...buildPhiTinhTimeChartBody(rawInput) };
   }
 

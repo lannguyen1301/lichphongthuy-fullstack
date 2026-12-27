@@ -7,5 +7,6 @@ build/
 *.log
 .history/
 backups/
+uploads/
 *.sql.gz
 *.dump

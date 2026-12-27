@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ShareModal, SlidingPills } from "@/components/bento/index.js";
 import { FormAlert } from "@/components/forms/index.js";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
+import { useFloorplanManager } from "@/features/floorplan/index.js";
 import KyMonBoardTab from "@/features/kymon/components/KyMonBoardTab.jsx";
 import KyMonCompassFloorTab from "@/features/kymon/components/KyMonCompassFloorTab.jsx";
 import KyMonDeepReadingTab from "@/features/kymon/components/KyMonDeepReadingTab.jsx";
@@ -39,6 +40,8 @@ export function KyMonView() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { isAuthenticated } = useAuth();
+  const floorplan = useFloorplanManager({ isAuthenticated });
+  const selectRemoteFloorplan = floorplan.selectRemote;
 
   const readingIdParam = searchParams.get("readingId") || "";
   const nowVn = useMemo(() => getVietnamNowParts(), []);
@@ -100,6 +103,9 @@ export function KyMonView() {
     if (inp.purposeId) {
       setPurposeId(inp.purposeId);
     }
+    if (inp.floorplanUrl) {
+      selectRemoteFloorplan(inp.floorplanUrl, inp.floorplanRotation);
+    }
     if (inp.mode === "match_phone") {
       setActiveTab("purpose");
       if (inp.phone) setPhoneInput(inp.phone);
@@ -107,7 +113,7 @@ export function KyMonView() {
     } else if (inp.mode === "purpose") {
       setActiveTab("purpose");
     }
-  }, [hydratedReading]);
+  }, [hydratedReading, selectRemoteFloorplan]);
 
   const chartQueryArgs = useMemo(
     () => ({
@@ -241,6 +247,7 @@ export function KyMonView() {
           hour,
           minute,
           phone: phoneInput.trim(),
+          ...floorplan.persistable,
         },
       });
       return;
@@ -257,6 +264,7 @@ export function KyMonView() {
           hour,
           minute,
           purposeId,
+          ...floorplan.persistable,
         },
       });
       return;
@@ -269,6 +277,7 @@ export function KyMonView() {
         date,
         hour,
         minute,
+        ...floorplan.persistable,
       },
     });
   };
@@ -438,7 +447,11 @@ export function KyMonView() {
             ) : null}
 
             {activeTab === "compass" ? (
-              <KyMonCompassFloorTab chart={effectiveChart} onSelectCell={setSelectedCell} />
+              <KyMonCompassFloorTab
+                chart={effectiveChart}
+                onSelectCell={setSelectedCell}
+                floorplan={floorplan}
+              />
             ) : null}
 
             {activeTab === "reading" ? (

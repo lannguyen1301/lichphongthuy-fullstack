@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ConfirmDialog from "@/components/common/ConfirmDialog.jsx";
 import { FormAlert } from "@/components/forms/index.js";
+import AvatarUploader from "@/features/profile/components/AvatarUploader.jsx";
 import { useResendCooldown } from "@/features/auth/hooks/useResendCooldown.js";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { useResendVerificationMutation } from "@/store/api/authApi.js";
@@ -141,12 +142,19 @@ export function AccountPanel({ profile }) {
 
       <div className="profile-subcard">
         <div className="profile-subcard__head">
+          <h3 className="profile-subcard__title">Ảnh đại diện</h3>
+        </div>
+        <AvatarUploader profile={profile} />
+      </div>
+
+      <div className="profile-subcard">
+        <div className="profile-subcard__head">
           <h3 className="profile-subcard__title">Mật khẩu &amp; Phiên thiết bị</h3>
         </div>
 
         <p className="profile-form__precision-note">
           Để đổi mật khẩu an toàn, bạn có thể yêu cầu liên kết đặt lại một lần qua hộp thư email đã
-          đăng ký. Tính năng tải ảnh đại diện (Avatar Upload kiểm định MIME) sẽ mở ở Chặng 5.1.
+          đăng ký.
         </p>
 
         <div className="bento-surface__chips">

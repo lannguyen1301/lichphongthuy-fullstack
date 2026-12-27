@@ -19,6 +19,7 @@ import "@/store/api/simApi.js";
 import "@/store/api/kymonApi.js";
 import "@/store/api/phitinhApi.js";
 import "@/store/api/readingApi.js";
+import "@/store/api/uploadApi.js";
 import { createAuthListenerMiddleware } from "@/store/listeners.js";
 import {
   CROSS_TAB_SYNC_KEY,

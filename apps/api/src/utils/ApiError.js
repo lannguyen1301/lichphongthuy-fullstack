@@ -36,6 +36,14 @@ class ApiError extends Error {
     return new ApiError(409, message, { code: "CONFLICT", ...options });
   }
 
+  static payloadTooLarge(message = "Tệp tải lên vượt quá dung lượng cho phép", options = {}) {
+    return new ApiError(413, message, { code: "PAYLOAD_TOO_LARGE", ...options });
+  }
+
+  static unsupportedMediaType(message = "Định dạng tệp không được hỗ trợ", options = {}) {
+    return new ApiError(415, message, { code: "UNSUPPORTED_MEDIA_TYPE", ...options });
+  }
+
   static tooManyRequests(message = "Quá nhiều yêu cầu trong thời gian ngắn, vui lòng thử lại sau", options = {}) {
     return new ApiError(429, message, { code: "TOO_MANY_REQUESTS", ...options });
   }

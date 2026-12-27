@@ -4,6 +4,7 @@ const savedReadingRepository = require("#repositories/savedReading.repository.js
 const simService = require("#services/sim.service.js");
 const kymonService = require("#services/kymon.service.js");
 const phitinhService = require("#services/phitinh.service.js");
+const uploadService = require("#services/upload.service.js");
 const {
   MAX_SAVED_READINGS_PER_USER,
   MAX_PINNED_READINGS_PER_USER,
@@ -38,7 +39,9 @@ function formatVnDateTime(payload) {
  * chuẩn Deterministic First — chặn hoàn toàn việc client tự sửa điểm hoặc nhồi JSON giả.
  */
 async function computeDeterministicReading(userId, feature, inputPayload) {
-  const { mode, ...engineInput } = inputPayload;
+  // floorplanUrl / floorplanRotation chỉ là metadata hiển thị, không đưa vào Engine
+  const { mode, floorplanUrl: _floorplanUrl, floorplanRotation: _floorplanRotation, ...engineInput } =
+    inputPayload;
 
   if (feature === "sim") {
     if (mode === "compare") {
@@ -167,6 +170,11 @@ async function getReading(userId, id) {
 }
 
 async function createReading(userId, { feature, title, isPinned, inputPayload }) {
+  // Ảnh mặt bằng đính kèm bắt buộc thuộc chính user đang đăng nhập (chống IDOR / trỏ sang file người khác)
+  if (inputPayload.floorplanUrl !== undefined) {
+    uploadService.assertFloorplanUrlOwnedBy(userId, inputPayload.floorplanUrl);
+  }
+
   // Tính toán deterministic ngoài transaction để giữ thời gian khóa DB cực ngắn
   const { autoTitle, resultSnapshot } = await computeDeterministicReading(
     userId,

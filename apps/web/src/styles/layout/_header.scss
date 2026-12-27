@@ -555,10 +555,16 @@
         width: 3.4rem;
         height: 3.4rem;
         border-radius: 50%;
+        overflow: hidden;
         background-color: var(--primary-color);
         color: #ffffff;
         font-size: 1.3rem;
         font-weight: 800;
+
+        &.user-avatar--has-image {
+            background-color: var(--bg-surface);
+            border: 1.5px solid color-mix(in srgb, var(--primary-color) 38%, var(--border-color));
+        }
 
         @include abs.screen(sm) {
             width: 2.9rem;
@@ -633,10 +639,16 @@
             width: 4.4rem;
             height: 4.4rem;
             border-radius: 1.3rem;
+            overflow: hidden;
             background-color: var(--primary-color);
             color: #ffffff;
             font-size: 1.6rem;
             font-weight: 800;
+
+            &.user-avatar--has-image {
+                background-color: var(--bg-surface);
+                border: 1.5px solid color-mix(in srgb, var(--primary-color) 38%, var(--border-color));
+            }
         }
 
         &-info {
@@ -828,5 +840,31 @@ html.is-mobile-overlay-open {
         transform: none;
         opacity: 1;
         pointer-events: auto;
+    }
+}
+
+// Khối Avatar người dùng dùng chung (Header, ProfileBanner, AvatarUploader)
+.user-avatar {
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+
+    &--has-image {
+        padding: 0;
+    }
+
+    &__img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: inherit;
+    }
+
+    &__initials {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
     }
 }

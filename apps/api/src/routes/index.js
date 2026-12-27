@@ -8,6 +8,7 @@ const kymonRouter = require("#routes/kymon.route.js");
 const phitinhRouter = require("#routes/phitinh.route.js");
 const readingRouter = require("#routes/reading.route.js");
 const aiRouter = require("#routes/ai.route.js");
+const uploadRouter = require("#routes/upload.route.js");
 
 const router = express.Router();
 
@@ -20,5 +21,6 @@ router.use("/kymon", kymonRouter);
 router.use("/phitinh", phitinhRouter);
 router.use("/readings", readingRouter);
 router.use("/ai", aiRouter);
+router.use("/uploads", uploadRouter);
 
 module.exports = router;

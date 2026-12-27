@@ -1,3 +1,4 @@
+const os = require("os");
 const path = require("path");
 const dotenv = require("dotenv");
 
@@ -180,6 +181,25 @@ const backupCronEnabled = parseBoolean(process.env.BACKUP_CRON_ENABLED, true);
 const backupRetentionDays = parsePositiveInt(process.env.BACKUP_RETENTION_DAYS, 7);
 const pgDumpPath = (process.env.PG_DUMP_PATH || "").trim();
 
+// --- Cấu hình Upload file an toàn (Chặng 5.1) ---
+// Khi NODE_ENV=test dùng thư mục tạm trong os.tmpdir() (cô lập theo PID, test tự dọn ở test.after()).
+const rawUploadDir = (process.env.UPLOAD_DIR || "./uploads").trim();
+const uploadDir =
+  nodeEnv === "test"
+    ? path.join(os.tmpdir(), `lpt-uploads-test-${process.pid}`)
+    : path.isAbsolute(rawUploadDir)
+      ? path.resolve(rawUploadDir)
+      : path.resolve(apiRootDir, rawUploadDir);
+const uploadAvatarMaxBytes = parsePositiveInt(process.env.UPLOAD_AVATAR_MAX_BYTES, 2 * 1024 * 1024);
+const uploadFloorplanMaxBytes = parsePositiveInt(
+  process.env.UPLOAD_FLOORPLAN_MAX_BYTES,
+  5 * 1024 * 1024
+);
+const uploadFloorplanMaxFilesPerUser = parsePositiveInt(
+  process.env.UPLOAD_FLOORPLAN_MAX_FILES_PER_USER,
+  5
+);
+
 // --- Cấu hình AI Provider Adapter, Quota & Cache (Chặng 4) ---
 const VALID_AI_PROVIDERS = new Set(["ollama", "gemini", "openrouter", "mock"]);
 const rawAiProvider = (process.env.AI_PROVIDER || "gemini").trim().toLowerCase();
@@ -310,6 +330,13 @@ module.exports = {
     dir: backupDir,
     retentionDays: backupRetentionDays,
     pgDumpPath,
+  },
+  upload: {
+    dir: uploadDir,
+    publicPath: "/uploads",
+    avatarMaxBytes: uploadAvatarMaxBytes,
+    floorplanMaxBytes: uploadFloorplanMaxBytes,
+    floorplanMaxFilesPerUser: uploadFloorplanMaxFilesPerUser,
   },
   ai: {
     provider: aiProvider,

@@ -2591,3 +2591,206 @@ body.is-pt-modal-open {
         animation: none !important;
     }
 }
+
+// ==========================================================================
+// 8. ÁP TINH BÀN NHÀ Ở LÊN MẶT BẰNG THỰC TẾ (CHẶNG 5.1 — FLOORPLAN OVERLAY)
+// ==========================================================================
+.pt-floor-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    padding: 2rem 2.2rem;
+    border-radius: 2.2rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 0.6rem 2rem var(--shadow-color);
+
+    @include abs.screen(sm) {
+        padding: 1.5rem;
+        border-radius: 1.8rem;
+    }
+
+    &__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding-bottom: 1.2rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__eyebrow {
+        display: block;
+        margin-bottom: 0.25rem;
+        font-size: 1.14rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--primary-color);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: var(--text-color);
+
+        @include abs.screen(sm) {
+            font-size: 1.6rem;
+        }
+    }
+}
+
+.pt-floor-stage {
+    display: grid;
+    grid-template-columns: minmax(28rem, 0.92fr) minmax(0, 1.08fr);
+    gap: 1.8rem;
+    align-items: start;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+    }
+
+    &__controls,
+    &__preview {
+        min-width: 0;
+    }
+}
+
+.pt-floor-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 48rem;
+    margin: 0 auto;
+    border-radius: 1.8rem;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+}
+
+.pt-floor-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s ease;
+}
+
+.pt-floor-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.pt-floor-grid {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+}
+
+.pt-fcell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem;
+    border: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
+    background-color: color-mix(in srgb, var(--body-bg) 74%, transparent);
+    color: var(--text-color);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+    }
+
+    &.is-good {
+        background-color: color-mix(in srgb, var(--status-good-bg) 82%, var(--body-bg));
+    }
+
+    &.is-danger {
+        background-color: color-mix(in srgb, var(--status-bad-bg) 82%, var(--body-bg));
+    }
+
+    &.is-center {
+        background-color: color-mix(in srgb, var(--primary-soft-bg) 85%, var(--body-bg));
+    }
+
+    &.is-double-lucky {
+        box-shadow: inset 0 0 0 2px var(--primary-color);
+    }
+
+    &__pill {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.14rem;
+        max-width: 100%;
+        padding: 0.45rem 0.6rem;
+        border-radius: 1rem;
+        background-color: color-mix(in srgb, var(--body-bg) 88%, transparent);
+        backdrop-filter: blur(3px);
+        box-shadow: 0 0.2rem 0.6rem rgba(15, 23, 42, 0.06);
+
+        @include abs.screen(sm) {
+            padding: 0.3rem 0.38rem;
+            border-radius: 0.8rem;
+        }
+    }
+
+    &__dir {
+        font-size: 1.06rem;
+        font-weight: 700;
+        color: var(--text-muted);
+
+        @include abs.screen(sm) {
+            font-size: 0.92rem;
+        }
+    }
+
+    &__stars {
+        font-size: 1.38rem;
+        font-weight: 800;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+
+        @include abs.screen(sm) {
+            font-size: 1.16rem;
+        }
+    }
+
+    &__meta {
+        font-size: 1.08rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+
+        @include abs.screen(sm) {
+            font-size: 0.92rem;
+        }
+    }
+}
+
+.pt-floor-caption {
+    margin: 1rem 0 0;
+    text-align: center;
+    font-size: 1.26rem;
+    line-height: 1.48;
+    color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pt-floor-bg,
+    .pt-fcell {
+        transition: none !important;
+    }
+}

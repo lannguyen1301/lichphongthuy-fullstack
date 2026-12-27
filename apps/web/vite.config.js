@@ -34,6 +34,11 @@ export default defineConfig(({ mode }) => {
           target: apiProxyTarget,
           changeOrigin: true,
         },
+        // Ảnh đã upload (avatar, mặt bằng) do Backend phục vụ tĩnh
+        "/uploads": {
+          target: apiProxyTarget,
+          changeOrigin: true,
+        },
       },
     },
     preview: {

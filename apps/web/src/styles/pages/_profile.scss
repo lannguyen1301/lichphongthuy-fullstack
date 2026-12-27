@@ -74,11 +74,17 @@
         width: 7.4rem;
         height: 7.4rem;
         border-radius: 2.2rem;
+        overflow: hidden;
         background-color: #ffffff;
         color: var(--primary-active);
         font-size: 2.6rem;
         font-weight: 800;
         box-shadow: 0 0.8rem 2rem rgba(0, 0, 0, 0.18);
+
+        &.user-avatar--has-image {
+            border: 2px solid rgba(255, 255, 255, 0.88);
+            background-color: var(--bg-surface);
+        }
     }
 
     &__zodiac-badge {
@@ -2711,5 +2717,65 @@
     &.has-pill-indicator .profile-gender-btn.is-active {
         background-color: transparent;
         color: #ffffff;
+    }
+}
+
+// ==========================================================================
+// CỤM 8: UPLOAD ẢNH ĐẠI DIỆN AN TOÀN (CHẶNG 5.1 — AVATAR UPLOADER)
+// ==========================================================================
+.avatar-uploader {
+    @extend %flexColumn;
+    gap: 1.2rem;
+
+    &__row {
+        @extend %flexItemCenter;
+        gap: 1.8rem;
+
+        @include abs.screen(sm) {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.2rem;
+        }
+    }
+
+    &__preview {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        width: 7.2rem;
+        height: 7.2rem;
+        border-radius: 2rem;
+        overflow: hidden;
+        background-color: var(--primary-color);
+        border: 1.5px solid var(--border-color);
+        color: #ffffff;
+        font-size: 2.3rem;
+        font-weight: 800;
+        box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+
+        &.user-avatar--has-image {
+            background-color: var(--bg-surface);
+            border-color: color-mix(in srgb, var(--primary-color) 42%, var(--border-color));
+        }
+    }
+
+    &__body {
+        @extend %flexColumn;
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 1rem;
+
+        @include abs.screen(sm) {
+            width: 100%;
+        }
+    }
+
+    &__note {
+        margin: 0;
+    }
+
+    &__input {
+        &[hidden] {
+            display: none;
+        }
     }
 }

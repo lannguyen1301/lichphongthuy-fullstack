@@ -271,6 +271,17 @@ async function clearBirthInfo(userId, tx = null) {
 }
 
 /**
+ * Cập nhật đường dẫn ảnh đại diện (chỉ được gọi từ tầng upload.service sau khi file đã được
+ * kiểm định Magic Bytes) — PATCH /profile vẫn chặn avatarUrl để chống Mass Assignment.
+ * @param {string} userId
+ * @param {string|null} avatarUrl đường dẫn tương đối `/uploads/avatars/<uuid>.<ext>` hoặc null để gỡ
+ * @param {any} [tx=null]
+ */
+async function updateAvatarUrl(userId, avatarUrl, tx = null) {
+  return updateProfileById(userId, { avatarUrl }, tx);
+}
+
+/**
  * Ghi đè cấu hình ăn chay / thông báo (JSONB users.vegan_schedule)
  * @param {string} userId
  * @param {object} schedule JSON phẳng đã chuẩn hóa
@@ -285,6 +296,7 @@ module.exports = {
   updateProfile,
   clearBirthInfo,
   updateVeganSchedule,
+  updateAvatarUrl,
   toUserRow,
   findByEmail,
   findById,

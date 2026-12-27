@@ -2,6 +2,57 @@ const env = require("#config/env.js");
 const ApiError = require("#utils/ApiError.js");
 const { sendError } = require("#utils/response.js");
 
+const MULTER_ERROR_MAP = Object.freeze({
+  LIMIT_FILE_SIZE: {
+    statusCode: 413,
+    code: "FILE_TOO_LARGE",
+    message: "Tệp tải lên vượt quá dung lượng tối đa cho phép",
+  },
+  LIMIT_UNEXPECTED_FILE: {
+    statusCode: 400,
+    code: "UNEXPECTED_FILE_FIELD",
+    message: "Tên trường tệp không hợp lệ hoặc gửi nhiều hơn số tệp cho phép",
+  },
+  LIMIT_FILE_COUNT: {
+    statusCode: 400,
+    code: "TOO_MANY_FILES",
+    message: "Mỗi lần chỉ được tải lên đúng 1 tệp",
+  },
+  LIMIT_FIELD_COUNT: {
+    statusCode: 400,
+    code: "TOO_MANY_FIELDS",
+    message: "Yêu cầu chứa quá nhiều trường dữ liệu",
+  },
+  LIMIT_FIELD_KEY: {
+    statusCode: 400,
+    code: "UPLOAD_FIELD_INVALID",
+    message: "Tên trường dữ liệu quá dài",
+  },
+  LIMIT_FIELD_VALUE: {
+    statusCode: 400,
+    code: "UPLOAD_FIELD_INVALID",
+    message: "Giá trị trường dữ liệu quá dài",
+  },
+  LIMIT_PART_COUNT: {
+    statusCode: 400,
+    code: "UPLOAD_FIELD_INVALID",
+    message: "Yêu cầu multipart có quá nhiều phần",
+  },
+});
+
+function sendMulterError(res, err) {
+  const mapped = MULTER_ERROR_MAP[err.code] || {
+    statusCode: 400,
+    code: "UPLOAD_INVALID",
+    message: "Yêu cầu tải tệp không hợp lệ",
+  };
+  return sendError(res, {
+    statusCode: mapped.statusCode,
+    message: mapped.message,
+    code: mapped.code,
+  });
+}
+
 /**
  * Middleware xử lý lỗi tập trung cho toàn bộ ứng dụng Express
  */
@@ -23,6 +74,11 @@ function errorHandler(err, _req, res, _next) {
       code: err.code,
       errors: err.errors,
     });
+  }
+
+  // 2b. Lỗi từ Multer (upload multipart) -> ánh xạ sang mã HTTP chuẩn
+  if (err && err.name === "MulterError") {
+    return sendMulterError(res, err);
   }
 
   // 3. Ánh xạ các mã lỗi PostgreSQL & Prisma ORM phổ biến để không lộ chi tiết SQL nội bộ

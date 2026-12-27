@@ -1,4 +1,5 @@
 const { z } = require("zod");
+const { FLOORPLAN_URL_SHAPE_REGEX } = require("#utils/uploadPaths.js");
 const { safeTextField, uuidParamsSchema } = require("#validations/birthInfo.validation.js");
 const { analyzeSimBodySchema, compareSimBodySchema } = require("#validations/sim.validation.js");
 const {
@@ -51,6 +52,76 @@ function forwardNestedIssues(parsedError, ctx, basePath = ["inputPayload"]) {
   }
 }
 
+/** Feature cho phép đính kèm ảnh mặt bằng nhà vào bản ghi đã lưu */
+const FLOORPLAN_READING_FEATURES = ["kymon", "phitinh"];
+
+/**
+ * Tách `floorplanUrl` / `floorplanRotation` khỏi payload trước khi đưa cho schema `.strict()` của engine.
+ * Hai trường này KHÔNG tham gia tính toán — chỉ là metadata hiển thị đính kèm bản lưu.
+ */
+function splitFloorplanFields(rawObj) {
+  if (!rawObj || typeof rawObj !== "object" || Array.isArray(rawObj)) {
+    return { rest: rawObj, hasFloorplan: false };
+  }
+  const { floorplanUrl, floorplanRotation, ...rest } = rawObj;
+  return {
+    rest,
+    floorplanUrl,
+    floorplanRotation,
+    hasFloorplan: floorplanUrl !== undefined || floorplanRotation !== undefined,
+  };
+}
+
+/** Kiểm tra hình dạng (đúng mẫu đường dẫn) — quyền sở hữu theo userId được kiểm ở reading.service */
+function validateFloorplanFields(split, ctx) {
+  let ok = true;
+  if (split.floorplanUrl === undefined) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["inputPayload", "floorplanUrl"],
+      message: "floorplanUrl là bắt buộc khi gửi floorplanRotation",
+    });
+    ok = false;
+  } else if (
+    typeof split.floorplanUrl !== "string" ||
+    !FLOORPLAN_URL_SHAPE_REGEX.test(split.floorplanUrl)
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["inputPayload", "floorplanUrl"],
+      message:
+        "floorplanUrl phải có dạng /uploads/floorplans/<userId>/<uuid>.jpg|png|webp",
+    });
+    ok = false;
+  }
+
+  if (
+    split.floorplanRotation !== undefined &&
+    (typeof split.floorplanRotation !== "number" ||
+      !Number.isFinite(split.floorplanRotation) ||
+      split.floorplanRotation < 0 ||
+      split.floorplanRotation > 360)
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["inputPayload", "floorplanRotation"],
+      message: "floorplanRotation phải là số từ 0 đến 360",
+    });
+    ok = false;
+  }
+  return ok;
+}
+
+function floorplanOutput(split) {
+  if (!split.hasFloorplan) return {};
+  return {
+    floorplanUrl: split.floorplanUrl,
+    ...(split.floorplanRotation !== undefined
+      ? { floorplanRotation: Math.round(split.floorplanRotation * 10) / 10 }
+      : {}),
+  };
+}
+
 /**
  * Validate & chuẩn hóa `inputPayload` tương ứng với từng `feature` để Backend chạy lại Engine
  * sinh `resultSnapshot` chuẩn deterministic (TUYỆT ĐỐI không nhận `resultSnapshot` từ client).
@@ -75,7 +146,20 @@ const createReadingBodySchema = z
   .superRefine((data, ctx) => {
     const raw = data.inputPayload;
     const rawMode = typeof raw.mode === "string" ? raw.mode.trim().toLowerCase() : null;
-    const bodyWithoutMode = stripMode(raw);
+    const split = splitFloorplanFields(stripMode(raw));
+    const bodyWithoutMode = split.rest;
+
+    if (split.hasFloorplan) {
+      if (!validateFloorplanFields(split, ctx)) return;
+      if (!FLOORPLAN_READING_FEATURES.includes(data.feature)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["inputPayload", "floorplanUrl"],
+          message: "floorplanUrl chỉ áp dụng cho feature kymon hoặc phitinh (chế độ house)",
+        });
+        return;
+      }
+    }
 
     if (data.feature === "sim") {
       const isCompare =
@@ -131,6 +215,7 @@ const createReadingBodySchema = z
       data.__normalizedInput = {
         mode,
         ...parsed.data,
+        ...floorplanOutput(split),
       };
       return;
     }
@@ -149,6 +234,14 @@ const createReadingBodySchema = z
         return;
       }
       const schema = mode === "house" ? phitinhHouseChartBodySchema : phitinhTimeChartBodySchema;
+      if (mode !== "house" && split.hasFloorplan) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["inputPayload", "floorplanUrl"],
+          message: "floorplanUrl chỉ áp dụng cho Tinh Bàn Nhà Ở (mode = 'house')",
+        });
+        return;
+      }
       const parsed = schema.safeParse(bodyWithoutMode);
       if (!parsed.success) {
         forwardNestedIssues(parsed.error, ctx);
@@ -157,6 +250,7 @@ const createReadingBodySchema = z
       data.__normalizedInput = {
         mode,
         ...parsed.data,
+        ...floorplanOutput(split),
       };
     }
   })

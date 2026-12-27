@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ShareModal } from "@/components/bento/index.js";
 import { FormAlert } from "@/components/forms/index.js";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
+import { useFloorplanManager } from "@/features/floorplan/index.js";
 import PhiTinhGuideModal from "@/features/phitinh/components/PhiTinhGuideModal.jsx";
 import PhiTinhHousePanel from "@/features/phitinh/components/PhiTinhHousePanel.jsx";
 import PhiTinhPalaceModal from "@/features/phitinh/components/PhiTinhPalaceModal.jsx";
@@ -33,6 +34,8 @@ export function PhiTinhView() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { isAuthenticated, user } = useAuth();
+  const floorplan = useFloorplanManager({ isAuthenticated });
+  const selectRemoteFloorplan = floorplan.selectRemote;
 
   const readingIdParam = searchParams.get("readingId") || "";
   const nowVn = useMemo(() => getVietnamNowParts(), []);
@@ -104,6 +107,9 @@ export function PhiTinhView() {
 
     if (inp.mode === "house" || "degree" in inp) {
       setMode("house");
+      if (inp.floorplanUrl) {
+        selectRemoteFloorplan(inp.floorplanUrl, inp.floorplanRotation);
+      }
       setHouseState((prev) => ({
         ...prev,
         degree: inp.degree ?? prev.degree,
@@ -127,7 +133,7 @@ export function PhiTinhView() {
         });
       }
     }
-  }, [hydratedReading]);
+  }, [hydratedReading, selectRemoteFloorplan]);
 
   const resolvedPersona = useMemo(
     () => resolvePersonalizationSelection(personalization, { isAuthenticated, user }),
@@ -260,7 +266,7 @@ export function PhiTinhView() {
     return "";
   }, [mode, effectiveHouseChart, effectiveTimeChart, date, hour, minute]);
 
-  const saveInputPayload = useMemo(() => {
+  const aiContextInput = useMemo(() => {
     if (mode === "house") {
       return {
         mode: "house",
@@ -290,6 +296,11 @@ export function PhiTinhView() {
     activeLayers,
     resolvedPersona.payloadFields,
   ]);
+
+  const saveInputPayload = useMemo(
+    () => (mode === "house" ? { ...aiContextInput, ...floorplan.persistable } : aiContextInput),
+    [mode, aiContextInput, floorplan.persistable]
+  );
 
   const shareUrl = useMemo(() => {
     if (typeof window === "undefined") return "https://lichphongthuy.vn/phi-tinh";
@@ -453,6 +464,7 @@ export function PhiTinhView() {
             }}
             chart={effectiveHouseChart}
             onSelectCell={setSelectedCell}
+            floorplan={floorplan}
           />
         ) : (
           <PhiTinhTimePanel
@@ -535,7 +547,7 @@ export function PhiTinhView() {
             ? "Trạch Bàn Nhà Ở 24 Sơn • Thẩm Thị Huyền Không"
             : "Thời Không 4 Lớp (Niên • Nguyệt • Nhật • Thời)"
         }
-        contextInput={saveInputPayload}
+        contextInput={aiContextInput}
       />
     </div>
   );
