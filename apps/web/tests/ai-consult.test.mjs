@@ -392,3 +392,48 @@ test("F4.2-3. AiConsultDrawer + Prompt Chips + SCSS 7-1 BEM (_ai-drawer.scss) & 
   );
   assert.ok(birthFormHtml.includes("Hỏi AI luận sâu"));
 });
+
+test("F4.3-1. aiStreamClient & AiConsultDrawer xử lý mượt sự kiện SSE tool_status mà không phá cấu trúc AiFormattedText", async () => {
+  const { streamAiConsultation } = await vite.ssrLoadModule("/src/services/aiStreamClient.js");
+  const encoder = new TextEncoder();
+
+  const sseWithTools = [
+    'event: session\ndata: {"sessionId":"sess-tool-1","feature":"sim","cached":false}\n\n',
+    'event: tool_status\ndata: {"phase":"running","tool":"convert_lunar_date","label":"Đang quy đổi lịch Âm - Dương GMT+7...","round":1}\n\n',
+    'event: tool_status\ndata: {"phase":"completed","tool":"convert_lunar_date","label":"Đã quy đổi lịch Âm - Dương","round":1}\n\n',
+    'event: delta\ndata: {"text":"### Kết quả đối chiếu\\nNgày **15/08 Âm lịch** rất thuận hòa."}\n\n',
+    'event: done\ndata: {"sessionId":"sess-tool-1","messageId":"msg-tool-1","cached":false}\n\n',
+  ].join("");
+
+  const toolEvents = [];
+  const deltas = [];
+
+  await streamAiConsultation(
+    { feature: "sim", question: "Đổi ngày 15/08 âm và đối chiếu SIM" },
+    {
+      fetchImpl: async () =>
+        new Response(
+          new ReadableStream({
+            start(ctrl) {
+              ctrl.enqueue(encoder.encode(sseWithTools));
+              ctrl.close();
+            },
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "text/event-stream; charset=utf-8" },
+          }
+        ),
+      onToolStatus: (statusObj) => toolEvents.push(statusObj),
+      onDelta: (txt) => deltas.push(txt),
+    }
+  );
+
+  assert.equal(toolEvents.length, 2);
+  assert.equal(toolEvents[0].phase, "running");
+  assert.equal(toolEvents[0].tool, "convert_lunar_date");
+  assert.match(toolEvents[0].label, /Âm - Dương/);
+  assert.equal(toolEvents[1].phase, "completed");
+  assert.equal(deltas.join(""), "### Kết quả đối chiếu\nNgày **15/08 Âm lịch** rất thuận hòa.");
+});
+

@@ -134,13 +134,15 @@ export function useAiConsult({
               );
             }
           },
-          onToolStart: (toolData) => {
-            setActiveToolName(toolData?.name || "shared-engines");
-          },
-          onToolResult: () => {
-            setActiveToolName("");
+          onToolStatus: (statusData) => {
+            if (statusData?.phase === "running") {
+              setActiveToolName(statusData.label || `Đang tra cứu ${statusData.tool}...`);
+            } else if (statusData?.phase === "completed" || statusData?.phase === "error") {
+              setActiveToolName(statusData.label || "");
+            }
           },
           onDelta: (deltaText) => {
+            setActiveToolName("");
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantTempId

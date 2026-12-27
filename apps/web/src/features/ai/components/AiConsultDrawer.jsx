@@ -227,7 +227,9 @@ export function AiConsultDrawer({
 
             {messages.length > 0 ? (
               <div className="ai-drawer__messages" aria-live="polite">
-                {messages.map((msg) =>
+                {messages
+                  .filter((m) => m.role === "user" || m.role === "assistant")
+                  .map((msg) =>
                   msg.role === "user" ? (
                     <article key={msg.id} className="ai-msg ai-msg--user">
                       <p className="ai-msg__user-text">{msg.content}</p>
@@ -242,8 +244,8 @@ export function AiConsultDrawer({
                       </div>
 
                       {msg.isStreaming && activeToolName ? (
-                        <div className="ai-msg__tool-pill">
-                          <span>Đang tra cứu chuẩn xác qua {activeToolName}...</span>
+                        <div className="ai-msg__tool-pill" role="status">
+                          <span>{activeToolName}</span>
                         </div>
                       ) : null}
 

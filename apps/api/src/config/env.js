@@ -189,7 +189,7 @@ const aiProvider = nodeEnv === "test" ? "mock" : configuredAiProvider;
 const aiRequestTimeoutMs = parsePositiveInt(process.env.AI_REQUEST_TIMEOUT_MS, 60000);
 const aiMaxOutputTokens = parsePositiveInt(process.env.AI_MAX_OUTPUT_TOKENS, 1200);
 const aiMaxHistoryMessages = parsePositiveInt(process.env.AI_MAX_HISTORY_MESSAGES, 10);
-const aiMaxToolRounds = parsePositiveInt(process.env.AI_MAX_TOOL_ROUNDS, 3);
+const aiMaxToolRounds = Math.min(2, parsePositiveInt(process.env.AI_MAX_TOOL_ROUNDS, 2));
 
 const ollamaBaseUrl = (process.env.OLLAMA_BASE_URL || "http://127.0.0.1:11434")
   .trim()

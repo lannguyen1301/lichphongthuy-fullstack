@@ -3,6 +3,12 @@ const ApiError = require("#utils/ApiError.js");
 const aiSessionRepository = require("#repositories/aiSession.repository.js");
 const { createAiProvider } = require("#services/ai/providerFactory.js");
 const {
+  MAX_TOOL_ROUNDS,
+  getAiToolDefinitions,
+  getToolMeta,
+  executeAiToolCall,
+} = require("#services/ai/aiTools.registry.js");
+const {
   computeDeterministicHash,
   serializeConsultationContext,
   serializeHistoricalDayContext,
@@ -12,6 +18,15 @@ const {
   buildConsultationPrompt,
   buildHistoricalTributePrompt,
 } = require("#services/ai/promptBuilder.js");
+
+let testProviderOverride = null;
+
+function setTestProviderOverride(overrideConfig = null) {
+  if (!env.isTest) {
+    throw new Error("setTestProviderOverride chỉ được phép gọi trong môi trường NODE_ENV=test");
+  }
+  testProviderOverride = overrideConfig;
+}
 
 function extractJsonCandidate(rawText) {
   const text = String(rawText || "").trim();
@@ -251,6 +266,43 @@ function splitCachedResponseChunks(text, targetSize = 48) {
   return chunks;
 }
 
+function buildCrossTurnHistoryFromDb(dbMessages = []) {
+  const history = [];
+  let pendingToolSummaries = [];
+
+  for (const m of dbMessages) {
+    if (!m) continue;
+    if (m.role === "tool") {
+      try {
+        const parsed = JSON.parse(m.content);
+        if (parsed?.tool) {
+          pendingToolSummaries.push(`${parsed.tool}: ${JSON.stringify(parsed.outcome)}`);
+        }
+      } catch (_ignore) {
+        // Bỏ qua bản ghi tool không phải JSON
+      }
+      continue;
+    }
+
+    if (m.role === "assistant") {
+      const enrichedContent =
+        pendingToolSummaries.length > 0
+          ? `[Dữ liệu Engine đã tra cứu: ${pendingToolSummaries.join(" | ")}]\n${m.content}`
+          : m.content;
+      pendingToolSummaries = [];
+      history.push({ role: "assistant", content: enrichedContent });
+      continue;
+    }
+
+    if (m.role === "user") {
+      pendingToolSummaries = [];
+      history.push({ role: "user", content: m.content });
+    }
+  }
+
+  return history;
+}
+
 /**
  * Pha 1 (Trước khi mở header SSE):
  * - Kiểm tra câu hỏi, xác thực quyền sở hữu phiên (chống IDOR trên cả User & Guest HMAC).
@@ -261,7 +313,8 @@ function splitCachedResponseChunks(text, targetSize = 48) {
 async function prepareConsultSession(payload, authUserId = null) {
   const cleanedQuestion = sanitizeUserQuestion(payload.question);
 
-  const providerOptions = {};
+  const providerOptions =
+    env.isTest && testProviderOverride ? { ...testProviderOverride } : {};
   if (env.isTest && Number.isInteger(payload._testChunkDelayMs) && payload._testChunkDelayMs > 0) {
     providerOptions.chunkDelayMs = payload._testChunkDelayMs;
   }
@@ -301,16 +354,14 @@ async function prepareConsultSession(payload, authUserId = null) {
       canonicalContext = reSerialized.canonicalContext;
     }
 
-    const history = (existing.messages || []).map((m) => ({
-      role: m.role,
-      content: m.content,
-    }));
+    const history = buildCrossTurnHistoryFromDb(existing.messages || []);
 
     const prompt = buildConsultationPrompt({
       feature: existing.feature,
       canonicalContext,
       question: cleanedQuestion,
       history,
+      enableToolHint: true,
     });
 
     await aiSessionRepository.appendMessage({
@@ -321,6 +372,7 @@ async function prepareConsultSession(payload, authUserId = null) {
 
     return {
       session: existing,
+      authUserId,
       guestToken: !authUserId
         ? aiSessionRepository.signGuestSessionToken(existing.id)
         : undefined,
@@ -349,9 +401,10 @@ async function prepareConsultSession(payload, authUserId = null) {
     question: normalizedQuestionKey,
   });
 
-  const cachedHit = env.ai.cache.enabled
-    ? await aiSessionRepository.findValidCache(cacheInputHash)
-    : null;
+  const cachedHit =
+    env.ai.cache.enabled && !(env.isTest && testProviderOverride)
+      ? await aiSessionRepository.findValidCache(cacheInputHash)
+      : null;
 
   const createdSession = await aiSessionRepository.createSession({
     userId: authUserId,
@@ -373,10 +426,12 @@ async function prepareConsultSession(payload, authUserId = null) {
     canonicalContext: serialized.canonicalContext,
     question: cleanedQuestion,
     history: [],
+    enableToolHint: true,
   });
 
   return {
     session: createdSession,
+    authUserId,
     guestToken: !authUserId
       ? aiSessionRepository.signGuestSessionToken(createdSession.id)
       : undefined,
@@ -391,11 +446,14 @@ async function prepareConsultSession(payload, authUserId = null) {
 
 /**
  * Pha 2 (Sau khi đã mở header text/event-stream):
- * Phát sự kiện SSE (`session` -> `delta`+ -> `done` | `error`), lưu câu trả lời Assistant và ghi Cache.
+ * - Hỗ trợ vòng lặp Agent Tool Calling (`analyze_sim`, `build_kymon_chart`, `convert_lunar_date`)
+ *   với trần cứng `MAX_TOOL_ROUNDS = 2`.
+ * - Phát sự kiện SSE (`session` -> `tool_status`* -> `delta`+ -> `done` | `error`).
  */
 async function executeConsultSse(prepared, { emitEvent, signal }) {
   const {
     session,
+    authUserId,
     guestToken,
     isFollowUp,
     cachedHit,
@@ -438,36 +496,149 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
     return;
   }
 
+  const hardToolRoundCap = Math.min(MAX_TOOL_ROUNDS, env.ai.maxToolRounds);
+  const toolDefinitions = getAiToolDefinitions();
+  const workingMessages = [...prompt.messages];
+  let previousInteractionId = null;
   let accumulatedText = "";
-  let finalUsage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+  let totalPromptTokens = 0;
+  let totalCompletionTokens = 0;
+  let executedToolsCount = 0;
 
   try {
-    const streamIter = adapter.stream({
-      systemPrompt: prompt.systemPrompt,
-      messages: prompt.messages,
-      signal,
-    });
-
-    for await (const chunk of streamIter) {
+    let round = 0;
+    while (round <= hardToolRoundCap) {
       if (signal?.aborted) {
         throw new ApiError(499, "Đã dừng tạo phản hồi AI", {
           code: "AI_STREAM_ABORTED",
         });
       }
 
-      if (chunk.type === "text_delta" && chunk.text) {
-        accumulatedText += chunk.text;
-        emitEvent("delta", { text: chunk.text });
-      } else if (chunk.type === "usage") {
-        finalUsage = {
-          promptTokens: Number(chunk.promptTokens) || 0,
-          completionTokens: Number(chunk.completionTokens) || 0,
-          totalTokens:
-            Number(chunk.totalTokens) ||
-            (Number(chunk.promptTokens) || 0) + (Number(chunk.completionTokens) || 0),
-        };
+      const canCallTools = round < hardToolRoundCap;
+      const activeTools = canCallTools ? toolDefinitions : [];
+      const effectiveSystemPrompt = canCallTools
+        ? prompt.systemPrompt
+        : `${prompt.systemPrompt}\n\n[CHỈ THỊ TỔNG HỢP CUỐI]: Đã chạm trần tối đa ${hardToolRoundCap} vòng gọi công cụ. KHÔNG gọi thêm công cụ nào nữa; hãy tổng hợp câu trả lời hoàn chỉnh, trung lập và thực dụng ngay từ dữ liệu JSON đã thu thập ở trên.`;
+
+      const roundToolCalls = [];
+      let roundInteractionId = null;
+
+      const streamIter = adapter.stream({
+        systemPrompt: effectiveSystemPrompt,
+        messages: workingMessages,
+        tools: activeTools,
+        previousInteractionId,
+        signal,
+      });
+
+      for await (const chunk of streamIter) {
+        if (signal?.aborted) {
+          throw new ApiError(499, "Đã dừng tạo phản hồi AI", {
+            code: "AI_STREAM_ABORTED",
+          });
+        }
+
+        if (chunk.type === "meta" && chunk.interactionId) {
+          roundInteractionId = chunk.interactionId;
+          continue;
+        }
+
+        if (chunk.type === "text_delta" && chunk.text) {
+          accumulatedText += chunk.text;
+          emitEvent("delta", { text: chunk.text });
+          continue;
+        }
+
+        if (chunk.type === "tool_call" && canCallTools && chunk.name) {
+          roundToolCalls.push({
+            callId: chunk.callId || `tc_r${round + 1}_${roundToolCalls.length + 1}`,
+            name: chunk.name,
+            arguments: chunk.arguments || {},
+          });
+          continue;
+        }
+
+        if (chunk.type === "usage") {
+          totalPromptTokens += Number(chunk.promptTokens) || 0;
+          totalCompletionTokens += Number(chunk.completionTokens) || 0;
+        }
       }
+
+      // Nếu model không yêu cầu gọi tool (hoặc đã ở lượt tổng hợp cuối chạm trần MAX_TOOL_ROUNDS) -> kết thúc vòng lặp
+      if (roundToolCalls.length === 0 || !canCallTools) {
+        break;
+      }
+
+      previousInteractionId = roundInteractionId || null;
+      workingMessages.push({
+        role: "assistant",
+        content: "",
+        toolCalls: roundToolCalls,
+      });
+
+      for (const tc of roundToolCalls) {
+        if (signal?.aborted) {
+          throw new ApiError(499, "Đã dừng tạo phản hồi AI", {
+            code: "AI_STREAM_ABORTED",
+          });
+        }
+
+        const meta = getToolMeta(tc.name);
+        emitEvent("tool_status", {
+          phase: "running",
+          tool: tc.name,
+          label: meta.runningLabel,
+          round: round + 1,
+        });
+
+        const outcome = await executeAiToolCall(tc.name, tc.arguments, { authUserId });
+        executedToolsCount += 1;
+
+        const serializedOutcome = JSON.stringify(outcome);
+
+        await aiSessionRepository.appendMessage({
+          sessionId: session.id,
+          role: "tool",
+          content: JSON.stringify({
+            callId: tc.callId,
+            tool: tc.name,
+            arguments: tc.arguments,
+            outcome,
+          }),
+          promptTokens: 0,
+          completionTokens: 0,
+        });
+
+        workingMessages.push({
+          role: "tool",
+          callId: tc.callId,
+          name: tc.name,
+          content: serializedOutcome,
+        });
+
+        emitEvent("tool_status", {
+          phase: outcome.ok ? "completed" : "error",
+          tool: tc.name,
+          label: outcome.ok ? meta.completedLabel : meta.errorLabel,
+          round: round + 1,
+        });
+      }
+
+      round += 1;
     }
+
+    if (!accumulatedText.trim() && executedToolsCount > 0) {
+      const fallbackSynthesis =
+        "Đã hoàn tất tra cứu dữ liệu từ hệ thống Engine. Bạn vui lòng xem các chỉ số hoặc đặt câu hỏi chi tiết hơn về khía cạnh muốn luận sâu.";
+      accumulatedText = fallbackSynthesis;
+      emitEvent("delta", { text: fallbackSynthesis });
+    }
+
+    const finalUsage = {
+      promptTokens: totalPromptTokens,
+      completionTokens: totalCompletionTokens,
+      totalTokens: totalPromptTokens + totalCompletionTokens,
+    };
 
     const savedMsg = await aiSessionRepository.appendMessage({
       sessionId: session.id,
@@ -479,7 +650,9 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
 
     if (
       !isFollowUp &&
+      executedToolsCount === 0 &&
       env.ai.cache.enabled &&
+      !(env.isTest && testProviderOverride) &&
       cacheInputHash &&
       accumulatedText.trim().length > 0
     ) {
@@ -498,6 +671,7 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
       sessionId: session.id,
       messageId: savedMsg.id,
       cached: false,
+      toolsExecuted: executedToolsCount,
       usage: finalUsage,
     });
   } catch (err) {
@@ -508,8 +682,8 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
             sessionId: session.id,
             role: "assistant",
             content: `${accumulatedText}\n\n_[Đã dừng tạo theo yêu cầu]_`,
-            promptTokens: finalUsage.promptTokens,
-            completionTokens: finalUsage.completionTokens,
+            promptTokens: totalPromptTokens,
+            completionTokens: totalCompletionTokens,
           })
           .catch(() => null);
       }
@@ -572,6 +746,7 @@ async function deleteUserSession(sessionId, authUserId) {
 }
 
 module.exports = {
+  setTestProviderOverride,
   normalizeStructuredTribute,
   renderTributeMarkdown,
   generateHistoricalTribute,

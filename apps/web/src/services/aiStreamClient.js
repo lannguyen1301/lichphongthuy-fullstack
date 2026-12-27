@@ -58,6 +58,7 @@ export async function streamAiConsultation(
     signal,
     onSession,
     onDelta,
+    onToolStatus,
     onToolStart,
     onToolResult,
     onDone,
@@ -168,6 +169,14 @@ export async function streamAiConsultation(
         case "delta":
           if (typeof evt.data?.text === "string" && evt.data.text.length > 0) {
             onDelta?.(evt.data.text, evt.data);
+          }
+          break;
+        case "tool_status":
+          onToolStatus?.(evt.data);
+          if (evt.data?.phase === "running") {
+            onToolStart?.(evt.data);
+          } else {
+            onToolResult?.(evt.data);
           }
           break;
         case "tool_start":
