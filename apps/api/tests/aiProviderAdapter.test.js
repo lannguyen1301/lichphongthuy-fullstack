@@ -5,10 +5,12 @@ process.env.NODE_ENV = "test";
 
 const env = require("#config/env.js");
 
-test("A4.1-1. Cấu hình env.ai mặc định đúng chuẩn Dev (gemma4:26b) & Prod (gemini-helium)", () => {
+test("A4.1-1. Cấu hình env.ai mặc định đúng chuẩn Gemini (gemini-helium), trần 1200 token & cầu dao tổng 2000 lượt/ngày", () => {
   assert.equal(env.ai.provider, "mock", "Môi trường test phải tự chuyển sang mock provider");
+  assert.equal(env.ai.maxOutputTokens, 1200);
   assert.equal(env.ai.ollama.model, "gemma4:26b");
   assert.equal(env.ai.gemini.model, "gemini-helium");
+  assert.equal(env.ai.rateLimit.globalPerDay, 2000);
   assert.equal(env.ai.rateLimit.guestPerMin, 5);
   assert.equal(env.ai.rateLimit.guestPerDay, 10);
   assert.equal(env.ai.rateLimit.userPerMin, 12);

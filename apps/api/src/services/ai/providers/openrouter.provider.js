@@ -83,7 +83,7 @@ function createOpenRouterProvider({
   appReferer = "https://lichphongthuy.vn",
   appTitle = "Lich Phong Thuy v2",
   timeoutMs = 60000,
-  defaultMaxOutputTokens = 1536,
+  defaultMaxOutputTokens = 1200,
   fetchImpl,
 } = {}) {
   if (!apiKey || !String(apiKey).trim()) {
@@ -155,6 +155,13 @@ function createOpenRouterProvider({
     );
   }
 
+  function resolveCappedTokens(maxOutputTokens) {
+    const requested = Number(maxOutputTokens);
+    return Number.isInteger(requested) && requested > 0
+      ? Math.min(requested, defaultMaxOutputTokens)
+      : defaultMaxOutputTokens;
+  }
+
   async function generate({
     systemPrompt,
     messages = [],
@@ -172,7 +179,7 @@ function createOpenRouterProvider({
         body: JSON.stringify({
           model,
           messages: mapMessagesToOpenAi(systemPrompt, messages),
-          max_tokens: maxOutputTokens || defaultMaxOutputTokens,
+          max_tokens: resolveCappedTokens(maxOutputTokens),
           ...(typeof temperature === "number" ? { temperature } : {}),
           ...(mappedTools ? { tools: mappedTools } : {}),
           stream: false,
@@ -243,7 +250,7 @@ function createOpenRouterProvider({
         body: JSON.stringify({
           model,
           messages: mapMessagesToOpenAi(systemPrompt, messages),
-          max_tokens: maxOutputTokens || defaultMaxOutputTokens,
+          max_tokens: resolveCappedTokens(maxOutputTokens),
           ...(typeof temperature === "number" ? { temperature } : {}),
           ...(mappedTools ? { tools: mappedTools } : {}),
           stream: true,

@@ -19,6 +19,7 @@ export function SimCompareSection({
   errorMessage = "",
   comparison = null,
   onSaveCompare,
+  onAskAiCompare,
   onInspectSingle,
 }) {
   const handleFormSubmit = (event) => {
@@ -131,10 +132,17 @@ export function SimCompareSection({
                 <h2 className="sim-compare-verdict__title">{comparison.verdict}</h2>
               </div>
 
-              <button type="button" className="sim-btn sim-btn--primary" onClick={onSaveCompare}>
-                <span className="sim-sym sim-sym--sparkle" aria-hidden="true" />
-                <span>Lưu bản đối chiếu</span>
-              </button>
+              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.8rem" }}>
+                <button type="button" className="ai-trigger-btn" onClick={onAskAiCompare}>
+                  <span className="ai-trigger-btn__dot" aria-hidden="true" />
+                  <span>Hỏi AI luận sâu</span>
+                </button>
+
+                <button type="button" className="sim-btn sim-btn--primary" onClick={onSaveCompare}>
+                  <span className="sim-sym sim-sym--sparkle" aria-hidden="true" />
+                  <span>Lưu bản đối chiếu</span>
+                </button>
+              </div>
             </div>
 
             <div className="sim-compare-cards">

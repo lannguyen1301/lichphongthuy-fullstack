@@ -22,6 +22,7 @@ export function SimHeroSection({
   personalization,
   onSaveClick,
   onShareClick,
+  onAskAiClick,
   isSaved = false,
 }) {
   if (!analysis) return null;
@@ -124,6 +125,11 @@ export function SimHeroSection({
         </p>
 
         <div className="sim-score-card__actions">
+          <button type="button" className="ai-trigger-btn" onClick={onAskAiClick}>
+            <span className="ai-trigger-btn__dot" aria-hidden="true" />
+            <span>Hỏi AI luận sâu</span>
+          </button>
+
           <button type="button" className="sim-btn sim-btn--primary" onClick={onSaveClick}>
             <span className="sim-sym sim-sym--sparkle" aria-hidden="true" />
             <span>{isSaved ? "Đã lưu • Lưu bản mới" : "Lưu kết quả SIM"}</span>

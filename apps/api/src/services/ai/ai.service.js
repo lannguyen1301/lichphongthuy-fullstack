@@ -1,9 +1,14 @@
+const env = require("#config/env.js");
+const ApiError = require("#utils/ApiError.js");
+const aiSessionRepository = require("#repositories/aiSession.repository.js");
 const { createAiProvider } = require("#services/ai/providerFactory.js");
 const {
+  computeDeterministicHash,
   serializeConsultationContext,
   serializeHistoricalDayContext,
 } = require("#services/ai/contextSerializer.js");
 const {
+  sanitizeUserQuestion,
   buildConsultationPrompt,
   buildHistoricalTributePrompt,
 } = require("#services/ai/promptBuilder.js");
@@ -232,10 +237,349 @@ async function streamStructuredReading({
   };
 }
 
+function splitCachedResponseChunks(text, targetSize = 48) {
+  const str = String(text || "");
+  if (!str) return [];
+  if (str.length <= targetSize) {
+    const mid = Math.max(1, Math.floor(str.length / 2));
+    return str.length > 1 ? [str.slice(0, mid), str.slice(mid)] : [str];
+  }
+  const chunks = [];
+  for (let i = 0; i < str.length; i += targetSize) {
+    chunks.push(str.slice(i, i + targetSize));
+  }
+  return chunks;
+}
+
+/**
+ * Pha 1 (Trước khi mở header SSE):
+ * - Kiểm tra câu hỏi, xác thực quyền sở hữu phiên (chống IDOR trên cả User & Guest HMAC).
+ * - Chạy `shared-engines` tính toán JSON gốc (Deterministic First).
+ * - Tra cứu `ai_response_cache` và khởi tạo/cập nhật `ai_sessions` + `ai_messages` (user).
+ * Mọi lỗi 400 / 401 / 404 xảy ra ở pha này đều trả JSON chuẩn qua `errorHandler`.
+ */
+async function prepareConsultSession(payload, authUserId = null) {
+  const cleanedQuestion = sanitizeUserQuestion(payload.question);
+
+  const providerOptions = {};
+  if (env.isTest && Number.isInteger(payload._testChunkDelayMs) && payload._testChunkDelayMs > 0) {
+    providerOptions.chunkDelayMs = payload._testChunkDelayMs;
+  }
+  const adapter = createAiProvider(providerOptions);
+
+  // Trường hợp 1: Hỏi nối tiếp trên phiên hội thoại đã tồn tại
+  if (payload.sessionId) {
+    const existing = await aiSessionRepository.findAccessibleSession(payload.sessionId, {
+      authUserId,
+      guestToken: payload.guestToken || null,
+    });
+
+    if (!existing) {
+      throw ApiError.notFound("Không tìm thấy phiên trò chuyện AI", {
+        code: "AI_SESSION_NOT_FOUND",
+      });
+    }
+
+    if (payload.feature && payload.feature !== existing.feature) {
+      throw ApiError.badRequest("Phân hệ yêu cầu không khớp với phiên hội thoại hiện tại", {
+        code: "AI_SESSION_FEATURE_MISMATCH",
+      });
+    }
+
+    const hasFreshContext =
+      payload.contextInput &&
+      typeof payload.contextInput === "object" &&
+      Object.keys(payload.contextInput).length > 0;
+
+    let canonicalContext = existing.contextSnapshot;
+    if (hasFreshContext) {
+      const reSerialized = await serializeConsultationContext({
+        feature: existing.feature,
+        contextInput: payload.contextInput,
+        authUserId,
+      });
+      canonicalContext = reSerialized.canonicalContext;
+    }
+
+    const history = (existing.messages || []).map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
+
+    const prompt = buildConsultationPrompt({
+      feature: existing.feature,
+      canonicalContext,
+      question: cleanedQuestion,
+      history,
+    });
+
+    await aiSessionRepository.appendMessage({
+      sessionId: existing.id,
+      role: "user",
+      content: cleanedQuestion,
+    });
+
+    return {
+      session: existing,
+      guestToken: !authUserId
+        ? aiSessionRepository.signGuestSessionToken(existing.id)
+        : undefined,
+      isFollowUp: true,
+      cachedHit: null,
+      cacheInputHash: null,
+      adapter,
+      prompt,
+      canonicalContext,
+    };
+  }
+
+  // Trường hợp 2: Mở phiên hội thoại mới
+  const serialized = await serializeConsultationContext({
+    feature: payload.feature,
+    contextInput: payload.contextInput || {},
+    authUserId,
+  });
+
+  const normalizedQuestionKey = cleanedQuestion.toLowerCase().replace(/\s+/g, " ");
+  const cacheInputHash = computeDeterministicHash({
+    v: 2,
+    feature: serialized.feature,
+    model: adapter.model,
+    contextHash: serialized.contextHash,
+    question: normalizedQuestionKey,
+  });
+
+  const cachedHit = env.ai.cache.enabled
+    ? await aiSessionRepository.findValidCache(cacheInputHash)
+    : null;
+
+  const createdSession = await aiSessionRepository.createSession({
+    userId: authUserId,
+    feature: serialized.feature,
+    title: serialized.defaultTitle,
+    contextSnapshot: serialized.canonicalContext,
+    provider: adapter.name,
+    modelName: adapter.model,
+  });
+
+  await aiSessionRepository.appendMessage({
+    sessionId: createdSession.id,
+    role: "user",
+    content: cleanedQuestion,
+  });
+
+  const prompt = buildConsultationPrompt({
+    feature: serialized.feature,
+    canonicalContext: serialized.canonicalContext,
+    question: cleanedQuestion,
+    history: [],
+  });
+
+  return {
+    session: createdSession,
+    guestToken: !authUserId
+      ? aiSessionRepository.signGuestSessionToken(createdSession.id)
+      : undefined,
+    isFollowUp: false,
+    cachedHit,
+    cacheInputHash,
+    adapter,
+    prompt,
+    canonicalContext: serialized.canonicalContext,
+  };
+}
+
+/**
+ * Pha 2 (Sau khi đã mở header text/event-stream):
+ * Phát sự kiện SSE (`session` -> `delta`+ -> `done` | `error`), lưu câu trả lời Assistant và ghi Cache.
+ */
+async function executeConsultSse(prepared, { emitEvent, signal }) {
+  const {
+    session,
+    guestToken,
+    isFollowUp,
+    cachedHit,
+    cacheInputHash,
+    adapter,
+    prompt,
+  } = prepared;
+
+  emitEvent("session", {
+    sessionId: session.id,
+    feature: session.feature,
+    title: session.title,
+    provider: adapter.name,
+    model: adapter.model,
+    cached: Boolean(cachedHit),
+    ...(guestToken ? { guestToken } : {}),
+  });
+
+  if (cachedHit) {
+    const chunks = splitCachedResponseChunks(cachedHit.responseText, 48);
+    for (const piece of chunks) {
+      if (signal?.aborted) return;
+      emitEvent("delta", { text: piece });
+    }
+
+    const savedMsg = await aiSessionRepository.appendMessage({
+      sessionId: session.id,
+      role: "assistant",
+      content: cachedHit.responseText,
+      promptTokens: 0,
+      completionTokens: 0,
+    });
+
+    emitEvent("done", {
+      sessionId: session.id,
+      messageId: savedMsg.id,
+      cached: true,
+      usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 },
+    });
+    return;
+  }
+
+  let accumulatedText = "";
+  let finalUsage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+
+  try {
+    const streamIter = adapter.stream({
+      systemPrompt: prompt.systemPrompt,
+      messages: prompt.messages,
+      signal,
+    });
+
+    for await (const chunk of streamIter) {
+      if (signal?.aborted) {
+        throw new ApiError(499, "Đã dừng tạo phản hồi AI", {
+          code: "AI_STREAM_ABORTED",
+        });
+      }
+
+      if (chunk.type === "text_delta" && chunk.text) {
+        accumulatedText += chunk.text;
+        emitEvent("delta", { text: chunk.text });
+      } else if (chunk.type === "usage") {
+        finalUsage = {
+          promptTokens: Number(chunk.promptTokens) || 0,
+          completionTokens: Number(chunk.completionTokens) || 0,
+          totalTokens:
+            Number(chunk.totalTokens) ||
+            (Number(chunk.promptTokens) || 0) + (Number(chunk.completionTokens) || 0),
+        };
+      }
+    }
+
+    const savedMsg = await aiSessionRepository.appendMessage({
+      sessionId: session.id,
+      role: "assistant",
+      content: accumulatedText,
+      promptTokens: finalUsage.promptTokens,
+      completionTokens: finalUsage.completionTokens,
+    });
+
+    if (
+      !isFollowUp &&
+      env.ai.cache.enabled &&
+      cacheInputHash &&
+      accumulatedText.trim().length > 0
+    ) {
+      await aiSessionRepository
+        .upsertCache({
+          feature: session.feature,
+          inputHash: cacheInputHash,
+          responseText: accumulatedText,
+          modelName: adapter.model,
+          ttlHours: env.ai.cache.ttlHours,
+        })
+        .catch(() => null);
+    }
+
+    emitEvent("done", {
+      sessionId: session.id,
+      messageId: savedMsg.id,
+      cached: false,
+      usage: finalUsage,
+    });
+  } catch (err) {
+    if (signal?.aborted || err?.code === "AI_STREAM_ABORTED") {
+      if (accumulatedText.trim().length > 0) {
+        await aiSessionRepository
+          .appendMessage({
+            sessionId: session.id,
+            role: "assistant",
+            content: `${accumulatedText}\n\n_[Đã dừng tạo theo yêu cầu]_`,
+            promptTokens: finalUsage.promptTokens,
+            completionTokens: finalUsage.completionTokens,
+          })
+          .catch(() => null);
+      }
+      return;
+    }
+
+    emitEvent("error", {
+      code: err?.code || "AI_STREAM_ERROR",
+      message:
+        err?.message || "Kết nối tới Trợ lý AI tạm thời bị gián đoạn. Vui lòng thử lại sau.",
+    });
+  }
+}
+
+async function listUserSessions(authUserId, query = {}) {
+  const page = Math.max(1, Number(query.page) || 1);
+  const limit = Math.min(50, Math.max(1, Number(query.limit) || 15));
+  const feature = query.feature || null;
+
+  const { items, total } = await aiSessionRepository.listByUser(authUserId, {
+    page,
+    limit,
+    feature,
+  });
+
+  return {
+    items,
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    },
+  };
+}
+
+async function getSessionDetail(sessionId, { authUserId = null, guestToken = null } = {}) {
+  const session = await aiSessionRepository.findAccessibleSession(sessionId, {
+    authUserId,
+    guestToken,
+  });
+
+  if (!session) {
+    throw ApiError.notFound("Không tìm thấy phiên trò chuyện AI", {
+      code: "AI_SESSION_NOT_FOUND",
+    });
+  }
+
+  return { session };
+}
+
+async function deleteUserSession(sessionId, authUserId) {
+  const deleted = await aiSessionRepository.deleteByIdAndUser(sessionId, authUserId);
+  if (!deleted) {
+    throw ApiError.notFound("Không tìm thấy phiên trò chuyện AI", {
+      code: "AI_SESSION_NOT_FOUND",
+    });
+  }
+  return { id: sessionId };
+}
+
 module.exports = {
   normalizeStructuredTribute,
   renderTributeMarkdown,
   generateHistoricalTribute,
   generateStructuredReading,
   streamStructuredReading,
+  prepareConsultSession,
+  executeConsultSse,
+  listUserSessions,
+  getSessionDetail,
+  deleteUserSession,
 };

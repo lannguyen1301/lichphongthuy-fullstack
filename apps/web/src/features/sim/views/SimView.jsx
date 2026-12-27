@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ShareModal, SlidingPills } from "@/components/bento/index.js";
 import { FormAlert } from "@/components/forms/index.js";
+import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import PersonalizationBar, {
   createInitialPersonalizationState,
 } from "@/features/readings/components/PersonalizationBar.jsx";
@@ -66,6 +67,7 @@ export function SimView() {
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isSaveOpen, setIsSaveOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isAiOpen, setIsAiOpen] = useState(false);
 
   const [analyzeSim, { isLoading: isAnalyzing }] = useAnalyzeSimMutation();
   const [compareSim, { isLoading: isComparing }] = useCompareSimMutation();
@@ -437,6 +439,7 @@ export function SimView() {
             errorMessage={localError}
             comparison={effectiveCompareResult?.comparison || null}
             onSaveCompare={handleRequestSave}
+            onAskAiCompare={() => setIsAiOpen(true)}
             onInspectSingle={(digits) => {
               setMode("analyze");
               setPhone(digits);
@@ -522,6 +525,7 @@ export function SimView() {
                   personalization={effectiveSingleResult.personalization}
                   onSaveClick={handleRequestSave}
                   onShareClick={() => setIsShareOpen(true)}
+                  onAskAiClick={() => setIsAiOpen(true)}
                   isSaved={Boolean(savedNotice)}
                 />
 
@@ -577,6 +581,16 @@ export function SimView() {
         onSelectReading={(item) => {
           setSearchParams({ readingId: item.id });
         }}
+      />
+
+      <AiConsultDrawer
+        open={isAiOpen}
+        onClose={() => setIsAiOpen(false)}
+        feature="sim"
+        contextMode={effectiveMode}
+        contextTitle={defaultSaveTitle || `Tra cứu Phong Thủy SIM ${phone}`}
+        contextSummary={`Hệ ${elementSystem === "hado" ? "Tiên Thiên Hà Đồ" : "Hậu Thiên Lạc Thư"} • Ngành ${career}`}
+        contextInput={savePayload}
       />
     </div>
   );

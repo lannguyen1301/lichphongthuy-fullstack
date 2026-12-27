@@ -7,6 +7,7 @@ const simRouter = require("#routes/sim.route.js");
 const kymonRouter = require("#routes/kymon.route.js");
 const phitinhRouter = require("#routes/phitinh.route.js");
 const readingRouter = require("#routes/reading.route.js");
+const aiRouter = require("#routes/ai.route.js");
 
 const router = express.Router();
 
@@ -18,5 +19,6 @@ router.use("/sim", simRouter);
 router.use("/kymon", kymonRouter);
 router.use("/phitinh", phitinhRouter);
 router.use("/readings", readingRouter);
+router.use("/ai", aiRouter);
 
 module.exports = router;

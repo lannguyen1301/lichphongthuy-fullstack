@@ -14,12 +14,17 @@ const { createMockProvider } = require("#services/ai/providers/mock.provider.js"
  *  - "mock"       (Môi trường NODE_ENV=test chạy offline deterministic)
  */
 function createAiProvider(options = {}) {
-  const providerName = String(options.provider || env.ai.provider || "ollama")
+  const providerName = String(options.provider || env.ai.provider || "gemini")
     .trim()
     .toLowerCase();
 
   const timeoutMs = options.timeoutMs ?? env.ai.requestTimeoutMs;
-  const defaultMaxOutputTokens = options.maxOutputTokens ?? env.ai.maxOutputTokens;
+  const hardMaxCap = env.ai.maxOutputTokens;
+  const requestedMax = Number(options.maxOutputTokens);
+  const defaultMaxOutputTokens =
+    Number.isInteger(requestedMax) && requestedMax > 0
+      ? Math.min(requestedMax, hardMaxCap)
+      : hardMaxCap;
 
   switch (providerName) {
     case "ollama":

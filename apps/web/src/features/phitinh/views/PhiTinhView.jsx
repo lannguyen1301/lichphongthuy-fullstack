@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ShareModal } from "@/components/bento/index.js";
 import { FormAlert } from "@/components/forms/index.js";
+import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import PhiTinhGuideModal from "@/features/phitinh/components/PhiTinhGuideModal.jsx";
 import PhiTinhHousePanel from "@/features/phitinh/components/PhiTinhHousePanel.jsx";
 import PhiTinhPalaceModal from "@/features/phitinh/components/PhiTinhPalaceModal.jsx";
@@ -85,6 +86,7 @@ export function PhiTinhView() {
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isSaveOpen, setIsSaveOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isAiOpen, setIsAiOpen] = useState(false);
   const [savedNotice, setSavedNotice] = useState("");
 
   const {
@@ -377,6 +379,15 @@ export function PhiTinhView() {
                 </button>
               </div>
 
+              <button
+                type="button"
+                className="ai-trigger-btn"
+                onClick={() => setIsAiOpen(true)}
+              >
+                <span className="ai-trigger-btn__dot" aria-hidden="true" />
+                <span>Hỏi AI luận sâu</span>
+              </button>
+
               <button type="button" className="pt-btn pt-btn--primary" onClick={handleRequestSave}>
                 <span className="pt-sym pt-sym--sparkle" aria-hidden="true" />
                 <span>Lưu bàn</span>
@@ -511,6 +522,20 @@ export function PhiTinhView() {
         onSelectReading={(item) => {
           setSearchParams({ readingId: item.id });
         }}
+      />
+
+      <AiConsultDrawer
+        open={isAiOpen}
+        onClose={() => setIsAiOpen(false)}
+        feature="phitinh"
+        contextMode={mode}
+        contextTitle={defaultSaveTitle || "Tinh Bàn Huyền Không Phi Tinh"}
+        contextSummary={
+          mode === "house"
+            ? "Trạch Bàn Nhà Ở 24 Sơn • Thẩm Thị Huyền Không"
+            : "Thời Không 4 Lớp (Niên • Nguyệt • Nhật • Thời)"
+        }
+        contextInput={saveInputPayload}
       />
     </div>
   );

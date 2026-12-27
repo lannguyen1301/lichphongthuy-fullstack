@@ -36,6 +36,14 @@ class ApiError extends Error {
     return new ApiError(409, message, { code: "CONFLICT", ...options });
   }
 
+  static tooManyRequests(message = "Quá nhiều yêu cầu trong thời gian ngắn, vui lòng thử lại sau", options = {}) {
+    return new ApiError(429, message, { code: "TOO_MANY_REQUESTS", ...options });
+  }
+
+  static serviceUnavailable(message = "Dịch vụ tạm thời gián đoạn, vui lòng thử lại sau", options = {}) {
+    return new ApiError(503, message, { code: "SERVICE_UNAVAILABLE", ...options });
+  }
+
   static internal(message = "Lỗi máy chủ nội bộ", options = {}) {
     return new ApiError(500, message, { code: "INTERNAL_SERVER_ERROR", ...options });
   }

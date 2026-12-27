@@ -207,7 +207,7 @@ function createGeminiProvider({
   apiKey,
   model = "gemini-helium",
   timeoutMs = 60000,
-  defaultMaxOutputTokens = 1536,
+  defaultMaxOutputTokens = 1200,
   store = true,
   genaiClient = null,
 } = {}) {
@@ -232,7 +232,11 @@ function createGeminiProvider({
     stream,
   }) {
     const mappedTools = mapToolsToInteractions(tools);
-    const maxTokens = maxOutputTokens || defaultMaxOutputTokens;
+    const requested = Number(maxOutputTokens);
+    const maxTokens =
+      Number.isInteger(requested) && requested > 0
+        ? Math.min(requested, defaultMaxOutputTokens)
+        : defaultMaxOutputTokens;
 
     return {
       model: resolvedModel,

@@ -1,0 +1,366 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Link, useLocation } from "react-router-dom";
+import AiFormattedText from "@/features/ai/components/AiFormattedText.jsx";
+import TtsReaderDock from "@/features/ai/components/TtsReaderDock.jsx";
+import {
+  AI_FEATURE_LABELS,
+  getPromptChipsForContext,
+} from "@/features/ai/constants/aiPromptChips.js";
+import useAiConsult from "@/features/ai/hooks/useAiConsult.js";
+import useTtsReader from "@/features/ai/hooks/useTtsReader.js";
+import { useAuth } from "@/hooks/useAuth.jsx";
+import { useDismissibleLayer } from "@/hooks/useDismissibleLayer.js";
+
+/**
+ * AiConsultDrawer — Drawer trượt "Hỏi AI Luận Sâu" theo ngữ cảnh kết quả Deterministic.
+ * - Có chip gợi ý 1 chạm, nút Dừng tạo (`AbortController`), Sao chép và nối sang thanh đọc giọng nói TTS.
+ * - Thiết kế chuẩn SCSS 7-1 + BEM (`.ai-drawer`), đồng bộ 5 theme Ngũ Hành, Dark Mode & Mobile 390px.
+ */
+export function AiConsultDrawer({
+  open = false,
+  onClose,
+  feature = "sim",
+  contextMode = "",
+  contextTitle = "",
+  contextSummary = "",
+  contextInput = {},
+  initialMessages = [],
+  disablePortal = false,
+}) {
+  const reactId = useId();
+  const titleId = `ai-drawer-title-${reactId}`;
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
+
+  const panelRef = useRef(null);
+  const textareaRef = useRef(null);
+  const bottomAnchorRef = useRef(null);
+
+  const [draft, setDraft] = useState("");
+  const [copiedId, setCopiedId] = useState(null);
+
+  const {
+    messages,
+    isStreaming,
+    activeToolName,
+    error,
+    askQuestion,
+    stopGeneration,
+    resetSession,
+  } = useAiConsult({
+    feature,
+    contextInput,
+    initialMessages,
+  });
+
+  const tts = useTtsReader();
+
+  useDismissibleLayer({
+    open,
+    onClose,
+    containerRef: panelRef,
+    closeOnEsc: true,
+    closeOnOutsideClick: false,
+    trapFocus: true,
+    restoreFocus: true,
+    htmlLockClass: "is-mobile-overlay-open",
+    initialFocusRef: textareaRef,
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    bottomAnchorRef.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
+  }, [open, messages.length, isStreaming]);
+
+  if (!open) {
+    return tts.visible ? (
+      <TtsReaderDock
+        visible={tts.visible}
+        status={tts.status}
+        rate={tts.rate}
+        title={tts.activeTitle}
+        unsupportedNotice={tts.unsupportedNotice}
+        onTogglePlayPause={tts.togglePlayPause}
+        onCycleRate={tts.cycleRate}
+        onStop={tts.stop}
+        onDismiss={tts.dismiss}
+      />
+    ) : null;
+  }
+
+  const featureLabel = AI_FEATURE_LABELS[feature] || "Trợ lý Phong Thủy";
+  const chips = getPromptChipsForContext(feature, contextMode);
+  const loginUrl = `/dang-nhap?redirect=${encodeURIComponent(
+    `${location.pathname}${location.search}`
+  )}`;
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const text = draft.trim();
+    if (!text || isStreaming) return;
+    setDraft("");
+    askQuestion(text);
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      const text = draft.trim();
+      if (!text || isStreaming) return;
+      setDraft("");
+      askQuestion(text);
+    }
+  };
+
+  const handleCopy = async (msg) => {
+    if (!msg?.content) return;
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(msg.content);
+      }
+      setCopiedId(msg.id);
+      setTimeout(() => {
+        setCopiedId((prev) => (prev === msg.id ? null : prev));
+      }, 2000);
+    } catch (_ignore) {
+      // Bỏ qua nếu môi trường không cấp quyền clipboard
+    }
+  };
+
+  const handleSpeakMessage = (msg) => {
+    if (!msg?.content) return;
+    if (tts.activeMessageId === msg.id && tts.status === "speaking") {
+      tts.togglePlayPause();
+      return;
+    }
+    tts.speakText(msg.content, {
+      title: contextTitle || `Luận giải ${featureLabel}`,
+      messageId: msg.id,
+    });
+  };
+
+  const drawerContent = (
+    <>
+      <div className="ai-drawer">
+        <div
+          className="ai-drawer__backdrop"
+          aria-hidden="true"
+          onClick={() => onClose?.()}
+        />
+
+        <section
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          tabIndex={-1}
+          className="ai-drawer__panel"
+        >
+          <header className="ai-drawer__header">
+            <div className="ai-drawer__title-wrap">
+              <span className="ai-drawer__eyebrow">
+                <span>Hỏi AI Luận Sâu • {featureLabel}</span>
+              </span>
+              <h2 id={titleId} className="ai-drawer__title">
+                {contextTitle || `Luận giải chuyên sâu ${featureLabel}`}
+              </h2>
+              {contextSummary ? (
+                <p className="ai-drawer__context-sub">{contextSummary}</p>
+              ) : null}
+            </div>
+
+            <div className="ai-drawer__header-actions">
+              {messages.length > 0 ? (
+                <button
+                  type="button"
+                  className="ai-drawer__reset-btn"
+                  disabled={isStreaming}
+                  onClick={resetSession}
+                >
+                  Phiên mới
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                className="ai-drawer__close"
+                aria-label="Đóng ngăn Trợ lý AI"
+                onClick={() => onClose?.()}
+              >
+                ×
+              </button>
+            </div>
+          </header>
+
+          {!isAuthenticated ? (
+            <div className="ai-drawer__quota-strip">
+              <span>Chế độ Khách: 10 lượt hỏi/ngày • Trung lập &amp; thực dụng</span>
+              <Link to={loginUrl} onClick={() => onClose?.()}>
+                Đăng nhập (50 lượt/ngày)
+              </Link>
+            </div>
+          ) : null}
+
+          <div className="ai-drawer__body">
+            <div className="ai-drawer__intro">
+              <p className="ai-drawer__intro-text">
+                Trợ lý AI chỉ diễn giải dựa trên <strong>kết quả toán học chuẩn</strong> từ{" "}
+                <code>shared-engines</code>, không tự tính nhẩm và không hù dọa mê tín. Chọn gợi ý
+                1 chạm bên dưới hoặc đặt câu hỏi riêng:
+              </p>
+
+              <div className="ai-drawer__chips" role="group" aria-label="Câu hỏi gợi ý 1 chạm">
+                {chips.map((chip) => (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    className="ai-drawer__chip"
+                    disabled={isStreaming}
+                    onClick={() => askQuestion(chip.prompt)}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {messages.length > 0 ? (
+              <div className="ai-drawer__messages" aria-live="polite">
+                {messages.map((msg) =>
+                  msg.role === "user" ? (
+                    <article key={msg.id} className="ai-msg ai-msg--user">
+                      <p className="ai-msg__user-text">{msg.content}</p>
+                    </article>
+                  ) : (
+                    <article key={msg.id} className="ai-msg ai-msg--assistant">
+                      <div className="ai-msg__meta">
+                        <span>Trợ lý Luận giải Lịch Phong Thủy</span>
+                        {msg.cached ? (
+                          <span className="ai-msg__badge">Phản hồi nhanh</span>
+                        ) : null}
+                      </div>
+
+                      {msg.isStreaming && activeToolName ? (
+                        <div className="ai-msg__tool-pill">
+                          <span>Đang tra cứu chuẩn xác qua {activeToolName}...</span>
+                        </div>
+                      ) : null}
+
+                      {msg.content ? (
+                        <AiFormattedText text={msg.content} />
+                      ) : msg.isStreaming ? (
+                        <div className="ai-msg__typing" aria-label="Trợ lý AI đang soạn câu trả lời">
+                          <i />
+                          <i />
+                          <i />
+                          <span>Đang tổng hợp dữ liệu từ Engine...</span>
+                        </div>
+                      ) : null}
+
+                      {!msg.isStreaming && msg.content ? (
+                        <div className="ai-msg__actions">
+                          <button
+                            type="button"
+                            className={`ai-msg__action-btn${copiedId === msg.id ? " is-active" : ""}`}
+                            onClick={() => handleCopy(msg)}
+                          >
+                            <span>{copiedId === msg.id ? "✓ Đã sao chép" : "Sao chép"}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            className={`ai-msg__action-btn${
+                              tts.activeMessageId === msg.id && tts.status === "speaking"
+                                ? " is-active"
+                                : ""
+                            }`}
+                            onClick={() => handleSpeakMessage(msg)}
+                          >
+                            <span>
+                              {tts.activeMessageId === msg.id && tts.status === "speaking"
+                                ? "Tạm dừng đọc"
+                                : "Nghe đọc"}
+                            </span>
+                          </button>
+                        </div>
+                      ) : null}
+                    </article>
+                  )
+                )}
+              </div>
+            ) : null}
+
+            {error ? (
+              <div role="alert" className="ai-drawer__error">
+                {error}
+              </div>
+            ) : null}
+
+            <div ref={bottomAnchorRef} />
+          </div>
+
+          <form className="ai-drawer__composer" onSubmit={handleSubmit} noValidate>
+            <div className="ai-drawer__input-row">
+              <textarea
+                ref={textareaRef}
+                rows={2}
+                maxLength={1200}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Nhập câu hỏi cụ thể (ngành nghề, mục đích sử dụng, hướng bàn làm việc...)"
+                aria-label="Nhập câu hỏi gửi tới Trợ lý AI"
+                className="ai-drawer__textarea"
+              />
+
+              {isStreaming ? (
+                <button
+                  type="button"
+                  className="ai-drawer__btn ai-drawer__btn--stop"
+                  onClick={stopGeneration}
+                >
+                  <span>■ Dừng tạo</span>
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  className="ai-drawer__btn ai-drawer__btn--send"
+                  disabled={!draft.trim()}
+                >
+                  <span>Gửi câu hỏi</span>
+                </button>
+              )}
+            </div>
+
+            <p className="ai-drawer__footnote">
+              <span>Nhấn Enter để gửi • Shift + Enter để xuống dòng</span>
+              <span>{draft.length}/1200</span>
+            </p>
+          </form>
+        </section>
+      </div>
+
+      <TtsReaderDock
+        visible={tts.visible}
+        status={tts.status}
+        rate={tts.rate}
+        title={tts.activeTitle}
+        unsupportedNotice={tts.unsupportedNotice}
+        elevated
+        onTogglePlayPause={tts.togglePlayPause}
+        onCycleRate={tts.cycleRate}
+        onStop={tts.stop}
+        onDismiss={tts.dismiss}
+      />
+    </>
+  );
+
+  if (disablePortal || typeof document === "undefined") {
+    return drawerContent;
+  }
+
+  return createPortal(drawerContent, document.body);
+}
+
+export default AiConsultDrawer;

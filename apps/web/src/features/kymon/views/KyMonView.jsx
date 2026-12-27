@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ShareModal, SlidingPills } from "@/components/bento/index.js";
 import { FormAlert } from "@/components/forms/index.js";
+import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import KyMonBoardTab from "@/features/kymon/components/KyMonBoardTab.jsx";
 import KyMonCompassFloorTab from "@/features/kymon/components/KyMonCompassFloorTab.jsx";
 import KyMonDeepReadingTab from "@/features/kymon/components/KyMonDeepReadingTab.jsx";
@@ -69,6 +70,7 @@ export function KyMonView() {
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isAiOpen, setIsAiOpen] = useState(false);
   const [saveContext, setSaveContext] = useState(null); // { title, payload } | null
   const [savedNotice, setSavedNotice] = useState("");
 
@@ -327,6 +329,15 @@ export function KyMonView() {
             <div className="km-hero__actions">
               <button
                 type="button"
+                className="ai-trigger-btn"
+                onClick={() => setIsAiOpen(true)}
+              >
+                <span className="ai-trigger-btn__dot" aria-hidden="true" />
+                <span>Hỏi AI luận sâu</span>
+              </button>
+
+              <button
+                type="button"
                 className="km-btn km-btn--primary"
                 onClick={() => openSaveDialog("chart")}
               >
@@ -480,6 +491,31 @@ export function KyMonView() {
         activeReadingId={readingIdParam}
         onSelectReading={(item) => {
           setSearchParams({ readingId: item.id });
+        }}
+      />
+
+      <AiConsultDrawer
+        open={isAiOpen}
+        onClose={() => setIsAiOpen(false)}
+        feature="kymon"
+        contextTitle={
+          effectiveChart
+            ? `Bàn Kỳ Môn ${date} ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} (${effectiveChart.juLabel})`
+            : `Bàn Kỳ Môn ${date}`
+        }
+        contextSummary={
+          effectiveChart
+            ? `Tiết ${effectiveChart.solarTerm?.name || effectiveChart.solarTerm || ""} • ${effectiveChart.pillars?.hour?.label || ""}`
+            : "Định Cục Sách Bổ Pháp GMT+7"
+        }
+        contextInput={{
+          date,
+          hour,
+          minute,
+          purposeId,
+          ...(phoneMatchResult?.valid && phoneInput.trim()
+            ? { phone: phoneInput.trim() }
+            : {}),
         }}
       />
     </div>

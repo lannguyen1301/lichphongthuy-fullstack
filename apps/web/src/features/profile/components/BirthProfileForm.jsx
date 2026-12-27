@@ -4,6 +4,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { BentoPicker, GenderToggle } from "@/components/bento/index.js";
 import ConfirmDialog from "@/components/common/ConfirmDialog.jsx";
 import { FormAlert, SubmitButton, TextField } from "@/components/forms/index.js";
+import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import {
   BIRTH_HOUR_OPTIONS,
   birthProfileFormSchema,
@@ -54,6 +55,7 @@ export function BirthProfileForm({ profile }) {
 
   const [feedback, setFeedback] = useState({ type: "success", message: "" });
   const [isConfirmClearOpen, setIsConfirmClearOpen] = useState(false);
+  const [isAiOpen, setIsAiOpen] = useState(false);
 
   const {
     register,
@@ -197,15 +199,26 @@ export function BirthProfileForm({ profile }) {
           </p>
         </div>
 
-        {profile?.birthDate || profile?.gender ? (
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.8rem" }}>
           <button
             type="button"
-            className="btn profile-btn-outline"
-            onClick={() => setIsConfirmClearOpen(true)}
+            className="ai-trigger-btn"
+            onClick={() => setIsAiOpen(true)}
           >
-            <span>Xóa thông tin bản mệnh</span>
+            <span className="ai-trigger-btn__dot" aria-hidden="true" />
+            <span>Hỏi AI luận sâu</span>
           </button>
-        ) : null}
+
+          {profile?.birthDate || profile?.gender ? (
+            <button
+              type="button"
+              className="btn profile-btn-outline"
+              onClick={() => setIsConfirmClearOpen(true)}
+            >
+              <span>Xóa thông tin bản mệnh</span>
+            </button>
+          ) : null}
+        </div>
       </header>
 
       <FormAlert variant="profile" type={feedback.type} message={feedback.message} />
@@ -460,6 +473,37 @@ export function BirthProfileForm({ profile }) {
         title="Xóa thông tin ngày sinh & giới tính?"
         description="Hệ thống sẽ đặt lại các trường ngày sinh, giờ sinh và giới tính về trạng thái trống. Tài khoản, màu giao diện và danh sách Người thân của bạn vẫn được giữ nguyên."
         confirmLabel="Xóa thông tin bản mệnh"
+      />
+
+      <AiConsultDrawer
+        open={isAiOpen}
+        onClose={() => setIsAiOpen(false)}
+        feature="bazi"
+        contextTitle={
+          liveDestiny
+            ? `Bát Tự Bản Mệnh — Năm ${liveDestiny.yearCanChi} (${liveDestiny.yearNapAm})`
+            : "Luận giải Bát Tự & Thời Vận"
+        }
+        contextSummary={
+          liveDestiny
+            ? `Dụng Thần gợi ý: Hành ${liveDestiny.dungThanVi} • ${liveDestiny.cungPhiLabel}`
+            : "Cân bằng Ngũ Hành & Nhịp sinh hoạt thực tế"
+        }
+        contextInput={
+          includeBirthInfo && watchedBirthDate
+            ? {
+                birthInfo: {
+                  ...(watch("fullName")?.trim()
+                    ? { fullName: watch("fullName").trim() }
+                    : {}),
+                  birthDate: watchedBirthDate,
+                  gender: watchedGender || "male",
+                  birthHourKnown: Boolean(watchedHourKnown),
+                  birthHourKey: watchedHourKnown ? watchedHourKey || "ngo" : null,
+                },
+              }
+            : {}
+        }
       />
     </div>
   );

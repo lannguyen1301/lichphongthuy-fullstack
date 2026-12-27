@@ -129,15 +129,20 @@ function createOllamaProvider({
   baseUrl = "http://127.0.0.1:11434",
   model = "gemma4:26b",
   timeoutMs = 60000,
-  defaultMaxOutputTokens = 1536,
+  defaultMaxOutputTokens = 1200,
   fetchImpl,
 } = {}) {
   const fetcher = fetchImpl || globalThis.fetch;
   const cleanBaseUrl = String(baseUrl).replace(/\/+$/, "");
 
   function buildRequestBody({ systemPrompt, messages, tools, maxOutputTokens, temperature, stream }) {
+    const requested = Number(maxOutputTokens);
+    const cappedMaxTokens =
+      Number.isInteger(requested) && requested > 0
+        ? Math.min(requested, defaultMaxOutputTokens)
+        : defaultMaxOutputTokens;
     const options = {
-      num_predict: maxOutputTokens || defaultMaxOutputTokens,
+      num_predict: cappedMaxTokens,
     };
     if (typeof temperature === "number") {
       options.temperature = temperature;

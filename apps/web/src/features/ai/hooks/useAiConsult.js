@@ -1,0 +1,202 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useStore } from "react-redux";
+import { streamAiConsultation } from "@/services/aiStreamClient.js";
+import { resolveErrorMessage } from "@/utils/errorMessages.js";
+
+function computeContextKey(feature, contextInput) {
+  try {
+    return `${feature}::${JSON.stringify(contextInput ?? {})}`;
+  } catch (_err) {
+    return `${feature}::fallback`;
+  }
+}
+
+export function useAiConsult({
+  feature = "sim",
+  contextInput = {},
+  initialMessages = [],
+} = {}) {
+  const store = useStore();
+  const [messages, setMessages] = useState(() => initialMessages);
+  const [sessionId, setSessionId] = useState(null);
+  const [guestToken, setGuestToken] = useState(null);
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [activeToolName, setActiveToolName] = useState("");
+  const [error, setError] = useState("");
+
+  const abortControllerRef = useRef(null);
+  const contextKey = useMemo(
+    () => computeContextKey(feature, contextInput),
+    [feature, contextInput]
+  );
+  const lastContextKeyRef = useRef(contextKey);
+
+  // Khi người dùng đổi số SIM / đổi bàn Kỳ Môn / đổi hướng nhà Phi Tinh -> tự đặt lại sessionId
+  // để câu hỏi kế tiếp luôn chạy trên ngữ cảnh Deterministic mới nhất.
+  useEffect(() => {
+    if (lastContextKeyRef.current !== contextKey) {
+      lastContextKeyRef.current = contextKey;
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+      setIsStreaming(false);
+      setActiveToolName("");
+      setSessionId(null);
+      setGuestToken(null);
+      setMessages([]);
+      setError("");
+    }
+  }, [contextKey]);
+
+  const stopGeneration = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setIsStreaming(false);
+    setActiveToolName("");
+    setMessages((prev) =>
+      prev.map((msg) =>
+        msg.isStreaming
+          ? {
+              ...msg,
+              isStreaming: false,
+              content: msg.content
+                ? `${msg.content}\n\n_[Đã dừng tạo theo yêu cầu]_`
+                : "_[Đã dừng tạo theo yêu cầu]_",
+            }
+          : msg
+      )
+    );
+  }, []);
+
+  const resetSession = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setIsStreaming(false);
+    setActiveToolName("");
+    setSessionId(null);
+    setGuestToken(null);
+    setMessages([]);
+    setError("");
+  }, []);
+
+  const askQuestion = useCallback(
+    async (rawQuestion) => {
+      const cleanQuestion = String(rawQuestion ?? "").trim();
+      if (!cleanQuestion || isStreaming) return;
+
+      setError("");
+      setActiveToolName("");
+
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
+      const userMsgId = `u-${Date.now()}`;
+      const assistantTempId = `a-${Date.now()}`;
+
+      setMessages((prev) => [
+        ...prev,
+        { id: userMsgId, role: "user", content: cleanQuestion },
+        {
+          id: assistantTempId,
+          role: "assistant",
+          content: "",
+          isStreaming: true,
+          cached: false,
+        },
+      ]);
+      setIsStreaming(true);
+
+      const requestPayload = {
+        feature,
+        question: cleanQuestion,
+        ...(sessionId ? { sessionId } : { contextInput }),
+        ...(sessionId && guestToken ? { guestToken } : {}),
+      };
+
+      try {
+        await streamAiConsultation(requestPayload, {
+          signal: controller.signal,
+          getState: store?.getState,
+          dispatch: store?.dispatch,
+          onSession: (sessData) => {
+            if (sessData?.sessionId) {
+              setSessionId(sessData.sessionId);
+            }
+            if (sessData?.guestToken) {
+              setGuestToken(sessData.guestToken);
+            }
+            if (sessData?.cached) {
+              setMessages((prev) =>
+                prev.map((m) => (m.id === assistantTempId ? { ...m, cached: true } : m))
+              );
+            }
+          },
+          onToolStart: (toolData) => {
+            setActiveToolName(toolData?.name || "shared-engines");
+          },
+          onToolResult: () => {
+            setActiveToolName("");
+          },
+          onDelta: (deltaText) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantTempId
+                  ? { ...m, content: `${m.content}${deltaText}` }
+                  : m
+              )
+            );
+          },
+          onDone: (doneData) => {
+            setActiveToolName("");
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantTempId
+                  ? {
+                      ...m,
+                      id: doneData?.messageId || m.id,
+                      isStreaming: false,
+                      cached: Boolean(doneData?.cached ?? m.cached),
+                    }
+                  : m
+              )
+            );
+          },
+        });
+      } catch (err) {
+        setError(resolveErrorMessage(err));
+        setMessages((prev) =>
+          prev.filter((m) => !(m.id === assistantTempId && !m.content))
+        );
+      } finally {
+        if (abortControllerRef.current === controller) {
+          abortControllerRef.current = null;
+        }
+        setIsStreaming(false);
+        setActiveToolName("");
+      }
+    },
+    [feature, contextInput, sessionId, guestToken, isStreaming, store]
+  );
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
+
+  return {
+    messages,
+    sessionId,
+    isStreaming,
+    activeToolName,
+    error,
+    askQuestion,
+    stopGeneration,
+    resetSession,
+  };
+}
+
+export default useAiConsult;

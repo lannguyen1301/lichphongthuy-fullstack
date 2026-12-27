@@ -45,7 +45,7 @@
 
 ## Chặng 4 — Tích hợp AI Frontend + Backend (F8 Day 60–61, 67–69)
 - [x] **4.1. AI Service Provider Adapter (Day 60):** Xây `ai.service.js` hỗ trợ đổi giữa **Ollama local** (dev) và **Gemini API / OpenRouter** (prod) qua `.env`; thêm command/pipeline tạo nội dung tri ân lịch sử & luận giải chuẩn cấu trúc.
-- [ ] **4.2. Streaming SSE & Context-Aware AI Drawer (Day 61, 67):**
+- [x] **4.2. Streaming SSE & Context-Aware AI Drawer (Day 61, 67):**
   - Backend: Endpoint `POST /api/v1/ai/consult` chạy Engine tính JSON gốc trước → nhét vào System Prompt → stream SSE về Client + lưu `ai_sessions` / `ai_messages`.
   - Frontend: Drawer "Hỏi AI luận sâu" gắn ngay trên kết quả SIM / Kỳ Môn / Bát Tự, có chip gợi ý 1 chạm, nút Dừng tạo (`AbortController`), Sao chép và nối sang Nghe đọc (TTS).
 - [ ] **4.3. AI Agent với Tool Calling (Day 68–69):** Khai báo tools (`analyze_sim`, `build_kymon_chart`, `convert_lunar_date`) để AI Agent tự gọi hàm tính toán chính xác khi người dùng hỏi tự nhiên.

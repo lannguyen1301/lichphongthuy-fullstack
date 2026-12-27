@@ -182,12 +182,12 @@ const pgDumpPath = (process.env.PG_DUMP_PATH || "").trim();
 
 // --- Cấu hình AI Provider Adapter, Quota & Cache (Chặng 4) ---
 const VALID_AI_PROVIDERS = new Set(["ollama", "gemini", "openrouter", "mock"]);
-const rawAiProvider = (process.env.AI_PROVIDER || "ollama").trim().toLowerCase();
-const configuredAiProvider = VALID_AI_PROVIDERS.has(rawAiProvider) ? rawAiProvider : "ollama";
+const rawAiProvider = (process.env.AI_PROVIDER || "gemini").trim().toLowerCase();
+const configuredAiProvider = VALID_AI_PROVIDERS.has(rawAiProvider) ? rawAiProvider : "gemini";
 const aiProvider = nodeEnv === "test" ? "mock" : configuredAiProvider;
 
 const aiRequestTimeoutMs = parsePositiveInt(process.env.AI_REQUEST_TIMEOUT_MS, 60000);
-const aiMaxOutputTokens = parsePositiveInt(process.env.AI_MAX_OUTPUT_TOKENS, 1536);
+const aiMaxOutputTokens = parsePositiveInt(process.env.AI_MAX_OUTPUT_TOKENS, 1200);
 const aiMaxHistoryMessages = parsePositiveInt(process.env.AI_MAX_HISTORY_MESSAGES, 10);
 const aiMaxToolRounds = parsePositiveInt(process.env.AI_MAX_TOOL_ROUNDS, 3);
 
@@ -229,6 +229,7 @@ const aiCacheEnabled = parseBoolean(process.env.AI_CACHE_ENABLED, true);
 const aiCacheTtlHours = parsePositiveInt(process.env.AI_CACHE_TTL_HOURS, 72);
 
 const aiRateLimit = {
+  globalPerDay: parsePositiveInt(process.env.AI_GLOBAL_DAILY_LIMIT, 2000),
   guestPerMin: parsePositiveInt(process.env.AI_RATE_LIMIT_GUEST_PER_MIN, 5),
   guestPerDay: parsePositiveInt(process.env.AI_RATE_LIMIT_GUEST_PER_DAY, 10),
   guestConcurrent: parsePositiveInt(process.env.AI_RATE_LIMIT_GUEST_CONCURRENT, 2),

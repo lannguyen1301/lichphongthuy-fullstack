@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
+import { useAuth } from "@/hooks/useAuth.jsx";
 import { useThemeContext } from "@/hooks/useThemeContext.jsx";
 import { checkApiHealth } from "@/services/httpClient.js";
 import { ensureClientEnginesReady, getDayLunarSnapshot } from "@/services/enginesClient.js";
@@ -29,6 +31,7 @@ const FEATURE_CARDS = [
 ];
 
 export function HomeView() {
+  const { isAuthenticated, user } = useAuth();
   const {
     theme,
     setTheme,
@@ -41,6 +44,7 @@ export function HomeView() {
   } = useThemeContext();
 
   const dayInfo = useMemo(() => getDayLunarSnapshot(new Date()), []);
+  const [isAiOpen, setIsAiOpen] = useState(false);
 
   const [apiStatus, setApiStatus] = useState({
     state: "checking",
@@ -155,6 +159,17 @@ export function HomeView() {
               </div>
             </div>
 
+            <div style={{ marginTop: "1.4rem", display: "flex", flexWrap: "wrap", gap: "0.8rem" }}>
+              <button
+                type="button"
+                className="ai-trigger-btn"
+                onClick={() => setIsAiOpen(true)}
+              >
+                <span className="ai-trigger-btn__dot" aria-hidden="true" />
+                <span>Hỏi AI luận sâu</span>
+              </button>
+            </div>
+
             <img
               src={`/assets/icons/zodiac/${dayInfo.zodiacFile}.svg`}
               alt=""
@@ -267,6 +282,18 @@ export function HomeView() {
           ))}
         </section>
       </div>
+
+      <AiConsultDrawer
+        open={isAiOpen}
+        onClose={() => setIsAiOpen(false)}
+        feature="bazi"
+        contextTitle={`Thời vận ngày ${String(dayInfo.sDay).padStart(2, "0")}/${String(dayInfo.sMonth).padStart(2, "0")}/${dayInfo.sYear} (${dayInfo.dayCanChi})`}
+        contextSummary={`Âm lịch ${String(dayInfo.lunarDay).padStart(2, "0")}/${String(dayInfo.lunarMonth).padStart(2, "0")} • Tiết ${dayInfo.solarTerm} • Trực ${dayInfo.trucObj?.name || ""}`}
+        contextInput={{
+          targetDate: `${dayInfo.sYear}-${String(dayInfo.sMonth).padStart(2, "0")}-${String(dayInfo.sDay).padStart(2, "0")}`,
+          ...(isAuthenticated && user?.birthDate ? { useMyProfile: true } : {}),
+        }}
+      />
     </div>
   );
 }
