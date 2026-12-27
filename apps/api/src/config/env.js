@@ -180,6 +180,63 @@ const backupCronEnabled = parseBoolean(process.env.BACKUP_CRON_ENABLED, true);
 const backupRetentionDays = parsePositiveInt(process.env.BACKUP_RETENTION_DAYS, 7);
 const pgDumpPath = (process.env.PG_DUMP_PATH || "").trim();
 
+// --- Cấu hình AI Provider Adapter, Quota & Cache (Chặng 4) ---
+const VALID_AI_PROVIDERS = new Set(["ollama", "gemini", "openrouter", "mock"]);
+const rawAiProvider = (process.env.AI_PROVIDER || "ollama").trim().toLowerCase();
+const configuredAiProvider = VALID_AI_PROVIDERS.has(rawAiProvider) ? rawAiProvider : "ollama";
+const aiProvider = nodeEnv === "test" ? "mock" : configuredAiProvider;
+
+const aiRequestTimeoutMs = parsePositiveInt(process.env.AI_REQUEST_TIMEOUT_MS, 60000);
+const aiMaxOutputTokens = parsePositiveInt(process.env.AI_MAX_OUTPUT_TOKENS, 1536);
+const aiMaxHistoryMessages = parsePositiveInt(process.env.AI_MAX_HISTORY_MESSAGES, 10);
+const aiMaxToolRounds = parsePositiveInt(process.env.AI_MAX_TOOL_ROUNDS, 3);
+
+const ollamaBaseUrl = (process.env.OLLAMA_BASE_URL || "http://127.0.0.1:11434")
+  .trim()
+  .replace(/\/+$/, "");
+const ollamaModel = (process.env.OLLAMA_MODEL || "gemma4:26b").trim();
+
+const geminiApiKey = (
+  process.env.GEMINI_API_KEY ||
+  process.env.GOOGLE_API_KEY ||
+  ""
+).trim();
+const geminiModel = (process.env.GEMINI_MODEL || "gemini-helium").trim();
+
+const openrouterApiKey = (process.env.OPENROUTER_API_KEY || "").trim();
+const openrouterBaseUrl = (
+  process.env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1"
+)
+  .trim()
+  .replace(/\/+$/, "");
+const openrouterModel = (
+  process.env.OPENROUTER_MODEL || "google/gemma-3-27b-it:free"
+).trim();
+
+if (nodeEnv === "production" && aiProvider === "gemini" && !geminiApiKey) {
+  throw new Error(
+    "[Config Error] Khi AI_PROVIDER=gemini ở môi trường production, bắt buộc cấu hình GEMINI_API_KEY."
+  );
+}
+
+if (nodeEnv === "production" && aiProvider === "openrouter" && !openrouterApiKey) {
+  throw new Error(
+    "[Config Error] Khi AI_PROVIDER=openrouter ở môi trường production, bắt buộc cấu hình OPENROUTER_API_KEY."
+  );
+}
+
+const aiCacheEnabled = parseBoolean(process.env.AI_CACHE_ENABLED, true);
+const aiCacheTtlHours = parsePositiveInt(process.env.AI_CACHE_TTL_HOURS, 72);
+
+const aiRateLimit = {
+  guestPerMin: parsePositiveInt(process.env.AI_RATE_LIMIT_GUEST_PER_MIN, 5),
+  guestPerDay: parsePositiveInt(process.env.AI_RATE_LIMIT_GUEST_PER_DAY, 10),
+  guestConcurrent: parsePositiveInt(process.env.AI_RATE_LIMIT_GUEST_CONCURRENT, 2),
+  userPerMin: parsePositiveInt(process.env.AI_RATE_LIMIT_USER_PER_MIN, 12),
+  userPerDay: parsePositiveInt(process.env.AI_RATE_LIMIT_USER_PER_DAY, 50),
+  userConcurrent: parsePositiveInt(process.env.AI_RATE_LIMIT_USER_CONCURRENT, 1),
+};
+
 module.exports = {
   nodeEnv,
   isDev: nodeEnv === "development",
@@ -252,5 +309,31 @@ module.exports = {
     dir: backupDir,
     retentionDays: backupRetentionDays,
     pgDumpPath,
+  },
+  ai: {
+    provider: aiProvider,
+    configuredProvider: configuredAiProvider,
+    requestTimeoutMs: aiRequestTimeoutMs,
+    maxOutputTokens: aiMaxOutputTokens,
+    maxHistoryMessages: aiMaxHistoryMessages,
+    maxToolRounds: aiMaxToolRounds,
+    ollama: {
+      baseUrl: ollamaBaseUrl,
+      model: ollamaModel,
+    },
+    gemini: {
+      apiKey: geminiApiKey,
+      model: geminiModel,
+    },
+    openrouter: {
+      apiKey: openrouterApiKey,
+      baseUrl: openrouterBaseUrl,
+      model: openrouterModel,
+    },
+    cache: {
+      enabled: aiCacheEnabled,
+      ttlHours: aiCacheTtlHours,
+    },
+    rateLimit: aiRateLimit,
   },
 };

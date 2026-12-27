@@ -21,6 +21,7 @@
     "worker:email": "node src/queues/email.worker.js",
     "scheduler": "node src/queues/scheduler.js",
     "reminders:run": "node scripts/run-reminders.js",
+    "ai:tribute": "node scripts/generate-historical-tribute.js",
     "db:init": "node scripts/init-db.js",
     "db:generate": "node scripts/prisma-cli.js generate",
     "db:sync": "node scripts/prisma-cli.js sync",
@@ -36,6 +37,7 @@
     "seed": "node prisma/seed.js"
   },
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "@lichphongthuy/shared-engines": "*",
     "@prisma/client": "^6.19.3",
     "bcrypt": "^5.1.1",
