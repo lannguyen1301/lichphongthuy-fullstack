@@ -498,33 +498,84 @@
         return { lunarDay, lunarMonth, lunarYear, lunarLeap, isFullMonth, jd: dayNumber };
     };
 
-    const convertLunar2Solar = (lunarDay, lunarMonth, lunarYear, lunarLeap = 0, timeZone = 7) => {
+    const resolveLunarMonthSpan = (lunarMonth, lunarYear, lunarLeap = 0, timeZone = 7) => {
+        const m = Number(lunarMonth);
+        const y = Number(lunarYear);
+        const leapFlag = lunarLeap ? 1 : 0;
+        if (!Number.isInteger(m) || m < 1 || m > 12 || !Number.isInteger(y)) {
+            return null;
+        }
         let a11, b11;
-        if (lunarMonth < 11) {
-            a11 = getLunarMonth11(lunarYear - 1, timeZone);
-            b11 = getLunarMonth11(lunarYear, timeZone);
+        if (m < 11) {
+            a11 = getLunarMonth11(y - 1, timeZone);
+            b11 = getLunarMonth11(y, timeZone);
         } else {
-            a11 = getLunarMonth11(lunarYear, timeZone);
-            b11 = getLunarMonth11(lunarYear + 1, timeZone);
+            a11 = getLunarMonth11(y, timeZone);
+            b11 = getLunarMonth11(y + 1, timeZone);
         }
         const k = INT(0.5 + (a11 - 2415021.076998695) / 29.530588853);
-        let off = lunarMonth - 11;
+        let off = m - 11;
         if (off < 0) off += 12;
         if (b11 - a11 > 365) {
             const leapOff = getLeapMonthOffset(a11, timeZone);
             let leapMonth = leapOff - 2;
             // Sửa lỗi biên: leapOff === 2 ứng với tháng Chạp (tháng 12) nhuận
             if (leapMonth <= 0) leapMonth += 12;
-            if (lunarLeap !== 0 && lunarMonth !== leapMonth) {
-                return { sDay: 0, sMonth: 0, sYear: 0 };
-            } else if (lunarLeap !== 0 || off >= leapOff) {
+            if (leapFlag !== 0 && m !== leapMonth) {
+                return null;
+            } else if (leapFlag !== 0 || off >= leapOff) {
                 off += 1;
             }
-        } else if (lunarLeap !== 0) {
-            return { sDay: 0, sMonth: 0, sYear: 0 };
+        } else if (leapFlag !== 0) {
+            return null;
         }
         const monthStart = getNewMoonDay(k + off, timeZone);
-        return jdToDate(monthStart + lunarDay - 1);
+        const nextMonthStart = getNewMoonDay(k + off + 1, timeZone);
+        const monthDays = nextMonthStart - monthStart;
+        return { monthStart, nextMonthStart, monthDays };
+    };
+
+    const getLunarMonthDays = (lunarMonth, lunarYear, lunarLeap = 0, timeZone = 7) => {
+        const span = resolveLunarMonthSpan(lunarMonth, lunarYear, lunarLeap, timeZone);
+        return span ? span.monthDays : 0;
+    };
+
+    const convertLunar2Solar = (lunarDay, lunarMonth, lunarYear, lunarLeap = 0, timeZone = 7, options) => {
+        let tz = 7;
+        let opts = options;
+        if (timeZone && typeof timeZone === "object") {
+            opts = timeZone;
+            tz = opts.timeZone != null ? Number(opts.timeZone) : 7;
+        } else if (timeZone != null) {
+            tz = Number(timeZone);
+        }
+
+        const day = Number(lunarDay);
+        if (!Number.isInteger(day) || day < 1 || day > 30) {
+            return { sDay: 0, sMonth: 0, sYear: 0 };
+        }
+
+        const span = resolveLunarMonthSpan(lunarMonth, lunarYear, lunarLeap, tz);
+        if (!span) {
+            return { sDay: 0, sMonth: 0, sYear: 0 };
+        }
+
+        if (day > span.monthDays) {
+            const allowClamp = opts ? (opts.strict ? false : opts.clamp !== false) : true;
+            if (!allowClamp) {
+                return { sDay: 0, sMonth: 0, sYear: 0 };
+            }
+            const clampedDate = jdToDate(span.monthStart + span.monthDays - 1);
+            return {
+                ...clampedDate,
+                clamped: true,
+                requestedLunarDay: day,
+                effectiveLunarDay: span.monthDays,
+                monthDays: span.monthDays,
+            };
+        }
+
+        return jdToDate(span.monthStart + day - 1);
     };
 
     const getNapAm = (stemIdx, branchIdx) => {
@@ -843,6 +894,7 @@
         getVietnamPublicHolidays,
         convertSolar2Lunar,
         convertLunar2Solar,
+        getLunarMonthDays,
         getFullDayInfo,
     };
 });

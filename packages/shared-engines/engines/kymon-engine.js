@@ -272,22 +272,100 @@
         return jd;
     }
 
-    function computeFourPillars(inputDate, hour24, minute) {
-        var year, month, day, h, min;
-        if (inputDate && typeof inputDate === "object" && !(inputDate instanceof Date) && inputDate.year) {
-            year = Number(inputDate.year);
-            month = Number(inputDate.month);
-            day = Number(inputDate.day);
-            h = inputDate.hour != null ? Number(inputDate.hour) : (hour24 != null ? Number(hour24) : 12);
-            min = inputDate.minute != null ? Number(inputDate.minute) : (minute != null ? Number(minute) : 0);
-        } else {
-            var d = inputDate instanceof Date ? inputDate : new Date();
-            year = d.getFullYear();
-            month = d.getMonth() + 1;
-            day = d.getDate();
-            h = hour24 != null ? Number(hour24) : d.getHours();
-            min = minute != null ? Number(minute) : d.getMinutes();
+    var VN_TZ_OFFSET_MS = 7 * 3600000;
+
+    function isDateObject(val) {
+        return val instanceof Date || Object.prototype.toString.call(val) === "[object Date]";
+    }
+
+    function toVietnamDateParts(dateObj) {
+        var ms = dateObj.getTime();
+        if (isNaN(ms)) {
+            throw new Error("Invalid Date passed to KyMonEngine");
         }
+        var vn = new Date(ms + VN_TZ_OFFSET_MS);
+        return {
+            year: vn.getUTCFullYear(),
+            month: vn.getUTCMonth() + 1,
+            day: vn.getUTCDate(),
+            hour: vn.getUTCHours(),
+            minute: vn.getUTCMinutes()
+        };
+    }
+
+    function normalizeVietnamDateInput(inputDate, hour24, minute) {
+        if (inputDate && typeof inputDate === "object" && !isDateObject(inputDate)) {
+            if (inputDate.year != null) {
+                return {
+                    year: Number(inputDate.year),
+                    month: Number(inputDate.month),
+                    day: Number(inputDate.day),
+                    hour: inputDate.hour != null ? Number(inputDate.hour) : (hour24 != null ? Number(hour24) : 12),
+                    minute: inputDate.minute != null ? Number(inputDate.minute) : (minute != null ? Number(minute) : 0)
+                };
+            }
+            var nowParts = toVietnamDateParts(new Date());
+            return {
+                year: nowParts.year,
+                month: nowParts.month,
+                day: nowParts.day,
+                hour: inputDate.hour != null ? Number(inputDate.hour) : (hour24 != null ? Number(hour24) : nowParts.hour),
+                minute: inputDate.minute != null ? Number(inputDate.minute) : (minute != null ? Number(minute) : nowParts.minute)
+            };
+        }
+
+        if (typeof inputDate === "string") {
+            var trimmed = inputDate.trim();
+            var dateOnlyMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (dateOnlyMatch) {
+                return {
+                    year: Number(dateOnlyMatch[1]),
+                    month: Number(dateOnlyMatch[2]),
+                    day: Number(dateOnlyMatch[3]),
+                    hour: hour24 != null ? Number(hour24) : 12,
+                    minute: minute != null ? Number(minute) : 0
+                };
+            }
+            var localIsoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/);
+            if (localIsoMatch) {
+                return {
+                    year: Number(localIsoMatch[1]),
+                    month: Number(localIsoMatch[2]),
+                    day: Number(localIsoMatch[3]),
+                    hour: hour24 != null ? Number(hour24) : Number(localIsoMatch[4]),
+                    minute: minute != null ? Number(minute) : Number(localIsoMatch[5])
+                };
+            }
+            var parsedFromStr = toVietnamDateParts(new Date(trimmed));
+            return {
+                year: parsedFromStr.year,
+                month: parsedFromStr.month,
+                day: parsedFromStr.day,
+                hour: hour24 != null ? Number(hour24) : parsedFromStr.hour,
+                minute: minute != null ? Number(minute) : parsedFromStr.minute
+            };
+        }
+
+        var d = isDateObject(inputDate)
+            ? inputDate
+            : (typeof inputDate === "number" ? new Date(inputDate) : new Date());
+        var vnParts = toVietnamDateParts(d);
+        return {
+            year: vnParts.year,
+            month: vnParts.month,
+            day: vnParts.day,
+            hour: hour24 != null ? Number(hour24) : vnParts.hour,
+            minute: minute != null ? Number(minute) : vnParts.minute
+        };
+    }
+
+    function computeFourPillars(inputDate, hour24, minute) {
+        var norm = normalizeVietnamDateInput(inputDate, hour24, minute);
+        var year = norm.year;
+        var month = norm.month;
+        var day = norm.day;
+        var h = norm.hour;
+        var min = norm.minute;
 
         // 23:00–23:59 là Giờ Tý muộn -> đổi sang Can Chi Ngày kế tiếp (đồng bộ phitinh-engine.js)
         var isLateRat = h >= 23;
@@ -882,6 +960,8 @@
         CAN_NAMES: CAN_NAMES,
         CHI_NAMES: CHI_NAMES,
         toJulianDayUTC: toJulianDayUTC,
+        toVietnamDateParts: toVietnamDateParts,
+        normalizeVietnamDateInput: normalizeVietnamDateInput,
         getSunLongitudeDeg: getSunLongitudeDeg,
         findSolarTermJD: findSolarTermJD,
         computeFourPillars: computeFourPillars,

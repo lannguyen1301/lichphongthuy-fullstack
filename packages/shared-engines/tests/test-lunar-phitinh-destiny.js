@@ -143,7 +143,152 @@ async function runTests() {
   assert.strictEqual(simWithDestiny.rawMax, 100);
   assert.strictEqual(simWithDestiny.layers.nguHanh.hasProfile, true);
 
-  console.log("PASS 6/6 nhóm kiểm thử LunarEngine • PhiTinhEngine • DestinyEngine!");
+  // 7. 4 mốc lịch sử lệch lịch Âm Việt Nam (UTC+7) so với Trung Quốc (UTC+8)
+  const vnVsCnDivergenceCases = [
+    {
+      iso: "1985-01-21",
+      vn: { day: 1, month: 1, year: 1985, leap: 0 }, // Mùng 1 Tết Ất Sửu VN (sớm hơn TQ 1 tháng)
+      cn: { day: 1, month: 12, year: 1984, leap: 0 },
+    },
+    {
+      iso: "2007-02-17",
+      vn: { day: 1, month: 1, year: 2007, leap: 0 }, // Mùng 1 Tết Đinh Hợi VN (TQ là 30/12/2006)
+      cn: { day: 30, month: 12, year: 2006, leap: 0 },
+    },
+    {
+      iso: "2020-12-14",
+      vn: { day: 1, month: 11, year: 2020, leap: 0 }, // Mùng 1/11 Canh Tý VN (TQ là 30/10/2020)
+      cn: { day: 30, month: 10, year: 2020, leap: 0 },
+    },
+    {
+      iso: "2030-02-02",
+      vn: { day: 1, month: 1, year: 2030, leap: 0 }, // Mùng 1 Tết Canh Tuất VN (TQ là 30/12/2029)
+      cn: { day: 30, month: 12, year: 2029, leap: 0 },
+    },
+  ];
+
+  for (const tc of vnVsCnDivergenceCases) {
+    const [sy, sm, sd] = tc.iso.split("-").map(Number);
+    const vnRes = LunarEngine.convertSolar2Lunar(sd, sm, sy, 7);
+    const cnRes = LunarEngine.convertSolar2Lunar(sd, sm, sy, 8);
+    const vnlRef = vnLunar.getLunarDate(sd, sm, sy);
+
+    assert.strictEqual(vnRes.lunarDay, tc.vn.day, `VN ngày ÂL sai tại ${tc.iso}`);
+    assert.strictEqual(vnRes.lunarMonth, tc.vn.month, `VN tháng ÂL sai tại ${tc.iso}`);
+    assert.strictEqual(vnRes.lunarYear, tc.vn.year, `VN năm ÂL sai tại ${tc.iso}`);
+    assert.strictEqual(vnRes.lunarLeap, tc.vn.leap, `VN nhuận ÂL sai tại ${tc.iso}`);
+
+    assert.strictEqual(vnRes.lunarDay, vnlRef.day, `Lệch @dqcai/vn-lunar tại ${tc.iso}`);
+    assert.strictEqual(vnRes.lunarMonth, vnlRef.month, `Lệch @dqcai/vn-lunar tại ${tc.iso}`);
+    assert.strictEqual(vnRes.lunarYear, vnlRef.year, `Lệch @dqcai/vn-lunar tại ${tc.iso}`);
+
+    assert.strictEqual(cnRes.lunarDay, tc.cn.day, `Đối chứng UTC+8 ngày ÂL sai tại ${tc.iso}`);
+    assert.strictEqual(cnRes.lunarMonth, tc.cn.month, `Đối chứng UTC+8 tháng ÂL sai tại ${tc.iso}`);
+    assert.strictEqual(cnRes.lunarYear, tc.cn.year, `Đối chứng UTC+8 năm ÂL sai tại ${tc.iso}`);
+
+    const roundTrip = LunarEngine.convertLunar2Solar(tc.vn.day, tc.vn.month, tc.vn.year, tc.vn.leap, 7);
+    assert.deepStrictEqual(
+      roundTrip,
+      { sDay: sd, sMonth: sm, sYear: sy },
+      `Đổi ngược Lunar->Solar lệch tại ${tc.iso}`
+    );
+  }
+
+  // 8. [qa-2] DestinyEngine quanh mốc Lập Xuân 04/02/2027 08:46 +07:00
+  const lxBefore0840 = DestinyEngine.buildDestinyProfile({
+    birthDate: "2027-02-04",
+    birthHour: 8,
+    birthMinute: 40,
+    gender: "male",
+  });
+  const lxBefore0845 = DestinyEngine.buildDestinyProfile({
+    birthDate: new Date("2027-02-04T08:45:00+07:00"),
+    gender: "male",
+  });
+  const lxBeforeKeyThin = DestinyEngine.buildDestinyProfile({
+    birthDate: "2027-02-04",
+    birthHourKnown: true,
+    birthHourKey: "thin",
+    gender: "male",
+  });
+  const phiTinh0840 = PhiTinhEngine.buildTimeChart({ year: 2027, month: 2, day: 4 }, 8, 40);
+
+  assert.strictEqual(lxBefore0840.pillars.year.label, "Bính Ngọ", "04/02/2027 08:40 (trước Lập Xuân 08:46) phải giữ năm Bính Ngọ");
+  assert.strictEqual(lxBefore0840.yearCanChi, "Bính Ngọ");
+  assert.strictEqual(lxBefore0840.pillars.month.label, "Tân Sửu", "Trước Lập Xuân phải giữ tháng Tân Sửu");
+  assert.strictEqual(lxBefore0840.pillars.day.label, "Giáp Dần");
+  assert.strictEqual(lxBefore0840.pillars.hour.label, "Mậu Thìn", "08:40 GMT+7 phải giữ giờ Mậu Thìn");
+  assert.deepStrictEqual(lxBefore0840.lunar, { year: 2026, month: 12, day: 28, isLeap: false });
+  assert.strictEqual(lxBefore0840.pillars.year.label, phiTinh0840.pillars.year, "DestinyEngine và PhiTinhEngine phải đồng bộ năm Bính Ngọ lúc 08:40");
+  assert.strictEqual(lxBefore0845.pillars.year.label, "Bính Ngọ", "04/02/2027 08:45 (1 phút trước Lập Xuân) vẫn phải là Bính Ngọ");
+  assert.strictEqual(lxBeforeKeyThin.pillars.year.label, "Bính Ngọ", "birthHourKey='thin' (08:00) trước 08:46 vẫn là Bính Ngọ");
+
+  const lxAt0846 = DestinyEngine.buildDestinyProfile({
+    birthDate: "2027-02-04",
+    birthHour: 8,
+    birthMinute: 46,
+    gender: "male",
+  });
+  const lxAt0846Date = DestinyEngine.buildDestinyProfile({
+    birthDate: new Date("2027-02-04T08:46:00+07:00"),
+    gender: "male",
+  });
+  const lxAfterKeyTy = DestinyEngine.buildDestinyProfile({
+    birthDate: "2027-02-04",
+    birthHourKnown: true,
+    birthHourKey: "ty_snake",
+    gender: "male",
+  });
+  const phiTinh0846 = PhiTinhEngine.buildTimeChart({ year: 2027, month: 2, day: 4 }, 8, 46);
+
+  assert.strictEqual(lxAt0846.pillars.year.label, "Đinh Mùi", "Từ 04/02/2027 08:46 trở đi phải chuyển sang năm Đinh Mùi");
+  assert.strictEqual(lxAt0846.yearCanChi, "Đinh Mùi");
+  assert.strictEqual(lxAt0846.pillars.month.label, "Nhâm Dần", "Từ Lập Xuân 08:46 phải chuyển sang tháng Nhâm Dần");
+  assert.strictEqual(lxAt0846.pillars.day.label, "Giáp Dần");
+  assert.strictEqual(lxAt0846.pillars.hour.label, "Mậu Thìn", "08:46 GMT+7 vẫn thuộc giờ Mậu Thìn");
+  assert.strictEqual(lxAt0846.pillars.year.label, phiTinh0846.pillars.year, "DestinyEngine và PhiTinhEngine phải đồng bộ năm Đinh Mùi lúc 08:46");
+  assert.strictEqual(lxAt0846Date.pillars.year.label, "Đinh Mùi", "Date object tại 08:46+07:00 dưới TZ=UTC phải chuyển sang Đinh Mùi");
+  assert.strictEqual(lxAfterKeyTy.pillars.year.label, "Đinh Mùi", "birthHourKey='ty_snake' (10:00) sau 08:46 phải là Đinh Mùi");
+
+  // 9. [db-1] LunarEngine.convertLunar2Solar(30, 12, 2026, 0) (tháng Chạp Bính Ngọ thiếu 29 ngày)
+  assert.strictEqual(LunarEngine.getLunarMonthDays(12, 2026, 0), 29, "Tháng 12/2026 ÂL phải là tháng thiếu 29 ngày");
+  assert.strictEqual(LunarEngine.getLunarMonthDays(1, 2027, 0), 30, "Tháng 01/2027 ÂL phải là tháng đủ 30 ngày");
+
+  const chap29 = LunarEngine.convertLunar2Solar(29, 12, 2026, 0);
+  assert.deepStrictEqual(chap29, { sDay: 5, sMonth: 2, sYear: 2027 }, "29/12/2026 ÂL phải là 05/02/2027 DL");
+
+  const chap30Clamped = LunarEngine.convertLunar2Solar(30, 12, 2026, 0);
+  assert.strictEqual(chap30Clamped.sDay, 5, "30/12/2026 ÂL không được tràn sang 06/02/2027 (Mùng 1 Tết)");
+  assert.strictEqual(chap30Clamped.sMonth, 2);
+  assert.strictEqual(chap30Clamped.sYear, 2027);
+  assert.strictEqual(chap30Clamped.clamped, true, "Phải đánh dấu clamped: true khi kẹp 30 -> 29 ở tháng thiếu");
+  assert.strictEqual(chap30Clamped.effectiveLunarDay, 29);
+  assert.strictEqual(chap30Clamped.monthDays, 29);
+
+  const chap30Strict = LunarEngine.convertLunar2Solar(30, 12, 2026, 0, 7, { strict: true });
+  assert.deepStrictEqual(chap30Strict, { sDay: 0, sMonth: 0, sYear: 0 }, "Chế độ strict phải từ chối ngày 30 của tháng thiếu");
+  const chap30NoClamp = LunarEngine.convertLunar2Solar(30, 12, 2026, 0, { clamp: false });
+  assert.deepStrictEqual(chap30NoClamp, { sDay: 0, sMonth: 0, sYear: 0 }, "Tùy chọn clamp:false phải trả sentinel 0/0/0");
+
+  const gieng30Valid = LunarEngine.convertLunar2Solar(30, 1, 2027, 0);
+  assert.deepStrictEqual(gieng30Valid, { sDay: 7, sMonth: 3, sYear: 2027 }, "Tháng đủ 30 ngày phải giữ nguyên kết quả chuẩn không gắn clamped");
+
+  // 10. Đồng bộ entry Browser ESM (browser.mjs) với Node CJS (index.js) dưới TZ=UTC
+  const browserEntry = await import("../browser.mjs");
+  await browserEntry.ensureEnginesReadyAsync();
+  const browserKyMon = browserEntry.KyMonEngine.buildChart(new Date("2026-12-22T04:00:00+07:00"));
+  assert.strictEqual(browserKyMon.isYangDun, true, "browser.mjs KyMonEngine phải chuyển Dương Độn sau Đông Chí dưới TZ=UTC");
+  const browserDestiny = browserEntry.DestinyEngine.buildDestinyProfile({
+    birthDate: "2027-02-04",
+    birthHour: 8,
+    birthMinute: 40,
+  });
+  assert.strictEqual(browserDestiny.pillars.year.label, "Bính Ngọ", "browser.mjs DestinyEngine phải giữ Bính Ngọ trước 08:46");
+  const browserLunar = browserEntry.LunarEngine.convertLunar2Solar(30, 12, 2026, 0);
+  assert.strictEqual(browserLunar.sDay, 5, "browser.mjs LunarEngine phải kẹp 30/12/2026 ÂL về 05/02/2027");
+  assert.strictEqual(browserLunar.clamped, true);
+
+  console.log("PASS 10/10 nhóm kiểm thử LunarEngine • PhiTinhEngine • DestinyEngine (CJS & Browser ESM)!");
 }
 
 runTests().catch((err) => {

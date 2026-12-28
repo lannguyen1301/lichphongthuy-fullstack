@@ -153,33 +153,144 @@
             "water",
         ];
 
-        function parseBirthDateInput(raw) {
+        const VN_TZ_OFFSET_MS = 7 * 3600000;
+
+        const BIRTH_HOUR_KEYS_BY_BRANCH = [
+            "ty",
+            "suu",
+            "dan",
+            "mao",
+            "thin",
+            "ty_snake",
+            "ngo",
+            "mui",
+            "than",
+            "dau",
+            "tuat",
+            "hoi",
+        ];
+
+        function isDateObject(val) {
+            return val instanceof Date || Object.prototype.toString.call(val) === "[object Date]";
+        }
+
+        function hour24ToBirthHourKey(hour24) {
+            const h = ((Number(hour24) % 24) + 24) % 24;
+            const branchIdx = Math.floor(((h + 1) % 24) / 2);
+            return BIRTH_HOUR_KEYS_BY_BRANCH[branchIdx] || "ngo";
+        }
+
+        function isValidCalendarDate(year, month, day) {
+            if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+                return false;
+            }
+            if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) {
+                return false;
+            }
+            const probe = new Date(Date.UTC(year, month - 1, day));
+            return (
+                probe.getUTCFullYear() === year &&
+                probe.getUTCMonth() === month - 1 &&
+                probe.getUTCDate() === day
+            );
+        }
+
+        function parseBirthDateTimeInput(raw) {
             if (!raw) return null;
-            if (typeof raw === "object" && !(raw instanceof Date) && raw.year) {
+
+            if (isDateObject(raw)) {
+                const ms = raw.getTime();
+                if (Number.isNaN(ms)) return null;
+                const isUtcMidnight =
+                    raw.getUTCHours() === 0 &&
+                    raw.getUTCMinutes() === 0 &&
+                    raw.getUTCSeconds() === 0 &&
+                    raw.getUTCMilliseconds() === 0;
+                const vn = new Date(ms + VN_TZ_OFFSET_MS);
+                return {
+                    year: vn.getUTCFullYear(),
+                    month: vn.getUTCMonth() + 1,
+                    day: vn.getUTCDate(),
+                    hour: isUtcMidnight ? null : vn.getUTCHours(),
+                    minute: isUtcMidnight ? null : vn.getUTCMinutes(),
+                    vnHourRaw: vn.getUTCHours(),
+                    vnMinuteRaw: vn.getUTCMinutes(),
+                    fromUtcMidnightDate: isUtcMidnight,
+                };
+            }
+
+            if (typeof raw === "object") {
+                if (raw.year == null) return null;
                 const y = Number(raw.year);
                 const m = Number(raw.month);
                 const d = Number(raw.day);
-                if (y && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-                    return { year: y, month: m, day: d };
+                if (!isValidCalendarDate(y, m, d)) return null;
+                const rawH = raw.hour ?? raw.birthHour;
+                const rawMin = raw.minute ?? raw.birthMinute;
+                return {
+                    year: y,
+                    month: m,
+                    day: d,
+                    hour: rawH !== undefined && rawH !== null && rawH !== "" ? Number(rawH) : null,
+                    minute:
+                        rawMin !== undefined && rawMin !== null && rawMin !== ""
+                            ? Number(rawMin)
+                            : null,
+                    fromUtcMidnightDate: false,
+                };
+            }
+
+            const str = String(raw).trim();
+            const dateOnlyMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (dateOnlyMatch) {
+                const year = Number(dateOnlyMatch[1]);
+                const month = Number(dateOnlyMatch[2]);
+                const day = Number(dateOnlyMatch[3]);
+                if (!isValidCalendarDate(year, month, day)) return null;
+                return { year, month, day, hour: null, minute: null, fromUtcMidnightDate: false };
+            }
+
+            const localIsoMatch = str.match(
+                /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/
+            );
+            if (localIsoMatch) {
+                const year = Number(localIsoMatch[1]);
+                const month = Number(localIsoMatch[2]);
+                const day = Number(localIsoMatch[3]);
+                const hour = Number(localIsoMatch[4]);
+                const minute = Number(localIsoMatch[5]);
+                if (
+                    !isValidCalendarDate(year, month, day) ||
+                    hour < 0 ||
+                    hour > 23 ||
+                    minute < 0 ||
+                    minute > 59
+                ) {
+                    return null;
                 }
-                return null;
+                return { year, month, day, hour, minute, fromUtcMidnightDate: false };
             }
-            const str =
-                raw instanceof Date ? raw.toISOString().slice(0, 10) : String(raw).trim();
-            const match = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-            if (!match) return null;
-            const year = Number(match[1]);
-            const month = Number(match[2]);
-            const day = Number(match[3]);
-            const probe = new Date(Date.UTC(year, month - 1, day));
-            if (
-                probe.getUTCFullYear() !== year ||
-                probe.getUTCMonth() !== month - 1 ||
-                probe.getUTCDate() !== day
-            ) {
-                return null;
+
+            if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(str)) {
+                const parsed = new Date(str);
+                if (Number.isNaN(parsed.getTime())) return null;
+                const vn = new Date(parsed.getTime() + VN_TZ_OFFSET_MS);
+                return {
+                    year: vn.getUTCFullYear(),
+                    month: vn.getUTCMonth() + 1,
+                    day: vn.getUTCDate(),
+                    hour: vn.getUTCHours(),
+                    minute: vn.getUTCMinutes(),
+                    fromUtcMidnightDate: false,
+                };
             }
-            return { year, month, day };
+
+            return null;
+        }
+
+        function parseBirthDateInput(raw) {
+            const parsed = parseBirthDateTimeInput(raw);
+            return parsed ? { year: parsed.year, month: parsed.month, day: parsed.day } : null;
         }
 
         function decodeGanZhiPair(ganChar, zhiChar) {
@@ -226,23 +337,48 @@
         }
 
         /**
-         * Tính Tứ Trụ theo Tiết Khí bằng `lunar-javascript` (ưu tiên) hoặc fallback thiên văn Jean Meeus
+         * Tính Tứ Trụ theo Tiết Khí chuẩn GMT+7 bằng `lunar-javascript` (ưu tiên) hoặc fallback thiên văn Jean Meeus
          */
-        function computeBaziPillars({ year, month, day }, hour24, hasKnownHour) {
+        function computeBaziPillars({ year, month, day }, hour24, minute, hasKnownHour) {
             const effectiveHour = hasKnownHour ? hour24 : 12;
+            const effectiveMinute = hasKnownHour && Number.isFinite(minute) ? minute : 0;
 
             if (lunarJs && lunarJs.Solar && typeof lunarJs.Solar.fromYmdHms === "function") {
-                const solar = lunarJs.Solar.fromYmdHms(year, month, day, effectiveHour, 0, 0);
-                const ec = solar.getLunar().getEightChar();
+                // `lunar-javascript` lưu bảng 24 Tiết Khí theo giờ Bắc Kinh (UTC+8).
+                // Dịch thời điểm sinh từ GMT+7 sang UTC+8 (+1 giờ) ở mốc phút (:59s) để Trụ Năm & Trụ Tháng
+                // đổi chính xác theo phút giao tiết tại Việt Nam (VD: Lập Xuân 04/02/2027 08:46 GMT+7).
+                const utc8Probe = new Date(
+                    Date.UTC(year, month - 1, day, effectiveHour + 1, effectiveMinute, 0)
+                );
+                const solarForTerms = lunarJs.Solar.fromYmdHms(
+                    utc8Probe.getUTCFullYear(),
+                    utc8Probe.getUTCMonth() + 1,
+                    utc8Probe.getUTCDate(),
+                    utc8Probe.getUTCHours(),
+                    utc8Probe.getUTCMinutes(),
+                    59
+                );
+                const ecTerms = solarForTerms.getLunar().getEightChar();
+
+                // Trụ Ngày & Trụ Giờ giữ theo giờ địa phương Việt Nam (GMT+7)
+                const solarLocal = lunarJs.Solar.fromYmdHms(
+                    year,
+                    month,
+                    day,
+                    effectiveHour,
+                    effectiveMinute,
+                    0
+                );
+                const ecLocal = solarLocal.getLunar().getEightChar();
                 // Sect 2: giữ ngày lịch chuẩn không nhảy trụ ngày ở 23:00 khi quy đổi từ birthHourKey
-                if (typeof ec.setSect === "function") {
-                    ec.setSect(2);
+                if (typeof ecLocal.setSect === "function") {
+                    ecLocal.setSect(2);
                 }
-                const yearP = decodeGanZhiPair(ec.getYearGan(), ec.getYearZhi());
-                const monthP = decodeGanZhiPair(ec.getMonthGan(), ec.getMonthZhi());
-                const dayP = decodeGanZhiPair(ec.getDayGan(), ec.getDayZhi());
+                const yearP = decodeGanZhiPair(ecTerms.getYearGan(), ecTerms.getYearZhi());
+                const monthP = decodeGanZhiPair(ecTerms.getMonthGan(), ecTerms.getMonthZhi());
+                const dayP = decodeGanZhiPair(ecLocal.getDayGan(), ecLocal.getDayZhi());
                 const hourP = hasKnownHour
-                    ? decodeGanZhiPair(ec.getTimeGan(), ec.getTimeZhi())
+                    ? decodeGanZhiPair(ecLocal.getTimeGan(), ecLocal.getTimeZhi())
                     : null;
 
                 if (yearP && monthP && dayP) {
@@ -256,7 +392,7 @@
                     month,
                     day,
                     hour: effectiveHour,
-                    minute: 0,
+                    minute: effectiveMinute,
                 });
                 return {
                     year: buildPillarFromIndices(fp.pillars.year.canIdx, fp.pillars.year.chiIdx),
@@ -367,29 +503,92 @@
         /**
          * Xây dựng trọn bộ Hồ sơ Bản mệnh từ thông tin ngày giờ sinh & giới tính
          * @param {{
-         *   birthDate: string | { year: number, month: number, day: number },
+         *   birthDate: string | Date | { year: number, month: number, day: number, hour?: number, minute?: number },
          *   birthHourKnown?: boolean,
          *   birthHourKey?: string | null,
+         *   birthHour?: number | null,
+         *   birthMinute?: number | null,
+         *   hour?: number | null,
+         *   minute?: number | null,
          *   gender?: "male" | "female" | null,
          *   fullName?: string
          * }} input
          */
         function buildDestinyProfile(input) {
             if (!input || typeof input !== "object") return null;
-            const solar = parseBirthDateInput(input.birthDate || input.birthdate);
-            if (!solar) return null;
+            const parsedBirth = parseBirthDateTimeInput(input.birthDate || input.birthdate);
+            if (!parsedBirth) return null;
+            const solar = {
+                year: parsedBirth.year,
+                month: parsedBirth.month,
+                day: parsedBirth.day,
+            };
 
             const normalizedKey =
                 input.birthHourKey && input.birthHourKey !== "unknown"
                     ? String(input.birthHourKey).trim().toLowerCase()
                     : null;
-            const hasKnownHour =
-                Boolean(input.birthHourKnown) &&
+            const hasValidKey =
                 Boolean(normalizedKey) &&
                 Object.prototype.hasOwnProperty.call(BIRTH_HOUR_KEY_TO_HOUR24, normalizedKey);
-            const hour24 = hasKnownHour ? BIRTH_HOUR_KEY_TO_HOUR24[normalizedKey] : 12;
 
-            const pillars = computeBaziPillars(solar, hour24, hasKnownHour);
+            const rawHourCandidate =
+                input.birthHour !== undefined && input.birthHour !== null && input.birthHour !== ""
+                    ? input.birthHour
+                    : input.hour !== undefined && input.hour !== null && input.hour !== ""
+                      ? input.hour
+                      : parsedBirth.hour !== null
+                        ? parsedBirth.hour
+                        : parsedBirth.fromUtcMidnightDate &&
+                            input.birthHourKnown === true &&
+                            !hasValidKey
+                          ? parsedBirth.vnHourRaw
+                          : null;
+
+            const hasExplicitHour =
+                rawHourCandidate !== null &&
+                Number.isFinite(Number(rawHourCandidate)) &&
+                Number(rawHourCandidate) >= 0 &&
+                Number(rawHourCandidate) <= 23;
+
+            const rawMinuteCandidate =
+                input.birthMinute !== undefined &&
+                input.birthMinute !== null &&
+                input.birthMinute !== ""
+                    ? input.birthMinute
+                    : input.minute !== undefined && input.minute !== null && input.minute !== ""
+                      ? input.minute
+                      : parsedBirth.minute !== null
+                        ? parsedBirth.minute
+                        : parsedBirth.fromUtcMidnightDate &&
+                            input.birthHourKnown === true &&
+                            !hasValidKey
+                          ? parsedBirth.vnMinuteRaw
+                          : null;
+
+            const hasExplicitMinute =
+                rawMinuteCandidate !== null &&
+                Number.isFinite(Number(rawMinuteCandidate)) &&
+                Number(rawMinuteCandidate) >= 0 &&
+                Number(rawMinuteCandidate) <= 59;
+
+            const isExplicitlyUnknown = input.birthHourKnown === false;
+            const hasKnownHour = !isExplicitlyUnknown && (hasExplicitHour || hasValidKey);
+
+            const hour24 = hasKnownHour
+                ? hasExplicitHour
+                    ? Math.trunc(Number(rawHourCandidate))
+                    : BIRTH_HOUR_KEY_TO_HOUR24[normalizedKey]
+                : 12;
+            const minute =
+                hasKnownHour && hasExplicitMinute ? Math.trunc(Number(rawMinuteCandidate)) : 0;
+            const resolvedHourKey = hasKnownHour
+                ? hasExplicitHour
+                    ? hour24ToBirthHourKey(hour24)
+                    : normalizedKey
+                : null;
+
+            const pillars = computeBaziPillars(solar, hour24, minute, hasKnownHour);
             if (!pillars) return null;
 
             const baziEval = evaluateYongShen(pillars);
@@ -427,8 +626,11 @@
                       }
                     : null,
                 birthHourKnown: hasKnownHour,
-                birthHourKey: hasKnownHour ? normalizedKey : null,
+                birthHourKey: resolvedHourKey,
+                birthHour: hasKnownHour ? hour24 : null,
+                birthMinute: hasKnownHour ? minute : null,
                 gender: input.gender || null,
+                yearCanChi: pillars.year.label,
                 yearNapAm: pillars.year.napAm,
                 menhElement,
                 menhElementVi: ELEMENTS_VI[menhElement],

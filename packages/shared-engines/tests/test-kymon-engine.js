@@ -127,7 +127,38 @@ assert.strictEqual(phoneMatch5.rawPalace, 5);
 assert.strictEqual(phoneMatch5.activePalace, 2, "SĐT rơi Trung 5 phải ký Khôn 2");
 assert.strictEqual(phoneMatch5.mappedToKhon2, true);
 
-console.log("PASS 10/10 ca kiểm thử KyMonEngine!");
+// 11. [qa-3] Chuẩn hóa Date object theo giờ Việt Nam (UTC+7), độc lập với TZ=UTC quanh Đông Chí 22/12/2026 ~03:50 +07:00
+const dcBeforeDate = KyMonEngine.buildChart(new Date("2026-12-22T03:30:00+07:00"));
+const dcBeforeObj = KyMonEngine.buildChart({ year: 2026, month: 12, day: 22, hour: 3, minute: 30 });
+const dcAfterDate = KyMonEngine.buildChart(new Date("2026-12-22T04:00:00+07:00"));
+const dcAfterObj = KyMonEngine.buildChart({ year: 2026, month: 12, day: 22, hour: 4, minute: 0 });
+
+assert.deepStrictEqual(dcBeforeDate.solar, {
+    year: 2026,
+    month: 12,
+    day: 22,
+    hour: 3,
+    minute: 30,
+    isLateRat: false
+}, "Date object trước Đông Chí dưới TZ bất kỳ phải giữ đúng 22/12/2026 03:30 GMT+7");
+assert.strictEqual(dcBeforeDate.pillars.hour.chi, "Dần", "03:30 GMT+7 phải là giờ Dần (không bị lùi về giờ Tuất ngày 21/12)");
+assert.strictEqual(dcBeforeDate.isYangDun, false, "03:30 ngày 22/12/2026 (trước Đông Chí ~03:50) phải là Âm Độn");
+assert.strictEqual(dcBeforeDate.juLabel, dcBeforeObj.juLabel, "Date input và plain object tại 03:30 phải ra cùng Cục số");
+
+assert.deepStrictEqual(dcAfterDate.solar, {
+    year: 2026,
+    month: 12,
+    day: 22,
+    hour: 4,
+    minute: 0,
+    isLateRat: false
+}, "Date object sau Đông Chí dưới TZ bất kỳ phải giữ đúng 22/12/2026 04:00 GMT+7");
+assert.strictEqual(dcAfterDate.pillars.hour.chi, "Dần", "04:00 GMT+7 phải là giờ Dần (không bị lùi về giờ Hợi ngày 21/12)");
+assert.strictEqual(dcAfterDate.isYangDun, true, "04:00 ngày 22/12/2026 (sau Đông Chí ~03:50) phải chuyển sang Dương Độn");
+assert.strictEqual(dcAfterDate.solarTerm.sunLon, 270, "Sau 03:50 ngày 22/12/2026 phải bước sang Đông Chí (270°)");
+assert.strictEqual(dcAfterDate.juLabel, dcAfterObj.juLabel, "Date input và plain object tại 04:00 phải ra cùng Cục số");
+
+console.log("PASS 11/11 ca kiểm thử KyMonEngine!");
 console.log("Mẫu bàn 2026-03-15 10:00:", {
     solarTerm: cYang.solarTerm.name,
     fuTou: cYang.fuTou,
