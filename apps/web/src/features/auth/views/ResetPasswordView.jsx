@@ -1,5 +1,11 @@
+"use client";
+
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  AppLink as Link,
+  useAppNavigate as useNavigate,
+  useAppSearchParams as useSearchParams,
+} from "@/lib/navigation.jsx";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { FormAlert, PasswordField, SubmitButton } from "@/components/forms/index.js";
@@ -81,7 +87,7 @@ export function ResetPasswordView() {
         newPassword: values.newPassword,
       }).unwrap();
 
-      navigate("/dang-nhap", {
+      navigate("/dang-nhap?reset=success", {
         replace: true,
         state: {
           resetSuccessMessage:

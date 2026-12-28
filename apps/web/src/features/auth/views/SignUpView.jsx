@@ -1,5 +1,7 @@
+"use client";
+
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { AppLink as Link, useAppNavigate as useNavigate } from "@/lib/navigation.jsx";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { FormAlert, PasswordField, SubmitButton, TextField } from "@/components/forms/index.js";
@@ -53,7 +55,7 @@ export function SignUpView() {
         themeElement: values.themeElement,
       });
 
-      navigate("/xac-thuc-email", {
+      navigate("/xac-thuc-email?justRegistered=1", {
         replace: true,
         state: {
           email: payload?.user?.email || values.email.trim().toLowerCase(),

@@ -1,5 +1,11 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import {
+  AppLink as Link,
+  useAppLocation as useLocation,
+  useAppSearchParams as useSearchParams,
+} from "@/lib/navigation.jsx";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { FormAlert, SubmitButton, TextField } from "@/components/forms/index.js";
@@ -20,7 +26,9 @@ export function VerifyEmailView() {
 
   const rawToken = (searchParams.get("token") || "").trim();
   const initialEmail = location.state?.email || user?.email || "";
-  const justRegistered = Boolean(location.state?.justRegistered);
+  const justRegistered = Boolean(
+    location.state?.justRegistered || searchParams.get("justRegistered") === "1"
+  );
 
   const [verifyEmail] = useVerifyEmailMutation();
   const [resendVerification, { isLoading: isResending }] = useResendVerificationMutation();

@@ -139,12 +139,14 @@ let singletonPersistor = null;
 let cleanupStorageSync = null;
 
 export function getAppStore() {
+  const isBrowser = typeof window !== "undefined";
+  if (!isBrowser) {
+    // Trên SSR mỗi request phải dùng một instance Store cô lập, tuyệt đối không dùng chung singleton
+    return createAppStore({ persist: false, syncTheme: false });
+  }
   if (!singletonStore) {
-    const isBrowser = typeof window !== "undefined";
-    singletonStore = createAppStore({ persist: isBrowser });
-    if (isBrowser) {
-      cleanupStorageSync = attachCrossTabAuthSync(singletonStore, window);
-    }
+    singletonStore = createAppStore({ persist: true });
+    cleanupStorageSync = attachCrossTabAuthSync(singletonStore, window);
   }
   return singletonStore;
 }

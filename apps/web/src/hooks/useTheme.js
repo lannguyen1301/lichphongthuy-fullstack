@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback, useMemo } from "react";
 import { VALID_THEMES } from "@/config/env.js";
 import {

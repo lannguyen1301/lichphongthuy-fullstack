@@ -1,6 +1,12 @@
+"use client";
+
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  AppLink as Link,
+  useAppNavigate as useNavigate,
+  useAppPathname,
+} from "@/lib/navigation.jsx";
 import { useTheme } from "@/hooks/useTheme.js";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { useDebounce } from "@/hooks/useDebounce.js";
@@ -141,7 +147,7 @@ export function Header({
   const reactId = useId();
   const quickSearchTitleId = `quick-search-label-${reactId}`;
   const navigate = useNavigate();
-  const location = useLocation();
+  const pathname = useAppPathname();
 
   const {
     theme,
@@ -188,7 +194,7 @@ export function Header({
   useEffect(() => {
     setOpenPopover(null);
     setIsQuickSearchOpen(false);
-  }, [location.pathname]);
+  }, [pathname]);
 
   // Theo dõi cuộn trang để nổi viền `.header--scrolled`
   useEffect(() => {

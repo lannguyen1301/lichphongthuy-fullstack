@@ -1,5 +1,7 @@
+"use client";
+
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { AppLink as Link } from "@/lib/navigation.jsx";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { FormAlert, SubmitButton, TextField } from "@/components/forms/index.js";

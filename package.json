@@ -10,6 +10,7 @@
   "scripts": {
     "dev:web": "npm --workspace=apps/web run dev",
     "build:web": "npm --workspace=apps/web run build",
+    "start:web": "npm --workspace=apps/web run start",
     "preview:web": "npm --workspace=apps/web run preview",
     "dev:api": "npm --workspace=apps/api run dev",
     "start:api": "npm --workspace=apps/api run start",

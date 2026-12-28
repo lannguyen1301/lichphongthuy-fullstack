@@ -1,11 +1,14 @@
+"use client";
+
 import { Suspense } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import AppErrorBoundary from "@/components/common/AppErrorBoundary.jsx";
 import PageLoader from "@/components/common/PageLoader.jsx";
 import { useThemeContext } from "@/hooks/useThemeContext.jsx";
+import { AppLink as Link, useAppPathname } from "@/lib/navigation.jsx";
 
-export function AuthLayout() {
-  const location = useLocation();
+export function AuthLayout({ children }) {
+  const pathname = useAppPathname();
   const { activeElementMeta, activeModeMeta, cycleColorMode } = useThemeContext();
 
   return (
@@ -80,9 +83,9 @@ export function AuthLayout() {
             </aside>
 
             <section aria-live="polite">
-              <AppErrorBoundary resetKey={location.pathname}>
+              <AppErrorBoundary resetKey={pathname}>
                 <Suspense fallback={<PageLoader label="Đang tải biểu mẫu xác thực..." />}>
-                  <Outlet />
+                  {children ?? <Outlet />}
                 </Suspense>
               </AppErrorBoundary>
             </section>

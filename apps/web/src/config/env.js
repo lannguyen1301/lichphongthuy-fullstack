@@ -1,30 +1,80 @@
 const metaEnv = typeof import.meta !== "undefined" && import.meta.env ? import.meta.env : {};
 
+// Truy cập tĩnh process.env.NEXT_PUBLIC_* để trình biên dịch Next.js inline chính xác xuống Client bundle
+const nextAppName =
+  typeof process !== "undefined" ? process.env.NEXT_PUBLIC_APP_NAME : undefined;
+const nextAppUrl =
+  typeof process !== "undefined" ? process.env.NEXT_PUBLIC_APP_URL : undefined;
+const nextApiBaseUrl =
+  typeof process !== "undefined" ? process.env.NEXT_PUBLIC_API_BASE_URL : undefined;
+const nextMediaBaseUrl =
+  typeof process !== "undefined" ? process.env.NEXT_PUBLIC_MEDIA_BASE_URL : undefined;
+const nextDefaultTheme =
+  typeof process !== "undefined" ? process.env.NEXT_PUBLIC_DEFAULT_THEME : undefined;
+const nextDefaultColorMode =
+  typeof process !== "undefined" ? process.env.NEXT_PUBLIC_DEFAULT_COLOR_MODE : undefined;
+const nextResendCooldown =
+  typeof process !== "undefined"
+    ? process.env.NEXT_PUBLIC_EMAIL_RESEND_COOLDOWN_SECONDS
+    : undefined;
+const nodeEnv = typeof process !== "undefined" ? process.env.NODE_ENV : undefined;
+const internalApiOriginRaw =
+  typeof process !== "undefined"
+    ? process.env.INTERNAL_API_ORIGIN || process.env.API_PROXY_TARGET
+    : undefined;
+
 export const VALID_THEMES = ["earth", "metal", "wood", "water", "fire"];
 export const VALID_COLOR_MODES = ["system", "light", "dark"];
 
-const rawDefaultTheme = String(metaEnv.VITE_DEFAULT_THEME || "earth").trim().toLowerCase();
-const rawDefaultMode = String(metaEnv.VITE_DEFAULT_COLOR_MODE || "system").trim().toLowerCase();
+const rawDefaultTheme = String(
+  nextDefaultTheme || metaEnv.VITE_DEFAULT_THEME || "earth"
+)
+  .trim()
+  .toLowerCase();
+
+const rawDefaultMode = String(
+  nextDefaultColorMode || metaEnv.VITE_DEFAULT_COLOR_MODE || "system"
+)
+  .trim()
+  .toLowerCase();
+
 const parsedCooldown = Number.parseInt(
-  String(metaEnv.VITE_EMAIL_RESEND_COOLDOWN_SECONDS ?? "60"),
+  String(nextResendCooldown ?? metaEnv.VITE_EMAIL_RESEND_COOLDOWN_SECONDS ?? "60"),
   10
 );
 
+const normalizedApiBaseUrl = String(
+  nextApiBaseUrl || metaEnv.VITE_API_BASE_URL || "/api/v1"
+)
+  .trim()
+  .replace(/\/+$/, "");
+
+const normalizedInternalApiOrigin = String(
+  internalApiOriginRaw || metaEnv.VITE_API_PROXY_TARGET || "http://localhost:4000"
+)
+  .trim()
+  .replace(/\/+$/, "");
+
 export const appConfig = {
-  appName: String(metaEnv.VITE_APP_NAME || "Lịch Phong Thủy").trim(),
-  apiBaseUrl: String(metaEnv.VITE_API_BASE_URL || "/api/v1")
+  appName: String(nextAppName || metaEnv.VITE_APP_NAME || "Lịch Phong Thủy").trim(),
+  appUrl: String(nextAppUrl || metaEnv.VITE_APP_URL || "http://localhost:5173")
     .trim()
     .replace(/\/+$/, ""),
-  // Gốc tải ảnh upload (avatar, mặt bằng). Để trống = cùng origin (Vite proxy `/uploads` ở dev, Nginx/CDN ở production)
-  mediaBaseUrl: String(metaEnv.VITE_MEDIA_BASE_URL || "")
+  apiBaseUrl: normalizedApiBaseUrl,
+  internalApiOrigin: normalizedInternalApiOrigin,
+  serverApiBaseUrl: /^https?:\/\//i.test(normalizedApiBaseUrl)
+    ? normalizedApiBaseUrl
+    : `${normalizedInternalApiOrigin}${normalizedApiBaseUrl}`,
+  // Gốc tải ảnh upload (avatar, mặt bằng). Để trống = cùng origin (Next rewrite `/uploads` ở dev, Nginx/CDN ở production)
+  mediaBaseUrl: String(nextMediaBaseUrl ?? metaEnv.VITE_MEDIA_BASE_URL ?? "")
     .trim()
     .replace(/\/+$/, ""),
   defaultTheme: VALID_THEMES.includes(rawDefaultTheme) ? rawDefaultTheme : "earth",
   defaultColorMode: VALID_COLOR_MODES.includes(rawDefaultMode) ? rawDefaultMode : "system",
   emailResendCooldownSeconds:
     Number.isFinite(parsedCooldown) && parsedCooldown >= 0 ? parsedCooldown : 60,
-  isDev: Boolean(metaEnv.DEV),
-  isProd: Boolean(metaEnv.PROD),
+  isDev: nodeEnv ? nodeEnv !== "production" : Boolean(metaEnv.DEV),
+  isProd: nodeEnv ? nodeEnv === "production" : Boolean(metaEnv.PROD),
 };
 
 /** Giới hạn upload phía client (phản chiếu cấu hình Backend; Backend vẫn là nguồn kiểm định cuối cùng) */

@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { appConfig, VALID_COLOR_MODES, VALID_THEMES } from "@/config/env.js";
 

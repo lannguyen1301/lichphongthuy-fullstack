@@ -1,17 +1,20 @@
+"use client";
+
 import { Suspense, useCallback, useMemo, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import AppErrorBoundary from "@/components/common/AppErrorBoundary.jsx";
 import PageLoader from "@/components/common/PageLoader.jsx";
 import { BentoModal, Header, ShareModal, Sidebar } from "@/components/bento/index.js";
 import { useTheme } from "@/hooks/useTheme.js";
+import { useAppPathname } from "@/lib/navigation.jsx";
 import { getDayLunarSnapshot } from "@/services/enginesClient.js";
 
 function pad2(num) {
   return String(num ?? "").padStart(2, "0");
 }
 
-export function MainLayout() {
-  const location = useLocation();
+export function MainLayout({ children }) {
+  const pathname = useAppPathname();
   const { theme, setTheme, elements } = useTheme();
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -52,9 +55,9 @@ export function MainLayout() {
       />
 
       <main id="main-content" className="app-shell__main">
-        <AppErrorBoundary resetKey={location.pathname}>
+        <AppErrorBoundary resetKey={pathname}>
           <Suspense fallback={<PageLoader />}>
-            <Outlet />
+            {children ?? <Outlet />}
           </Suspense>
         </AppErrorBoundary>
       </main>

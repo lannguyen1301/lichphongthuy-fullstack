@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useRef } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { AppNavLink as NavLink, useAppPathname } from "@/lib/navigation.jsx";
 import { useTheme } from "@/hooks/useTheme.js";
 import { useDismissibleLayer } from "@/hooks/useDismissibleLayer.js";
 
@@ -57,21 +59,21 @@ export function Sidebar({
   quickActionLabel = "Xem Âm lịch & Giờ Cát hôm nay",
   className = "",
 }) {
-  const location = useLocation();
+  const pathname = useAppPathname();
   const sidebarRef = useRef(null);
-  const prevPathRef = useRef(location.pathname);
+  const prevPathRef = useRef(pathname);
 
   const { theme, setTheme, colorMode, setColorMode, elements, colorModes } = useTheme();
 
   // Đóng ngăn kéo mobile tự động khi người dùng chuyển route
   useEffect(() => {
-    if (prevPathRef.current !== location.pathname) {
-      prevPathRef.current = location.pathname;
+    if (prevPathRef.current !== pathname) {
+      prevPathRef.current = pathname;
       if (isOpen) {
         onClose?.();
       }
     }
-  }, [location.pathname, isOpen, onClose]);
+  }, [pathname, isOpen, onClose]);
 
   // Chống nháy frame đầu & tự tính toán chừa lề an toàn trên Desktop hẹp
   useEffect(() => {

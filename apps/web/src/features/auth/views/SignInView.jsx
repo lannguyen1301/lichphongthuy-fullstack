@@ -1,5 +1,12 @@
+"use client";
+
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  AppLink as Link,
+  useAppLocation as useLocation,
+  useAppNavigate as useNavigate,
+  useAppSearchParams as useSearchParams,
+} from "@/lib/navigation.jsx";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { FormAlert, PasswordField, SubmitButton, TextField } from "@/components/forms/index.js";
@@ -11,12 +18,20 @@ import { applyServerErrors } from "@/utils/formErrors.js";
 export function SignInView() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { login, sessionExpired, acknowledgeSessionExpired } = useAuth();
 
   const [formAlert, setFormAlert] = useState({ type: "error", message: "" });
 
-  const resetSuccessMessage = location.state?.resetSuccessMessage || "";
-  const isExpiredNotice = Boolean(location.state?.sessionExpired || sessionExpired);
+  const resetSuccessMessage =
+    location.state?.resetSuccessMessage ||
+    (searchParams.get("reset") === "success"
+      ? "Đặt lại mật khẩu thành công. Toàn bộ phiên cũ đã được thu hồi, vui lòng đăng nhập lại."
+      : "");
+  const isExpiredNotice = Boolean(
+    location.state?.sessionExpired || searchParams.get("expired") === "1" || sessionExpired
+  );
+  const rawReturnFrom = location.state?.from || searchParams.get("from");
 
   const {
     register,
@@ -43,7 +58,7 @@ export function SignInView() {
         password: values.password,
       });
 
-      const targetPath = sanitizeInternalReturnPath(location.state?.from, "/ho-so");
+      const targetPath = sanitizeInternalReturnPath(rawReturnFrom, "/ho-so");
       navigate(targetPath, { replace: true });
     } catch (err) {
       const { formMessage } = applyServerErrors(err, setError, ["email", "password"]);

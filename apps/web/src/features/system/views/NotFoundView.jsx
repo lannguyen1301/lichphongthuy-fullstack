@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+"use client";
+
+import { AppLink as Link } from "@/lib/navigation.jsx";
 
 export function NotFoundView() {
   return (
