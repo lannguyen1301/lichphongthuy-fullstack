@@ -1,6 +1,7 @@
 const env = require("#config/env.js");
 const ApiError = require("#utils/ApiError.js");
 const { sendError } = require("#utils/response.js");
+const { redactSensitiveTokens } = require("#utils/sanitize.js");
 
 const MULTER_ERROR_MAP = Object.freeze({
   LIMIT_FILE_SIZE: {
@@ -81,7 +82,7 @@ function errorHandler(err, _req, res, _next) {
     return sendMulterError(res, err);
   }
 
-  // 3. Ánh xạ các mã lỗi PostgreSQL & Prisma ORM phổ biến để không lộ chi tiết SQL nội bộ
+  // 3. Ánh xạ các mã lỗi PostgreSQL & Prisma ORM để tuyệt đối không lộ chi tiết SQL / schema nội bộ
   if (err && typeof err.code === "string") {
     if (err.code === "23505" || err.code === "P2002") {
       return sendError(res, {
@@ -104,11 +105,47 @@ function errorHandler(err, _req, res, _next) {
         code: "DB_INVALID_TEXT_REPRESENTATION",
       });
     }
+    if (err.code === "22001" || err.code === "P2000") {
+      return sendError(res, {
+        statusCode: 400,
+        message: "Giá trị dữ liệu vượt quá độ dài tối đa cho phép",
+        code: "DB_VALUE_TOO_LONG",
+      });
+    }
+    if (err.code === "P2025") {
+      return sendError(res, {
+        statusCode: 404,
+        message: "Không tìm thấy bản ghi dữ liệu yêu cầu",
+        code: "DB_RECORD_NOT_FOUND",
+      });
+    }
   }
 
-  // 4. Lỗi không lường trước (500)
+  const isPrismaInternalError =
+    Boolean(err?.name && String(err.name).startsWith("PrismaClient")) ||
+    Boolean(err?.code && /^P[1-5]\d{3}$/.test(String(err.code)));
+
+  if (isPrismaInternalError) {
+    if (env.nodeEnv !== "test") {
+      console.error(
+        `[Database Error] ${err.name || "PrismaError"} (${err.code || "NO_CODE"})`
+      );
+    }
+    return sendError(res, {
+      statusCode: 500,
+      message: "Lỗi truy xuất cơ sở dữ liệu",
+      code: "DATABASE_ERROR",
+    });
+  }
+
+  // 4. Lỗi không lường trước (500) — tuyệt đối không trả stack ở production/test
   if (env.nodeEnv !== "test") {
-    console.error("[Unhandled Error]", err);
+    if (env.isProd) {
+      const safeMsg = redactSensitiveTokens(err?.message || "Unknown internal error");
+      console.error(`[Unhandled Error] ${err?.name || "Error"}: ${safeMsg}`);
+    } else {
+      console.error("[Unhandled Error]", err);
+    }
   }
 
   const extraMeta = env.isDev && err?.stack ? { stack: err.stack } : {};

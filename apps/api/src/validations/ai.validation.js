@@ -1,4 +1,6 @@
 const { z } = require("zod");
+const env = require("#config/env.js");
+const { isSafePlainText } = require("#utils/sanitize.js");
 const { uuidParamsSchema } = require("#validations/birthInfo.validation.js");
 
 const AI_CONSULT_FEATURES = ["sim", "kymon", "phitinh", "bazi"];
@@ -16,7 +18,11 @@ const questionField = z
   })
   .trim()
   .min(1, "Câu hỏi không được để trống")
-  .max(1200, "Câu hỏi tối đa 1200 ký tự");
+  .max(1200, "Câu hỏi tối đa 1200 ký tự")
+  .refine(
+    (val) => isSafePlainText(val, { multiline: true, allowComparisonOperators: true }),
+    "Câu hỏi không được chứa thẻ HTML hoặc mã thực thi nguy hiểm"
+  );
 
 const consultAiBodySchema = z
   .object({
@@ -41,7 +47,16 @@ const consultAiBodySchema = z
       .default({}),
     _testChunkDelayMs: z.number().int().min(0).max(500).optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    if (env.isProd && data._testChunkDelayMs !== undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["_testChunkDelayMs"],
+        message: "Trường nội bộ không được phép sử dụng ở môi trường production",
+      });
+    }
+  });
 
 const listAiSessionsQuerySchema = z
   .object({

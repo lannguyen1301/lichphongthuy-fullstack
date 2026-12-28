@@ -1,4 +1,5 @@
 const { z } = require("zod");
+const { isSafePlainText } = require("#utils/sanitize.js");
 
 const THEME_ELEMENTS = ["wood", "fire", "earth", "metal", "water"];
 
@@ -48,7 +49,7 @@ const fullNameField = z
   .min(2, "Họ và tên phải có ít nhất 2 ký tự")
   .max(120, "Họ và tên tối đa 120 ký tự")
   .refine(
-    (val) => !/[<>]/.test(val) && !/[\u0000-\u001F\u007F]/.test(val),
+    (val) => isSafePlainText(val, { multiline: false }),
     "Họ và tên không được chứa thẻ HTML hoặc ký tự điều khiển"
   );
 

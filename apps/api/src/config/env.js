@@ -9,10 +9,86 @@ const nodeEnv = process.env.NODE_ENV || "development";
 const port = Number(process.env.PORT) || 4000;
 const apiPrefix = process.env.API_PREFIX || "/api/v1";
 
-const corsOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173,http://localhost:3000")
-  .split(",")
-  .map((item) => item.trim())
-  .filter(Boolean);
+const DEFAULT_DEV_CORS_ORIGIN = "http://localhost:5173,http://localhost:3000";
+
+/**
+ * Phân tích & kiểm định danh sách CORS_ORIGIN nghiêm ngặt.
+ * - Môi trường production: bắt buộc khai báo tường minh (không fallback localhost).
+ * - Mọi môi trường: cấm wildcard `*`, chỉ chấp nhận `http://` hoặc `https://` đúng chuẩn origin (không kèm path/query/hash),
+ *   tự động chuẩn hóa chữ thường và loại bỏ dấu `/` thừa ở cuối.
+ *
+ * @param {string | undefined | null} rawCorsOrigin
+ * @param {string} [targetNodeEnv="development"]
+ * @returns {string[]}
+ */
+function parseCorsOrigins(rawCorsOrigin, targetNodeEnv = "development") {
+  const isProdEnv = targetNodeEnv === "production";
+  const trimmedRaw = rawCorsOrigin === undefined || rawCorsOrigin === null ? "" : String(rawCorsOrigin).trim();
+
+  if (isProdEnv && !trimmedRaw) {
+    throw new Error(
+      "[Config Error] Môi trường production bắt buộc cấu hình danh sách CORS_ORIGIN tường minh."
+    );
+  }
+
+  const effectiveRaw = trimmedRaw || DEFAULT_DEV_CORS_ORIGIN;
+  const rawItems = effectiveRaw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  if (rawItems.length === 0) {
+    throw new Error(
+      "[Config Error] CORS_ORIGIN phải chứa ít nhất 1 origin hợp lệ (http:// hoặc https://)."
+    );
+  }
+
+  const normalizedOrigins = [];
+
+  for (const item of rawItems) {
+    if (item === "*" || item.includes("*")) {
+      throw new Error(
+        `[Config Error] CORS_ORIGIN không được phép sử dụng wildcard (*): "${item}".`
+      );
+    }
+
+    const cleaned = item.replace(/\/+$/, "");
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(cleaned);
+    } catch (_err) {
+      throw new Error(
+        `[Config Error] Giá trị CORS_ORIGIN không phải URL hợp lệ: "${item}".`
+      );
+    }
+
+    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+      throw new Error(
+        `[Config Error] CORS_ORIGIN chỉ chấp nhận giao thức http:// hoặc https://: "${item}".`
+      );
+    }
+
+    if (
+      parsedUrl.username ||
+      parsedUrl.password ||
+      (parsedUrl.pathname && parsedUrl.pathname !== "/") ||
+      parsedUrl.search ||
+      parsedUrl.hash
+    ) {
+      throw new Error(
+        `[Config Error] CORS_ORIGIN chỉ được chứa origin thuần (scheme://host[:port]), không chứa đường dẫn hay tham số: "${item}".`
+      );
+    }
+
+    if (!normalizedOrigins.includes(parsedUrl.origin)) {
+      normalizedOrigins.push(parsedUrl.origin);
+    }
+  }
+
+  return normalizedOrigins;
+}
+
+const corsOrigins = parseCorsOrigins(process.env.CORS_ORIGIN, nodeEnv);
 
 const dbHost = process.env.DB_HOST || "localhost";
 const dbPort = Number(process.env.DB_PORT) || 5432;
@@ -322,6 +398,7 @@ module.exports = {
   port,
   apiPrefix,
   corsOrigins,
+  parseCorsOrigins,
   http: {
     trustProxy,
     parseTrustProxy,

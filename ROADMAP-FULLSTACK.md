@@ -61,5 +61,5 @@
 ---
 
 ## Chặng 6 — Bảo mật & Deploy Production (F8 Bài 48 & 53)
-- [ ] **6.1. Checklist Bảo mật Production:** Helmet, CORS strict origin, XSS sanitization, chống SQL Injection & CSRF, phân quyền RBAC (`user` / `admin`), kiểm tra không rò rỉ `.env`.
+- [x] **6.1. Checklist Bảo mật Production:** Helmet, CORS strict origin, XSS sanitization, chống SQL Injection & CSRF, phân quyền RBAC (`user` / `admin`), kiểm tra không rò rỉ `.env`.
 - [ ] **6.2. Triển khai thực tế:** Cấu hình VPS Ubuntu/Linux + Nginx Reverse Proxy + SSL (Let's Encrypt) + PM2 quản lý Node.js (hoặc FE trên Vercel + BE/PostgreSQL/Redis trên VPS).

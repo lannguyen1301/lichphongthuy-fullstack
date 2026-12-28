@@ -1,6 +1,7 @@
 const crypto = require("node:crypto");
 const nodemailer = require("nodemailer");
 const env = require("#config/env.js");
+const { redactSensitiveTokens } = require("#utils/sanitize.js");
 const {
   buildVerifyEmailTemplate,
   buildResetPasswordTemplate,
@@ -90,6 +91,7 @@ async function sendMail({ to, subject, text, html, category = "general", meta = 
 
   if (activeDriver === "console") {
     const messageId = `<console-${crypto.randomUUID()}@lichphongthuy.local>`;
+    const previewBody = env.isProd ? redactSensitiveTokens(text) : text;
     console.info(
       [
         "============================================================",
@@ -98,7 +100,7 @@ async function sendMail({ to, subject, text, html, category = "general", meta = 
         `To     : ${recipient}`,
         `Subject: ${subject}`,
         "------------------------------------------------------------",
-        text,
+        previewBody,
         "============================================================",
       ].join("\n")
     );

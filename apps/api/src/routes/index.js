@@ -9,6 +9,7 @@ const phitinhRouter = require("#routes/phitinh.route.js");
 const readingRouter = require("#routes/reading.route.js");
 const aiRouter = require("#routes/ai.route.js");
 const uploadRouter = require("#routes/upload.route.js");
+const adminRouter = require("#routes/admin.route.js");
 
 const router = express.Router();
 
@@ -22,5 +23,6 @@ router.use("/phitinh", phitinhRouter);
 router.use("/readings", readingRouter);
 router.use("/ai", aiRouter);
 router.use("/uploads", uploadRouter);
+router.use("/admin", adminRouter);
 
 module.exports = router;

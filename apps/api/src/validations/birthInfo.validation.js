@@ -1,6 +1,7 @@
 const { z } = require("zod");
 const env = require("#config/env.js");
 const { isRealDateOnly, todayDateOnly } = require("#utils/dateOnly.js");
+const { isSafePlainText } = require("#utils/sanitize.js");
 
 /** 12 khóa giờ sinh khớp LunarEngine (Tỵ dùng "ty_snake" để không trùng "ty" = Tý) */
 const BIRTH_HOUR_KEYS = [
@@ -21,13 +22,10 @@ const BIRTH_HOUR_KEYS = [
 const GENDERS = ["male", "female"];
 const MIN_BIRTH_DATE = "1900-01-01";
 
-// Chặn thẻ HTML và ký tự điều khiển (cho phép xuống dòng \n, \r, \t trong ghi chú)
-const FORBIDDEN_TEXT_REGEX = /[<>]|[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
-
 /**
- * Tạo field chuỗi an toàn: trim, giới hạn độ dài, không chứa thẻ HTML / ký tự điều khiển
+ * Tạo field chuỗi an toàn: trim, giới hạn độ dài, chặn thẻ HTML, inline event, script URI và ký tự điều khiển
  */
-function safeTextField(label, { min = 1, max }) {
+function safeTextField(label, { min = 1, max, multiline = true }) {
   return z
     .string({
       required_error: `${label} là bắt buộc`,
@@ -37,7 +35,7 @@ function safeTextField(label, { min = 1, max }) {
     .min(min, min === 1 ? `${label} không được để trống` : `${label} phải có ít nhất ${min} ký tự`)
     .max(max, `${label} tối đa ${max} ký tự`)
     .refine(
-      (val) => !FORBIDDEN_TEXT_REGEX.test(val),
+      (val) => isSafePlainText(val, { multiline }),
       `${label} không được chứa thẻ HTML hoặc ký tự điều khiển`
     );
 }
