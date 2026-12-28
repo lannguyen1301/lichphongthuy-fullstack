@@ -1,5 +1,11 @@
+"use client";
+
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  useAppLocation as useLocation,
+  useAppNavigate as useNavigate,
+  useAppSearchParams as useSearchParams,
+} from "@/lib/navigation.jsx";
 import { ShareModal } from "@/components/bento/index.js";
 import { FormAlert } from "@/components/forms/index.js";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
@@ -248,7 +254,7 @@ export function PhiTinhView() {
   const handleRequestSave = () => {
     if (!isAuthenticated) {
       const returnUrl = `${location.pathname}${location.search}`;
-      navigate(`/dang-nhap?redirect=${encodeURIComponent(returnUrl)}`);
+      navigate(`/dang-nhap?from=${encodeURIComponent(returnUrl)}`);
       return;
     }
     setIsSaveOpen(true);

@@ -4,10 +4,8 @@ import { createContext, forwardRef, useCallback, useContext, useMemo } from "rea
 import {
   Link as RouterLink,
   NavLink as RouterNavLink,
-  Router,
-  useLocation as useRouterLocation,
-  useNavigate as useRouterNavigate,
-  useSearchParams as useRouterSearchParams,
+  UNSAFE_LocationContext,
+  UNSAFE_NavigationContext,
 } from "react-router-dom";
 
 export const NextNavContext = createContext(null);
@@ -16,19 +14,42 @@ const TRANSIENT_NAV_STATE_KEY = "lpt_transient_nav_state_v1";
 const TRANSIENT_TTL_MS = 2 * 60 * 1000;
 let memoryTransientEntry = null;
 
+const DISALLOWED_RETURN_PATHS = new Set([
+  "/dang-nhap",
+  "/dang-ky",
+  "/sign-in",
+  "/sign-up",
+]);
+
+/**
+ * Chỉ chấp nhận đường dẫn nội bộ hợp lệ bắt đầu bằng `/` (chặn Open Redirect `//evil.com`).
+ */
+export function sanitizeInternalReturnPath(rawFrom, fallback = "/ho-so") {
+  if (typeof rawFrom !== "string") return fallback;
+  const trimmed = rawFrom.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
+    return fallback;
+  }
+  const pathnameOnly = trimmed.split(/[?#]/)[0];
+  if (DISALLOWED_RETURN_PATHS.has(pathnameOnly)) {
+    return fallback;
+  }
+  return trimmed;
+}
+
 /**
  * Chuẩn hóa chuỗi đích hoặc object `{ pathname, search, hash }` thành các thành phần URL an toàn.
  */
-export function parseHrefParts(to) {
+export function parseHrefParts(to, fallbackPathname = "/") {
   if (typeof to === "string") {
-    const trimmed = to.trim() || "/";
+    const trimmed = to.trim() || fallbackPathname;
     const hashIdx = trimmed.indexOf("#");
     const withoutHash = hashIdx >= 0 ? trimmed.slice(0, hashIdx) : trimmed;
     const hash = hashIdx >= 0 ? trimmed.slice(hashIdx) : "";
     const queryIdx = withoutHash.indexOf("?");
     const rawPathname = queryIdx >= 0 ? withoutHash.slice(0, queryIdx) : withoutHash;
     const search = queryIdx >= 0 ? withoutHash.slice(queryIdx) : "";
-    const pathname = rawPathname || "/";
+    const pathname = rawPathname || fallbackPathname;
     return {
       pathname,
       search,
@@ -38,7 +59,8 @@ export function parseHrefParts(to) {
   }
 
   if (to && typeof to === "object") {
-    const pathname = typeof to.pathname === "string" && to.pathname ? to.pathname : "/";
+    const pathname =
+      typeof to.pathname === "string" && to.pathname ? to.pathname : fallbackPathname;
     const rawSearch = typeof to.search === "string" ? to.search : "";
     const search = rawSearch ? (rawSearch.startsWith("?") ? rawSearch : `?${rawSearch}`) : "";
     const rawHash = typeof to.hash === "string" ? to.hash : "";
@@ -51,7 +73,37 @@ export function parseHrefParts(to) {
     };
   }
 
-  return { pathname: "/", search: "", hash: "", href: "/" };
+  return { pathname: fallbackPathname, search: "", hash: "", href: fallbackPathname };
+}
+
+/**
+ * Chuyển đổi mọi dạng tham số của `setSearchParams` (URLSearchParams, string, entries, plain object)
+ * sang đối tượng `URLSearchParams` chuẩn.
+ */
+export function toUrlSearchParams(init) {
+  if (init instanceof URLSearchParams) {
+    return new URLSearchParams(init);
+  }
+  if (typeof init === "string" || Array.isArray(init)) {
+    return new URLSearchParams(init);
+  }
+  if (init && typeof init === "object") {
+    const params = new URLSearchParams();
+    for (const [key, val] of Object.entries(init)) {
+      if (val === undefined || val === null) continue;
+      if (Array.isArray(val)) {
+        for (const item of val) {
+          if (item !== undefined && item !== null) {
+            params.append(key, String(item));
+          }
+        }
+      } else {
+        params.set(key, String(val));
+      }
+    }
+    return params;
+  }
+  return new URLSearchParams();
 }
 
 /**
@@ -120,86 +172,13 @@ export function clearNavigationState() {
 }
 
 /**
- * Cầu nối `<Router location={...} navigator={...}>` (KHÔNG dùng BrowserRouter)
- * đồng bộ 2 chiều với `next/navigation` để giữ toàn bộ trang tra cứu hiện có (chờ sang 5.4b)
- * render an toàn tuyệt đối trên cả SSR (`typeof window === "undefined"`, `next build`) lẫn CSR.
- */
-export function LegacyRouterBridge({
-  pathname = "/",
-  search = "",
-  onPush,
-  onReplace,
-  children,
-}) {
-  const transientState = useMemo(() => peekNavigationState(pathname), [pathname]);
-
-  const locationObject = useMemo(
-    () => ({
-      pathname: pathname || "/",
-      search: search || "",
-      hash: "",
-      state: transientState,
-      key: `${pathname}${search}`,
-    }),
-    [pathname, search, transientState]
-  );
-
-  const navigatorAdapter = useMemo(
-    () => ({
-      createHref(to) {
-        return parseHrefParts(to).href;
-      },
-      encodeLocation(to) {
-        const parts = parseHrefParts(to);
-        return {
-          pathname: parts.pathname,
-          search: parts.search,
-          hash: parts.hash,
-        };
-      },
-      push(to, state) {
-        const resolved =
-          typeof to === "object" && to !== null && !to.pathname
-            ? parseHrefParts({ pathname, ...to })
-            : parseHrefParts(to);
-        if (state && typeof state === "object") {
-          stashNavigationState(resolved.href, state);
-        }
-        onPush?.(resolved.href);
-      },
-      replace(to, state) {
-        const resolved =
-          typeof to === "object" && to !== null && !to.pathname
-            ? parseHrefParts({ pathname, ...to })
-            : parseHrefParts(to);
-        if (state && typeof state === "object") {
-          stashNavigationState(resolved.href, state);
-        }
-        onReplace?.(resolved.href);
-      },
-      go(delta) {
-        if (typeof window !== "undefined") {
-          window.history.go(delta);
-        }
-      },
-    }),
-    [pathname, onPush, onReplace]
-  );
-
-  return (
-    <Router location={locationObject} navigationType="POP" navigator={navigatorAdapter}>
-      {children}
-    </Router>
-  );
-}
-
-/**
  * Thẻ liên kết chuẩn cho Chặng 5.4+:
- * - Trong Next.js App Router: render `<Link>` gốc của `next/link` (hỗ trợ prefetch & RSC navigation).
+ * - Trong Next.js App Router: render `<Link>` gốc của `next/link` (hỗ trợ prefetch & RSC navigation),
+ *   đồng thời lưu `state` (nếu có) qua `stashNavigationState` mà không rò prop lạ xuống thẻ `<a>`.
  * - Trong môi trường unit test `<MemoryRouter>`: fallback mượt về `<Link>` của `react-router-dom`.
  */
 export const AppLink = forwardRef(function AppLink(
-  { to, href, replace = false, prefetch, children, ...rest },
+  { to, href, replace = false, prefetch, state, onClick, children, ...rest },
   ref
 ) {
   const nextCtx = useContext(NextNavContext);
@@ -207,13 +186,28 @@ export const AppLink = forwardRef(function AppLink(
 
   if (nextCtx?.isNext && nextCtx.LinkComponent) {
     const NextLink = nextCtx.LinkComponent;
-    const normalizedHref = typeof target === "string" ? target : parseHrefParts(target).href;
+    const normalizedHref =
+      typeof target === "string"
+        ? target
+        : parseHrefParts(target, nextCtx.pathname || "/").href;
+
+    const handleNextClick =
+      state || onClick
+        ? (event) => {
+            if (state && typeof state === "object") {
+              stashNavigationState(normalizedHref, state);
+            }
+            onClick?.(event);
+          }
+        : undefined;
+
     return (
       <NextLink
         ref={ref}
         href={normalizedHref}
         replace={replace}
         prefetch={prefetch}
+        onClick={handleNextClick}
         {...rest}
       >
         {children}
@@ -222,7 +216,14 @@ export const AppLink = forwardRef(function AppLink(
   }
 
   return (
-    <RouterLink ref={ref} to={target} replace={replace} {...rest}>
+    <RouterLink
+      ref={ref}
+      to={target}
+      replace={replace}
+      state={state}
+      onClick={onClick}
+      {...rest}
+    >
       {children}
     </RouterLink>
   );
@@ -232,7 +233,7 @@ export const AppLink = forwardRef(function AppLink(
  * NavLink tương thích song song Next.js `usePathname` và `<MemoryRouter>` unit tests.
  */
 export const AppNavLink = forwardRef(function AppNavLink(
-  { to, href, end = false, className, children, ...rest },
+  { to, href, end = false, className, state, onClick, children, ...rest },
   ref
 ) {
   const nextCtx = useContext(NextNavContext);
@@ -240,8 +241,8 @@ export const AppNavLink = forwardRef(function AppNavLink(
 
   if (nextCtx?.isNext && nextCtx.LinkComponent) {
     const NextLink = nextCtx.LinkComponent;
-    const { pathname: targetPath, href: normalizedHref } = parseHrefParts(target);
     const currentPath = nextCtx.pathname || "/";
+    const { pathname: targetPath, href: normalizedHref } = parseHrefParts(target, currentPath);
     const isActive = end
       ? currentPath === targetPath
       : currentPath === targetPath ||
@@ -250,12 +251,23 @@ export const AppNavLink = forwardRef(function AppNavLink(
     const resolvedClassName =
       typeof className === "function" ? className({ isActive, isPending: false }) : className;
 
+    const handleNextClick =
+      state || onClick
+        ? (event) => {
+            if (state && typeof state === "object") {
+              stashNavigationState(normalizedHref, state);
+            }
+            onClick?.(event);
+          }
+        : undefined;
+
     return (
       <NextLink
         ref={ref}
         href={normalizedHref}
         aria-current={isActive ? "page" : undefined}
         className={resolvedClassName}
+        onClick={handleNextClick}
         {...rest}
       >
         {typeof children === "function" ? children({ isActive, isPending: false }) : children}
@@ -264,35 +276,81 @@ export const AppNavLink = forwardRef(function AppNavLink(
   }
 
   return (
-    <RouterNavLink ref={ref} to={target} end={end} className={className} {...rest}>
+    <RouterNavLink
+      ref={ref}
+      to={target}
+      end={end}
+      className={className}
+      state={state}
+      onClick={onClick}
+      {...rest}
+    >
       {children}
     </RouterNavLink>
   );
 });
 
-export function useAppLocation() {
-  const nextCtx = useContext(NextNavContext);
-  const routerLoc = useRouterLocation();
-
-  if (nextCtx?.isNext) {
-    return routerLoc;
-  }
-  return routerLoc;
-}
-
+/**
+ * Chỉ đọc `pathname` — an toàn tuyệt đối ngoài `<Suspense>` trên Next.js App Router
+ * để các trang như `/` giữ nguyên trạng thái SSR/static sạch.
+ */
 export function useAppPathname() {
   const nextCtx = useContext(NextNavContext);
-  const routerLoc = useRouterLocation();
+  const routerLocCtx = useContext(UNSAFE_LocationContext);
 
   if (nextCtx?.isNext) {
     return nextCtx.pathname || "/";
   }
-  return routerLoc.pathname || "/";
+  return routerLocCtx?.location?.pathname || "/";
+}
+
+export function useAppLocation() {
+  const nextCtx = useContext(NextNavContext);
+  const routerLocCtx = useContext(UNSAFE_LocationContext);
+
+  const isNext = Boolean(nextCtx?.isNext);
+  const pathname = isNext
+    ? nextCtx.pathname || "/"
+    : routerLocCtx?.location?.pathname || "/";
+  const search = isNext
+    ? nextCtx.search || ""
+    : routerLocCtx?.location?.search || "";
+  const hash = isNext ? "" : routerLocCtx?.location?.hash || "";
+  const routerLocation = routerLocCtx?.location || null;
+
+  return useMemo(() => {
+    if (isNext) {
+      return {
+        pathname,
+        search,
+        hash: "",
+        state: peekNavigationState(pathname),
+        key: `${pathname}${search}`,
+      };
+    }
+
+    if (routerLocation) {
+      return routerLocation;
+    }
+
+    return {
+      pathname,
+      search,
+      hash,
+      state: null,
+      key: "default",
+    };
+  }, [isNext, pathname, search, hash, routerLocation]);
 }
 
 export function useAppNavigate() {
   const nextCtx = useContext(NextNavContext);
-  const routerNavigate = useRouterNavigate();
+  const routerLocCtx = useContext(UNSAFE_LocationContext);
+  const routerNavCtx = useContext(UNSAFE_NavigationContext);
+
+  const currentPathname = nextCtx?.isNext
+    ? nextCtx.pathname || "/"
+    : routerLocCtx?.location?.pathname || "/";
 
   return useCallback(
     (to, options = {}) => {
@@ -305,29 +363,98 @@ export function useAppNavigate() {
           }
           return;
         }
-        routerNavigate(to);
+        routerNavCtx?.navigator?.go?.(to);
         return;
       }
 
+      const { href } = parseHrefParts(to, currentPathname);
+
       if (nextCtx?.isNext) {
-        const { href } = parseHrefParts(to);
         if (options?.state && typeof options.state === "object") {
           stashNavigationState(href, options.state);
         }
+        const nextOpts =
+          typeof options?.scroll === "boolean" ? { scroll: options.scroll } : undefined;
         if (options?.replace) {
-          nextCtx.replace?.(href);
+          nextCtx.replace?.(href, nextOpts);
         } else {
-          nextCtx.push?.(href);
+          nextCtx.push?.(href, nextOpts);
         }
         return;
       }
 
-      routerNavigate(to, options);
+      const navigator = routerNavCtx?.navigator;
+      if (navigator) {
+        if (options?.replace) {
+          navigator.replace(href, options?.state);
+        } else {
+          navigator.push(href, options?.state);
+        }
+      }
     },
-    [nextCtx, routerNavigate]
+    [nextCtx, currentPathname, routerNavCtx]
   );
 }
 
-export function useAppSearchParams() {
-  return useRouterSearchParams();
+export function useAppSearchParams(defaultInit) {
+  const nextCtx = useContext(NextNavContext);
+  const routerLocCtx = useContext(UNSAFE_LocationContext);
+  const routerNavCtx = useContext(UNSAFE_NavigationContext);
+
+  const rawSearch = nextCtx?.isNext
+    ? nextCtx.search || ""
+    : routerLocCtx?.location?.search || "";
+
+  const currentPathname = nextCtx?.isNext
+    ? nextCtx.pathname || "/"
+    : routerLocCtx?.location?.pathname || "/";
+
+  const defaultSearchStr = useMemo(
+    () => (defaultInit ? toUrlSearchParams(defaultInit).toString() : ""),
+    [defaultInit]
+  );
+
+  const searchParams = useMemo(() => {
+    const cleanRaw = rawSearch.startsWith("?") ? rawSearch.slice(1) : rawSearch;
+    return new URLSearchParams(cleanRaw || defaultSearchStr);
+  }, [rawSearch, defaultSearchStr]);
+
+  const setSearchParams = useCallback(
+    (nextInit, navigateOptions = {}) => {
+      const baseClean = rawSearch.startsWith("?") ? rawSearch.slice(1) : rawSearch;
+      const baseParams = new URLSearchParams(baseClean || defaultSearchStr);
+      const resolvedParams =
+        typeof nextInit === "function"
+          ? toUrlSearchParams(nextInit(baseParams))
+          : toUrlSearchParams(nextInit);
+
+      const qs = resolvedParams.toString();
+      const nextHref = `${currentPathname}${qs ? `?${qs}` : ""}`;
+
+      if (nextCtx?.isNext) {
+        if (navigateOptions?.state && typeof navigateOptions.state === "object") {
+          stashNavigationState(nextHref, navigateOptions.state);
+        }
+        const nextOpts = { scroll: navigateOptions?.scroll ?? false };
+        if (navigateOptions?.replace) {
+          nextCtx.replace?.(nextHref, nextOpts);
+        } else {
+          nextCtx.push?.(nextHref, nextOpts);
+        }
+        return;
+      }
+
+      const navigator = routerNavCtx?.navigator;
+      if (navigator) {
+        if (navigateOptions?.replace) {
+          navigator.replace(nextHref, navigateOptions?.state);
+        } else {
+          navigator.push(nextHref, navigateOptions?.state);
+        }
+      }
+    },
+    [rawSearch, defaultSearchStr, currentPathname, nextCtx, routerNavCtx]
+  );
+
+  return [searchParams, setSearchParams];
 }

@@ -1,6 +1,8 @@
+"use client";
+
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useLocation } from "react-router-dom";
+import { AppLink as Link, useAppPathname } from "@/lib/navigation.jsx";
 import AiFormattedText from "@/features/ai/components/AiFormattedText.jsx";
 import TtsReaderDock from "@/features/ai/components/TtsReaderDock.jsx";
 import {
@@ -30,7 +32,7 @@ export function AiConsultDrawer({
 }) {
   const reactId = useId();
   const titleId = `ai-drawer-title-${reactId}`;
-  const location = useLocation();
+  const pathname = useAppPathname();
   const { isAuthenticated } = useAuth();
 
   const panelRef = useRef(null);
@@ -56,6 +58,17 @@ export function AiConsultDrawer({
 
   const tts = useTtsReader();
 
+  const prevPathnameRef = useRef(pathname);
+  const openRef = useRef(open);
+  const onCloseRef = useRef(onClose);
+  const stopGenerationRef = useRef(stopGeneration);
+  const ttsStopRef = useRef(tts.stop);
+
+  openRef.current = open;
+  onCloseRef.current = onClose;
+  stopGenerationRef.current = stopGeneration;
+  ttsStopRef.current = tts.stop;
+
   useDismissibleLayer({
     open,
     onClose,
@@ -67,6 +80,34 @@ export function AiConsultDrawer({
     htmlLockClass: "is-mobile-overlay-open",
     initialFocusRef: textareaRef,
   });
+
+  // Đóng Drawer, hủy luồng SSE và dừng đọc TTS khi chuyển route thực sự (không kích hoạt nhầm ở lần mount đầu)
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      stopGenerationRef.current?.();
+      ttsStopRef.current?.();
+      if (openRef.current) {
+        onCloseRef.current?.();
+      }
+    }
+  }, [pathname]);
+
+  // Tách riêng cleanup khi unmount: hủy SSE + dừng TTS + mở khóa cuộn html.is-mobile-overlay-open
+  useEffect(() => {
+    return () => {
+      stopGenerationRef.current?.();
+      ttsStopRef.current?.();
+      if (typeof document !== "undefined") {
+        const hasOtherActiveOverlay = document.querySelector(
+          ".day-term-modal, .quick-search, .sidebar.is-open"
+        );
+        if (!hasOtherActiveOverlay) {
+          document.documentElement.classList.remove("is-mobile-overlay-open");
+        }
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -91,9 +132,7 @@ export function AiConsultDrawer({
 
   const featureLabel = AI_FEATURE_LABELS[feature] || "Trợ lý Phong Thủy";
   const chips = getPromptChipsForContext(feature, contextMode);
-  const loginUrl = `/dang-nhap?redirect=${encodeURIComponent(
-    `${location.pathname}${location.search}`
-  )}`;
+  const loginUrl = `/dang-nhap?from=${encodeURIComponent(pathname || "/")}`;
 
   const handleSubmit = (event) => {
     event.preventDefault();

@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense, useCallback, useMemo, useState } from "react";
-import { Outlet } from "react-router-dom";
 import AppErrorBoundary from "@/components/common/AppErrorBoundary.jsx";
 import PageLoader from "@/components/common/PageLoader.jsx";
 import { BentoModal, Header, ShareModal, Sidebar } from "@/components/bento/index.js";
@@ -57,7 +56,7 @@ export function MainLayout({ children }) {
       <main id="main-content" className="app-shell__main">
         <AppErrorBoundary resetKey={pathname}>
           <Suspense fallback={<PageLoader />}>
-            {children ?? <Outlet />}
+            {children ?? null}
           </Suspense>
         </AppErrorBoundary>
       </main>

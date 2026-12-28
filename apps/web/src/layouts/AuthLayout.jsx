@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense } from "react";
-import { Outlet } from "react-router-dom";
 import AppErrorBoundary from "@/components/common/AppErrorBoundary.jsx";
 import PageLoader from "@/components/common/PageLoader.jsx";
 import { useThemeContext } from "@/hooks/useThemeContext.jsx";
@@ -85,7 +84,7 @@ export function AuthLayout({ children }) {
             <section aria-live="polite">
               <AppErrorBoundary resetKey={pathname}>
                 <Suspense fallback={<PageLoader label="Đang tải biểu mẫu xác thực..." />}>
-                  {children ?? <Outlet />}
+                  {children ?? null}
                 </Suspense>
               </AppErrorBoundary>
             </section>

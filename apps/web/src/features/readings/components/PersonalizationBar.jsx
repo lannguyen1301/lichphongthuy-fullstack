@@ -1,5 +1,7 @@
+"use client";
+
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { AppLink as Link } from "@/lib/navigation.jsx";
 import { BentoPicker, GenderToggle } from "@/components/bento/index.js";
 import {
   BIRTH_HOUR_OPTIONS,

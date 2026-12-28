@@ -1,5 +1,10 @@
+"use client";
+
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import {
+  AppLink as Link,
+  useAppNavigate as useNavigate,
+} from "@/lib/navigation.jsx";
 import ConfirmDialog from "@/components/common/ConfirmDialog.jsx";
 import { FormAlert } from "@/components/forms/index.js";
 import AvatarUploader from "@/features/profile/components/AvatarUploader.jsx";

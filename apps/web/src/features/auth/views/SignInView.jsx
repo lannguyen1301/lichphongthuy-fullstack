@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   AppLink as Link,
+  sanitizeInternalReturnPath,
   useAppLocation as useLocation,
   useAppNavigate as useNavigate,
   useAppSearchParams as useSearchParams,
@@ -12,7 +13,6 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { FormAlert, PasswordField, SubmitButton, TextField } from "@/components/forms/index.js";
 import { loginSchema } from "@/features/auth/schemas/auth.schema.js";
 import { useAuth } from "@/hooks/useAuth.jsx";
-import { sanitizeInternalReturnPath } from "@/routes/GuestRoute.jsx";
 import { applyServerErrors } from "@/utils/formErrors.js";
 
 export function SignInView() {
@@ -31,7 +31,8 @@ export function SignInView() {
   const isExpiredNotice = Boolean(
     location.state?.sessionExpired || searchParams.get("expired") === "1" || sessionExpired
   );
-  const rawReturnFrom = location.state?.from || searchParams.get("from");
+  const rawReturnFrom =
+    location.state?.from || searchParams.get("from") || searchParams.get("redirect");
 
   const {
     register,

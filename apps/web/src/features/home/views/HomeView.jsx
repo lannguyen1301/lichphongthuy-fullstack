@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { AppLink as Link } from "@/lib/navigation.jsx";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { useThemeContext } from "@/hooks/useThemeContext.jsx";

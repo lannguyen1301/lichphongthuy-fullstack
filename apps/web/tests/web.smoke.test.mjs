@@ -117,4 +117,59 @@ test("4. Cấu hình định tuyến AppRoutes khớp đủ URL tiếng Việt c
   for (const [fromAttr, toAttr] of expectedRedirects) {
     assert.ok(routesSource.includes(fromAttr) && routesSource.includes(toAttr));
   }
+
+  // Kiểm chứng kiến trúc Chặng 5.4b: gỡ hoàn toàn LegacyRouterBridge, tách sạch useSearchParams ngoài <Suspense>
+  // và không còn bất kỳ import react-router-dom nào trong app/, layouts/, components/, features/
+  const walkFiles = (dir) => {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    const out = [];
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walkFiles(fullPath));
+      else if (/\.(js|jsx|mjs)$/.test(entry.name)) out.push(fullPath);
+    }
+    return out;
+  };
+
+  const nextTreeDirs = ["app", "layouts", "components", "features"].map((d) =>
+    path.join(webRoot, "src", d)
+  );
+  for (const dir of nextTreeDirs) {
+    for (const file of walkFiles(dir)) {
+      const content = fs.readFileSync(file, "utf8");
+      const rel = path.relative(webRoot, file).replace(/\\/g, "/");
+      assert.equal(
+        /from\s+["']react-router-dom["']/.test(content),
+        false,
+        `File Next.js ${rel} không được import react-router-dom`
+      );
+      assert.equal(
+        content.includes("LegacyRouterBridge"),
+        false,
+        `File ${rel} không được còn chứa LegacyRouterBridge`
+      );
+    }
+  }
+
+  const navSource = fs.readFileSync(path.join(webRoot, "src", "lib", "navigation.jsx"), "utf8");
+  assert.equal(navSource.includes("LegacyRouterBridge"), false);
+
+  const bridgeSource = fs.readFileSync(path.join(webRoot, "src", "app", "next-bridge.jsx"), "utf8");
+  const nextAppBridgeFn =
+    (bridgeSource.split("export function NextAppBridge")[1] || "").split(
+      "function SuspendedRouteBridgeInner"
+    )[0] || "";
+  assert.equal(
+    /\buseSearchParams\s*\(/.test(nextAppBridgeFn),
+    false,
+    "NextAppBridge ở nhánh gốc ngoài <Suspense> không được gọi useSearchParams()"
+  );
+
+  const aiDrawerSource = fs.readFileSync(
+    path.join(webRoot, "src", "features", "ai", "components", "AiConsultDrawer.jsx"),
+    "utf8"
+  );
+  assert.ok(aiDrawerSource.includes("useAppPathname"));
+  assert.ok(aiDrawerSource.includes("prevPathnameRef"));
+  assert.equal(/\buseSearchParams\b|\buseAppSearchParams\b/.test(aiDrawerSource), false);
 });

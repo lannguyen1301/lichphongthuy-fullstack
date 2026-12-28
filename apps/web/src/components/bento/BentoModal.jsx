@@ -1,6 +1,8 @@
+"use client";
+
 import { useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
+import { AppLink as Link } from "@/lib/navigation.jsx";
 import { useDismissibleLayer } from "@/hooks/useDismissibleLayer.js";
 
 /**

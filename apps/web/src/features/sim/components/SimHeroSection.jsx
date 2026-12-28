@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+"use client";
+
+import { AppLink as Link } from "@/lib/navigation.jsx";
 
 const RING_RADIUS = 50;
 const RING_CIRCUMFERENCE = Number((2 * Math.PI * RING_RADIUS).toFixed(2));

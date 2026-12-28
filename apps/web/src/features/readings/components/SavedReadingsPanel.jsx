@@ -1,5 +1,7 @@
+"use client";
+
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { AppLink as Link } from "@/lib/navigation.jsx";
 import { BentoPicker, SlidingPills } from "@/components/bento/index.js";
 import ConfirmDialog from "@/components/common/ConfirmDialog.jsx";
 import { FormAlert } from "@/components/forms/index.js";

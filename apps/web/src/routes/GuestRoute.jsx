@@ -1,28 +1,8 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth.jsx";
+import { sanitizeInternalReturnPath } from "@/lib/navigation.jsx";
 
-const DISALLOWED_RETURN_PATHS = new Set([
-  "/dang-nhap",
-  "/dang-ky",
-  "/sign-in",
-  "/sign-up",
-]);
-
-/**
- * Chỉ chấp nhận đường dẫn nội bộ hợp lệ bắt đầu bằng `/` (chặn Open Redirect `//evil.com`).
- */
-export function sanitizeInternalReturnPath(rawFrom, fallback = "/ho-so") {
-  if (typeof rawFrom !== "string") return fallback;
-  const trimmed = rawFrom.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
-    return fallback;
-  }
-  const pathnameOnly = trimmed.split(/[?#]/)[0];
-  if (DISALLOWED_RETURN_PATHS.has(pathnameOnly)) {
-    return fallback;
-  }
-  return trimmed;
-}
+export { sanitizeInternalReturnPath };
 
 /**
  * Dành cho `/dang-nhap` và `/dang-ky`:

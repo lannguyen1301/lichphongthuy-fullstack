@@ -1,5 +1,10 @@
+"use client";
+
 import { useCallback } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import {
+  useAppNavigate as useNavigate,
+  useAppSearchParams as useSearchParams,
+} from "@/lib/navigation.jsx";
 import PageLoader from "@/components/common/PageLoader.jsx";
 import { FormAlert } from "@/components/forms/index.js";
 import AccountPanel from "@/features/profile/components/AccountPanel.jsx";

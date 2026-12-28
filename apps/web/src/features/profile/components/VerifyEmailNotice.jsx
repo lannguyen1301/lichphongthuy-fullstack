@@ -1,5 +1,7 @@
+"use client";
+
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { AppLink as Link } from "@/lib/navigation.jsx";
 import { useResendCooldown } from "@/features/auth/hooks/useResendCooldown.js";
 import { useResendVerificationMutation } from "@/store/api/authApi.js";
 import { resolveErrorMessage } from "@/utils/errorMessages.js";

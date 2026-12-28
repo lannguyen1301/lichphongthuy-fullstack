@@ -5,8 +5,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSelector } from "react-redux";
 import PageLoader from "@/components/common/PageLoader.jsx";
 import { useAuth } from "@/hooks/useAuth.jsx";
-import { peekNavigationState, stashNavigationState } from "@/lib/navigation.jsx";
-import { sanitizeInternalReturnPath } from "@/routes/GuestRoute.jsx";
+import {
+  peekNavigationState,
+  sanitizeInternalReturnPath,
+  stashNavigationState,
+} from "@/lib/navigation.jsx";
 import { selectAuthState } from "@/store/slices/authSlice.js";
 
 function GuestGuardInner({
@@ -27,7 +30,9 @@ function GuestGuardInner({
   }, []);
 
   const isRehydrated = isMounted && authSlice?._persist?.rehydrated !== false;
-  const fromQuery = searchParams ? searchParams.get("from") : null;
+  const fromQuery = searchParams
+    ? searchParams.get("from") || searchParams.get("redirect")
+    : null;
 
   useEffect(() => {
     if (!isRehydrated || !isAuthenticated) return;

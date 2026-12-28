@@ -1,33 +1,22 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo } from "react";
 import NextLink from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import PageLoader from "@/components/common/PageLoader.jsx";
-import { LegacyRouterBridge, NextNavContext } from "@/lib/navigation.jsx";
-
-function SearchParamsObserver({ onChange }) {
-  const searchParams = useSearchParams();
-  const serialized = searchParams ? searchParams.toString() : "";
-
-  useEffect(() => {
-    onChange(serialized ? `?${serialized}` : "");
-  }, [serialized, onChange]);
-
-  return null;
-}
+import { NextNavContext } from "@/lib/navigation.jsx";
 
 /**
- * Cầu nối cấp Root cho Layout (`Header`, `Sidebar`, `Footer`, trang tĩnh `/`):
- * Không làm suspend cây DOM ngoài `<Suspense>`, đảm bảo Next.js xuất trọn vẹn HTML tĩnh khi SSR/build.
+ * Cầu nối cấp Root cho Layout (`Header`, `Sidebar`, `Footer`, `AiConsultDrawer`, trang tĩnh `/`):
+ * TUYỆT ĐỐI KHÔNG gọi `useSearchParams()` ở nhánh gốc ngoài `<Suspense>`,
+ * đảm bảo trang `/` và các route tĩnh giữ nguyên trạng thái SSR/static sạch cho Chặng 5.4c.
  */
 export function NextAppBridge({ children }) {
   const router = useRouter();
   const pathname = usePathname() || "/";
-  const [search, setSearch] = useState("");
 
-  const handlePush = useCallback((href) => router.push(href), [router]);
-  const handleReplace = useCallback((href) => router.replace(href), [router]);
+  const handlePush = useCallback((href, opts) => router.push(href, opts), [router]);
+  const handleReplace = useCallback((href, opts) => router.replace(href, opts), [router]);
   const handleBack = useCallback(() => router.back(), [router]);
 
   const navContextValue = useMemo(
@@ -35,27 +24,17 @@ export function NextAppBridge({ children }) {
       isNext: true,
       LinkComponent: NextLink,
       pathname,
-      search,
+      search: "",
       push: handlePush,
       replace: handleReplace,
       back: handleBack,
     }),
-    [pathname, search, handlePush, handleReplace, handleBack]
+    [pathname, handlePush, handleReplace, handleBack]
   );
 
   return (
     <NextNavContext.Provider value={navContextValue}>
-      <Suspense fallback={null}>
-        <SearchParamsObserver onChange={setSearch} />
-      </Suspense>
-      <LegacyRouterBridge
-        pathname={pathname}
-        search={search}
-        onPush={handlePush}
-        onReplace={handleReplace}
-      >
-        {children}
-      </LegacyRouterBridge>
+      {children}
     </NextNavContext.Provider>
   );
 }
@@ -67,8 +46,8 @@ function SuspendedRouteBridgeInner({ children }) {
   const qs = searchParams ? searchParams.toString() : "";
   const search = qs ? `?${qs}` : "";
 
-  const handlePush = useCallback((href) => router.push(href), [router]);
-  const handleReplace = useCallback((href) => router.replace(href), [router]);
+  const handlePush = useCallback((href, opts) => router.push(href, opts), [router]);
+  const handleReplace = useCallback((href, opts) => router.replace(href, opts), [router]);
   const handleBack = useCallback(() => router.back(), [router]);
 
   const navContextValue = useMemo(
@@ -86,20 +65,13 @@ function SuspendedRouteBridgeInner({ children }) {
 
   return (
     <NextNavContext.Provider value={navContextValue}>
-      <LegacyRouterBridge
-        pathname={pathname}
-        search={search}
-        onPush={handlePush}
-        onReplace={handleReplace}
-      >
-        {children}
-      </LegacyRouterBridge>
+      {children}
     </NextNavContext.Provider>
   );
 }
 
 /**
- * Bọc các trang/guard đọc query string (`?token=`, `?from=`, `?tab=`, `?phone=`...)
+ * Bọc các trang đọc query string (`?token=`, `?from=`, `?tab=`, `?phone=`, `?readingId=`...)
  * bên trong `<Suspense>` chuẩn Next.js App Router để có sẵn `search` ngay ở frame render đầu tiên
  * mà không bao giờ gây lỗi `Missing Suspense boundary with useSearchParams` khi `next build`.
  */

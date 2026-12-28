@@ -1,5 +1,7 @@
+"use client";
+
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { AppLink as Link } from "@/lib/navigation.jsx";
 import { BentoModal } from "@/components/bento/index.js";
 import ConfirmDialog from "@/components/common/ConfirmDialog.jsx";
 import { FormAlert } from "@/components/forms/index.js";
@@ -93,7 +95,7 @@ export function SavedReadingsDrawer({
               }
             : {
                 label: "Đăng nhập ngay",
-                to: `/dang-nhap?redirect=${encodeURIComponent(featureMeta.route)}`,
+                to: `/dang-nhap?from=${encodeURIComponent(featureMeta.route)}`,
               }
         }
       >
