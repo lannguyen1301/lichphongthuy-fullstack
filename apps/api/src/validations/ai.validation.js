@@ -57,6 +57,7 @@ const listAiSessionsQuerySchema = z
       .max(50, "limit tối đa là 50")
       .default(15),
     feature: aiFeatureField.optional(),
+    cursor: z.string({ invalid_type_error: "cursor phải là chuỗi" }).trim().max(512, "cursor quá dài").optional(),
   })
   .strict();
 

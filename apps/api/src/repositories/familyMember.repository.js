@@ -1,4 +1,6 @@
-﻿const prismaConfig = require("#config/prisma.js");
+const { Prisma } = require("@prisma/client");
+const prismaConfig = require("#config/prisma.js");
+const { TS_MICRO_SQL_FORMAT, sliceKeysetPage, reorderByIds } = require("#utils/cursor.js");
 const { formatDateOnly, parseDateOnly } = require("#utils/dateOnly.js");
 
 const ORDER_BY_MAP = Object.freeze({
@@ -68,6 +70,50 @@ async function listByUser(
   ]);
 
   return { items: records.map(toFamilyMemberDto), total };
+}
+
+/**
+ * Keyset (cursor) pagination — Chặng 5.3. Chỉ hỗ trợ sort `createdAt_desc` (created_at DESC, id ASC).
+ * Khớp index idx_family_members_user_created. Khóa thời gian là chuỗi microsecond (xem utils/cursor.js).
+ */
+async function listKeysetByUser(
+  userId,
+  { limit = 20, relation = null, cursorKeys = null } = {},
+  tx = null
+) {
+  assertUserId(userId);
+  const executor = prismaConfig.getPrismaExecutor(tx);
+
+  const conds = [Prisma.sql`user_id = ${userId}::uuid`];
+  if (relation) conds.push(Prisma.sql`lower(relation) = lower(${relation})`);
+  if (cursorKeys) {
+    const [t, i] = cursorKeys;
+    conds.push(
+      Prisma.sql`(created_at <= ${t}::timestamptz AND (created_at < ${t}::timestamptz OR id > ${i}::uuid))`
+    );
+  }
+
+  const keyRows = await executor.$queryRaw`
+    SELECT id,
+           to_char(created_at AT TIME ZONE 'UTC', ${TS_MICRO_SQL_FORMAT}) AS "tsKey"
+    FROM family_members
+    WHERE ${Prisma.join(conds, " AND ")}
+    ORDER BY created_at DESC, id ASC
+    LIMIT ${limit + 1}
+  `;
+
+  const { pageRows, hasMore } = sliceKeysetPage(keyRows, limit);
+  const ids = pageRows.map((r) => r.id);
+  const records = ids.length
+    ? await executor.familyMember.findMany({ where: { userId, id: { in: ids } } })
+    : [];
+  const last = pageRows[pageRows.length - 1];
+
+  return {
+    items: reorderByIds(records, ids).map(toFamilyMemberDto),
+    hasMore,
+    nextKeys: last ? [last.tsKey, last.id] : null,
+  };
 }
 
 async function findByIdAndUser(id, userId, tx = null) {
@@ -167,6 +213,7 @@ async function getStatsByUser(userId, tx = null) {
 module.exports = {
   toFamilyMemberDto,
   countByUser,
+  listKeysetByUser,
   listByUser,
   findByIdAndUser,
   create,

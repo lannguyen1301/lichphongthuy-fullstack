@@ -300,6 +300,7 @@ const listReadingsQuerySchema = z
     isPinned: booleanQueryParam("isPinned").optional(),
     q: safeTextField("q", { max: 100 }).optional(),
     includeSnapshot: booleanQueryParam("includeSnapshot").default(false),
+    cursor: z.string({ invalid_type_error: "cursor phải là chuỗi" }).trim().max(512, "cursor quá dài").optional(),
     sort: z
       .enum(READING_SORT_OPTIONS, {
         errorMap: () => ({

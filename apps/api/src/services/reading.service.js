@@ -1,5 +1,6 @@
 const ApiError = require("#utils/ApiError.js");
 const prismaConfig = require("#config/prisma.js");
+const { parseCursorRequest, buildCursorMeta } = require("#utils/cursor.js");
 const savedReadingRepository = require("#repositories/savedReading.repository.js");
 const simService = require("#services/sim.service.js");
 const kymonService = require("#services/kymon.service.js");
@@ -141,6 +142,19 @@ async function runSerializableWithRetry(workFn) {
 }
 
 async function listReadings(userId, query) {
+  // Cursor opt-in: `cursor` hiện diện ("" = trang đầu). Vắng mặt -> giữ nguyên offset page/limit.
+  if (query.cursor !== undefined) {
+    const { keys } = parseCursorRequest("savedReading", query.sort, query.cursor);
+    const { items, hasMore, nextKeys } = await savedReadingRepository.listKeysetByUser(userId, {
+      ...query,
+      cursorKeys: keys,
+    });
+    return {
+      items,
+      meta: buildCursorMeta("savedReading", query.sort, { limit: query.limit, hasMore, nextKeys }),
+    };
+  }
+
   const { items, total } = await savedReadingRepository.listByUser(userId, query);
   return {
     items,

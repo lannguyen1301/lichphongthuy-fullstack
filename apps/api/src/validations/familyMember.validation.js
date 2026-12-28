@@ -83,6 +83,7 @@ const listFamilyMembersQuerySchema = z
       .max(50, "limit tối đa là 50")
       .default(20),
     relation: z.string().trim().min(1).max(60).optional(),
+    cursor: z.string({ invalid_type_error: "cursor phải là chuỗi" }).trim().max(512, "cursor quá dài").optional(),
     sort: z
       .enum(SORT_OPTIONS, {
         errorMap: () => ({ message: `sort phải thuộc: ${SORT_OPTIONS.join(", ")}` }),

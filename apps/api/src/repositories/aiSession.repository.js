@@ -1,6 +1,8 @@
 const crypto = require("node:crypto");
 const env = require("#config/env.js");
+const { Prisma } = require("@prisma/client");
 const prismaConfig = require("#config/prisma.js");
+const { TS_MICRO_SQL_FORMAT, sliceKeysetPage, reorderByIds } = require("#utils/cursor.js");
 
 const SESSION_SUMMARY_SELECT = Object.freeze({
   id: true,
@@ -191,7 +193,7 @@ async function listByUser(
     executor.aiSession.findMany({
       where,
       select: SESSION_SUMMARY_SELECT,
-      orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
       skip: (page - 1) * limit,
       take: limit,
     }),
@@ -201,6 +203,53 @@ async function listByUser(
   return {
     items: records.map(toSessionSummaryDto),
     total,
+  };
+}
+
+/**
+ * Keyset (cursor) pagination — Chặng 5.3. Sort cố định `updated_at DESC, id DESC`
+ * (khớp 100% idx_ai_sessions_user_updated / idx_ai_sessions_user_feature_updated).
+ */
+async function listKeysetByUser(
+  userId,
+  { limit = 15, feature = null, cursorKeys = null } = {},
+  tx = null
+) {
+  assertUserId(userId);
+  const executor = prismaConfig.getPrismaExecutor(tx);
+
+  const conds = [Prisma.sql`user_id = ${userId}::uuid`];
+  if (feature) conds.push(Prisma.sql`feature = ${feature}::feature_type`);
+  if (cursorKeys) {
+    const [t, i] = cursorKeys;
+    conds.push(
+      Prisma.sql`(updated_at <= ${t}::timestamptz AND (updated_at < ${t}::timestamptz OR id < ${i}::uuid))`
+    );
+  }
+
+  const keyRows = await executor.$queryRaw`
+    SELECT id,
+           to_char(updated_at AT TIME ZONE 'UTC', ${TS_MICRO_SQL_FORMAT}) AS "tsKey"
+    FROM ai_sessions
+    WHERE ${Prisma.join(conds, " AND ")}
+    ORDER BY updated_at DESC, id DESC
+    LIMIT ${limit + 1}
+  `;
+
+  const { pageRows, hasMore } = sliceKeysetPage(keyRows, limit);
+  const ids = pageRows.map((r) => r.id);
+  const records = ids.length
+    ? await executor.aiSession.findMany({
+        where: { userId, id: { in: ids } },
+        select: SESSION_SUMMARY_SELECT,
+      })
+    : [];
+  const last = pageRows[pageRows.length - 1];
+
+  return {
+    items: reorderByIds(records, ids).map(toSessionSummaryDto),
+    hasMore,
+    nextKeys: last ? [last.tsKey, last.id] : null,
   };
 }
 
@@ -302,6 +351,7 @@ module.exports = {
   findAccessibleSession,
   appendMessage,
   listByUser,
+  listKeysetByUser,
   deleteByIdAndUser,
   findValidCache,
   upsertCache,

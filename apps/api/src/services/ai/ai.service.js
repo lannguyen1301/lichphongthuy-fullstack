@@ -1,5 +1,6 @@
 const env = require("#config/env.js");
 const ApiError = require("#utils/ApiError.js");
+const { parseCursorRequest, buildCursorMeta } = require("#utils/cursor.js");
 const aiSessionRepository = require("#repositories/aiSession.repository.js");
 const cacheService = require("#services/cache.service.js");
 const { createAiProvider } = require("#services/ai/providerFactory.js");
@@ -802,6 +803,20 @@ async function listUserSessions(authUserId, query = {}) {
   const page = Math.max(1, Number(query.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(query.limit) || 15));
   const feature = query.feature || null;
+
+  // Cursor opt-in: `cursor` hiện diện ("" = trang đầu). Vắng mặt -> giữ nguyên offset page/limit.
+  if (query.cursor !== undefined) {
+    const { keys } = parseCursorRequest("aiSession", "updatedAt_desc", query.cursor);
+    const { items, hasMore, nextKeys } = await aiSessionRepository.listKeysetByUser(authUserId, {
+      limit,
+      feature,
+      cursorKeys: keys,
+    });
+    return {
+      items,
+      meta: buildCursorMeta("aiSession", "updatedAt_desc", { limit, hasMore, nextKeys }),
+    };
+  }
 
   const { items, total } = await aiSessionRepository.listByUser(authUserId, {
     page,

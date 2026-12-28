@@ -1,5 +1,6 @@
 const ApiError = require("#utils/ApiError.js");
 const prismaConfig = require("#config/prisma.js");
+const { parseCursorRequest, buildCursorMeta } = require("#utils/cursor.js");
 const familyMemberRepository = require("#repositories/familyMember.repository.js");
 const { MAX_FAMILY_MEMBERS_PER_USER } = require("#validations/familyMember.validation.js");
 
@@ -19,6 +20,20 @@ function isSerializationConflict(err) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function listMembers(userId, query) {
+  // Cursor opt-in: `cursor` hiện diện ("" = trang đầu). Vắng mặt -> giữ nguyên offset page/limit.
+  if (query.cursor !== undefined) {
+    const { keys } = parseCursorRequest("familyMember", query.sort, query.cursor);
+    const { items, hasMore, nextKeys } = await familyMemberRepository.listKeysetByUser(userId, {
+      limit: query.limit,
+      relation: query.relation,
+      cursorKeys: keys,
+    });
+    return {
+      items,
+      meta: buildCursorMeta("familyMember", query.sort, { limit: query.limit, hasMore, nextKeys }),
+    };
+  }
+
   const { items, total } = await familyMemberRepository.listByUser(userId, query);
   return {
     items,
