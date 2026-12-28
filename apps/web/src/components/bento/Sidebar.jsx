@@ -32,6 +32,24 @@ export const DEFAULT_SIDEBAR_ITEMS = [
     iconMod: "phongthuy",
   },
   {
+    key: "lich-ngay",
+    to: "/lich-ngay",
+    label: "Lịch Ngày Chi Tiết",
+    iconMod: "calendar",
+  },
+  {
+    key: "kinh-dich",
+    to: "/kinh-dich",
+    label: "64 Quẻ Kinh Dịch",
+    iconMod: "menhly",
+  },
+  {
+    key: "van-khan",
+    to: "/van-khan",
+    label: "Văn Khấn Cổ Truyền",
+    iconMod: "vanhan",
+  },
+  {
     key: "profile",
     to: "/ho-so",
     label: "Hồ Sơ Bản Mệnh",

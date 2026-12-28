@@ -17,6 +17,10 @@ const nextResendCooldown =
   typeof process !== "undefined"
     ? process.env.NEXT_PUBLIC_EMAIL_RESEND_COOLDOWN_SECONDS
     : undefined;
+const nextAdsEnabled =
+  typeof process !== "undefined" ? process.env.NEXT_PUBLIC_ADS_ENABLED : undefined;
+const nextAdsenseClient =
+  typeof process !== "undefined" ? process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID : undefined;
 const nodeEnv = typeof process !== "undefined" ? process.env.NODE_ENV : undefined;
 const internalApiOriginRaw =
   typeof process !== "undefined"
@@ -73,6 +77,11 @@ export const appConfig = {
   defaultColorMode: VALID_COLOR_MODES.includes(rawDefaultMode) ? rawDefaultMode : "system",
   emailResendCooldownSeconds:
     Number.isFinite(parsedCooldown) && parsedCooldown >= 0 ? parsedCooldown : 60,
+  adsEnabled:
+    String(nextAdsEnabled ?? metaEnv.VITE_ADS_ENABLED ?? "false")
+      .trim()
+      .toLowerCase() === "true",
+  adsenseClientId: String(nextAdsenseClient ?? metaEnv.VITE_ADSENSE_CLIENT_ID ?? "").trim(),
   isDev: nodeEnv ? nodeEnv !== "production" : Boolean(metaEnv.DEV),
   isProd: nodeEnv ? nodeEnv === "production" : Boolean(metaEnv.PROD),
 };

@@ -1,0 +1,279 @@
+import { appConfig } from "@/config/env.js";
+
+export const SITE_NAME = appConfig.appName || "Lịch Phong Thủy";
+export const SITE_URL = (appConfig.appUrl || "https://lichphongthuy.vn").replace(/\/+$/, "");
+export const DEFAULT_OG_IMAGE = "/assets/icons/logo.svg";
+
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const MIN_SOLAR_YEAR = 1900;
+const MAX_SOLAR_YEAR = 2100;
+
+export function buildAbsoluteUrl(pathname = "/") {
+  const raw = String(pathname || "/").trim();
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const normalized = raw.startsWith("/") ? raw : `/${raw}`;
+  return `${SITE_URL}${normalized}`;
+}
+
+/**
+ * Chuẩn hóa Metadata cho từng trang Next.js App Router:
+ * - Tự gắn `alternates.canonical` riêng cho từng route (không đặt cứng ở root layout).
+ * - Hỗ trợ `noIndex: true` cho nhóm `(auth)` và `/ho-so`.
+ */
+export function buildPageMetadata({
+  title,
+  description,
+  path = "/",
+  keywords = [],
+  ogType = "website",
+  noIndex = false,
+} = {}) {
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+
+  const meta = {
+    title,
+    description,
+    ...(Array.isArray(keywords) && keywords.length > 0 ? { keywords } : {}),
+    ...(!noIndex
+      ? {
+          alternates: {
+            canonical: cleanPath,
+          },
+        }
+      : {}),
+    openGraph: {
+      type: ogType,
+      locale: "vi_VN",
+      siteName: SITE_NAME,
+      url: cleanPath,
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      images: [
+        {
+          url: DEFAULT_OG_IMAGE,
+          width: 512,
+          height: 512,
+          alt: `${title} — ${SITE_NAME}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary",
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      images: [DEFAULT_OG_IMAGE],
+    },
+  };
+
+  if (noIndex) {
+    meta.robots = {
+      index: false,
+      follow: false,
+      nocache: true,
+      googleBot: {
+        index: false,
+        follow: false,
+        noimageindex: true,
+      },
+    };
+  }
+
+  return meta;
+}
+
+/**
+ * Lấy ngày hiện tại chuẩn múi giờ Việt Nam `Asia/Ho_Chi_Minh` (UTC+7)
+ * độc lập hoàn toàn với múi giờ hệ thống của máy chủ (kể cả khi server chạy `TZ=UTC`).
+ */
+export function getVietnamTodayIso(now = new Date()) {
+  const base = now instanceof Date ? now : new Date(now);
+  const vnMillis = base.getTime() + 7 * 3600 * 1000;
+  const vnDate = new Date(vnMillis);
+  const y = vnDate.getUTCFullYear();
+  const m = String(vnDate.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(vnDate.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Kiểm tra chặt chẽ chuỗi ngày Dương lịch `YYYY-MM-DD`:
+ * - Phải đúng định dạng 4-2-2 chữ số
+ * - Năm nằm trong khoảng `1900..2100`
+ * - Phải là ngày thực tồn tại trên lịch Gregory (chặn `2025-02-29`, `2026-04-31`, `2026-13-01`...)
+ */
+export function parseStrictSolarIsoDate(rawDate) {
+  if (typeof rawDate !== "string") return null;
+  const match = ISO_DATE_RE.exec(rawDate.trim());
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+
+  if (
+    !Number.isInteger(year) ||
+    year < MIN_SOLAR_YEAR ||
+    year > MAX_SOLAR_YEAR ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31
+  ) {
+    return null;
+  }
+
+  const probe = new Date(Date.UTC(year, month - 1, day));
+  if (
+    probe.getUTCFullYear() !== year ||
+    probe.getUTCMonth() !== month - 1 ||
+    probe.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  return {
+    iso: `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+    year,
+    month,
+    day,
+  };
+}
+
+/**
+ * Cộng / trừ số ngày trên mốc `YYYY-MM-DD` an toàn theo UTC.
+ */
+export function shiftIsoDateByDays(isoDate, deltaDays) {
+  const parsed = parseStrictSolarIsoDate(isoDate);
+  if (!parsed) return null;
+  const shifted = new Date(
+    Date.UTC(parsed.year, parsed.month - 1, parsed.day + Number(deltaDays || 0))
+  );
+  const y = shifted.getUTCFullYear();
+  if (y < MIN_SOLAR_YEAR || y > MAX_SOLAR_YEAR) return null;
+  const m = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(shifted.getUTCDate()).padStart(2, "0");
+  return `${String(y).padStart(4, "0")}-${m}-${d}`;
+}
+
+/**
+ * Sinh dải ngày `YYYY-MM-DD` liên tiếp quanh mốc `centerIso` (dùng cho `sitemap.js` & SSG).
+ */
+export function buildIsoDateWindow(centerIso, pastDays = 15, futureDays = 45) {
+  const base = parseStrictSolarIsoDate(centerIso) ? centerIso : getVietnamTodayIso();
+  const list = [];
+  for (let offset = -Math.abs(pastDays); offset <= Math.abs(futureDays); offset += 1) {
+    const nextIso = shiftIsoDateByDays(base, offset);
+    if (nextIso) list.push(nextIso);
+  }
+  return list;
+}
+
+/**
+ * Chuẩn hóa `relatedTool.href` từ dữ liệu tĩnh v1 (`./day.html`, `./dungsu.html`...) sang route Next.js v2.
+ */
+export function resolveVanKhanRelatedHref(rawHref) {
+  const href = String(rawHref || "").trim();
+  if (!href) return "/lich-ngay";
+  if (href.startsWith("/") && !href.endsWith(".html")) return href;
+  if (href.includes("day.html") || href.includes("festival.html")) return "/lich-ngay";
+  if (href.includes("dungsu.html")) return "/ky-mon?tab=purpose";
+  if (href.includes("xongdat.html")) return "/phi-tinh";
+  if (href.includes("saohan.html")) return "/ho-so";
+  if (href.includes("profile.html#anniversary")) return "/ho-so?tab=nguoi-than";
+  if (href.includes("profile.html#vegan")) return "/ho-so?tab=thong-bao";
+  if (href.includes("profile.html")) return "/ho-so";
+  return "/lich-ngay";
+}
+
+export function serializeJsonLdSafe(schemaObj) {
+  return JSON.stringify(schemaObj ?? {}).replace(/</g, "\\u003c");
+}
+
+export function buildWebSiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: "vi-VN",
+    description:
+      "Nền tảng Lịch Vạn Niên GMT+7, Tra cứu Phong Thủy SIM, Kỳ Môn Độn Giáp, Huyền Không Phi Tinh, 64 Quẻ Kinh Dịch và Văn Khấn cổ truyền.",
+  };
+}
+
+export function buildWebApplicationJsonLd({
+  name,
+  description,
+  path = "/",
+  applicationCategory = "LifestyleApplication",
+} = {}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name,
+    description,
+    url: buildAbsoluteUrl(path),
+    inLanguage: "vi-VN",
+    applicationCategory,
+    operatingSystem: "All",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "VND",
+    },
+    provider: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+  };
+}
+
+export function buildArticleJsonLd({
+  headline,
+  description,
+  path = "/",
+  articleSection = "Huyền học & Văn hóa Phương Đông",
+  keywords = [],
+} = {}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline,
+    description,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": buildAbsoluteUrl(path),
+    },
+    inLanguage: "vi-VN",
+    articleSection,
+    ...(Array.isArray(keywords) && keywords.length > 0 ? { keywords: keywords.join(", ") } : {}),
+    author: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: buildAbsoluteUrl(DEFAULT_OG_IMAGE),
+      },
+    },
+  };
+}
+
+export function buildBreadcrumbJsonLd(items = []) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: item.name,
+      item: buildAbsoluteUrl(item.path || "/"),
+    })),
+  };
+}

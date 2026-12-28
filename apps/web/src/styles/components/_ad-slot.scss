@@ -1,0 +1,105 @@
+// scss/components/_ad-slot.scss
+// Hệ thống Ad Slots Bento khóa cứng min-height theo breakpoint để đạt CLS = 0,
+// đồng bộ 100% 5 Theme Ngũ Hành ([data-theme]) và Dark Mode ([data-color-mode]).
+
+.ad-slot {
+    width: 100%;
+    margin: 1.6rem 0;
+    contain: layout style;
+
+    &__frame {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 1.2rem 1.4rem;
+        border-radius: 1.8rem;
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+        overflow: hidden;
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease;
+    }
+
+    &__badge {
+        position: absolute;
+        top: 0.6rem;
+        right: 1rem;
+        padding: 0.15rem 0.65rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        line-height: 1.4;
+        pointer-events: none;
+    }
+
+    &__ins {
+        width: 100%;
+    }
+
+    &__placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        text-align: center;
+    }
+
+    &__size {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    // 1. Leaderboard: Desktop >= 768px (728x90 + frame), Mobile < 768px (320x50 + frame)
+    &--leaderboard {
+        .ad-slot__frame {
+            min-height: 11.4rem;
+
+            @media (max-width: 767.98px) {
+                min-height: 7.6rem;
+                padding: 1rem;
+            }
+        }
+    }
+
+    // 2. In-Article: Khóa cứng chiều cao tối thiểu chuẩn 300x250 / Fluid
+    &--in-article {
+        margin: 2rem 0;
+
+        .ad-slot__frame {
+            min-height: 27.4rem;
+        }
+    }
+
+    // 3. Sidebar Rectangle: 300x250 đặt trong cột phụ Bento
+    &--sidebar {
+        margin: 1.4rem 0 0;
+
+        .ad-slot__frame {
+            min-height: 27.4rem;
+        }
+    }
+
+    // 4. Mobile Banner: Chỉ hiển thị dưới 768px, ẩn trên Desktop để không chiếm chỗ thừa
+    &--mobile-banner {
+        display: none;
+
+        @media (max-width: 767.98px) {
+            display: block;
+
+            .ad-slot__frame {
+                min-height: 7.4rem;
+                padding: 0.8rem 1rem;
+            }
+        }
+    }
+}

@@ -283,6 +283,55 @@ export function HomeView() {
             </Link>
           ))}
         </section>
+
+        <section
+          className="bento-workspace__trio-grid"
+          aria-label="Kho tri thức Lịch pháp, Kinh Dịch và Văn Khấn"
+        >
+          <Link
+            to={`/lich-ngay/${dayInfo.sYear}-${String(dayInfo.sMonth).padStart(2, "0")}-${String(
+              dayInfo.sDay
+            ).padStart(2, "0")}`}
+            className="bento-surface bento-surface--interactive"
+          >
+            <span className="bento-surface__eyebrow">Lịch Pháp GMT+7</span>
+            <h2 className="bento-surface__subtitle">Lịch Ngày Chi Tiết</h2>
+            <p className="bento-surface__desc">
+              Tra cứu sâu từng ngày Dương/Âm lịch, Can Chi Tam Trụ, Nạp Âm, 12 Trực, Giờ Hoàng Đạo
+              và Hướng Cát Thần xuất hành.
+            </p>
+            <span className="bento-surface__cta">
+              <span>Xem chi tiết ngày hôm nay</span>
+              <span className="ui-ico ui-ico--arrow-right" aria-hidden="true" />
+            </span>
+          </Link>
+
+          <Link to="/kinh-dich" className="bento-surface bento-surface--interactive">
+            <span className="bento-surface__eyebrow">Thượng Kinh • Hạ Kinh</span>
+            <h2 className="bento-surface__subtitle">64 Quẻ Kinh Dịch</h2>
+            <p className="bento-surface__desc">
+              Hệ thống đầy đủ 64 quẻ Chu Dịch kèm hình tượng 6 hào, Thoán từ, Đại tượng và lời
+              khuyên hành xử cân bằng, thực tế.
+            </p>
+            <span className="bento-surface__cta">
+              <span>Tra cứu 64 Quẻ</span>
+              <span className="ui-ico ui-ico--arrow-right" aria-hidden="true" />
+            </span>
+          </Link>
+
+          <Link to="/van-khan" className="bento-surface bento-surface--interactive">
+            <span className="bento-surface__eyebrow">Văn Hóa Lễ Nghi</span>
+            <h2 className="bento-surface__subtitle">Văn Khấn Cổ Truyền</h2>
+            <p className="bento-surface__desc">
+              Tuyển tập bài văn khấn Mùng 1, Ngày Rằm, Thần Tài, Lễ Tết, Khai Trương, Nhập Trạch kèm
+              hướng dẫn sắm lễ giản dị, trang nghiêm.
+            </p>
+            <span className="bento-surface__cta">
+              <span>Mở sổ Văn Khấn</span>
+              <span className="ui-ico ui-ico--arrow-right" aria-hidden="true" />
+            </span>
+          </Link>
+        </section>
       </div>
 
       <AiConsultDrawer

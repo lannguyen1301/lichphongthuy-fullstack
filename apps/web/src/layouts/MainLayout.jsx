@@ -5,7 +5,7 @@ import AppErrorBoundary from "@/components/common/AppErrorBoundary.jsx";
 import PageLoader from "@/components/common/PageLoader.jsx";
 import { BentoModal, Header, ShareModal, Sidebar } from "@/components/bento/index.js";
 import { useTheme } from "@/hooks/useTheme.js";
-import { useAppPathname } from "@/lib/navigation.jsx";
+import { AppLink as Link, useAppPathname } from "@/lib/navigation.jsx";
 import { getDayLunarSnapshot } from "@/services/enginesClient.js";
 
 function pad2(num) {
@@ -64,10 +64,36 @@ export function MainLayout({ children }) {
       <footer className="bento-shell-footer">
         <div className="container">
           <div className="bento-shell-footer__box">
-            <p className="bento-shell-footer__copy">
-              <strong>Lịch Phong Thủy v2</strong> — Lõi tính toán Deterministic Ngũ Hành Lạc Thư •
-              Trung lập &amp; thực dụng.
-            </p>
+            <div className="bento-shell-footer__copy">
+              <p style={{ margin: 0 }}>
+                <strong>Lịch Phong Thủy v2</strong> — Lõi tính toán Deterministic Ngũ Hành Lạc Thư •
+                Trung lập &amp; thực dụng.
+              </p>
+              <nav
+                aria-label="Liên kết chuyên mục tra cứu nhanh"
+                className="bento-surface__chips"
+                style={{ marginTop: "0.8rem" }}
+              >
+                <Link to="/lich-ngay" className="bento-surface__chip">
+                  Lịch Ngày
+                </Link>
+                <Link to="/kinh-dich" className="bento-surface__chip">
+                  64 Quẻ Kinh Dịch
+                </Link>
+                <Link to="/van-khan" className="bento-surface__chip">
+                  Văn Khấn
+                </Link>
+                <Link to="/phong-thuy-sim" className="bento-surface__chip">
+                  Phong Thủy SIM
+                </Link>
+                <Link to="/ky-mon" className="bento-surface__chip">
+                  Kỳ Môn
+                </Link>
+                <Link to="/phi-tinh" className="bento-surface__chip">
+                  Phi Tinh
+                </Link>
+              </nav>
+            </div>
 
             <div className="bento-shell-footer__themes">
               <div role="group" aria-label="Chọn nhanh 5 Theme Ngũ Hành" className="bento-surface__chips">

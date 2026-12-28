@@ -13,6 +13,8 @@
     "./browser": "./browser.mjs",
     "./browser.js": "./browser.js",
     "./browser.mjs": "./browser.mjs",
+    "./seo-data": "./seo-data.mjs",
+    "./seo-data.mjs": "./seo-data.mjs",
     "./index.js": "./index.js",
     "./engines/*": "./engines/*",
     "./data/*": "./data/*",

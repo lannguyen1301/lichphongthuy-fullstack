@@ -56,7 +56,7 @@
 - [x] **5.1. Upload Files an toàn (Bài 50):** Upload avatar người dùng & ảnh mặt bằng nhà (kiểm tra MIME/magic bytes, giới hạn dung lượng, đổi tên file an toàn).
 - [x] **5.2. Redis Cache & Rate Limit (Bài 50):** Cache kết quả tra cứu & luận giải AI theo hash đầu vào trong Redis; áp dụng Rate Limit theo IP/User để bảo vệ ngân sách API AI.
 - [x] **5.3. Tối ưu PostgreSQL (Day 77):** Rà soát `EXPLAIN ANALYZE`, bổ sung Composite Index và tối ưu truy vấn phân trang.
-- [ ] **5.4. Nâng cấp Next.js App Router cho SEO & Ads (Day 73–76):** Đưa các trang kéo traffic tự nhiên (Lịch Ngày, Kinh Dịch 64 Quẻ, Văn Khấn, Tra cứu SIM, Kỳ Môn) sang SSR/SSG + Metadata/OpenGraph động + Next.js Auth.
+- [x] **5.4. Nâng cấp Next.js App Router cho SEO & Ads (Day 73–76):** Đưa các trang kéo traffic tự nhiên (Lịch Ngày, Kinh Dịch 64 Quẻ, Văn Khấn, Tra cứu SIM, Kỳ Môn) sang SSR/SSG + Metadata/OpenGraph động + Next.js Auth.
 
 ---
 
