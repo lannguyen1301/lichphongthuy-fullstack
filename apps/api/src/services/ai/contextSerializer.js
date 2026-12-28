@@ -310,11 +310,11 @@ async function serializeKyMonContext(contextInput = {}) {
     ...(contextInput.purposeId ? { purposeId: String(contextInput.purposeId).trim() } : {}),
   };
 
-  const { chart, purposeAnalysis } = kymonService.buildKyMonChart(basePayload);
+  const { chart, purposeAnalysis } = await kymonService.buildKyMonChart(basePayload);
 
   let phoneMatch = null;
   if (contextInput.phone && String(contextInput.phone).trim()) {
-    const matched = kymonService.matchKyMonPhone({
+    const matched = await kymonService.matchKyMonPhone({
       ...basePayload,
       phone: String(contextInput.phone).trim(),
     });

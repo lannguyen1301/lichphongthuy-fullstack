@@ -18,10 +18,10 @@ function extractBearerToken(req) {
   return { hasHeader: true, token: match[1].trim() };
 }
 
-function authenticateAccessToken(token) {
+async function authenticateAccessToken(token) {
   const payload = verifyAccessToken(token);
 
-  if (tokenBlacklist.isAccessTokenBlacklisted(payload.jti)) {
+  if (await tokenBlacklist.isAccessTokenBlacklisted(payload.jti)) {
     throw ApiError.unauthorized("Access Token đã bị thu hồi khi đăng xuất", {
       code: "ACCESS_TOKEN_REVOKED",
     });
@@ -37,9 +37,10 @@ function authenticateAccessToken(token) {
 }
 
 /**
- * Bắt buộc người dùng phải gửi Access Token hợp lệ trên header Authorization: Bearer
+ * Bắt buộc người dùng phải gửi Access Token hợp lệ trên header Authorization: Bearer.
+ * Bọc try/catch đầy đủ vì Express 4 không tự bắt rejected Promise trong async middleware.
  */
-function requireAuth(req, _res, next) {
+async function requireAuth(req, _res, next) {
   try {
     const { hasHeader, token } = extractBearerToken(req);
     if (!hasHeader) {
@@ -50,7 +51,7 @@ function requireAuth(req, _res, next) {
       );
     }
 
-    req.user = authenticateAccessToken(token);
+    req.user = await authenticateAccessToken(token);
     return next();
   } catch (err) {
     return next(err);
@@ -61,7 +62,7 @@ function requireAuth(req, _res, next) {
  * Cho phép cả khách vãng lai (req.user = null) và người dùng đã đăng nhập;
  * nếu có gửi header Authorization thì vẫn kiểm tra nghiêm ngặt để báo hết hạn chuẩn.
  */
-function optionalAuth(req, _res, next) {
+async function optionalAuth(req, _res, next) {
   try {
     const { hasHeader, token } = extractBearerToken(req);
     if (!hasHeader) {
@@ -69,7 +70,7 @@ function optionalAuth(req, _res, next) {
       return next();
     }
 
-    req.user = authenticateAccessToken(token);
+    req.user = await authenticateAccessToken(token);
     return next();
   } catch (err) {
     return next(err);

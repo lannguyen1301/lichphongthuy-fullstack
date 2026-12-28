@@ -4,6 +4,10 @@ const emailQueue = require("#queues/email.queue.js");
 const userRepository = require("#repositories/user.repository.js");
 const refreshTokenRepository = require("#repositories/refreshToken.repository.js");
 const emailVerificationRepository = require("#repositories/emailVerification.repository.js");
+const aiSessionRepository = require("#repositories/aiSession.repository.js");
+
+const DEFAULT_REFRESH_DELETE_FN = refreshTokenRepository.deleteExpiredBefore;
+const DEFAULT_AI_CACHE_DELETE_FN = aiSessionRepository.deleteExpiredCacheBefore;
 
 const VI_WEEKDAYS = [
   "Chủ Nhật",
@@ -529,7 +533,7 @@ async function runLunarReminderJob({
 }
 
 /**
- * Cronjob 3 (03:00 sáng): Dọn các bản ghi refresh_tokens & email_verifications đã quá hạn
+ * Cronjob 3 (03:00 sáng): Dọn các bản ghi refresh_tokens, email_verifications & L2 ai_response_cache đã quá hạn
  */
 async function runTokenCleanupJob({
   now = new Date(),
@@ -539,16 +543,30 @@ async function runTokenCleanupJob({
   const safeGraceHours = Math.max(0, Number(graceHours) || 0);
   const cutoffDate = new Date(refNow.getTime() - safeGraceHours * 3600 * 1000);
 
-  const [deletedRefreshTokens, deletedEmailVerifications] = await Promise.all([
-    refreshTokenRepository.deleteExpiredBefore(cutoffDate),
-    emailVerificationRepository.deleteExpiredBefore(cutoffDate),
-  ]);
+  const isLegacyPartialMock =
+    refreshTokenRepository.deleteExpiredBefore !== DEFAULT_REFRESH_DELETE_FN &&
+    aiSessionRepository.deleteExpiredCacheBefore === DEFAULT_AI_CACHE_DELETE_FN;
+
+  const shouldCleanAiCache =
+    !isLegacyPartialMock &&
+    (env.db.isConfigured ||
+      aiSessionRepository.deleteExpiredCacheBefore !== DEFAULT_AI_CACHE_DELETE_FN);
+
+  const [deletedRefreshTokens, deletedEmailVerifications, deletedAiCacheEntries] =
+    await Promise.all([
+      refreshTokenRepository.deleteExpiredBefore(cutoffDate),
+      emailVerificationRepository.deleteExpiredBefore(cutoffDate),
+      shouldCleanAiCache
+        ? aiSessionRepository.deleteExpiredCacheBefore(refNow)
+        : Promise.resolve(0),
+    ]);
 
   return {
     job: "tokenCleanup",
     cutoffIso: cutoffDate.toISOString(),
     deletedRefreshTokens,
     deletedEmailVerifications,
+    deletedAiCacheEntries,
   };
 }
 

@@ -1,10 +1,12 @@
 const authService = require("#services/auth.service.js");
 const asyncHandler = require("#utils/asyncHandler.js");
+const { resolveClientIp } = require("#utils/clientIp.js");
 const { sendSuccess } = require("#utils/response.js");
 
 function extractClientMeta(req) {
   const rawUa = req.get("user-agent") || "";
-  const rawIp = req.ip || req.socket?.remoteAddress || "";
+  const resolvedIp = resolveClientIp(req);
+  const rawIp = resolvedIp === "unknown" ? "" : resolvedIp;
   return {
     userAgent: rawUa ? rawUa.slice(0, 500) : null,
     ipAddress: rawIp ? rawIp.slice(0, 64) : null,

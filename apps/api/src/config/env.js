@@ -97,6 +97,26 @@ const parseBoolean = (rawValue, fallback) => {
   return fallback;
 };
 
+const parseTrustProxy = (rawValue, fallback) => {
+  if (rawValue === undefined || rawValue === null || String(rawValue).trim() === "") {
+    return fallback;
+  }
+  const trimmed = String(rawValue).trim();
+  const lowered = trimmed.toLowerCase();
+  if (["false", "0", "no", "off"].includes(lowered)) return false;
+  if (["true", "yes", "on"].includes(lowered)) return true;
+  if (/^\d+$/.test(trimmed)) {
+    const hops = Number(trimmed);
+    return hops > 0 ? hops : false;
+  }
+  return trimmed;
+};
+
+const trustProxy = parseTrustProxy(
+  process.env.TRUST_PROXY,
+  nodeEnv === "production" ? 1 : false
+);
+
 const appFrontendUrl = (process.env.APP_FRONTEND_URL || "http://localhost:5173")
   .trim()
   .replace(/\/+$/, "");
@@ -124,6 +144,41 @@ const queueBackoffDelayMs = parseNonNegativeInt(
   nodeEnv === "test" ? 20 : 5000
 );
 const redisUrl = (process.env.REDIS_URL || "redis://localhost:6379").trim();
+
+// --- Cấu hình Singleton Redis, Cache & General Rate Limit (Chặng 5.2) ---
+const redisEnabled =
+  nodeEnv === "test" ? false : parseBoolean(process.env.REDIS_ENABLED, true);
+const rawRedisKeyPrefix = (process.env.REDIS_KEY_PREFIX || "lpt:v2:").trim();
+const redisKeyPrefix = rawRedisKeyPrefix
+  ? rawRedisKeyPrefix.endsWith(":")
+    ? rawRedisKeyPrefix
+    : `${rawRedisKeyPrefix}:`
+  : "lpt:v2:";
+const redisConnectTimeoutMs = parsePositiveInt(process.env.REDIS_CONNECT_TIMEOUT_MS, 1500);
+const redisCommandTimeoutMs = parsePositiveInt(process.env.REDIS_COMMAND_TIMEOUT_MS, 800);
+
+const divinationCacheEnabled = parseBoolean(process.env.DIVINATION_CACHE_ENABLED, true);
+const divinationCacheTtlSeconds = parsePositiveInt(
+  process.env.DIVINATION_CACHE_TTL_SECONDS,
+  86400
+);
+const timeChartCacheTtlSeconds = parsePositiveInt(
+  process.env.TIME_CHART_CACHE_TTL_SECONDS,
+  3600
+);
+const cacheMemoryMaxEntries = parsePositiveInt(process.env.CACHE_MEMORY_MAX_ENTRIES, 500);
+
+const generalRateLimit = {
+  enabled: nodeEnv === "test" ? false : parseBoolean(process.env.RATE_LIMIT_ENABLED, true),
+  authWindowMs: parsePositiveInt(process.env.RATE_LIMIT_AUTH_WINDOW_MS, 60 * 1000),
+  authMax: parsePositiveInt(process.env.RATE_LIMIT_AUTH_MAX, 10),
+  authRefreshMax: parsePositiveInt(process.env.RATE_LIMIT_AUTH_REFRESH_MAX, 30),
+  uploadWindowMs: parsePositiveInt(process.env.RATE_LIMIT_UPLOAD_WINDOW_MS, 5 * 60 * 1000),
+  uploadMax: parsePositiveInt(process.env.RATE_LIMIT_UPLOAD_MAX, 15),
+  divinationWindowMs: parsePositiveInt(process.env.RATE_LIMIT_DIVINATION_WINDOW_MS, 60 * 1000),
+  divinationGuestMax: parsePositiveInt(process.env.RATE_LIMIT_DIVINATION_GUEST_MAX, 30),
+  divinationUserMax: parsePositiveInt(process.env.RATE_LIMIT_DIVINATION_USER_MAX, 90),
+};
 
 const rawMailDriver = (process.env.MAIL_DRIVER || "console").trim().toLowerCase();
 const smtpHost = (process.env.SMTP_HOST || "").trim();
@@ -247,6 +302,7 @@ if (nodeEnv === "production" && aiProvider === "openrouter" && !openrouterApiKey
 
 const aiCacheEnabled = parseBoolean(process.env.AI_CACHE_ENABLED, true);
 const aiCacheTtlHours = parsePositiveInt(process.env.AI_CACHE_TTL_HOURS, 72);
+const aiL1CacheTtlSeconds = parsePositiveInt(process.env.AI_L1_CACHE_TTL_SECONDS, 86400);
 
 const aiRateLimit = {
   globalPerDay: parsePositiveInt(process.env.AI_GLOBAL_DAILY_LIMIT, 2000),
@@ -266,6 +322,10 @@ module.exports = {
   port,
   apiPrefix,
   corsOrigins,
+  http: {
+    trustProxy,
+    parseTrustProxy,
+  },
   app: {
     frontendUrl: appFrontendUrl,
   },
@@ -299,6 +359,20 @@ module.exports = {
     backoffDelayMs: queueBackoffDelayMs,
     redisUrl,
   },
+  redis: {
+    enabled: redisEnabled,
+    url: redisUrl,
+    keyPrefix: redisKeyPrefix,
+    connectTimeoutMs: redisConnectTimeoutMs,
+    commandTimeoutMs: redisCommandTimeoutMs,
+  },
+  cache: {
+    divinationEnabled: divinationCacheEnabled,
+    divinationTtlSeconds: divinationCacheTtlSeconds,
+    timeChartTtlSeconds: timeChartCacheTtlSeconds,
+    memoryMaxEntries: cacheMemoryMaxEntries,
+  },
+  rateLimit: generalRateLimit,
   mail: {
     driver: mailDriver,
     fromName: mailFromName,
@@ -361,6 +435,7 @@ module.exports = {
     cache: {
       enabled: aiCacheEnabled,
       ttlHours: aiCacheTtlHours,
+      l1TtlSeconds: aiL1CacheTtlSeconds,
     },
     rateLimit: aiRateLimit,
   },

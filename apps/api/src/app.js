@@ -42,10 +42,14 @@ function createUploadsStatic() {
   });
 }
 
-function createApp() {
+function createApp(options = {}) {
   const app = express();
 
   app.disable("x-powered-by");
+  app.set(
+    "trust proxy",
+    options.trustProxy !== undefined ? options.trustProxy : env.http.trustProxy
+  );
 
   app.use(
     cors({

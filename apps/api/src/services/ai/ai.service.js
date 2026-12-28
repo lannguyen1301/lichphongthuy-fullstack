@@ -1,6 +1,7 @@
 const env = require("#config/env.js");
 const ApiError = require("#utils/ApiError.js");
 const aiSessionRepository = require("#repositories/aiSession.repository.js");
+const cacheService = require("#services/cache.service.js");
 const { createAiProvider } = require("#services/ai/providerFactory.js");
 const {
   MAX_TOOL_ROUNDS,
@@ -26,6 +27,107 @@ function setTestProviderOverride(overrideConfig = null) {
     throw new Error("setTestProviderOverride chỉ được phép gọi trong môi trường NODE_ENV=test");
   }
   testProviderOverride = overrideConfig;
+}
+
+/**
+ * Tra cứu AI Response Cache 2 tầng:
+ * - L1: Redis (hoặc Bounded Memory LRU khi fallback) trả tức thì < 1ms + tăng hitCount L2 nền.
+ * - L2: PostgreSQL `ai_response_cache` bọc trong Single-Flight chống stampede + backfill ngược lên L1.
+ */
+async function findTwoTierAiCache(inputHash) {
+  if (!inputHash) return null;
+  const l1Key = cacheService.buildAiCacheKey(inputHash);
+  const l1Hit = await cacheService.getJson(l1Key, { namespace: "ai" });
+
+  if (l1Hit && typeof l1Hit.responseText === "string" && l1Hit.responseText.trim()) {
+    const notExpired =
+      !l1Hit.expiresAt || new Date(l1Hit.expiresAt).getTime() > Date.now();
+    if (notExpired) {
+      if (env.db.isConfigured) {
+        aiSessionRepository.incrementCacheHitCount(inputHash).catch(() => null);
+      }
+      return { ...l1Hit, cacheLayer: "L1" };
+    }
+    await cacheService.delKey(l1Key, { namespace: "ai" });
+  }
+
+  return cacheService.runSingleFlight(`ai:l2:${inputHash}`, async () => {
+    const recheckL1 = await cacheService.getJson(l1Key, { namespace: "ai" });
+    if (recheckL1 && typeof recheckL1.responseText === "string") {
+      return { ...recheckL1, cacheLayer: "L1" };
+    }
+
+    const row = await aiSessionRepository.findValidCache(inputHash);
+    if (!row) return null;
+
+    const expiresAtMs = new Date(row.expiresAt).getTime();
+    const remainingMs = expiresAtMs - Date.now();
+    const l1MaxMs = env.ai.cache.l1TtlSeconds * 1000;
+    const backfillTtlMs = Math.min(l1MaxMs, remainingMs);
+
+    const payload = {
+      feature: row.feature,
+      inputHash: row.inputHash,
+      responseText: row.responseText,
+      modelName: row.modelName,
+      expiresAt: new Date(row.expiresAt).toISOString(),
+    };
+
+    if (backfillTtlMs > 0) {
+      await cacheService.setJson(l1Key, payload, {
+        ttlMs: backfillTtlMs,
+        jitter: false,
+        namespace: "ai",
+      });
+    }
+
+    return { ...payload, cacheLayer: "L2" };
+  });
+}
+
+/**
+ * Ghi đồng thời Write-Through xuống L2 PostgreSQL và L1 Redis/Memory.
+ */
+async function writeTwoTierAiCache({ feature, inputHash, responseText, modelName, ttlHours }) {
+  if (!inputHash || !responseText || !String(responseText).trim()) return null;
+
+  const fallbackExpiresMs = Date.now() + Math.max(1, Number(ttlHours) || 72) * 3600 * 1000;
+  const row = await aiSessionRepository
+    .upsertCache({
+      feature,
+      inputHash,
+      responseText,
+      modelName,
+      ttlHours,
+    })
+    .catch(() => null);
+
+  const expiresAtIso = row?.expiresAt
+    ? new Date(row.expiresAt).toISOString()
+    : new Date(fallbackExpiresMs).toISOString();
+  const remainingMs = new Date(expiresAtIso).getTime() - Date.now();
+  const ttlMs = Math.min(env.ai.cache.l1TtlSeconds * 1000, remainingMs);
+
+  if (ttlMs > 0) {
+    const l1Key = cacheService.buildAiCacheKey(inputHash);
+    await cacheService.setJson(
+      l1Key,
+      {
+        feature,
+        inputHash,
+        responseText: String(responseText),
+        modelName: String(modelName || "gemini-helium").slice(0, 80),
+        expiresAt: expiresAtIso,
+      },
+      {
+        ttlMs,
+        jitter: false,
+        namespace: "ai",
+      }
+    );
+  }
+
+  return row;
 }
 
 function extractJsonCandidate(rawText) {
@@ -403,7 +505,7 @@ async function prepareConsultSession(payload, authUserId = null) {
 
   const cachedHit =
     env.ai.cache.enabled && !(env.isTest && testProviderOverride)
-      ? await aiSessionRepository.findValidCache(cacheInputHash)
+      ? await findTwoTierAiCache(cacheInputHash)
       : null;
 
   const createdSession = await aiSessionRepository.createSession({
@@ -656,15 +758,13 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
       cacheInputHash &&
       accumulatedText.trim().length > 0
     ) {
-      await aiSessionRepository
-        .upsertCache({
-          feature: session.feature,
-          inputHash: cacheInputHash,
-          responseText: accumulatedText,
-          modelName: adapter.model,
-          ttlHours: env.ai.cache.ttlHours,
-        })
-        .catch(() => null);
+      await writeTwoTierAiCache({
+        feature: session.feature,
+        inputHash: cacheInputHash,
+        responseText: accumulatedText,
+        modelName: adapter.model,
+        ttlHours: env.ai.cache.ttlHours,
+      }).catch(() => null);
     }
 
     emitEvent("done", {
@@ -747,6 +847,8 @@ async function deleteUserSession(sessionId, authUserId) {
 
 module.exports = {
   setTestProviderOverride,
+  findTwoTierAiCache,
+  writeTwoTierAiCache,
   normalizeStructuredTribute,
   renderTributeMarkdown,
   generateHistoricalTribute,

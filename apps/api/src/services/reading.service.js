@@ -64,7 +64,7 @@ async function computeDeterministicReading(userId, feature, inputPayload) {
   if (feature === "kymon") {
     const dtLabel = formatVnDateTime(engineInput);
     if (mode === "purpose") {
-      const resultSnapshot = kymonService.analyzeKyMonPurpose(engineInput);
+      const resultSnapshot = await kymonService.analyzeKyMonPurpose(engineInput);
       return {
         autoTitle: truncateTitle(
           `Kỳ Môn ${dtLabel} — ${resultSnapshot.purposeAnalysis.purpose.label} (${resultSnapshot.chart.juLabel})`
@@ -74,7 +74,7 @@ async function computeDeterministicReading(userId, feature, inputPayload) {
     }
 
     if (mode === "match_phone") {
-      const resultSnapshot = kymonService.matchKyMonPhone(engineInput);
+      const resultSnapshot = await kymonService.matchKyMonPhone(engineInput);
       return {
         autoTitle: truncateTitle(
           `Kỳ Môn SĐT *${resultSnapshot.phoneMatch.tail4} — ${dtLabel} (${resultSnapshot.chart.juLabel})`
@@ -83,7 +83,7 @@ async function computeDeterministicReading(userId, feature, inputPayload) {
       };
     }
 
-    const resultSnapshot = kymonService.buildKyMonChart(engineInput);
+    const resultSnapshot = await kymonService.buildKyMonChart(engineInput);
     return {
       autoTitle: truncateTitle(`Bàn Kỳ Môn ${dtLabel} (${resultSnapshot.chart.juLabel})`),
       resultSnapshot,

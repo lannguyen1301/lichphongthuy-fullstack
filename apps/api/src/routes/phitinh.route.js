@@ -2,6 +2,7 @@ const express = require("express");
 const phitinhController = require("#controllers/phitinh.controller.js");
 const validate = require("#middlewares/validate.middleware.js");
 const { optionalAuth } = require("#middlewares/auth.middleware.js");
+const { divinationRateLimit } = require("#middlewares/rateLimit.middleware.js");
 const {
   phitinhTimeChartBodySchema,
   phitinhHouseChartBodySchema,
@@ -10,6 +11,7 @@ const {
 const router = express.Router();
 
 router.use(optionalAuth);
+router.use(divinationRateLimit);
 
 router.post(
   "/time-chart",

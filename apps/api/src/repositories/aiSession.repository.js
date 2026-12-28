@@ -268,6 +268,33 @@ async function upsertCache(
   });
 }
 
+async function incrementCacheHitCount(inputHash, tx = null) {
+  if (!inputHash || typeof inputHash !== "string") return null;
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  return executor.aiResponseCache
+    .updateMany({
+      where: {
+        inputHash,
+        expiresAt: { gt: new Date() },
+      },
+      data: {
+        hitCount: { increment: 1 },
+      },
+    })
+    .catch(() => null);
+}
+
+async function deleteExpiredCacheBefore(cutoffDate = new Date(), tx = null) {
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  const cutoff = cutoffDate instanceof Date ? cutoffDate : new Date(cutoffDate);
+  const result = await executor.aiResponseCache.deleteMany({
+    where: {
+      expiresAt: { lte: cutoff },
+    },
+  });
+  return result.count;
+}
+
 module.exports = {
   signGuestSessionToken,
   verifyGuestSessionToken,
@@ -278,4 +305,6 @@ module.exports = {
   deleteByIdAndUser,
   findValidCache,
   upsertCache,
+  incrementCacheHitCount,
+  deleteExpiredCacheBefore,
 };

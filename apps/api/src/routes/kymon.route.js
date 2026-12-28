@@ -2,6 +2,7 @@ const express = require("express");
 const kymonController = require("#controllers/kymon.controller.js");
 const validate = require("#middlewares/validate.middleware.js");
 const { optionalAuth } = require("#middlewares/auth.middleware.js");
+const { divinationRateLimit } = require("#middlewares/rateLimit.middleware.js");
 const {
   kymonChartBodySchema,
   kymonPurposeBodySchema,
@@ -11,6 +12,7 @@ const {
 const router = express.Router();
 
 router.use(optionalAuth);
+router.use(divinationRateLimit);
 
 router.post("/chart", validate({ body: kymonChartBodySchema }), kymonController.chart);
 router.post("/purpose", validate({ body: kymonPurposeBodySchema }), kymonController.purpose);

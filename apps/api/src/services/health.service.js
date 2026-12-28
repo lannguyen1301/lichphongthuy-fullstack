@@ -1,14 +1,17 @@
 const env = require("#config/env.js");
+const redisConfig = require("#config/redis.js");
 const healthRepository = require("#repositories/health.repository.js");
 
 /**
- * Service kiểm tra sức khỏe hệ thống API & kết nối PostgreSQL
+ * Service kiểm tra sức khỏe hệ thống API, kết nối PostgreSQL & trạng thái Redis Cache/Store
  */
 async function getSystemHealth() {
+  const redisHealth = await redisConfig.getRedisHealth();
   const baseInfo = {
     service: "lichphongthuy-api",
     environment: env.nodeEnv,
     uptimeSeconds: Math.round(process.uptime()),
+    redis: redisHealth,
   };
 
   if (!env.db.isConfigured) {

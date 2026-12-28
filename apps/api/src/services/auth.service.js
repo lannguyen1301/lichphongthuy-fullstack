@@ -306,7 +306,7 @@ async function logout({ refreshToken, authorizationHeader = null }) {
     if (match && match[1].trim()) {
       try {
         const accessPayload = verifyAccessToken(match[1].trim());
-        tokenBlacklist.blacklistAccessToken(accessPayload.jti, accessPayload.exp);
+        await tokenBlacklist.blacklistAccessToken(accessPayload.jti, accessPayload.exp);
       } catch (_err) {
         // Nếu Access Token đã hết hạn hoặc không hợp lệ thì bỏ qua để không cản trở thao tác Logout
       }
@@ -322,7 +322,7 @@ async function logout({ refreshToken, authorizationHeader = null }) {
 async function logoutAll({ userId, currentJti, currentExp }) {
   const revokedSessions = await refreshTokenRepository.revokeAllActiveByUserId(userId);
   if (currentJti) {
-    tokenBlacklist.blacklistAccessToken(currentJti, currentExp);
+    await tokenBlacklist.blacklistAccessToken(currentJti, currentExp);
   }
   return { revokedSessions };
 }

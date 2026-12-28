@@ -1,6 +1,7 @@
 const env = require("#config/env.js");
 const db = require("#config/db.js");
 const prismaConfig = require("#config/prisma.js");
+const redisConfig = require("#config/redis.js");
 const emailQueue = require("#queues/email.queue.js");
 const emailWorker = require("#queues/email.worker.js");
 const scheduler = require("#queues/scheduler.js");
@@ -42,6 +43,9 @@ async function gracefulShutdown(signal) {
       console.error("[API Server] Lỗi khi đóng Email Queue:", err.message);
     });
     mailService.closeMailTransporter();
+    await redisConfig.closeRedis().catch((err) => {
+      console.error("[API Server] Lỗi khi đóng Redis Client:", err.message);
+    });
     await prismaConfig.disconnectPrisma().catch((err) => {
       console.error("[API Server] Lỗi khi đóng PrismaClient:", err.message);
     });
