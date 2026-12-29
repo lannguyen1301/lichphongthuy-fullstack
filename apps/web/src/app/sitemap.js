@@ -37,6 +37,7 @@ export default async function sitemap() {
 
   const corePages = [
     { path: "/", changeFrequency: "daily", priority: 1.0 },
+    { path: "/dong-ho", changeFrequency: "daily", priority: 0.92 },
     { path: "/phong-thuy-sim", changeFrequency: "weekly", priority: 0.95 },
     { path: "/ky-mon", changeFrequency: "daily", priority: 0.95 },
     { path: "/phi-tinh", changeFrequency: "weekly", priority: 0.9 },

@@ -445,6 +445,15 @@ const QUICK_SEARCH_NAV_ITEMS = [
     keywords: "lich ngay am duong chi tiet gio hoang dao truc tiet khi",
   },
   {
+    id: "nav-dong-ho",
+    group: "Lịch & Trạch Nhật",
+    title: "Đồng Hồ Phong Thủy & 12 Canh Giờ",
+    sub: "Giờ Hoàng Đạo thời gian thực, Tứ Trụ tức thời, bản đồ 24 thành phố & gợi ý hành sự",
+    badge: "Đồng Hồ",
+    to: "/dong-ho",
+    keywords: "dong ho phong thuy 12 canh gio am lich gio hoang dao hac dao gio quoc te tu tru",
+  },
+  {
     id: "nav-kymon",
     group: "Mệnh Lý & Phong Thủy",
     title: "Kỳ Môn Độn Giáp",
