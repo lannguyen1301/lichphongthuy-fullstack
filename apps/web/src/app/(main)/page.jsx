@@ -1,7 +1,15 @@
 import AdSlot from "@/components/ads/AdSlot.jsx";
+import OnThisDaySection from "@/components/history/OnThisDaySection.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
 import HomeView from "@/features/home/views/HomeView.jsx";
-import { buildBreadcrumbJsonLd, buildPageMetadata, buildWebApplicationJsonLd } from "@/lib/seo.js";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebApplicationJsonLd,
+  getVietnamTodayIso,
+} from "@/lib/seo.js";
+
+export const revalidate = 3600;
 
 export const metadata = buildPageMetadata({
   title: "Lịch Vạn Niên Hôm Nay, Phong Thủy SIM, Kỳ Môn & Phi Tinh",
@@ -21,6 +29,7 @@ export const metadata = buildPageMetadata({
 });
 
 export default function HomePage() {
+  const todayIso = getVietnamTodayIso();
   const schemas = [
     buildWebApplicationJsonLd({
       name: "Lịch Phong Thủy v2 — Lịch Vạn Niên & Huyền Học Deterministic",
@@ -35,6 +44,7 @@ export default function HomePage() {
       <JsonLd id="ld-home" data={schemas} />
       <HomeView />
       <div className="container">
+        <OnThisDaySection date={todayIso} compact={true} />
         <AdSlot variant="leaderboard" slotId="home-bottom-leaderboard" />
       </div>
     </>

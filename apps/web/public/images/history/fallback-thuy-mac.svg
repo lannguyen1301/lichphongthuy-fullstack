@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" fill="none">
+  <defs>
+    <linearGradient id="xuan-paper" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5EFE3" />
+      <stop offset="52%" stop-color="#EDE3D1" />
+      <stop offset="100%" stop-color="#E2D5BE" />
+    </linearGradient>
+    <radialGradient id="ink-sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#C68B4B" stop-opacity="0.42" />
+      <stop offset="72%" stop-color="#C68B4B" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#C68B4B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="mist-fade" x1="640" y1="320" x2="640" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3ECE0" stop-opacity="0" />
+      <stop offset="55%" stop-color="#F1E8D8" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#E7DAC4" stop-opacity="0.92" />
+    </linearGradient>
+  </defs>
+
+  <!-- Xuan Paper Ground -->
+  <rect width="1280" height="720" fill="url(#xuan-paper)" />
+
+  <!-- Subtle Sun / Moon Aura -->
+  <circle cx="948" cy="196" r="118" fill="url(#ink-sun)" />
+  <circle cx="948" cy="196" r="56" fill="#B96A49" fill-opacity="0.22" />
+
+  <!-- Distant Sumi Ink Mountain Layer 1 -->
+  <path
+    d="M0 426C112 388 206 322 318 330C418 338 494 402 598 392C712 381 804 274 920 282C1028 290 1138 368 1280 352V720H0V426Z"
+    fill="#2A2723"
+    fill-opacity="0.1"
+  />
+
+  <!-- Midground Ink Wash Mountain Layer 2 -->
+  <path
+    d="M0 486C138 452 246 368 382 378C502 387 586 468 708 454C834 440 946 336 1072 350C1154 359 1218 402 1280 418V720H0V486Z"
+    fill="#26231F"
+    fill-opacity="0.17"
+  />
+
+  <!-- Valley Mist Veil -->
+  <rect y="330" width="1280" height="390" fill="url(#mist-fade)" />
+
+  <!-- Near Mountain Ridge Layer 3 -->
+  <path
+    d="M0 548C144 504 260 442 396 464C516 483 616 558 756 548C892 538 1020 446 1152 462C1202 468 1244 486 1280 502V720H0V548Z"
+    fill="#23201C"
+    fill-opacity="0.26"
+  />
+
+  <!-- Foreground Promontory & Calm Water Shore -->
+  <path
+    d="M0 594C118 576 232 598 358 632C434 652 512 686 604 720H0V594Z"
+    fill="#1F1C18"
+    fill-opacity="0.42"
+  />
+  <path
+    d="M846 720C930 676 1034 632 1146 618C1196 612 1240 616 1280 626V720H846Z"
+    fill="#1F1C18"
+    fill-opacity="0.34"
+  />
+
+  <!-- Minimalist Ink Brush Bamboo / Reed Strokes -->
+  <path d="M164 624C170 556 184 494 206 436" stroke="#1E1B17" stroke-opacity="0.52" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M190 634C198 580 214 528 238 482" stroke="#1E1B17" stroke-opacity="0.4" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M204 468C222 458 240 456 258 460" stroke="#1E1B17" stroke-opacity="0.48" stroke-width="3" stroke-linecap="round" />
+  <path d="M188 510C206 498 226 498 242 504" stroke="#1E1B17" stroke-opacity="0.44" stroke-width="2.8" stroke-linecap="round" />
+  <path d="M224 514C242 506 258 508 272 514" stroke="#1E1B17" stroke-opacity="0.38" stroke-width="2.4" stroke-linecap="round" />
+
+  <!-- Calm River Reflection Lines -->
+  <line x1="516" y1="618" x2="684" y2="618" stroke="#2B2722" stroke-opacity="0.2" stroke-width="2" stroke-linecap="round" />
+  <line x1="572" y1="642" x2="778" y2="642" stroke="#2B2722" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round" />
+  <line x1="484" y1="666" x2="642" y2="666" stroke="#2B2722" stroke-opacity="0.14" stroke-width="1.8" stroke-linecap="round" />
+
+  <!-- Distant Birds (Minimalist Ink Strokes) -->
+  <path d="M744 218C752 211 760 211 766 218C772 211 780 211 788 218" stroke="#2A2622" stroke-opacity="0.46" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M796 196C802 191 808 191 813 196C818 191 824 191 830 196" stroke="#2A2622" stroke-opacity="0.36" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M712 242C717 238 722 238 726 242C730 238 735 238 740 242" stroke="#2A2622" stroke-opacity="0.32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Classical Silk Scroll Double Border -->
+  <rect x="24" y="24" width="1232" height="672" rx="16" stroke="#8C6D3F" stroke-opacity="0.28" stroke-width="2" />
+  <rect x="34" y="34" width="1212" height="652" rx="10" stroke="#8C6D3F" stroke-opacity="0.16" stroke-width="1" />
+</svg>

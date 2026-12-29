@@ -2,7 +2,12 @@ import "@/styles/main.scss";
 import { appConfig } from "@/config/env.js";
 import JsonLd from "@/components/seo/JsonLd.jsx";
 import {
+  BRAND_ICON_PATH,
   DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_HEIGHT,
+  DEFAULT_OG_IMAGE_WIDTH,
+  DEFAULT_TWITTER_IMAGE,
+  MANIFEST_PATH,
   SITE_NAME,
   SITE_URL,
   buildWebSiteJsonLd,
@@ -22,8 +27,22 @@ export const metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description: DEFAULT_DESC,
+  manifest: MANIFEST_PATH,
   icons: {
-    icon: "/assets/icons/ying-yang-2.svg",
+    icon: [
+      {
+        url: BRAND_ICON_PATH,
+        type: "image/svg+xml",
+        sizes: "any",
+      },
+    ],
+    shortcut: [BRAND_ICON_PATH],
+    apple: [
+      {
+        url: BRAND_ICON_PATH,
+        type: "image/svg+xml",
+      },
+    ],
   },
   openGraph: {
     type: "website",
@@ -34,17 +53,18 @@ export const metadata = {
     images: [
       {
         url: DEFAULT_OG_IMAGE,
-        width: 512,
-        height: 512,
+        width: DEFAULT_OG_IMAGE_WIDTH,
+        height: DEFAULT_OG_IMAGE_HEIGHT,
+        type: "image/png",
         alt: SITE_NAME,
       },
     ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: DEFAULT_TITLE,
     description: DEFAULT_DESC,
-    images: [DEFAULT_OG_IMAGE],
+    images: [DEFAULT_TWITTER_IMAGE],
   },
 };
 

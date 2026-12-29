@@ -2,6 +2,7 @@ import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { LunarEngine } from "@lichphongthuy/shared-engines";
 import AdSlot from "@/components/ads/AdSlot.jsx";
+import OnThisDaySection from "@/components/history/OnThisDaySection.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
 import {
   buildArticleJsonLd,
@@ -230,6 +231,8 @@ export default async function LichNgayDetailPage({ params }) {
             <AdSlot variant="sidebar" slotId="lich-ngay-sidebar" />
           </aside>
         </div>
+
+        <OnThisDaySection date={parsed.iso} />
 
         <AdSlot variant="mobile-banner" slotId="lich-ngay-mobile-banner" />
       </div>

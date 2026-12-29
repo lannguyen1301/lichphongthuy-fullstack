@@ -2,7 +2,12 @@ import { appConfig } from "@/config/env.js";
 
 export const SITE_NAME = appConfig.appName || "Lịch Phong Thủy";
 export const SITE_URL = (appConfig.appUrl || "https://lichphongthuy.vn").replace(/\/+$/, "");
-export const DEFAULT_OG_IMAGE = "/assets/icons/logo.svg";
+export const BRAND_ICON_PATH = "/icon.svg";
+export const MANIFEST_PATH = "/manifest.webmanifest";
+export const DEFAULT_OG_IMAGE = "/opengraph-image";
+export const DEFAULT_TWITTER_IMAGE = "/twitter-image";
+export const DEFAULT_OG_IMAGE_WIDTH = 1200;
+export const DEFAULT_OG_IMAGE_HEIGHT = 630;
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "lienhe@lichphongthuy.vn";
 export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "hotro@lichphongthuy.vn";
 export const ADS_CONTACT_EMAIL = process.env.NEXT_PUBLIC_ADS_EMAIL || "quangcao@lichphongthuy.vn";
@@ -54,17 +59,18 @@ export function buildPageMetadata({
       images: [
         {
           url: DEFAULT_OG_IMAGE,
-          width: 512,
-          height: 512,
+          width: DEFAULT_OG_IMAGE_WIDTH,
+          height: DEFAULT_OG_IMAGE_HEIGHT,
+          type: "image/png",
           alt: `${title} — ${SITE_NAME}`,
         },
       ],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: `${title} | ${SITE_NAME}`,
       description,
-      images: [DEFAULT_OG_IMAGE],
+      images: [DEFAULT_TWITTER_IMAGE],
     },
   };
 

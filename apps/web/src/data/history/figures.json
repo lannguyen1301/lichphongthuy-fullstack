@@ -1,0 +1,44 @@
+{
+  "version": "1.0.0",
+  "figures": [
+    {
+      "id": "nguyen-chi-thanh",
+      "slug": "nguyen-chi-thanh",
+      "ten": "Đại tướng Nguyễn Chí Thanh",
+      "ngay_sinh": "01/01",
+      "nam_sinh": 1914,
+      "ngay_mat": "06/07",
+      "nam_mat": 1967,
+      "cover": "fallback-thuy-mac.svg",
+      "slides": [],
+      "mo_ta": "Nhà lãnh đạo chính trị – quân sự xuất sắc của Quân đội nhân dân Việt Nam, quê tại Quảng Điền (Thừa Thiên Huế), được phong quân hàm Đại tướng năm 1959 và gắn liền với phong trào thi đua thực tiễn trong sản xuất lẫn chiến đấu.",
+      "nguon": "Bảo tàng Lịch sử Quân sự Việt Nam"
+    },
+    {
+      "id": "bui-ky",
+      "slug": "bui-ky",
+      "ten": "Học giả Bùi Kỷ",
+      "ngay_sinh": "05/01",
+      "nam_sinh": 1887,
+      "ngay_mat": "19/05",
+      "nam_mat": 1960,
+      "cover": "fallback-thuy-mac.svg",
+      "slides": [],
+      "mo_ta": "Phó bảng Nho học, nhà nghiên cứu văn hóa – văn học cổ điển uyên bác đầu thế kỷ XX, có đóng góp nền tảng trong công tác khảo cứu văn học Nôm, hiệu đính Truyện Kiều và gìn giữ di sản Hán Nôm Việt Nam.",
+      "nguon": "Từ điển Văn học Việt Nam"
+    },
+    {
+      "id": "thieu-son",
+      "slug": "thieu-son",
+      "ten": "Nhà văn Thiếu Sơn (Lê Sĩ Quý)",
+      "ngay_sinh": "Không có",
+      "nam_sinh": 1908,
+      "ngay_mat": "05/01",
+      "nam_mat": 1978,
+      "cover": "fallback-thuy-mac.svg",
+      "slides": [],
+      "mo_ta": "Nhà văn, nhà phê bình văn học tiên phong đầu thế kỷ XX với chuyên luận “Phê bình và khảo luận” (1933), góp phần định hình phương pháp phê bình văn học hiện đại bằng chữ Quốc ngữ.",
+      "nguon": "Từ điển Văn học Việt Nam"
+    }
+  ]
+}

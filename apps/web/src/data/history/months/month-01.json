@@ -1,0 +1,65 @@
+{
+  "month": "01",
+  "days": {
+    "01-01": {
+      "dateKey": "01-01",
+      "title": "Dấu mốc đầu năm Dương lịch trong lịch sử Việt Nam hiện đại",
+      "summary": "Ngày 01 tháng 01 gắn liền với ngày sinh Đại tướng Nguyễn Chí Thanh và các sự kiện trọng đại mở đầu kỷ nguyên xây dựng Thủ đô Hà Nội cùng nền lập hiến Việt Nam.",
+      "cover": "fallback-thuy-mac.svg",
+      "figureIds": ["nguyen-chi-thanh"],
+      "events": [
+        {
+          "id": "le-duyet-binh-ba-dinh-01-01-1955",
+          "year": 1955,
+          "title": "Lễ mít tinh và duyệt binh đón Chủ tịch Hồ Chí Minh, Trung ương Đảng và Chính phủ trở về Thủ đô",
+          "summary": "Tại Quảng trường Ba Đình (Hà Nội), hàng chục vạn nhân dân Thủ đô tham dự cuộc mít tinh lịch sử chào mừng Trung ương Đảng và Chính phủ trở về sau thắng lợi Điện Biên Phủ.",
+          "category": "Lịch sử Việt Nam",
+          "cover": "fallback-thuy-mac.svg",
+          "slides": [],
+          "nguon": "Bảo tàng Lịch sử Quốc gia"
+        },
+        {
+          "id": "cong-bo-hien-phap-01-01-1960",
+          "year": 1960,
+          "title": "Chủ tịch Hồ Chí Minh ký Lệnh công bố Hiến pháp năm 1959",
+          "summary": "Bản Hiến pháp thứ hai của nước Việt Nam Dân chủ Cộng hòa chính thức được công bố ngày đầu năm 1960, đặt khuôn khổ pháp lý cho giai đoạn kiến thiết đất nước.",
+          "category": "Hiến định & Nhà nước",
+          "cover": "fallback-thuy-mac.svg",
+          "slides": [],
+          "nguon": "Cổng Thông tin điện tử Quốc hội"
+        }
+      ],
+      "nguon": "Bảo tàng Lịch sử Quốc gia • Cổng Thông tin điện tử Quốc hội"
+    },
+    "01-05": {
+      "dateKey": "01-05",
+      "title": "Tinh thần dân chủ Tổng tuyển cử đầu tiên & Di sản học thuật Việt Nam",
+      "summary": "Ngày 05 tháng 01 ghi dấu Lời kêu gọi quốc dân đi bỏ phiếu năm 1946 trước thềm Tổng tuyển cử đầu tiên, đồng thời tưởng nhớ hai gương mặt tiêu biểu của học thuật và phê bình văn học Việt Nam.",
+      "cover": "fallback-thuy-mac.svg",
+      "figureIds": ["bui-ky", "thieu-son"],
+      "events": [
+        {
+          "id": "loi-keu-goi-quoc-dan-di-bo-phieu-05-01-1946",
+          "year": 1946,
+          "title": "Chủ tịch Hồ Chí Minh ra “Lời kêu gọi quốc dân đi bỏ phiếu” trước ngày Tổng tuyển cử đầu tiên",
+          "summary": "Một ngày trước cuộc Tổng tuyển cử 06/01/1946, Chủ tịch Hồ Chí Minh kêu gọi toàn thể đồng bào thực hiện quyền công dân tự do lựa chọn đại biểu xứng đáng vào Quốc hội khóa I.",
+          "category": "Lịch sử Việt Nam",
+          "cover": "fallback-thuy-mac.svg",
+          "slides": [],
+          "nguon": "Bảo tàng Lịch sử Quốc gia"
+        },
+        {
+          "id": "thanh-lap-ban-noi-chinh-trung-uong-05-01-1966",
+          "year": 1966,
+          "title": "Ban hành Nghị quyết thành lập Ban Pháp chế Trung ương (tiền thân Ban Nội chính Trung ương)",
+          "summary": "Mốc ngày 05/01/1966 đặt nền móng cho công tác tham mưu pháp chế và nội chính, về sau được xác lập là Ngày truyền thống ngành Nội chính.",
+          "category": "Tổ chức & Pháp chế",
+          "cover": "fallback-thuy-mac.svg",
+          "slides": [],
+          "nguon": "Tư liệu Lịch sử Việt Nam"
+        }
+      ],
+      "nguon": "Bảo tàng Lịch sử Quốc gia • Từ điển Văn học Việt Nam"
+    }
+  }
+}
