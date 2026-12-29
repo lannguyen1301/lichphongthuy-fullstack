@@ -322,6 +322,15 @@
     &__eyebrow {
         @extend %pillPrimarySoft;
         width: fit-content;
+        max-width: 100%;
+        min-width: 0;
+
+        @include abs.screen(md) {
+            height: auto;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            line-height: 1.4;
+        }
     }
 
     &__title {

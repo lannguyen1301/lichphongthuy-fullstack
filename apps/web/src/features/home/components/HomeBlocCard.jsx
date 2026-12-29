@@ -16,6 +16,8 @@ export function HomeBlocCard({
   onSelectVnEvent,
   onSelectIntlEvent,
   onOpenShare,
+  className = "",
+  shareBtnId = "home-share-btn",
 }) {
   const showVnBtn = vnCount > 1 || (vnCount === 1 && intlCount > 0);
   const showIntlBtn = intlCount > 0;
@@ -28,8 +30,10 @@ export function HomeBlocCard({
     activeItem?.caption || "Sự kiện & Nhân vật lịch sử tiêu biểu trong ngày";
   const detailHref = activeItem?.detailHref || "/lich-ngay";
 
+  const rootClassName = className ? `bloc-card ${className}` : "bloc-card";
+
   return (
-    <article className="bloc-card" aria-label="Tờ lịch chi tiết trong ngày">
+    <article className={rootClassName} aria-label="Tờ lịch chi tiết trong ngày">
       <div className="bloc-card__top">
         <div className="bloc-card__month-box">
           <span className="bloc-card__year-badge" id="detail-solar-year">
@@ -54,7 +58,7 @@ export function HomeBlocCard({
           <button
             type="button"
             className="bloc-card__share-btn"
-            id="home-share-btn"
+            id={shareBtnId}
             aria-label="Chia sẻ ngày này"
             aria-haspopup="dialog"
             title="Chia sẻ ngày đang xem"
