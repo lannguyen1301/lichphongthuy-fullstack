@@ -509,16 +509,10 @@
     gap: 1.4rem;
 }
 
-// Cụm nút đăng nhập / đăng ký kết hợp Mạng xã hội (Google & Facebook)
+// Cụm nút đăng nhập / đăng ký nhanh (Google full-width + Facebook & X 2 cột)
 .auth-social {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    @extend %flexColumn;
     gap: 1rem;
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-        gap: 0.85rem;
-    }
 
     &__row {
         display: grid;
@@ -535,27 +529,37 @@
         @extend %transInteractive;
         gap: 0.9rem;
         width: 100%;
-        min-height: 4.6rem;
-        padding: 0.6rem 1.2rem;
-        background-color: var(--bg-surface);
+        height: 4.6rem;
+        padding: 0 1.6rem;
+        background-color: var(--body-bg);
         border: 1.5px solid var(--border-color);
         border-radius: 1.4rem;
-        font-size: 1.36rem;
-        font-weight: 800;
+        font-size: 1.4rem;
+        font-weight: 700;
         color: var(--text-color);
 
         &:hover,
         &:focus-visible {
-            background-color: var(--body-bg);
+            background-color: var(--bg-surface);
             border-color: var(--primary-color);
-            color: var(--primary-color);
-            transform: translateY(-1.5px);
+            transform: translateY(-2px);
             box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
         }
 
         &:disabled {
             opacity: 0.65;
             pointer-events: none;
+        }
+
+        &--facebook:hover,
+        &--facebook:focus-visible {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        &--x:hover,
+        &--x:focus-visible {
+            border-color: var(--text-color);
         }
     }
 

@@ -52,13 +52,17 @@ export const PasswordField = forwardRef(function PasswordField(
           className="auth-form__eye-btn"
           onClick={() => setVisible((prev) => !prev)}
           aria-pressed={visible}
+          aria-controls={fieldId}
           aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+          title="Bật hoặc tắt hiển thị mật khẩu"
         >
           <img
-            src={visible ? "/assets/icons/ui/eye-off.svg" : "/assets/icons/ui/eye.svg"}
+            src={visible ? "/assets/icons/ui/eye.svg" : "/assets/icons/ui/eye-off.svg"}
             alt=""
-            width="18"
-            height="18"
+            aria-hidden="true"
+            width="20"
+            height="20"
+            className="auth-form__eye-icon icon"
           />
         </button>
       </div>

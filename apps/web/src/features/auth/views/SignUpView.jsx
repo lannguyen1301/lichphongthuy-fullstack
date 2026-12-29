@@ -7,16 +7,15 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { FormAlert, PasswordField, SubmitButton, TextField } from "@/components/forms/index.js";
 import PasswordStrength from "@/features/auth/components/PasswordStrength.jsx";
 import SocialAuthButtons from "@/features/auth/components/SocialAuthButtons.jsx";
-import { registerSchema } from "@/features/auth/schemas/auth.schema.js";
+import { signUpFormSchema } from "@/features/auth/schemas/auth.schema.js";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { useTheme } from "@/hooks/useTheme.js";
-import { ELEMENTS_META } from "@/hooks/useThemeContext.jsx";
 import { applyServerErrors } from "@/utils/formErrors.js";
 
 export function SignUpView() {
   const navigate = useNavigate();
   const { register: registerAccount } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { theme } = useTheme();
 
   const [formAlert, setFormAlert] = useState({ type: "error", message: "" });
 
@@ -26,31 +25,26 @@ export function SignUpView() {
     watch,
     setValue,
     setError,
-    formState: { errors, isSubmitting, dirtyFields },
+    formState: { errors, isSubmitting },
   } = useForm({
-    resolver: yupResolver(registerSchema),
+    resolver: yupResolver(signUpFormSchema),
     defaultValues: {
       fullName: "",
       email: "",
       password: "",
       confirmPassword: "",
       themeElement: theme || "earth",
+      acceptTerms: false,
     },
   });
 
   const watchedPassword = watch("password", "");
-  const watchedElement = watch("themeElement", theme || "earth");
 
   useEffect(() => {
-    if (theme && !dirtyFields.themeElement) {
+    if (theme) {
       setValue("themeElement", theme, { shouldValidate: false, shouldDirty: false });
     }
-  }, [theme, dirtyFields.themeElement, setValue]);
-
-  const handleSelectElement = (elementKey) => {
-    setValue("themeElement", elementKey, { shouldValidate: true, shouldDirty: true });
-    setTheme(elementKey);
-  };
+  }, [theme, setValue]);
 
   const onSubmit = async (values) => {
     setFormAlert({ type: "error", message: "" });
@@ -59,7 +53,7 @@ export function SignUpView() {
         fullName: values.fullName.trim(),
         email: values.email.trim().toLowerCase(),
         password: values.password,
-        themeElement: values.themeElement,
+        themeElement: values.themeElement || theme || "earth",
       });
 
       navigate("/xac-thuc-email?justRegistered=1", {
@@ -83,57 +77,51 @@ export function SignUpView() {
   };
 
   return (
-    <article className="auth-card" aria-labelledby="signup-title">
-      <div className="auth-card__head">
-        <span className="auth-card__eyebrow">Khởi tạo Bản mệnh</span>
-        <h2 id="signup-title" className="auth-card__title">
-          Tạo tài khoản mới
+    <section className="auth-card" aria-labelledby="signup-heading">
+      <header className="auth-card__head">
+        <span className="auth-card__eyebrow">Thành viên mới</span>
+        <h2 id="signup-heading" className="auth-card__title">
+          Đăng ký tài khoản
         </h2>
         <p className="auth-card__sub">
           Đã có tài khoản?{" "}
           <Link to="/dang-nhap" className="auth-card__switch-link">
-            Đăng nhập ngay
+            Đăng nhập tại đây
           </Link>
         </p>
-      </div>
-
-      <div className="auth-guidance">
-        <span className="auth-guidance__badge">Đồng bộ đa thiết bị</span>
-        <p className="auth-guidance__text">
-          Tài khoản lưu trữ an toàn <strong>Hồ sơ Bản mệnh</strong>,{" "}
-          <strong>tối đa 20 Người thân</strong> và cấu hình nhắc lịch Rằm / Mùng 1 / ngày ăn chay qua
-          email.
-        </p>
-      </div>
+      </header>
 
       <FormAlert type={formAlert.type} message={formAlert.message} />
 
-      <SocialAuthButtons
-        disabled={isSubmitting}
-        onUnavailable={(_provider, message) => {
-          setFormAlert({ type: "info", message });
-        }}
-      />
-
-      <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form
+        className="auth-form"
+        id="form-signup"
+        data-auth-form="signup"
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+      >
         <TextField
-          label="Họ và tên"
+          id="signup-name"
+          label="Họ và tên hiển thị"
           autoComplete="name"
-          placeholder="Nguyễn Văn An"
+          placeholder="Ví dụ: Nguyễn Minh Khôi"
           error={errors.fullName?.message}
           {...register("fullName")}
         />
 
         <TextField
+          id="signup-email"
           label="Địa chỉ Email"
           type="email"
+          inputMode="email"
           autoComplete="email"
-          placeholder="ban@lichphongthuy.vn"
+          placeholder="nhap@email.vn"
           error={errors.email?.message}
           {...register("email")}
         />
 
         <PasswordField
+          id="signup-password"
           label="Mật khẩu"
           autoComplete="new-password"
           placeholder="Tối thiểu 8 ký tự, gồm chữ và số"
@@ -144,50 +132,61 @@ export function SignUpView() {
         </PasswordField>
 
         <PasswordField
-          label="Xác nhận mật khẩu"
+          id="signup-confirm"
+          label="Nhập lại mật khẩu"
           autoComplete="new-password"
-          placeholder="Nhập lại mật khẩu phía trên"
+          placeholder="Nhập lại mật khẩu khớp ở trên"
           error={errors.confirmPassword?.message}
           {...register("confirmPassword")}
         />
 
-        <div className="auth-form__group">
-          <span className="auth-form__label" id="signup-theme-label">
-            Sắc thái Ngũ Hành giao diện (có thể đổi sau theo Dụng Thần)
-          </span>
-          <div
-            role="group"
-            aria-labelledby="signup-theme-label"
-            className="auth-elements"
-          >
-            {ELEMENTS_META.map((el) => {
-              const isSelected = watchedElement === el.key;
-              return (
-                <button
-                  key={el.key}
-                  type="button"
-                  className={`auth-elements__btn${isSelected ? " is-active" : ""}`}
-                  aria-pressed={isSelected}
-                  onClick={() => handleSelectElement(el.key)}
-                >
-                  <img src={`/assets/icons/${el.key}.svg`} alt="" width="17" height="17" />
-                  <span>{el.shortLabel}</span>
-                </button>
-              );
-            })}
-          </div>
-          {errors.themeElement?.message ? (
-            <span role="alert" className="auth-form__error">
-              {errors.themeElement.message}
+        <div className="auth-form__options">
+          <label className="auth-form__check">
+            <input
+              type="checkbox"
+              id="signup-terms"
+              aria-invalid={errors.acceptTerms ? "true" : "false"}
+              aria-describedby={errors.acceptTerms ? "signup-terms-error" : undefined}
+              {...register("acceptTerms")}
+            />
+            <span>
+              Tôi đồng ý với{" "}
+              <Link to="/dieu-khoan-su-dung" className="auth-card__switch-link">
+                Điều khoản sử dụng
+              </Link>{" "}
+              &amp;{" "}
+              <Link to="/chinh-sach-bao-mat" className="auth-card__switch-link">
+                Chính sách bảo mật
+              </Link>
+              .
             </span>
+          </label>
+          {errors.acceptTerms?.message ? (
+            <p id="signup-terms-error" role="alert" className="auth-form__error">
+              {errors.acceptTerms.message}
+            </p>
           ) : null}
         </div>
 
-        <SubmitButton isLoading={isSubmitting} loadingLabel="Đang khởi tạo tài khoản...">
-          Tạo tài khoản &amp; Tiếp tục
+        <SubmitButton
+          isLoading={isSubmitting}
+          loadingLabel="Đang khởi tạo tài khoản..."
+          trailingIcon={<i className="ui-ico ui-ico--arrow-right" aria-hidden="true" />}
+        >
+          Tạo tài khoản &amp; Thiết lập Hồ sơ
         </SubmitButton>
+
+        <SocialAuthButtons
+          disabled={isSubmitting}
+          dividerLabel="Hoặc đăng ký nhanh với"
+          googleLabel="Đăng ký nhanh với Google"
+          groupAriaLabel="Đăng ký nhanh bằng tài khoản liên kết"
+          onUnavailable={(_provider, message) => {
+            setFormAlert({ type: "info", message });
+          }}
+        />
       </form>
-    </article>
+    </section>
   );
 }
 

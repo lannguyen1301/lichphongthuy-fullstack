@@ -217,35 +217,52 @@ test("Sitemap.js và Robots.js bao phủ đầy đủ 5 route Pháp lý & Uy tí
   }
 });
 
-test("Footer trong MainLayout.jsx chứa đủ 5 liên kết pháp lý và giữ nguyên 6 liên kết công cụ cũ", () => {
-  const layoutPath = path.join(WEB_ROOT, "src", "layouts", "MainLayout.jsx");
-  const source = fs.readFileSync(layoutPath, "utf8");
+test("Footer dùng chung trong MainLayout & AuthLayout chứa đủ 5 liên kết pháp lý và 9 route công cụ thật (không có link chết)", () => {
+  const mainLayoutSource = fs.readFileSync(
+    path.join(WEB_ROOT, "src", "layouts", "MainLayout.jsx"),
+    "utf8"
+  );
+  const authLayoutSource = fs.readFileSync(
+    path.join(WEB_ROOT, "src", "layouts", "AuthLayout.jsx"),
+    "utf8"
+  );
+  const footerSource = fs.readFileSync(
+    path.join(WEB_ROOT, "src", "components", "bento", "Footer.jsx"),
+    "utf8"
+  );
+
+  assert.match(mainLayoutSource, /<Footer\b/);
+  assert.match(authLayoutSource, /<Footer\b/);
+  assert.equal(mainLayoutSource.includes("bento-shell-footer"), false);
 
   const existingToolRoutes = [
+    "/lich-thang",
     "/lich-ngay",
     "/kinh-dich",
     "/van-khan",
     "/phong-thuy-sim",
     "/ky-mon",
     "/phi-tinh",
+    "/danh-nhan",
+    "/ho-so",
   ];
 
   for (const route of existingToolRoutes) {
     assert.match(
-      source,
-      new RegExp(`to=["']${route.replace(/\//g, "\\/")}["']`),
-      `Footer làm mất liên kết cũ: ${route}`
+      footerSource,
+      new RegExp(`to:\\s*["']${route.replace(/\//g, "\\/")}["']`),
+      `Footer làm mất liên kết công cụ: ${route}`
     );
   }
 
   for (const item of LEGAL_PAGES) {
     assert.match(
-      source,
-      new RegExp(`to=["']${item.path.replace(/\//g, "\\/")}["']`),
+      footerSource,
+      new RegExp(`to:\\s*["']${item.path.replace(/\//g, "\\/")}["']`),
       `Footer thiếu liên kết pháp lý: ${item.path}`
     );
     assert.equal(
-      source.includes(item.footerLabel),
+      footerSource.includes(item.footerLabel),
       true,
       `Footer thiếu nhãn hiển thị: ${item.footerLabel}`
     );

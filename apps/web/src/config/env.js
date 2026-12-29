@@ -25,6 +25,10 @@ const nextOauthGoogleUrl =
   typeof process !== "undefined" ? process.env.NEXT_PUBLIC_OAUTH_GOOGLE_URL : undefined;
 const nextOauthFacebookUrl =
   typeof process !== "undefined" ? process.env.NEXT_PUBLIC_OAUTH_FACEBOOK_URL : undefined;
+const nextOauthXUrl =
+  typeof process !== "undefined"
+    ? process.env.NEXT_PUBLIC_OAUTH_X_URL || process.env.NEXT_PUBLIC_OAUTH_TWITTER_URL
+    : undefined;
 const nodeEnv = typeof process !== "undefined" ? process.env.NODE_ENV : undefined;
 const internalApiOriginRaw =
   typeof process !== "undefined"
@@ -122,6 +126,9 @@ export const appConfig = {
   ),
   oauthFacebookUrl: normalizeOAuthUrl(
     nextOauthFacebookUrl ?? metaEnv.VITE_OAUTH_FACEBOOK_URL ?? ""
+  ),
+  oauthXUrl: normalizeOAuthUrl(
+    nextOauthXUrl ?? metaEnv.VITE_OAUTH_X_URL ?? metaEnv.VITE_OAUTH_TWITTER_URL ?? ""
   ),
   isDev: nodeEnv ? nodeEnv !== "production" : Boolean(metaEnv.DEV),
   isProd: nodeEnv ? nodeEnv === "production" : Boolean(metaEnv.PROD),

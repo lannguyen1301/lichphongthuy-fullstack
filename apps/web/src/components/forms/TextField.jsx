@@ -55,15 +55,29 @@ export const TextField = forwardRef(function TextField(
         )
       ) : null}
 
-      <Element
-        ref={ref}
-        id={fieldId}
-        {...(as === "textarea" ? {} : { type })}
-        className={`${baseInputCls}${inputClassName ? ` ${inputClassName}` : ""}`}
-        aria-invalid={error ? "true" : "false"}
-        aria-describedby={describedBy}
-        {...inputProps}
-      />
+      {!isProfile && as !== "textarea" ? (
+        <div className="auth-form__input-wrap">
+          <Element
+            ref={ref}
+            id={fieldId}
+            type={type}
+            className={`${baseInputCls}${inputClassName ? ` ${inputClassName}` : ""}`}
+            aria-invalid={error ? "true" : "false"}
+            aria-describedby={describedBy}
+            {...inputProps}
+          />
+        </div>
+      ) : (
+        <Element
+          ref={ref}
+          id={fieldId}
+          {...(as === "textarea" ? {} : { type })}
+          className={`${baseInputCls}${inputClassName ? ` ${inputClassName}` : ""}`}
+          aria-invalid={error ? "true" : "false"}
+          aria-describedby={describedBy}
+          {...inputProps}
+        />
+      )}
 
       {hint && !error ? (
         <span id={hintId} className={isProfile ? "profile-form__hint" : "auth-form__error"} style={!isProfile ? { color: "var(--text-muted)", fontWeight: 600 } : undefined}>

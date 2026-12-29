@@ -12,7 +12,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { FormAlert, PasswordField, SubmitButton, TextField } from "@/components/forms/index.js";
 import SocialAuthButtons from "@/features/auth/components/SocialAuthButtons.jsx";
-import { loginSchema } from "@/features/auth/schemas/auth.schema.js";
+import { signInFormSchema } from "@/features/auth/schemas/auth.schema.js";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { applyServerErrors } from "@/utils/formErrors.js";
 
@@ -41,10 +41,11 @@ export function SignInView() {
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
-    resolver: yupResolver(loginSchema),
+    resolver: yupResolver(signInFormSchema),
     defaultValues: {
       email: location.state?.email || "",
       password: "",
+      rememberSession: true,
     },
   });
 
@@ -71,19 +72,19 @@ export function SignInView() {
   };
 
   return (
-    <article className="auth-card" aria-labelledby="signin-title">
-      <div className="auth-card__head">
-        <span className="auth-card__eyebrow">Tài khoản Bản mệnh</span>
-        <h2 id="signin-title" className="auth-card__title">
-          Đăng nhập Lịch Phong Thủy
+    <section className="auth-card" aria-labelledby="signin-heading">
+      <header className="auth-card__head">
+        <span className="auth-card__eyebrow">Tài khoản thành viên</span>
+        <h2 id="signin-heading" className="auth-card__title">
+          Đăng nhập hệ thống
         </h2>
         <p className="auth-card__sub">
           Chưa có tài khoản?{" "}
           <Link to="/dang-ky" className="auth-card__switch-link">
-            Đăng ký miễn phí
+            Đăng ký miễn phí ngay
           </Link>
         </p>
-      </div>
+      </header>
 
       {resetSuccessMessage && !formAlert.message ? (
         <FormAlert type="success" message={resetSuccessMessage} />
@@ -98,25 +99,26 @@ export function SignInView() {
 
       <FormAlert type={formAlert.type} message={formAlert.message} />
 
-      <SocialAuthButtons
-        disabled={isSubmitting}
-        returnPath={rawReturnFrom}
-        onUnavailable={(_provider, message) => {
-          setFormAlert({ type: "info", message });
-        }}
-      />
-
-      <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form
+        className="auth-form"
+        id="form-signin"
+        data-auth-form="signin"
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+      >
         <TextField
+          id="signin-email"
           label="Địa chỉ Email"
           type="email"
+          inputMode="email"
           autoComplete="email"
-          placeholder="ban@lichphongthuy.vn"
+          placeholder="nhap@email.vn"
           error={errors.email?.message}
           {...register("email")}
         />
 
         <PasswordField
+          id="signin-password"
           label="Mật khẩu"
           autoComplete="current-password"
           placeholder="Nhập mật khẩu của bạn"
@@ -129,18 +131,37 @@ export function SignInView() {
           {...register("password")}
         />
 
-        <SubmitButton isLoading={isSubmitting} loadingLabel="Đang đăng nhập...">
-          Đăng nhập
-        </SubmitButton>
-      </form>
+        <div className="auth-form__options">
+          <label className="auth-form__check">
+            <input
+              type="checkbox"
+              id="signin-remember"
+              {...register("rememberSession")}
+            />
+            <span>Ghi nhớ phiên đăng nhập trên thiết bị này</span>
+          </label>
+        </div>
 
-      <div className="auth-card__foot">
-        <Link to="/" className="auth-link-btn auth-link-btn--full">
-          <span>Trải nghiệm Lịch Vạn Niên không cần đăng nhập</span>
-          <span className="ui-ico ui-ico--arrow-right" aria-hidden="true" />
-        </Link>
-      </div>
-    </article>
+        <SubmitButton
+          isLoading={isSubmitting}
+          loadingLabel="Đang đăng nhập..."
+          trailingIcon={<i className="ui-ico ui-ico--arrow-right" aria-hidden="true" />}
+        >
+          Đăng nhập ngay
+        </SubmitButton>
+
+        <SocialAuthButtons
+          disabled={isSubmitting}
+          returnPath={rawReturnFrom}
+          dividerLabel="Hoặc tiếp tục với"
+          googleLabel="Tiếp tục với Google"
+          groupAriaLabel="Đăng nhập nhanh bằng tài khoản liên kết"
+          onUnavailable={(_provider, message) => {
+            setFormAlert({ type: "info", message });
+          }}
+        />
+      </form>
+    </section>
   );
 }
 

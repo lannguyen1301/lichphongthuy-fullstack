@@ -343,11 +343,11 @@ test("MC-6. Sitemap bổ sung đúng 12 tháng (-2..+9 UTC+7) & kiểm chứng l
     );
     assert.ok(dayHtml.includes('href="/lich-thang/2026/12"'));
 
-    // Xác nhận liên kết nội bộ /lich-thang trên Sidebar, Header (Ctrl+K), MainLayout Footer & HomeView
+    // Xác nhận liên kết nội bộ /lich-thang trên Sidebar, Header (Ctrl+K), Footer & HomeView
     for (const relPath of [
       "components/bento/Sidebar.jsx",
       "components/bento/Header.jsx",
-      "layouts/MainLayout.jsx",
+      "components/bento/Footer.jsx",
       "features/home/views/HomeView.jsx",
     ]) {
       const content = fs.readFileSync(path.join(WEB_SRC_DIR, relPath), "utf8");

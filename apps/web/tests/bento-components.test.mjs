@@ -113,6 +113,8 @@ test("1. Kiến trúc file Chặng 3.2 đủ 4 hooks + 7 Shared Bento Components
     "src/components/bento/GenderToggle.jsx",
     "src/components/bento/BentoModal.jsx",
     "src/components/bento/ShareModal.jsx",
+    "src/components/bento/ConverterModal.jsx",
+    "src/components/bento/Footer.jsx",
     "src/components/bento/Sidebar.jsx",
     "src/components/bento/Header.jsx",
     "src/components/bento/index.js",
@@ -136,6 +138,11 @@ test("1. Kiến trúc file Chặng 3.2 đủ 4 hooks + 7 Shared Bento Components
     mainLayoutSource.includes("bento-topbar"),
     false,
     "MainLayout phải thay .bento-topbar tạm bằng <Header /> và <Sidebar /> chính thức"
+  );
+  assert.equal(
+    mainLayoutSource.includes("bento-shell-footer"),
+    false,
+    "MainLayout phải bỏ hẳn .bento-shell-footer tự chế và dùng <Footer /> chuẩn bản gốc"
   );
 });
 
@@ -368,9 +375,26 @@ test("5. BentoModal (2 cột visual & 1 cột --single) và ShareModal đạt ch
   assert.ok(shareHtml.includes('aria-live="polite"'));
 });
 
-test("6. Header, Sidebar & MainLayout đồng bộ LunarEngine 0ms, active route, Guest Auth và Authenticated Profile", () => {
-  const { buildDeterministicLunarNotifications } = bentoMod;
+test("6. Header, ConverterModal, Sidebar 6 trụ cột, Footer 3 tầng & MainLayout đồng bộ LunarEngine 0ms", () => {
+  const {
+    ConverterModal,
+    DEFAULT_SIDEBAR_ITEMS,
+    buildDeterministicLunarNotifications,
+  } = bentoMod;
   const { MainLayout } = mainLayoutMod;
+
+  assert.equal(DEFAULT_SIDEBAR_ITEMS.length, 6, "Sidebar phải giữ gọn đúng 6 trụ cột chính");
+  assert.deepEqual(
+    DEFAULT_SIDEBAR_ITEMS.map((it) => [it.label, it.to]),
+    [
+      ["Trang chủ", "/"],
+      ["Lịch", "/lich-ngay"],
+      ["Mệnh lý", "/ky-mon"],
+      ["Phong thủy", "/phi-tinh"],
+      ["Sao hạn", "/van-khan"],
+      ["Tiện ích", "/phong-thuy-sim"],
+    ]
+  );
 
   const { todaySnap, notifications } = buildDeterministicLunarNotifications(
     new Date(2026, 11, 26, 9, 0, 0)
@@ -389,16 +413,42 @@ test("6. Header, Sidebar & MainLayout đồng bộ LunarEngine 0ms, active route
 
   assert.ok(guestLayoutHtml.includes("app-shell__skip-link"));
   assert.ok(guestLayoutHtml.includes('class="header"'));
+  assert.ok(guestLayoutHtml.includes('id="widget-trigger-btn"'));
+  assert.ok(guestLayoutHtml.includes("Đổi Âm/Dương"));
+  assert.ok(guestLayoutHtml.includes("header__datetime-wrapper"));
+  assert.ok(guestLayoutHtml.includes("header__weather-group"));
+  assert.ok(guestLayoutHtml.includes("header__lang-group"));
+  assert.ok(guestLayoutHtml.includes("header__theme-summary"));
   assert.ok(guestLayoutHtml.includes("header__burger"));
-  assert.ok(guestLayoutHtml.includes("header__widget-btn"));
   assert.ok(guestLayoutHtml.includes("Ctrl K"));
   assert.ok(guestLayoutHtml.includes("header__notif-badge"));
   assert.ok(guestLayoutHtml.includes("header__auth-guest"));
   assert.ok(guestLayoutHtml.includes("sidebar__link sidebar__link--active"));
   assert.ok(guestLayoutHtml.includes("sidebar__mobile-themes"));
-  assert.ok(guestLayoutHtml.includes("bento-shell-footer__grid"));
-  assert.ok(guestLayoutHtml.includes("bento-shell-footer__elements"));
-  assert.ok(guestLayoutHtml.includes("bento-shell-footer__bottom"));
+  assert.equal(guestLayoutHtml.includes("bento-shell-footer"), false);
+  assert.ok(guestLayoutHtml.includes("footer__top-tier"));
+  assert.ok(guestLayoutHtml.includes("footer__top-box--newsletter"));
+  assert.ok(guestLayoutHtml.includes("footer__top-box--elements"));
+  assert.ok(guestLayoutHtml.includes("footer__bento-row"));
+  assert.ok(guestLayoutHtml.includes("footer__legal"));
+  assert.ok(guestLayoutHtml.includes("footer__bottom-bar"));
+
+  // Kiểm chứng SSR ConverterModal quy đổi chuẩn ngày 21/12/2026 -> 13/11/2026 Âm lịch (Năm Bính Ngọ)
+  const converterHtml = renderWithProviders(
+    React.createElement(ConverterModal, {
+      open: true,
+      disablePortal: true,
+      initialDate: "2026-12-21",
+    })
+  );
+  assert.ok(converterHtml.includes('id="converter-modal"'));
+  assert.ok(converterHtml.includes('role="dialog"'));
+  assert.ok(converterHtml.includes("21/12/2026"));
+  assert.ok(converterHtml.includes("13/11/2026"));
+  assert.ok(converterHtml.includes("Năm Bính Ngọ"));
+  assert.ok(converterHtml.includes("6 Khung Giờ Hoàng Đạo Trong Ngày"));
+  assert.ok(converterHtml.includes('id="conv-btn-today"'));
+  assert.ok(converterHtml.includes('id="conv-btn-jump"'));
 
   const authedLayoutHtml = renderWithProviders(React.createElement(MainLayout), {
     route: "/ho-so",

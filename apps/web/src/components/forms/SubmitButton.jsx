@@ -8,11 +8,12 @@ export function SubmitButton({
   variant = "auth",
   type = "submit",
   className = "",
+  trailingIcon = null,
   children,
   ...btnProps
 }) {
   const baseCls =
-    variant === "profile" ? "btn profile-btn-primary" : "auth-form__submit";
+    variant === "profile" ? "btn profile-btn-primary" : "btn auth-form__submit";
 
   return (
     <button
@@ -24,6 +25,7 @@ export function SubmitButton({
     >
       {isLoading ? <span className="form-spinner" aria-hidden="true" /> : null}
       <span>{isLoading ? loadingLabel : children}</span>
+      {!isLoading ? trailingIcon : null}
     </button>
   );
 }

@@ -22,6 +22,7 @@ let authHookMod;
 let privateRouteMod;
 let guestRouteMod;
 let appRoutesMod;
+let authLayoutMod;
 let signInMod;
 let signUpMod;
 let verifyEmailMod;
@@ -94,6 +95,7 @@ before(async () => {
   privateRouteMod = await vite.ssrLoadModule("/src/routes/PrivateRoute.jsx");
   guestRouteMod = await vite.ssrLoadModule("/src/routes/GuestRoute.jsx");
   appRoutesMod = await vite.ssrLoadModule("/src/routes/AppRoutes.jsx");
+  authLayoutMod = await vite.ssrLoadModule("/src/layouts/AuthLayout.jsx");
   signInMod = await vite.ssrLoadModule("/src/features/auth/views/SignInView.jsx");
   signUpMod = await vite.ssrLoadModule("/src/features/auth/views/SignUpView.jsx");
   verifyEmailMod = await vite.ssrLoadModule("/src/features/auth/views/VerifyEmailView.jsx");
@@ -231,35 +233,57 @@ test("1. PrivateRoute, GuestRoute (chống Open Redirect) & QueryPreservingRedir
   assert.equal(capturedElement.props.to, "/dat-lai-mat-khau?token=xyz_999");
 });
 
-test("2. Toàn bộ 5 màn hình Auth xuất đúng cấu trúc BEM (.auth-card, .auth-form, .auth-elements, .auth-strength)", () => {
+test("2. Toàn bộ 5 màn hình Auth & AuthLayout xuất đúng cấu trúc BEM bản gốc (Header/Sidebar/Footer, checkbox, 3 nút OAuth)", () => {
+  const { AuthLayout } = authLayoutMod;
   const { SignInView } = signInMod;
   const { SignUpView } = signUpMod;
   const { VerifyEmailView } = verifyEmailMod;
   const { ForgotPasswordView } = forgotPwMod;
   const { ResetPasswordView } = resetPwMod;
 
-  const signInHtml = renderTree(React.createElement(SignInView), {
-    initialEntries: [{ pathname: "/dang-nhap", state: { sessionExpired: true } }],
-  });
-  assert.ok(signInHtml.includes('class="auth-card"'));
-  assert.ok(signInHtml.includes("Phiên đăng nhập trước đó đã hết hạn"));
-  assert.ok(signInHtml.includes('href="/quen-mat-khau"'));
-  assert.ok(signInHtml.includes("auth-form__eye-btn"));
-  assert.ok(signInHtml.includes("Tiếp tục với Google"));
-  assert.ok(signInHtml.includes("Tiếp tục với Facebook"));
-  assert.ok(signInHtml.includes("Hoặc tiếp tục với email"));
-  assert.ok(signInHtml.includes('data-oauth-provider="google"'));
-  assert.ok(signInHtml.includes('data-oauth-provider="facebook"'));
+  const signInShellHtml = renderTree(
+    React.createElement(AuthLayout, null, React.createElement(SignInView)),
+    {
+      initialEntries: [{ pathname: "/dang-nhap", state: { sessionExpired: true } }],
+    }
+  );
+  assert.ok(signInShellHtml.includes('id="widget-trigger-btn"'));
+  assert.ok(signInShellHtml.includes('id="calendar-sidebar"'));
+  assert.ok(signInShellHtml.includes("main auth-page"));
+  assert.ok(signInShellHtml.includes('class="auth-bento"'));
+  assert.ok(signInShellHtml.includes("footer__top-tier"));
+  assert.ok(signInShellHtml.includes('class="auth-card"'));
+  assert.ok(signInShellHtml.includes("Phiên đăng nhập trước đó đã hết hạn"));
+  assert.ok(signInShellHtml.includes('href="/quen-mat-khau"'));
+  assert.ok(signInShellHtml.includes("auth-form__eye-btn"));
+  assert.ok(signInShellHtml.includes('id="signin-remember"'));
+  assert.ok(signInShellHtml.includes("Ghi nhớ phiên đăng nhập trên thiết bị này"));
+  assert.ok(signInShellHtml.includes("Hoặc tiếp tục với"));
+  assert.ok(signInShellHtml.includes("Tiếp tục với Google"));
+  assert.ok(signInShellHtml.includes("auth-social__row"));
+  assert.ok(signInShellHtml.includes("Facebook"));
+  assert.ok(signInShellHtml.includes("X (Twitter)"));
+  assert.ok(signInShellHtml.includes('data-oauth-provider="google"'));
+  assert.ok(signInShellHtml.includes('data-oauth-provider="facebook"'));
+  assert.ok(signInShellHtml.includes('data-oauth-provider="x"'));
 
-  const signUpHtml = renderTree(React.createElement(SignUpView), {
-    initialEntries: ["/dang-ky"],
-  });
-  assert.ok(signUpHtml.includes("auth-elements"));
-  assert.ok(signUpHtml.includes("auth-strength"));
-  assert.ok(signUpHtml.includes("Tạo tài khoản"));
-  assert.ok(signUpHtml.includes("Tiếp tục với Google"));
-  assert.ok(signUpHtml.includes("Tiếp tục với Facebook"));
-  assert.ok(signUpHtml.includes("Hoặc tiếp tục với email"));
+  const signUpShellHtml = renderTree(
+    React.createElement(AuthLayout, null, React.createElement(SignUpView)),
+    {
+      initialEntries: ["/dang-ky"],
+    }
+  );
+  assert.ok(signUpShellHtml.includes('data-auth-view="signup"'));
+  assert.ok(signUpShellHtml.includes("auth-strength"));
+  assert.ok(signUpShellHtml.includes('id="signup-terms"'));
+  assert.ok(signUpShellHtml.includes('href="/dieu-khoan-su-dung"'));
+  assert.ok(signUpShellHtml.includes('href="/chinh-sach-bao-mat"'));
+  assert.ok(signUpShellHtml.includes("Tạo tài khoản &amp; Thiết lập Hồ sơ"));
+  assert.ok(signUpShellHtml.includes("Hoặc đăng ký nhanh với"));
+  assert.ok(signUpShellHtml.includes("Đăng ký nhanh với Google"));
+  assert.ok(signUpShellHtml.includes("auth-social__row"));
+  assert.ok(signUpShellHtml.includes("Facebook"));
+  assert.ok(signUpShellHtml.includes("X (Twitter)"));
 
   const verifyInboxHtml = renderTree(React.createElement(VerifyEmailView), {
     initialEntries: [{ pathname: "/xac-thuc-email", state: { email: "test@lichphongthuy.vn", justRegistered: true } }],

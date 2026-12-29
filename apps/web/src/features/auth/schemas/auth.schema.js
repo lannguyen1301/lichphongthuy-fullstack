@@ -71,6 +71,14 @@ export const loginSchema = yup
   })
   .noUnknown();
 
+export const signInFormSchema = yup
+  .object({
+    email: emailFieldSchema,
+    password: loginPasswordFieldSchema,
+    rememberSession: yup.boolean().default(true),
+  })
+  .noUnknown();
+
 export const registerSchema = yup
   .object({
     fullName: fullNameFieldSchema,
@@ -81,6 +89,23 @@ export const registerSchema = yup
       .required("Vui lòng nhập lại mật khẩu xác nhận")
       .oneOf([yup.ref("password")], "Mật khẩu xác nhận không khớp"),
     themeElement: themeElementFieldSchema,
+  })
+  .noUnknown();
+
+export const signUpFormSchema = yup
+  .object({
+    fullName: fullNameFieldSchema,
+    email: emailFieldSchema,
+    password: registerPasswordFieldSchema,
+    confirmPassword: yup
+      .string()
+      .required("Vui lòng nhập lại mật khẩu xác nhận")
+      .oneOf([yup.ref("password")], "Mật khẩu xác nhận không khớp"),
+    themeElement: themeElementFieldSchema,
+    acceptTerms: yup
+      .boolean()
+      .required("Bạn cần đồng ý với Điều khoản sử dụng & Chính sách bảo mật.")
+      .oneOf([true], "Bạn cần đồng ý với Điều khoản sử dụng & Chính sách bảo mật."),
   })
   .noUnknown();
 

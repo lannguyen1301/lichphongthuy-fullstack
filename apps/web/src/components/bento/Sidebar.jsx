@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AppNavLink as NavLink, useAppPathname } from "@/lib/navigation.jsx";
+import { AppLink as Link, useAppPathname } from "@/lib/navigation.jsx";
 import { useTheme } from "@/hooks/useTheme.js";
 import { useDismissibleLayer } from "@/hooks/useDismissibleLayer.js";
 
@@ -10,83 +10,83 @@ export const DEFAULT_SIDEBAR_ITEMS = [
     key: "home",
     to: "/",
     end: true,
-    label: "Lịch Hôm Nay",
+    label: "Trang chủ",
+    title: "Trang chủ — Lịch Ngày & Tháng",
     iconMod: "home",
   },
   {
-    key: "sim",
-    to: "/phong-thuy-sim",
-    label: "Phong Thủy SIM",
-    iconMod: "utilities",
+    key: "calendar",
+    to: "/lich-ngay",
+    matchPrefixes: ["/lich-ngay", "/lich-thang"],
+    label: "Lịch",
+    title: "Lịch Chi Tiết (Ngày, Tháng & Hoàng Đạo)",
+    iconMod: "calendar",
   },
   {
-    key: "kymon",
+    key: "menhly",
     to: "/ky-mon",
-    label: "Kỳ Môn Độn Giáp",
+    matchPrefixes: ["/ky-mon"],
+    label: "Mệnh lý",
+    title: "Mệnh Lý & Kỳ Môn Độn Giáp",
     iconMod: "menhly",
+    hasSeparator: true,
   },
   {
-    key: "phitinh",
+    key: "phongthuy",
     to: "/phi-tinh",
-    label: "Huyền Không Phi Tinh",
+    matchPrefixes: ["/phi-tinh"],
+    label: "Phong thủy",
+    title: "Phong Thủy (Huyền Không Phi Tinh Vận 9)",
     iconMod: "phongthuy",
   },
   {
-    key: "lich-thang",
-    to: "/lich-thang",
-    label: "Lịch Tháng Âm Dương",
-    iconMod: "calendar",
-  },
-  {
-    key: "lich-ngay",
-    to: "/lich-ngay",
-    label: "Lịch Ngày Chi Tiết",
-    iconMod: "calendar",
-  },
-  {
-    key: "kinh-dich",
-    to: "/kinh-dich",
-    label: "64 Quẻ Kinh Dịch",
-    iconMod: "menhly",
-  },
-  {
-    key: "van-khan",
+    key: "vanhan",
     to: "/van-khan",
-    label: "Văn Khấn Cổ Truyền",
+    matchPrefixes: ["/van-khan", "/danh-nhan"],
+    label: "Sao hạn",
+    title: "Vận Hạn, Nghi Lễ & Văn Khấn",
     iconMod: "vanhan",
   },
   {
-    key: "danh-nhan",
-    to: "/danh-nhan",
-    label: "Danh Nhân Lịch Sử",
-    iconMod: "vanhan",
-  },
-  {
-    key: "profile",
-    to: "/ho-so",
-    label: "Hồ Sơ Bản Mệnh",
-    iconMod: "vanhan",
+    key: "utilities",
+    to: "/phong-thuy-sim",
+    matchPrefixes: ["/phong-thuy-sim", "/kinh-dich"],
+    label: "Tiện ích",
+    title: "Tiện Ích Cổ Học (Phong Thủy SIM & 64 Quẻ Kinh Dịch)",
+    iconMod: "utilities",
     hasSeparator: true,
   },
 ];
 
-// Chiều rộng tối thiểu trên Desktop để Sidebar cố định bên trái không chèn vào `.container` (1170px + 2 * 76px)
-const SIDEBAR_SAFE_VIEWPORT_WIDTH = 1360;
+function isSidebarItemActive(item, currentPath) {
+  if (!currentPath) return false;
+  if (item.end) {
+    return currentPath === item.to;
+  }
+  if (Array.isArray(item.matchPrefixes) && item.matchPrefixes.length > 0) {
+    return item.matchPrefixes.some(
+      (prefix) => currentPath === prefix || currentPath.startsWith(`${prefix}/`)
+    );
+  }
+  return (
+    currentPath === item.to ||
+    (item.to !== "/" && currentPath.startsWith(`${item.to}/`))
+  );
+}
 
 /**
- * Sidebar — Thanh Dock nổi dọc bên trái trên Desktop (>= 768px) & Ngăn kéo Drawer trên Mobile (< 768px).
- * - Kế thừa 100% class BEM từ `src/styles/layout/_sidebar.scss`.
- * - Tự bật `html.is-sidebar-ready` sau frame đầu để chống nháy transition 0ms.
- * - Tự căn lề `html.has-sidebar-inset` trên màn hình Desktop vừa / chia đôi cửa sổ.
- * - Ngăn kéo Mobile tích hợp sẵn bộ chọn 5 Theme Ngũ Hành & 3 chế độ Sáng/Tối/Tự động.
+ * Sidebar — Thanh Dock 6 trụ cột nổi dọc bên trái trên Desktop (>= 768px) & Ngăn kéo Drawer trên Mobile (< 768px).
+ * - Khớp 1:1 với `E:\lichphongthuy2\templates\sidebar.html` & `styles/layout/_sidebar.scss`.
+ * - Tự căn tọa độ `--sidebar-left` ôm sát mép ngoài `.container` và bật `html.has-sidebar-inset` khi màn hình hẹp.
+ * - Ngăn kéo Mobile tích hợp nút mở `ConverterModal`, 5 Theme Ngũ Hành và Chế độ hiển thị Sáng/Tối/Tự động.
  */
 export function Sidebar({
-  id = "lpt-sidebar",
+  id = "calendar-sidebar",
   isOpen = false,
   onClose,
   items = DEFAULT_SIDEBAR_ITEMS,
+  onOpenConverter,
   onQuickAction,
-  quickActionLabel = "Xem Âm lịch & Giờ Cát hôm nay",
   className = "",
 }) {
   const pathname = useAppPathname();
@@ -94,6 +94,7 @@ export function Sidebar({
   const prevPathRef = useRef(pathname);
 
   const { theme, setTheme, colorMode, setColorMode, elements, colorModes } = useTheme();
+  const handleConverterTrigger = onOpenConverter || onQuickAction;
 
   // Đóng ngăn kéo mobile tự động khi người dùng chuyển route
   useEffect(() => {
@@ -105,32 +106,123 @@ export function Sidebar({
     }
   }, [pathname, isOpen, onClose]);
 
-  // Chống nháy frame đầu & tự tính toán chừa lề an toàn trên Desktop hẹp
+  // Đo đạc tọa độ Desktop `--sidebar-left` & `has-sidebar-inset` khớp 1:1 với `sidebar.js` bản gốc
   useEffect(() => {
     if (typeof window === "undefined" || typeof document === "undefined") return undefined;
 
     const rootHtml = document.documentElement;
+    let rafId = 0;
 
-    const syncSidebarInset = () => {
-      const needsInset =
-        window.innerWidth >= 768 && window.innerWidth < SIDEBAR_SAFE_VIEWPORT_WIDTH;
-      rootHtml.classList.toggle("has-sidebar-inset", needsInset);
+    const syncDesktopSidebarPosition = () => {
+      const vw = window.innerWidth;
+      if (vw < 768) {
+        rootHtml.classList.remove("has-sidebar-inset", "is-sidebar-booting");
+        rootHtml.style.removeProperty("--sidebar-left");
+        return;
+      }
+
+      const containerSelectors = [
+        ".header__container",
+        "main > .container",
+        "main .container",
+        ".footer > .container",
+      ];
+      const containers = [];
+      const seen = new Set();
+
+      for (const sel of containerSelectors) {
+        const el = document.querySelector(sel);
+        if (!el || seen.has(el)) continue;
+        const style = window.getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden") continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 320) continue;
+        seen.add(el);
+        containers.push({ el, style, rect });
+      }
+
+      if (!containers.length) {
+        const needsFallbackInset = vw < 1360;
+        rootHtml.classList.toggle("has-sidebar-inset", needsFallbackInset);
+        return;
+      }
+
+      const sidebarWidth = sidebarRef.current
+        ? Math.round(sidebarRef.current.getBoundingClientRect().width) || 56
+        : 56;
+      const gapToMain = 14;
+      const hasInsetNow = rootHtml.classList.contains("has-sidebar-inset");
+      const insetPx = hasInsetNow ? 74 : 0;
+
+      let widestNaturalW = 0;
+      for (const entry of containers) {
+        const rawMaxW = String(entry.style.maxWidth || "").trim();
+        let naturalW = Math.min(Math.round(entry.rect.width) + insetPx, vw);
+        if (/^\d+(?:\.\d+)?px$/i.test(rawMaxW)) {
+          const parsed = Number.parseFloat(rawMaxW);
+          if (Number.isFinite(parsed) && parsed > 320) {
+            naturalW = Math.min(parsed, vw);
+          }
+        }
+        if (naturalW > widestNaturalW) {
+          widestNaturalW = naturalW;
+        }
+      }
+
+      const naturalLeft = Math.max(0, (vw - widestNaturalW) / 2);
+      let needsInset = naturalLeft < sidebarWidth + gapToMain + 12;
+      if (rootHtml.classList.contains("has-sidebar-inset") !== needsInset) {
+        rootHtml.classList.toggle("has-sidebar-inset", needsInset);
+      }
+
+      const freshLefts = containers
+        .map((c) => c.el.getBoundingClientRect())
+        .filter((r) => r.width >= 320)
+        .map((r) => r.left);
+      const minContainerLeft = freshLefts.length ? Math.min(...freshLefts) : naturalLeft;
+
+      let sidebarLeft = needsInset ? 12 : Math.round(naturalLeft - sidebarWidth - gapToMain);
+      if (!needsInset) {
+        const maxSafeLeft = Math.round(minContainerLeft - sidebarWidth - gapToMain);
+        if (maxSafeLeft < 12) {
+          needsInset = true;
+          rootHtml.classList.add("has-sidebar-inset");
+          sidebarLeft = 12;
+        } else {
+          sidebarLeft = Math.min(sidebarLeft, maxSafeLeft);
+        }
+      }
+
+      rootHtml.style.setProperty("--sidebar-left", `${Math.max(12, sidebarLeft)}px`);
     };
 
-    syncSidebarInset();
+    const scheduleSync = () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        syncDesktopSidebarPosition();
+      });
+    };
 
-    const rafId = window.requestAnimationFrame(() => {
+    syncDesktopSidebarPosition();
+    const readyRafId = window.requestAnimationFrame(() => {
       rootHtml.classList.add("is-sidebar-ready");
     });
 
-    window.addEventListener("resize", syncSidebarInset);
+    window.addEventListener("resize", scheduleSync);
+    const resizeObserver =
+      typeof ResizeObserver === "function" ? new ResizeObserver(scheduleSync) : null;
+    resizeObserver?.observe(rootHtml);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", syncSidebarInset);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.cancelAnimationFrame(readyRafId);
+      window.removeEventListener("resize", scheduleSync);
+      resizeObserver?.disconnect();
       rootHtml.classList.remove("has-sidebar-inset");
+      rootHtml.style.removeProperty("--sidebar-left");
     };
-  }, []);
+  }, [pathname]);
 
   useDismissibleLayer({
     open: isOpen,
@@ -150,57 +242,58 @@ export function Sidebar({
 
   return (
     <>
-      <div
-        className={`sidebar-backdrop${isOpen ? " is-active" : ""}`}
-        aria-hidden="true"
-        onClick={() => onClose?.()}
-      />
-
       <aside
         id={id}
         ref={sidebarRef}
         className={asideClasses}
-        aria-label="Điều hướng phân hệ Huyền học"
+        aria-label="Thanh điều hướng chính"
       >
-        <nav aria-label="Danh mục chính">
+        <nav className="sidebar__nav" aria-label="Danh mục tính năng">
           <ul className="sidebar__list">
-            {items.map((item) => (
-              <li
-                key={item.key || item.to}
-                className={item.hasSeparator ? "sidebar__item--sep" : undefined}
-              >
-                <NavLink
-                  to={item.to}
-                  end={Boolean(item.end)}
-                  aria-label={item.label}
-                  className={({ isActive }) =>
-                    `sidebar__link${isActive ? " sidebar__link--active" : ""}`
-                  }
-                  onClick={() => {
-                    if (isOpen) {
-                      onClose?.();
-                    }
-                  }}
-                >
-                  <span
-                    className={`sidebar__ico sidebar__ico--${item.iconMod || "home"}`}
-                    aria-hidden="true"
-                  />
-                  <span className="sidebar__tooltip">{item.label}</span>
-                </NavLink>
-              </li>
-            ))}
+            {items.map((item) => {
+              const isActive = isSidebarItemActive(item, pathname);
+              const liClassName = item.hasSeparator
+                ? "sidebar__item sidebar__item--sep"
+                : "sidebar__item";
+
+              return (
+                <li key={item.key || item.to} className={liClassName}>
+                  <Link
+                    to={item.to}
+                    data-nav-group={item.key}
+                    aria-label={item.label}
+                    aria-current={isActive ? "page" : undefined}
+                    title={item.title || item.label}
+                    className={`sidebar__link${isActive ? " sidebar__link--active" : ""}`}
+                    onClick={() => {
+                      if (isOpen) {
+                        onClose?.();
+                      }
+                    }}
+                  >
+                    <i
+                      className={`sidebar__ico sidebar__ico--${item.iconMod || "home"}`}
+                      aria-hidden="true"
+                    />
+                    <span className="sidebar__tooltip">{item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
-        <div className="sidebar__mobile-tools">
-          {onQuickAction ? (
+        {/* Tiện ích gom từ Header xuống ngăn kéo Mobile (< 768px) */}
+        <div className="sidebar__mobile-tools" aria-label="Tiện ích nhanh trên di động">
+          {handleConverterTrigger ? (
             <button
               type="button"
               className="sidebar__mobile-action"
+              data-sidebar-action="open-converter"
+              aria-controls="converter-modal"
               onClick={() => {
                 onClose?.();
-                onQuickAction();
+                handleConverterTrigger();
               }}
             >
               <img
@@ -209,16 +302,18 @@ export function Sidebar({
                 aria-hidden="true"
                 className="sidebar__mobile-action-icon"
               />
-              <span>{quickActionLabel}</span>
+              <span>
+                Đổi Ngày Âm <i className="ui-ico ui-ico--swap" aria-hidden="true" /> Dương
+              </span>
             </button>
           ) : null}
 
           <div className="sidebar__mobile-section">
-            <span className="sidebar__mobile-label">5 Theme Ngũ Hành</span>
+            <span className="sidebar__mobile-label">Giao diện Ngũ Hành</span>
             <div
               className="sidebar__mobile-themes"
               role="group"
-              aria-label="Chọn Theme Ngũ Hành trên di động"
+              aria-label="Chọn 5 bản mệnh Ngũ Hành"
             >
               {elements.map((el) => {
                 const isActive = el.key === theme;
@@ -226,7 +321,9 @@ export function Sidebar({
                   <button
                     key={el.key}
                     type="button"
+                    data-sidebar-theme={el.key}
                     aria-pressed={isActive}
+                    title={el.label}
                     className={`sidebar__mobile-theme-btn${isActive ? " is-active" : ""}`}
                     onClick={() => setTheme(el.key)}
                   >
@@ -239,11 +336,11 @@ export function Sidebar({
           </div>
 
           <div className="sidebar__mobile-section">
-            <span className="sidebar__mobile-label">Chế Độ Hiển Thị</span>
+            <span className="sidebar__mobile-label">Chế độ hiển thị</span>
             <div
               className="sidebar__mobile-langs"
               role="group"
-              aria-label="Chọn chế độ Sáng hoặc Tối"
+              aria-label="Chọn chế độ hiển thị Sáng hoặc Tối"
             >
               {colorModes.map((modeItem) => {
                 const isActive = modeItem.key === colorMode;
@@ -263,6 +360,13 @@ export function Sidebar({
           </div>
         </div>
       </aside>
+
+      <div
+        id="sidebar-backdrop"
+        className={`sidebar-backdrop${isOpen ? " is-active" : ""}`}
+        aria-hidden="true"
+        onClick={() => onClose?.()}
+      />
     </>
   );
 }
