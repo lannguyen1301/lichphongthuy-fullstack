@@ -626,9 +626,10 @@ test("4. Trang Huyền Không Phi Tinh (/phi-tinh): Thời Không 4 Lớp, Tinh 
     initialEntries: ["/phi-tinh?date=2026-12-27&hour=9"],
   });
   assert.ok(timeHtml.includes('class="phitinh-page"'));
-  assert.ok(timeHtml.includes("Huyền Không Phi Tinh &amp; Trạch Bàn 24 Sơn"));
-  assert.ok(timeHtml.includes("Tinh bàn Thời Không Phi Tinh 3x3"));
-  assert.ok(timeHtml.includes("Kho 9 Thẻ Bài Cửu Tinh &amp; 81 Tổ Hợp Nhị Tinh"));
+  assert.ok(timeHtml.includes("Huyền Không Phi Tinh"));
+  assert.ok(timeHtml.includes("pt-bazi-pickers"));
+  assert.ok(timeHtml.includes("Tinh bàn Huyền Không Phi Tinh 9 cung theo thời gian"));
+  assert.ok(timeHtml.includes("Bộ 9 Thẻ Bài Huyền Không Phi Tinh"));
   assert.ok(timeHtml.includes('/assets/images/phitinh/01-nhat-bach-tham-lang.svg'));
   assert.ok(timeHtml.includes('/assets/images/phitinh/09-cuu-tu-huu-bat.svg'));
 
@@ -637,8 +638,10 @@ test("4. Trang Huyền Không Phi Tinh (/phi-tinh): Thời Không 4 Lớp, Tinh 
     store,
     initialEntries: ["/phi-tinh?mode=house"],
   });
-  assert.ok(houseHtml.includes("Tọa Tý Hướng Ngọ"));
-  assert.ok(houseHtml.includes("Tinh bàn Nhà ở Huyền Không 3x3"));
+  assert.ok(houseHtml.includes("Tọa Tý"));
+  assert.ok(houseHtml.includes("Hướng Ngọ"));
+  assert.ok(houseHtml.includes("pt-board--house"));
+  assert.ok(houseHtml.includes("Tinh bàn Huyền Không Phi Tinh nhà ở 9 cung"));
 
   // PhiTinhStarArtwork fallback vector khi thiếu/lỗi ảnh
   const stars = getPhiTinhStarsCatalog();

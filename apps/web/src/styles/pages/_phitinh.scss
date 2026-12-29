@@ -161,6 +161,8 @@ body.is-pt-modal-open {
 // 2. THANH ĐIỀU KHIỂN ĐẦU TRANG & CHUYỂN 2 CHẾ ĐỘ
 // ==========================================================================
 .pt-control {
+    position: relative;
+    z-index: 20;
     display: flex;
     flex-direction: column;
     margin-bottom: 1.8rem;
@@ -169,6 +171,14 @@ body.is-pt-modal-open {
     border-radius: 2.4rem;
     box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
     overflow: hidden;
+
+    &--allow-overflow {
+        overflow: visible;
+    }
+
+    &:has(details[open], .bento-picker[open], .bento-picker.is-open, [aria-expanded="true"]) {
+        z-index: 65;
+    }
 
     @include abs.screen(sm) {
         border-radius: 2rem;
@@ -246,6 +256,47 @@ body.is-pt-modal-open {
         @include abs.screen(sm) {
             flex-direction: column;
             align-items: stretch;
+        }
+    }
+
+    &__tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.9rem 1.2rem;
+        padding: 1rem 2.2rem;
+        background-color: color-mix(in srgb, var(--bg-surface) 58%, var(--body-bg));
+        border-top: 1px dashed var(--border-color);
+
+        @include abs.screen(sm) {
+            padding: 1rem 1.5rem;
+        }
+    }
+
+    &__tools-group {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+
+        @include abs.screen(sm) {
+            width: 100%;
+
+            .pt-btn {
+                flex: 1 1 auto;
+            }
+        }
+    }
+
+    &__tool-ai {
+        height: 3.6rem;
+        padding: 0 1.4rem;
+        font-size: 1.26rem;
+
+        @include abs.screen(sm) {
+            width: 100%;
+            justify-content: center;
         }
     }
 }
@@ -437,6 +488,13 @@ body.is-pt-modal-open {
             color: var(--primary-color);
         }
     }
+
+    &--sm {
+        height: 3.6rem;
+        padding: 0 1.3rem;
+        border-radius: 1.1rem;
+        font-size: 1.25rem;
+    }
 }
 
 // ==========================================================================
@@ -459,7 +517,7 @@ body.is-pt-modal-open {
     flex-direction: column;
     gap: 1.4rem;
 
-    &:has(details[open], .bento-picker[open]) {
+    &:has(details[open], .bento-picker[open], .bento-picker.is-open, [aria-expanded="true"]) {
         z-index: 60;
     }
     padding: 1.8rem 2.2rem;
@@ -539,6 +597,22 @@ body.is-pt-modal-open {
         text-transform: uppercase;
         letter-spacing: 0.04em;
         color: var(--text-muted);
+    }
+
+    &__mode-link {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        cursor: pointer;
+        white-space: nowrap;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline;
+        }
     }
 }
 
@@ -1063,6 +1137,10 @@ body.is-pt-modal-open {
         align-items: flex-start;
         justify-content: space-between;
         gap: 0.4rem;
+
+        @include abs.screen(sm) {
+            flex-wrap: wrap;
+        }
     }
 
     &__palace {
@@ -1471,7 +1549,7 @@ body.is-pt-modal-open {
     flex-direction: column;
     justify-content: space-between;
 
-    &:has(details[open], .bento-picker[open]) {
+    &:has(details[open], .bento-picker[open], .bento-picker.is-open, [aria-expanded="true"]) {
         z-index: 60;
     }
     gap: 1.5rem;
@@ -1493,6 +1571,41 @@ body.is-pt-modal-open {
 
         @include abs.screen(sm) {
             grid-template-columns: 1fr;
+        }
+    }
+}
+
+.pt-year-stepper {
+    display: grid;
+    grid-template-columns: 4.2rem minmax(0, 1fr) 4.2rem;
+    align-items: center;
+    gap: 0.6rem;
+
+    &__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 4.2rem;
+        height: 4.4rem;
+        border-radius: 1.3rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        color: var(--text-color);
+        cursor: pointer;
+        transition:
+            border-color 0.2s ease,
+            color 0.2s ease,
+            background-color 0.2s ease;
+
+        &:hover:not(:disabled),
+        &:focus-visible:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        &:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
         }
     }
 }
@@ -1720,7 +1833,8 @@ body.is-pt-modal-open {
         overflow: hidden;
         background-color: #0b1426;
 
-        img {
+        img,
+        svg {
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -2208,11 +2322,30 @@ body.is-pt-modal-open {
         box-shadow: 0 1.4rem 3.2rem var(--shadow-color);
 
         object,
-        img {
+        img,
+        svg {
             width: 100%;
             height: 100%;
             display: block;
             border: none;
+        }
+    }
+
+    &__nav {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding-top: 0.4rem;
+
+        @include abs.screen(sm) {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            .pt-btn {
+                width: 100%;
+            }
         }
     }
 
@@ -2609,6 +2742,11 @@ body.is-pt-modal-open {
     background-color: var(--body-bg);
     border: 1.5px solid var(--border-color);
 
+    @include abs.screen(sm) {
+        width: 100%;
+        justify-content: space-between;
+    }
+
     .bento-pills__indicator {
         top: 0.35rem;
         height: calc(100% - 0.7rem);
@@ -2619,6 +2757,12 @@ body.is-pt-modal-open {
         height: 3.3rem;
         padding: 0 1.3rem;
         border-radius: 99.9rem;
+
+        @include abs.screen(sm) {
+            flex: 1 1 auto;
+            padding: 0 0.75rem;
+            font-size: 1.14rem;
+        }
     }
 
     &.has-pill-indicator {
@@ -2629,6 +2773,10 @@ body.is-pt-modal-open {
             background-color: transparent;
             border-color: transparent;
             box-shadow: none;
+
+            @include abs.screen(sm) {
+                padding: 0 0.75rem;
+            }
 
             &.is-active {
                 background-color: transparent;

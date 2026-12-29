@@ -18,10 +18,10 @@ const YEAR_OPTIONS = Array.from({ length: 2100 - 1900 + 1 }, (_, idx) => {
 });
 
 const LAYER_DEFS = [
-  { key: "year", label: "Niên Tinh", short: "Niên" },
-  { key: "month", label: "Nguyệt Tinh", short: "Nguyệt" },
-  { key: "day", label: "Nhật Tinh", short: "Nhật" },
-  { key: "hour", label: "Thời Tinh", short: "Thời" },
+  { key: "year", label: "Niên", short: "Niên" },
+  { key: "month", label: "Nguyệt", short: "Nguyệt" },
+  { key: "day", label: "Nhật", short: "Nhật" },
+  { key: "hour", label: "Thời", short: "Thời" },
 ];
 
 export function starNumberToneClass(starNum) {
@@ -70,95 +70,121 @@ export function PhiTinhTimePanel({
   const quickCards = useMemo(() => {
     if (!chart?.quickActions) return [];
     const { wealth, study, danger } = chart.quickActions;
-    const list = [];
-    if (wealth) {
-      list.push({
-        key: "wealth",
-        mod: "pt-quick-card--wealth",
-        tag: "Vượng Tài & Sinh Khí",
-        starIcon: `pt-ico--star-${wealth.stars?.year || 9}`,
-        cell: wealth,
-        desc: `Đón Niên tinh ${wealth.stars?.year} • Nguyệt tinh ${wealth.stars?.month}. Thích hợp mở sáng, tiếp khách hoặc ngồi làm việc chính.`,
-        cta: "Xem cung Vượng Tài",
-      });
-    }
-    if (study) {
-      list.push({
-        key: "study",
-        mod: "pt-quick-card--study",
-        tag: "Văn Xương & Quý Nhân",
-        starIcon: `pt-ico--star-${study.stars?.year || 4}`,
-        cell: study,
-        desc: `Hội khí Tứ Lục / Nhất Bạch (Niên ${study.stars?.year} • Nguyệt ${study.stars?.month}). Thuận lợi cho học tập, sáng tạo và đàm phán.`,
-        cta: "Xem cung Văn Xương",
-      });
-    }
-    if (danger) {
-      list.push({
-        key: "danger",
-        mod: "pt-quick-card--danger",
-        tag: "Phương Cần Giữ Tĩnh",
-        starIcon: `pt-ico--star-${danger.stars?.year || 5}`,
-        cell: danger,
-        desc: `Có Niên tinh ${danger.stars?.year} • Nguyệt tinh ${danger.stars?.month}. Nên giữ sạch thoáng, yên tĩnh, tránh khoan đục sửa chữa mạnh.`,
-        cta: "Xem cách hóa giải",
-      });
-    }
-    return list;
-  }, [chart]);
+
+    const buildCard = (key, mod, tag, cell, headlinePrefix, fallbackDesc) => {
+      if (!cell) return null;
+      const primaryLayer = activeLayers?.year
+        ? "year"
+        : activeLayers?.month
+          ? "month"
+          : activeLayers?.day
+            ? "day"
+            : "hour";
+      const mainStarNum = cell.stars?.[primaryLayer] || cell.stars?.year || 9;
+      const mainStarName =
+        cell.starMeta?.[primaryLayer]?.name ||
+        cell.starMeta?.year?.name ||
+        `Sao ${mainStarNum}`;
+      const comboSummary = cell.ymCombo?.summary || fallbackDesc;
+      const doubleBadge = cell.isDoubleLucky
+        ? ` • Đại Cát Kép (${cell.userGoodStarLabel})`
+        : "";
+
+      return {
+        key,
+        mod,
+        tag,
+        starIcon: `pt-ico--star-${mainStarNum}`,
+        cell,
+        headlinePrefix,
+        mainStarName,
+        comboSummary,
+        doubleBadge,
+      };
+    };
+
+    return [
+      buildCard(
+        "wealth",
+        "pt-quick-card--wealth",
+        "Vượng Tài & Hỷ Khánh",
+        wealth,
+        "Ưu tiên kích hoạt",
+        "Phương vị tụ vượng khí tốt nhất cho tài lộc, tiếp khách và ra quyết định quan trọng."
+      ),
+      buildCard(
+        "study",
+        "pt-quick-card--study",
+        "Văn Xương & Quý Nhân",
+        study,
+        "Hợp học tập & kết nối",
+        "Thích hợp đặt bàn làm việc, học hành, nghiên cứu sáng tạo hoặc trao đổi hợp tác."
+      ),
+      buildCard(
+        "danger",
+        "pt-quick-card--danger",
+        "Phương vị cần giữ tĩnh",
+        danger,
+        "Tránh động thổ / sửa lớn",
+        "Khu vực hội hung tinh (Ngũ Hoàng / Nhị Hắc), nên giữ yên tĩnh và hóa giải nhẹ bằng Kim khí."
+      ),
+    ].filter(Boolean);
+  }, [chart, activeLayers]);
 
   return (
     <div className="pt-panel is-anim-in">
       {/* TOOLBAR CHỌN NGÀY GIỜ & 4 LỚP SAO */}
       <section className="pt-toolbar" aria-label="Điều khiển Thời Không Phi Tinh">
-        <div className="pt-toolbar__inputs">
-          <div className="pt-field">
-            <span className="pt-field__label">Ngày Dương lịch</span>
-            <BentoPicker
-              value={dateParts.day}
-              options={dayOptions}
-              variant="days"
-              headerTitle="Chọn Ngày Dương Lịch"
-              onChange={(val) => updateDatePart("day", val)}
-              ariaLabel="Chọn ngày Dương lịch Thời Không Phi Tinh"
-            />
-          </div>
+        <div className="pt-toolbar__inputs pt-toolbar__inputs--bazi">
+          <div className="pt-bazi-pickers" role="group" aria-label="Chọn Ngày Tháng Năm và Giờ GMT+7">
+            <div className="pt-field pt-field--picker">
+              <span className="pt-field__label">Ngày (DL)</span>
+              <BentoPicker
+                value={dateParts.day}
+                options={dayOptions}
+                variant="days"
+                headerTitle="Chọn ngày Dương lịch"
+                onChange={(val) => updateDatePart("day", val)}
+                ariaLabel="Chọn ngày Dương lịch Thời Không Phi Tinh"
+              />
+            </div>
 
-          <div className="pt-field">
-            <span className="pt-field__label">Tháng Dương lịch</span>
-            <BentoPicker
-              value={dateParts.month}
-              options={MONTH_OPTIONS}
-              variant="months"
-              headerTitle="Chọn Tháng Dương Lịch"
-              onChange={(val) => updateDatePart("month", val)}
-              ariaLabel="Chọn tháng Dương lịch Thời Không Phi Tinh"
-            />
-          </div>
+            <div className="pt-field pt-field--picker">
+              <span className="pt-field__label">Tháng (DL)</span>
+              <BentoPicker
+                value={dateParts.month}
+                options={MONTH_OPTIONS}
+                variant="months"
+                headerTitle="Chọn tháng Dương lịch (1 – 12)"
+                onChange={(val) => updateDatePart("month", val)}
+                ariaLabel="Chọn tháng Dương lịch Thời Không Phi Tinh"
+              />
+            </div>
 
-          <div className="pt-field">
-            <span className="pt-field__label">Năm (1900–2100)</span>
-            <BentoPicker
-              value={dateParts.year}
-              options={YEAR_OPTIONS}
-              variant="years"
-              headerTitle="Chọn Năm Dương Lịch"
-              onChange={(val) => updateDatePart("year", val)}
-              ariaLabel="Chọn năm Dương lịch Thời Không Phi Tinh"
-            />
-          </div>
+            <div className="pt-field pt-field--picker">
+              <span className="pt-field__label">Năm (DL)</span>
+              <BentoPicker
+                value={dateParts.year}
+                options={YEAR_OPTIONS}
+                variant="years"
+                headerTitle="Chọn năm Dương lịch (1900 – 2100)"
+                onChange={(val) => updateDatePart("year", val)}
+                ariaLabel="Chọn năm Dương lịch Thời Không Phi Tinh"
+              />
+            </div>
 
-          <div className="pt-field pt-field--time">
-            <span className="pt-field__label">Giờ GMT+7</span>
-            <BentoPicker
-              value={Number(hour)}
-              options={SOLAR_HOUR_24_OPTIONS}
-              variant="hours"
-              align="right"
-              headerTitle="Chọn Khung Giờ Phi Tinh (GMT+7)"
-              onChange={(val) => onChangeHour?.(Number(val))}
-              ariaLabel="Chọn giờ Thời Không Phi Tinh"
-            />
+            <div className="pt-field pt-field--picker pt-field--canhgio">
+              <span className="pt-field__label">Giờ (GMT+7)</span>
+              <BentoPicker
+                value={Number(hour)}
+                options={SOLAR_HOUR_24_OPTIONS}
+                variant="hours"
+                align="right"
+                headerTitle="Chọn Khung Giờ Phi Tinh (GMT+7)"
+                onChange={(val) => onChangeHour?.(Number(val))}
+                ariaLabel="Chọn giờ Thời Không Phi Tinh"
+              />
+            </div>
           </div>
 
           <div className="pt-toolbar__quick">
@@ -167,6 +193,7 @@ export function PhiTinhTimePanel({
               className="pt-btn pt-btn--ghost"
               disabled={isFetching}
               onClick={() => onShiftHours?.(-2)}
+              title="Lùi 2 giờ"
             >
               <span className="pt-sym pt-sym--arrow-left" aria-hidden="true" />
               <span>-2h</span>
@@ -186,6 +213,7 @@ export function PhiTinhTimePanel({
               className="pt-btn pt-btn--ghost"
               disabled={isFetching}
               onClick={() => onShiftHours?.(2)}
+              title="Tới 2 giờ"
             >
               <span>+2h</span>
               <span className="pt-sym pt-sym--arrow-right" aria-hidden="true" />
@@ -195,12 +223,12 @@ export function PhiTinhTimePanel({
 
         <div className="pt-toolbar__meta">
           {chart ? (
-            <div className="pt-pillars-bar">
+            <div className="pt-pillars-bar" aria-live="polite">
               <span className="pt-pillar-chip">
-                <strong>Năm PT:</strong> {chart.pillars?.year}
+                <strong>Năm:</strong> {chart.pillars?.year}
               </span>
               <span className="pt-pillar-chip">
-                <strong>Tháng:</strong> {chart.pillars?.month} ({chart.currentTietName})
+                <strong>Tháng:</strong> {chart.pillars?.month}
               </span>
               <span className="pt-pillar-chip">
                 <strong>Ngày:</strong> {chart.pillars?.day}
@@ -209,12 +237,12 @@ export function PhiTinhTimePanel({
                 <strong>Giờ:</strong> {chart.pillars?.hour}
               </span>
               <span className="pt-pillar-chip pt-pillar-chip--accent">
-                {chart.dunLabel} • Vận {chart.period}
+                <strong>Tiết:</strong> {chart.currentTietName} • {chart.dunLabel}
               </span>
             </div>
           ) : null}
 
-          <div className="pt-layer-toggles" role="group" aria-label="Bật tắt 4 lớp Thời Không Phi Tinh">
+          <div className="pt-layer-toggles" role="group" aria-label="Bật tắt 4 lớp sao trên tinh bàn">
             <span className="pt-layer-toggles__label">Hiển thị lớp:</span>
             {LAYER_DEFS.map((ld) => {
               const isOn = Boolean(activeLayers?.[ld.key]);
@@ -237,35 +265,40 @@ export function PhiTinhTimePanel({
       {chart ? (
         <>
           {/* 3 THẺ HÀNH ĐỘNG NHANH */}
-          <div className="pt-quick-grid">
+          <div className="pt-quick-grid" aria-label="Tóm tắt 3 phương vị trọng tâm">
             {quickCards.map((qc) => (
               <button
                 key={qc.key}
                 type="button"
                 className={`pt-quick-card ${qc.mod}`}
                 onClick={() => onSelectCell?.(qc.cell)}
+                aria-label={`Xem chi tiết phương vị ${qc.cell.palace?.name || ""}`}
               >
+                <div className="pt-quick-card__head">
+                  <span className="pt-quick-card__tag">
+                    <span className={`pt-ico ${qc.starIcon}`} aria-hidden="true" />
+                    <span>{qc.tag}</span>
+                  </span>
+                  {qc.cell.palace?.trigram ? (
+                    <span className="pt-pill">{qc.cell.palace.trigram}</span>
+                  ) : null}
+                </div>
+
                 <div>
-                  <div className="pt-quick-card__head">
-                    <span className="pt-quick-card__tag">
-                      <span className={`pt-ico ${qc.starIcon}`} aria-hidden="true" />
-                      <span>{qc.tag}</span>
-                    </span>
-                  </div>
-                  <strong className="pt-quick-card__dir" style={{ marginTop: "1rem" }}>
-                    {qc.cell.palace?.name} ({qc.cell.palace?.trigram} {qc.cell.luoshu})
+                  <strong className="pt-quick-card__dir">
+                    {qc.cell.palace?.name}
+                    {qc.doubleBadge}
                   </strong>
-                  <p className="pt-quick-card__desc">{qc.desc}</p>
+                  <p className="pt-quick-card__desc">
+                    <strong>{qc.headlinePrefix}:</strong> Niên {qc.cell.stars?.year} – Nguyệt{" "}
+                    {qc.cell.stars?.month} ({qc.mainStarName}). {qc.comboSummary}
+                  </p>
                 </div>
 
                 <div className="pt-quick-card__foot">
-                  <span>
-                    {qc.cell.isDoubleLucky
-                      ? "★ Trùng hướng tốt Cung Phi"
-                      : `Tổ hợp ${qc.cell.stars?.year}–${qc.cell.stars?.month}`}
-                  </span>
+                  <span>{qc.cell.palace?.rooms || "Phương vị ứng dụng"}</span>
                   <span className="pt-quick-card__cta">
-                    <span>{qc.cta}</span>
+                    <span>Xem chi tiết</span>
                     <span className="pt-sym pt-sym--arrow-right" aria-hidden="true" />
                   </span>
                 </div>
@@ -278,29 +311,34 @@ export function PhiTinhTimePanel({
             <div className="pt-legend-bar__group">
               <span className="pt-legend-item pt-legend-item--good">
                 <i aria-hidden="true" />
-                <span>Cát tinh Vận 9 (9 • 1 • 8)</span>
+                <span>Sao Cát Vận 9 (9, 1, 8, 6, 4)</span>
               </span>
               <span className="pt-legend-item pt-legend-item--bad">
                 <i aria-hidden="true" />
-                <span>Cần giữ tĩnh (5 Ngũ Hoàng • 2 Nhị Hắc)</span>
+                <span>Sao Hung cần giữ tĩnh (5, 2, 3, 7)</span>
               </span>
-              {chart.userCungPhi ? (
-                <span className="pt-legend-item pt-legend-item--double">
-                  <i aria-hidden="true" />
-                  <span>Đại Cát Kép (Hợp Cung Phi {chart.userCungPhi.quai})</span>
+              <span className="pt-legend-item pt-legend-item--double">
+                <i aria-hidden="true" />
+                <span>
+                  {chart.userCungPhi
+                    ? `Đại Cát Kép (Hợp Cung Phi ${chart.userCungPhi.quai})`
+                    : "Đại Cát Kép (Hợp Cung Phi cá nhân)"}
                 </span>
-              ) : null}
+              </span>
             </div>
-            <span className="pt-legend-bar__compass">Chuẩn Lạc Thư: Nam trên • Bắc dưới</span>
+            <span className="pt-legend-bar__compass">
+              Rê chuột vào ô để xem nhanh • Bấm ô để mở luận giải chi tiết
+            </span>
           </div>
 
           {/* TINH BÀN BENTO 3x3 */}
           <div className="pt-board-shell">
-            <div className="pt-board-axis">
-              <span>▲ PHƯƠNG NAM (LY 9)</span>
+            <div className="pt-board-axis pt-board-axis--top" aria-hidden="true">
+              <span className="pt-sym pt-sym--chevron-up" aria-hidden="true" />
+              <span>CHÍNH NAM (LY)</span>
             </div>
 
-            <div className="pt-board" role="grid" aria-label="Tinh bàn Thời Không Phi Tinh 3x3">
+            <div className="pt-board" role="region" aria-label="Tinh bàn Huyền Không Phi Tinh 9 cung theo thời gian">
               {(chart.cells || []).map((cell) => {
                 const cls = [
                   "pt-cell",
@@ -311,35 +349,53 @@ export function PhiTinhTimePanel({
                   .filter(Boolean)
                   .join(" ");
 
+                const yStarMeta = cell.starMeta?.year;
+                const mStarMeta = cell.starMeta?.month;
+                const comboTitle =
+                  cell.ymCombo?.title || `Niên ${cell.stars?.year} • Nguyệt ${cell.stars?.month}`;
+                const tipAdvice =
+                  cell.ymCombo?.advice ||
+                  (yStarMeta?.nature === "good" ? yStarMeta?.activate : yStarMeta?.remedy) ||
+                  cell.ymCombo?.summary ||
+                  "";
+
                 return (
                   <button
                     key={cell.luoshu}
                     type="button"
                     className={cls}
                     onClick={() => onSelectCell?.(cell)}
+                    aria-label={`Cung ${cell.palace?.name}: Niên ${cell.stars?.year}, Nguyệt ${cell.stars?.month}, Nhật ${cell.stars?.day}, Thời ${cell.stars?.hour}. Bấm để xem chi tiết.`}
                   >
-                    <div className="pt-cell__tip" aria-hidden="true">
+                    <div className="pt-cell__tip" role="tooltip">
                       <strong>
-                        {cell.palace?.name} ({cell.palace?.trigram} {cell.luoshu})
+                        {cell.palace?.name} • {comboTitle}
                       </strong>
                       <p>
-                        {cell.ymCombo?.summary ||
-                          `Niên tinh ${cell.stars?.year} hội Nguyệt tinh ${cell.stars?.month}.`}
+                        Niên {cell.stars?.year} ({yStarMeta?.name || `Sao ${cell.stars?.year}`}) gặp
+                        Nguyệt {cell.stars?.month} ({mStarMeta?.name || `Sao ${cell.stars?.month}`}
+                        ). {tipAdvice}
                       </p>
-                      <small>Nhấp để xem kích hoạt &amp; hóa giải →</small>
+                      <small>
+                        <span>Bấm ô để xem trọn bộ 4 sao &amp; hóa giải</span>
+                        <span className="pt-sym pt-sym--arrow-right" aria-hidden="true" />
+                      </small>
                     </div>
 
                     <div className="pt-cell__head">
                       <div className="pt-cell__palace">
                         <span className="pt-cell__dir">{cell.palace?.name}</span>
                         <span className="pt-cell__trigram">
-                          {cell.palace?.trigram} • Cung {cell.luoshu}
+                          {cell.palace?.trigram} ({cell.luoshu})
                         </span>
                       </div>
 
                       <div className="pt-cell__badges">
                         {cell.isDoubleLucky ? (
-                          <span className="pt-cell__badge pt-cell__badge--double">
+                          <span
+                            className="pt-cell__badge pt-cell__badge--double"
+                            title={`Hợp ${cell.userGoodStarLabel || "Cung Phi"} của bạn và đón Cát tinh`}
+                          >
                             <span className="pt-sym pt-sym--sparkle" aria-hidden="true" />
                             <span>Đại Cát Kép</span>
                           </span>
@@ -368,9 +424,7 @@ export function PhiTinhTimePanel({
                     </div>
 
                     <div className="pt-cell__foot">
-                      <span className="pt-cell__combo-name">
-                        {cell.ymCombo?.title || cell.dhCombo?.title || "Luận giải chi tiết"}
-                      </span>
+                      <span className="pt-cell__combo-name">{comboTitle}</span>
                       <span className="pt-sym pt-sym--arrow-right" aria-hidden="true" />
                     </div>
                   </button>
@@ -378,8 +432,9 @@ export function PhiTinhTimePanel({
               })}
             </div>
 
-            <div className="pt-board-axis">
-              <span>▼ PHƯƠNG BẮC (KHẢM 1)</span>
+            <div className="pt-board-axis pt-board-axis--bottom" aria-hidden="true">
+              <span className="pt-sym pt-sym--chevron-down" aria-hidden="true" />
+              <span>CHÍNH BẮC (KHẢM)</span>
             </div>
           </div>
         </>

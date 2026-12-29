@@ -9,50 +9,57 @@ import { starNumberToneClass } from "@/features/phitinh/components/PhiTinhTimePa
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { PhiTinhEngine } from "@/services/enginesClient.js";
 
-const PERIOD_MODE_PILLS = [
-  { value: "period", label: "Chọn theo Vận (1–9)" },
-  { value: "buildYear", label: "Nhập Năm xây / nhập trạch" },
-];
+const PERIOD_SUBS = {
+  9: "Hiện tại",
+  8: "Thổ Vận",
+  7: "Kim Vận",
+  6: "Kim Vận",
+  5: "Trung Vận",
+  4: "Mộc Vận",
+  3: "Mộc Vận",
+  2: "Thổ Vận",
+  1: "Thủy Vận",
+};
 
 const PERIOD_OPTIONS = Array.from({ length: 9 }, (_, idx) => {
-  const p = idx + 1;
+  const p = 9 - idx;
   return {
     value: p,
     label: PhiTinhEngine.getPeriodRangeLabel(p),
-    subLabel: p === 9 ? "Hạ Nguyên hiện tại" : undefined,
+    subLabel: PERIOD_SUBS[p],
   };
 });
 
 const ANNUAL_YEAR_OPTIONS = Array.from({ length: 2100 - 1900 + 1 }, (_, idx) => {
   const y = 2100 - idx;
-  return { value: y, label: `Lưu niên ${y}` };
+  return { value: y, label: `Năm ${y}` };
 });
 
 const MOUNTAIN_PRESET_OPTIONS = [
-  { value: 0, label: "0° — Hướng Tý (Chính Bắc)" },
-  { value: 15, label: "15° — Hướng Quý (Bắc)" },
-  { value: 30, label: "30° — Hướng Sửu (Đông Bắc)" },
-  { value: 45, label: "45° — Hướng Cấn (Đông Bắc)" },
-  { value: 60, label: "60° — Hướng Dần (Đông Bắc)" },
-  { value: 75, label: "75° — Hướng Giáp (Chính Đông)" },
-  { value: 90, label: "90° — Hướng Mão (Chính Đông)" },
-  { value: 105, label: "105° — Hướng Ất (Đông)" },
-  { value: 120, label: "120° — Hướng Thìn (Đông Nam)" },
-  { value: 135, label: "135° — Hướng Tốn (Đông Nam)" },
-  { value: 150, label: "150° — Hướng Tỵ (Đông Nam)" },
-  { value: 165, label: "165° — Hướng Bính (Chính Nam)" },
-  { value: 180, label: "180° — Hướng Ngọ (Chính Nam)" },
-  { value: 195, label: "195° — Hướng Đinh (Nam)" },
-  { value: 210, label: "210° — Hướng Mùi (Tây Nam)" },
-  { value: 225, label: "225° — Hướng Khôn (Tây Nam)" },
-  { value: 240, label: "240° — Hướng Thân (Tây Nam)" },
-  { value: 255, label: "255° — Hướng Canh (Chính Tây)" },
-  { value: 270, label: "270° — Hướng Dậu (Chính Tây)" },
-  { value: 285, label: "285° — Hướng Tân (Tây)" },
-  { value: 300, label: "300° — Hướng Tuất (Tây Bắc)" },
-  { value: 315, label: "315° — Hướng Càn (Tây Bắc)" },
-  { value: 330, label: "330° — Hướng Hợi (Tây Bắc)" },
-  { value: 345, label: "345° — Hướng Nhâm (Bắc)" },
+  { value: 0, label: "Hướng Tý (0°)", subLabel: "Tọa Ngọ • Chính Bắc" },
+  { value: 15, label: "Hướng Quý (15°)", subLabel: "Tọa Đinh • Bắc" },
+  { value: 30, label: "Hướng Sửu (30°)", subLabel: "Tọa Mùi • Đông Bắc" },
+  { value: 45, label: "Hướng Cấn (45°)", subLabel: "Tọa Khôn • Đông Bắc" },
+  { value: 60, label: "Hướng Dần (60°)", subLabel: "Tọa Thân • Đông Bắc" },
+  { value: 75, label: "Hướng Giáp (75°)", subLabel: "Tọa Canh • Chính Đông" },
+  { value: 90, label: "Hướng Mão (90°)", subLabel: "Tọa Dậu • Chính Đông" },
+  { value: 105, label: "Hướng Ất (105°)", subLabel: "Tọa Tân • Đông" },
+  { value: 120, label: "Hướng Thìn (120°)", subLabel: "Tọa Tuất • Đông Nam" },
+  { value: 135, label: "Hướng Tốn (135°)", subLabel: "Tọa Càn • Đông Nam" },
+  { value: 150, label: "Hướng Tỵ (150°)", subLabel: "Tọa Hợi • Đông Nam" },
+  { value: 165, label: "Hướng Bính (165°)", subLabel: "Tọa Nhâm • Chính Nam" },
+  { value: 180, label: "Hướng Ngọ (180°)", subLabel: "Tọa Tý • Chính Nam" },
+  { value: 195, label: "Hướng Đinh (195°)", subLabel: "Tọa Quý • Nam" },
+  { value: 210, label: "Hướng Mùi (210°)", subLabel: "Tọa Sửu • Tây Nam" },
+  { value: 225, label: "Hướng Khôn (225°)", subLabel: "Tọa Cấn • Tây Nam" },
+  { value: 240, label: "Hướng Thân (240°)", subLabel: "Tọa Dần • Tây Nam" },
+  { value: 255, label: "Hướng Canh (255°)", subLabel: "Tọa Giáp • Chính Tây" },
+  { value: 270, label: "Hướng Dậu (270°)", subLabel: "Tọa Mão • Chính Tây" },
+  { value: 285, label: "Hướng Tân (285°)", subLabel: "Tọa Ất • Tây" },
+  { value: 300, label: "Hướng Tuất (300°)", subLabel: "Tọa Thìn • Tây Bắc" },
+  { value: 315, label: "Hướng Càn (315°)", subLabel: "Tọa Tốn • Tây Bắc" },
+  { value: 330, label: "Hướng Hợi (330°)", subLabel: "Tọa Tỵ • Tây Bắc" },
+  { value: 345, label: "Hướng Nhâm (345°)", subLabel: "Tọa Bính • Bắc" },
 ];
 
 const SUBSTITUTE_OPTIONS = [
@@ -96,6 +103,9 @@ export function PhiTinhHousePanel({
 
   const activeSubKey =
     useSubstitute === true ? "true" : useSubstitute === false ? "false" : "auto";
+  const absOffset = Math.abs(Number(previewResolved?.offsetDeg) || 0).toFixed(1);
+  const sitHanzi = previewResolved.sitting?.hanzi ? ` (${previewResolved.sitting.hanzi})` : "";
+  const faceHanzi = previewResolved.facing?.hanzi ? ` (${previewResolved.facing.hanzi})` : "";
 
   return (
     <div className="pt-panel is-anim-in">
@@ -109,7 +119,7 @@ export function PhiTinhHousePanel({
 
             <div
               className="pt-luopan-card__dial"
-              style={{ transform: `rotate(${-degree}deg)` }}
+              style={{ transform: `rotate(${previewResolved.degree}deg)` }}
               aria-hidden="true"
             >
               <span className="pt-ico pt-ico--luopan pt-luopan-card__ring" />
@@ -122,45 +132,102 @@ export function PhiTinhHousePanel({
           </div>
 
           <div className="pt-luopan-card__info">
-            <span className="pt-luopan-card__eyebrow">Trạch Bàn Thẩm Thị Huyền Không</span>
+            <span className="pt-luopan-card__eyebrow">Tọa Sơn — Hướng Thủ</span>
             <h2 className="pt-luopan-card__title">
-              Tọa {previewResolved.sitting?.name} Hướng {previewResolved.facing?.name}
+              Tọa {previewResolved.sitting?.name}
+              {sitHanzi} — Hướng {previewResolved.facing?.name}
+              {faceHanzi}
             </h2>
 
             <div className="pt-luopan-card__badges">
               {chart ? (
-                <>
-                  <span className="pt-pill pt-pill--accent">{chart.periodLabel}</span>
-                  <span className="pt-pill">{chart.chartTypeLabel}</span>
-                </>
+                <span className="pt-pill pt-pill--accent">{chart.chartTypeLabel}</span>
               ) : null}
 
               {previewResolved.isEmptyLine ? (
                 <span className="pt-pill pt-pill--warn">
-                  Sát tuyến Không Vong (lệch {previewResolved.offsetDeg}°)
+                  <span className="pt-sym pt-sym--warn" aria-hidden="true" />
+                  <span>Sát Không Vong (lệch {absOffset}°)</span>
                 </span>
               ) : previewResolved.isKiem ? (
                 <span className="pt-pill pt-pill--warn">
-                  Kiêm hướng (lệch {previewResolved.offsetDeg}° khỏi tâm sơn)
+                  <span className="pt-sym pt-sym--warn" aria-hidden="true" />
+                  <span>Kiêm hướng (lệch {absOffset}°)</span>
                 </span>
               ) : (
-                <span className="pt-pill">Chính sơn (lệch {previewResolved.offsetDeg}°)</span>
+                <span className="pt-pill">Chính hướng (lệch {absOffset}°)</span>
               )}
             </div>
           </div>
         </article>
 
         <section className="pt-house-form" aria-label="Thông số lập Tinh Bàn Nhà Ở">
+          <div className="pt-house-form__row">
+            <div className="pt-field">
+              <div className="pt-field__head">
+                <span className="pt-field__label">Vận xây dựng / Nhập trạch</span>
+                <button
+                  type="button"
+                  className="pt-field__mode-link"
+                  onClick={() =>
+                    onChangeHouseState?.({
+                      periodMode: periodMode === "period" ? "buildYear" : "period",
+                    })
+                  }
+                >
+                  {periodMode === "period" ? "Nhập năm xây" : "Chọn Vận 1–9"}
+                </button>
+              </div>
+              {periodMode === "buildYear" ? (
+                <input
+                  type="number"
+                  min="1800"
+                  max="2200"
+                  value={buildYear}
+                  aria-label="Nhập năm xây dựng hoặc nhập trạch"
+                  onChange={(e) => {
+                    const raw = Number(e.target.value);
+                    onChangeHouseState?.({
+                      buildYear: Number.isFinite(raw) ? raw : 2024,
+                    });
+                  }}
+                  placeholder="Ví dụ: 2025"
+                  className="pt-input"
+                />
+              ) : (
+                <BentoPicker
+                  value={Number(period)}
+                  options={PERIOD_OPTIONS}
+                  headerTitle="Chọn Vận Tam Nguyên Cửu Vận"
+                  ariaLabel="Chọn Vận 1 đến 9"
+                  onChange={(p) => onChangeHouseState?.({ period: Number(p) })}
+                />
+              )}
+            </div>
+
+            <div className="pt-field">
+              <span className="pt-field__label">Chọn nhanh 24 Sơn hướng</span>
+              <BentoPicker
+                value={previewResolved.facing?.centerDeg ?? 180}
+                options={MOUNTAIN_PRESET_OPTIONS}
+                align="right"
+                headerTitle="Chọn Tâm 24 Sơn Hướng"
+                ariaLabel="Chọn nhanh tâm 24 Sơn hướng nhà"
+                onChange={(degVal) => onChangeHouseState?.({ degree: Number(degVal) })}
+              />
+            </div>
+          </div>
+
           <div className="pt-field">
             <div className="pt-field__head">
               <label htmlFor="pt-house-deg" className="pt-field__label">
-                Độ hướng mặt tiền / cửa nạp khí (0° – 360°)
+                Độ số la bàn mặt tiền (0° – 359°)
               </label>
               <input
                 id="pt-house-deg"
                 type="number"
                 min="0"
-                max="360"
+                max="359.9"
                 step="0.5"
                 value={degree}
                 onChange={(e) => onChangeHouseState?.({ degree: clampDeg(e.target.value) })}
@@ -171,10 +238,10 @@ export function PhiTinhHousePanel({
             <input
               type="range"
               min="0"
-              max="360"
-              step="0.5"
-              value={degree}
-              aria-label="Thanh trượt chọn độ hướng nhà"
+              max="359"
+              step="1"
+              value={Math.round(Number(degree) || 0) % 360}
+              aria-label="Thanh kéo độ số hướng nhà từ 0 đến 359 độ"
               onChange={(e) => onChangeHouseState?.({ degree: clampDeg(e.target.value) })}
               className="pt-range"
             />
@@ -182,79 +249,12 @@ export function PhiTinhHousePanel({
 
           <div className="pt-house-form__row">
             <div className="pt-field">
-              <span className="pt-field__label">Chọn nhanh tâm 24 Sơn</span>
-              <BentoPicker
-                value={previewResolved.facing?.centerDeg ?? 180}
-                options={MOUNTAIN_PRESET_OPTIONS}
-                headerTitle="Chọn Tâm 24 Sơn Hướng"
-                ariaLabel="Chọn nhanh tâm 24 Sơn hướng nhà"
-                onChange={(degVal) => onChangeHouseState?.({ degree: Number(degVal) })}
-              />
-            </div>
-
-            <div className="pt-field">
-              <span className="pt-field__label">Năm Lưu Niên chồng sao</span>
-              <BentoPicker
-                value={Number(annualYear)}
-                options={ANNUAL_YEAR_OPTIONS}
-                variant="years"
-                align="right"
-                headerTitle="Chọn Năm Lưu Niên"
-                ariaLabel="Chọn năm Lưu Niên chồng lên tinh bàn nhà"
-                onChange={(y) => onChangeHouseState?.({ annualYear: Number(y) })}
-              />
-            </div>
-          </div>
-
-          <div className="pt-house-form__row">
-            <div className="pt-field">
-              <div className="pt-field__head">
-                <span className="pt-field__label">Nguyên Vận công trình</span>
-              </div>
-              <SlidingPills
-                size="sm"
-                options={PERIOD_MODE_PILLS}
-                value={periodMode}
-                onChange={(m) => onChangeHouseState?.({ periodMode: m })}
-                ariaLabel="Chọn cách xác định Vận nhà"
-              />
-
-              <div style={{ marginTop: "0.7rem" }}>
-                {periodMode === "buildYear" ? (
-                  <input
-                    type="number"
-                    min="1800"
-                    max="2200"
-                    value={buildYear}
-                    aria-label="Nhập năm xây dựng hoặc nhập trạch"
-                    onChange={(e) => {
-                      const raw = Number(e.target.value);
-                      onChangeHouseState?.({
-                        buildYear: Number.isFinite(raw) ? raw : 2024,
-                      });
-                    }}
-                    placeholder="Ví dụ: 2025"
-                    className="pt-input"
-                  />
-                ) : (
-                  <BentoPicker
-                    value={Number(period)}
-                    options={PERIOD_OPTIONS}
-                    headerTitle="Chọn Vận Tam Nguyên Cửu Vận"
-                    ariaLabel="Chọn Vận 1 đến 9"
-                    onChange={(p) => onChangeHouseState?.({ period: Number(p) })}
-                  />
-                )}
-              </div>
-            </div>
-
-            <div className="pt-field">
-              <span className="pt-field__label">Phép lập Hạ Quái / Thế Quái</span>
+              <span className="pt-field__label">Phép an tinh (Kiêm hướng)</span>
               <SlidingPills
                 fullWidth
                 className="pt-seg"
                 roleMode="radiogroup"
-                ariaLabel="Chọn phép Hạ Quái hoặc Thế Quái"
+                ariaLabel="Chọn Hạ Quái hoặc Thế Quái"
                 options={SUBSTITUTE_OPTIONS}
                 value={activeSubKey}
                 onChange={(nextKey) => {
@@ -264,6 +264,45 @@ export function PhiTinhHousePanel({
                 }}
               />
             </div>
+
+            <div className="pt-field">
+              <span className="pt-field__label">Năm Lưu Niên chồng lên bàn</span>
+              <div className="pt-year-stepper">
+                <button
+                  type="button"
+                  className="pt-year-stepper__btn"
+                  aria-label="Lùi 1 năm"
+                  title="Lùi 1 năm"
+                  disabled={Number(annualYear) <= 1900}
+                  onClick={() =>
+                    onChangeHouseState?.({ annualYear: Math.max(1900, Number(annualYear) - 1) })
+                  }
+                >
+                  <span className="pt-sym pt-sym--minus" aria-hidden="true" />
+                </button>
+                <BentoPicker
+                  value={Number(annualYear)}
+                  options={ANNUAL_YEAR_OPTIONS}
+                  variant="years"
+                  align="right"
+                  headerTitle="Chọn Năm Lưu Niên"
+                  ariaLabel="Chọn năm Lưu Niên chồng lên tinh bàn nhà"
+                  onChange={(y) => onChangeHouseState?.({ annualYear: Number(y) })}
+                />
+                <button
+                  type="button"
+                  className="pt-year-stepper__btn"
+                  aria-label="Tăng 1 năm"
+                  title="Tăng 1 năm"
+                  disabled={Number(annualYear) >= 2100}
+                  onClick={() =>
+                    onChangeHouseState?.({ annualYear: Math.min(2100, Number(annualYear) + 1) })
+                  }
+                >
+                  <span className="pt-sym pt-sym--plus" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
           </div>
         </section>
       </div>
@@ -272,7 +311,7 @@ export function PhiTinhHousePanel({
         <>
           {/* NHẬN DIỆN ĐẠI CÁCH CỤC */}
           {chart.formations?.length > 0 ? (
-            <div className="pt-formations" aria-label="Các cách cục Huyền Không của ngôi nhà">
+            <div className="pt-formations" aria-live="polite" aria-label="Các cách cục Huyền Không của ngôi nhà">
               {chart.formations.map((fm) => (
                 <article
                   key={fm.code}
@@ -291,20 +330,31 @@ export function PhiTinhHousePanel({
           <div className="pt-legend-bar">
             <div className="pt-legend-bar__group">
               <span className="pt-house-key">
-                Góc trái: <b>Sơn tinh</b> (Nhân đinh) • Góc phải: <b>Hướng tinh</b> (Tài lộc) •
-                Giữa: <b>Vận {chart.period}</b> &amp; <b>Lưu niên {chart.annualYear}</b>
+                <b>Trái trên:</b> Sơn tinh (Nhân đinh, Sức khỏe)
+              </span>
+              <span className="pt-house-key">
+                <b>Phải trên:</b> Hướng tinh (Tài lộc, Dòng tiền)
+              </span>
+              <span className="pt-house-key">
+                <b>Giữa:</b> Vận tinh ({chart.period})
+              </span>
+              <span className="pt-house-key">
+                <b>Dưới phải:</b> Lưu Niên ({chart.annualYear})
               </span>
             </div>
-            <span className="pt-legend-bar__compass">Nam trên • Bắc dưới</span>
+            <span className="pt-legend-bar__compass">
+              Rê chuột để xem nhanh • Bấm từng cung để đọc 81 tổ hợp Sơn – Hướng
+            </span>
           </div>
 
           {/* TINH BÀN NHÀ Ở 3x3 */}
           <div className="pt-board-shell">
-            <div className="pt-board-axis">
-              <span>▲ PHƯƠNG NAM (LY 9)</span>
+            <div className="pt-board-axis pt-board-axis--top" aria-hidden="true">
+              <span className="pt-sym pt-sym--chevron-up" aria-hidden="true" />
+              <span>CHÍNH NAM (LY)</span>
             </div>
 
-            <div className="pt-board" role="grid" aria-label="Tinh bàn Nhà ở Huyền Không 3x3">
+            <div className="pt-board pt-board--house" role="region" aria-label="Tinh bàn Huyền Không Phi Tinh nhà ở 9 cung">
               {(chart.cells || []).map((cell) => {
                 const cls = [
                   "pt-cell",
@@ -315,18 +365,39 @@ export function PhiTinhHousePanel({
                   .filter(Boolean)
                   .join(" ");
 
+                const comboTitle =
+                  cell.mfCombo?.title || `Sơn ${cell.stars?.mountain} • Hướng ${cell.stars?.facing}`;
+                const tipAdvice =
+                  cell.mfCombo?.advice ||
+                  "Bấm vào cung để xem chi tiết tương tác Sơn – Hướng – Lưu Niên.";
+
                 return (
                   <button
                     key={cell.luoshu}
                     type="button"
                     className={cls}
                     onClick={() => onSelectCell?.(cell)}
+                    aria-label={`Cung ${cell.palace?.name}: Sơn tinh ${cell.stars?.mountain}, Hướng tinh ${cell.stars?.facing}, Vận tinh ${cell.stars?.period}, Lưu Niên ${cell.stars?.annual}. Bấm để xem chi tiết.`}
                   >
+                    <div className="pt-cell__tip" role="tooltip">
+                      <strong>
+                        {cell.palace?.name} • {comboTitle}
+                      </strong>
+                      <p>
+                        Sơn tinh {cell.stars?.mountain} (Nhân đinh) &amp; Hướng tinh{" "}
+                        {cell.stars?.facing} (Tài lộc). {tipAdvice}
+                      </p>
+                      <small>
+                        <span>Bấm ô để đọc trọn bộ luận giải</span>
+                        <span className="pt-sym pt-sym--arrow-right" aria-hidden="true" />
+                      </small>
+                    </div>
+
                     <div className="pt-cell__head">
                       <div className="pt-cell__palace">
                         <span className="pt-cell__dir">{cell.palace?.name}</span>
                         <span className="pt-cell__trigram">
-                          {cell.palace?.trigram} • Cung {cell.luoshu}
+                          {cell.palace?.trigram} ({cell.luoshu})
                         </span>
                       </div>
 
@@ -370,15 +441,13 @@ export function PhiTinhHousePanel({
                           Vận <strong>{cell.stars?.period}</strong>
                         </span>
                         <span>
-                          Năm <strong className="is-annual">{cell.stars?.annual}</strong>
+                          LN <strong className="is-annual">{cell.stars?.annual}</strong>
                         </span>
                       </div>
                     </div>
 
                     <div className="pt-cell__foot">
-                      <span className="pt-cell__combo-name">
-                        {cell.mfCombo?.title || `Sơn ${cell.stars?.mountain} – Hướng ${cell.stars?.facing}`}
-                      </span>
+                      <span className="pt-cell__combo-name">{comboTitle}</span>
                       <span className="pt-sym pt-sym--arrow-right" aria-hidden="true" />
                     </div>
                   </button>
@@ -386,8 +455,9 @@ export function PhiTinhHousePanel({
               })}
             </div>
 
-            <div className="pt-board-axis">
-              <span>▼ PHƯƠNG BẮC (KHẢM 1)</span>
+            <div className="pt-board-axis pt-board-axis--bottom" aria-hidden="true">
+              <span className="pt-sym pt-sym--chevron-down" aria-hidden="true" />
+              <span>CHÍNH BẮC (KHẢM)</span>
             </div>
           </div>
 

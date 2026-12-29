@@ -39,12 +39,12 @@ import { resolveErrorMessage } from "@/utils/errorMessages.js";
 const PHITINH_MODE_OPTIONS = [
   {
     value: "time",
-    label: "Thời Không 4 Lớp",
+    label: "Thời Không (Ngày/Giờ)",
     icon: <span className="pt-ico pt-ico--luoshu" aria-hidden="true" />,
   },
   {
     value: "house",
-    label: "Tinh Bàn Nhà Ở",
+    label: "Tinh Bàn Nhà Ở (24 Sơn)",
     icon: <span className="pt-ico pt-ico--luopan" aria-hidden="true" />,
   },
 ];
@@ -348,6 +348,19 @@ export function PhiTinhView() {
   const isInitialLoading =
     (mode === "house" ? isLoadingHouse : isLoadingTime) && !activeChart && !isHydratingReading;
 
+  const headerSummary = useMemo(() => {
+    const pad = (n) => String(n ?? 0).padStart(2, "0");
+    if (mode === "house" && effectiveHouseChart?.resolved) {
+      const { periodLabel, resolved, chartTypeLabel, annualYear } = effectiveHouseChart;
+      return `${periodLabel} • Tọa ${resolved.sitting?.name} Hướng ${resolved.facing?.name} (${resolved.degree}°) — ${chartTypeLabel} • Chồng Lưu Niên ${annualYear}.`;
+    }
+    if (mode === "time" && effectiveTimeChart?.solar) {
+      const s = effectiveTimeChart.solar;
+      return `Thời Không ${pad(s.day)}/${pad(s.month)}/${s.year} • ${pad(s.hour)}:${pad(s.minute)} (GMT+7) — Tiết ${effectiveTimeChart.currentTietName} • ${effectiveTimeChart.dunLabel}.`;
+    }
+    return "Tinh bàn năng lượng Niên – Nguyệt – Nhật – Thời chuẩn tiết khí & Trạch Bàn 24 Sơn nhà ở.";
+  }, [mode, effectiveHouseChart, effectiveTimeChart]);
+
   return (
     <div className="phitinh-page">
       <div className="container">
@@ -390,13 +403,12 @@ export function PhiTinhView() {
             <div className="pt-control__brand">
               <span className="pt-control__badge">
                 <span className="pt-ico pt-ico--luoshu" aria-hidden="true" />
-                <span>Thẩm Thị Huyền Không • Hạ Nguyên Vận 9</span>
+                <span>Vận 9 • Cửu Cung Lạc Thư</span>
               </span>
               <div className="pt-control__headline">
-                <h1 className="pt-control__title">Huyền Không Phi Tinh &amp; Trạch Bàn 24 Sơn</h1>
-                <p className="pt-control__summary">
-                  Kết hợp Thời Không 4 lớp (Niên • Nguyệt • Nhật • Thời) và Tinh Bàn Nhà Ở Hạ/Thế
-                  Quái đối chiếu Cung Phi Bát Trạch cá nhân.
+                <h1 className="pt-control__title">Huyền Không Phi Tinh</h1>
+                <p className="pt-control__summary" aria-live="polite">
+                  {headerSummary}
                 </p>
               </div>
             </div>
@@ -405,7 +417,7 @@ export function PhiTinhView() {
               <SlidingPills
                 className="pt-mode-tabs"
                 roleMode="tablist"
-                ariaLabel="Chọn chế độ Phi Tinh"
+                ariaLabel="Chọn chế độ lập Tinh Bàn"
                 value={mode}
                 onChange={handleSwitchMode}
                 options={PHITINH_MODE_OPTIONS}
@@ -413,21 +425,39 @@ export function PhiTinhView() {
 
               <button
                 type="button"
-                className="ai-trigger-btn"
-                onClick={() => setIsAiOpen(true)}
+                className="pt-btn pt-btn--ghost"
+                onClick={() => setIsGuideOpen(true)}
+                aria-haspopup="dialog"
               >
-                <span className="ai-trigger-btn__dot" aria-hidden="true" />
-                <span>Hỏi AI luận sâu</span>
+                <span className="pt-sym pt-sym--info" aria-hidden="true" />
+                <span>Hướng dẫn đọc</span>
               </button>
+            </div>
+          </div>
 
-              <button type="button" className="pt-btn pt-btn--primary" onClick={handleRequestSave}>
+          <div className="pt-control__tools" aria-label="Tiện ích lưu trữ, chia sẻ và luận giải AI">
+            <button
+              type="button"
+              className="ai-trigger-btn pt-control__tool-ai"
+              onClick={() => setIsAiOpen(true)}
+            >
+              <span className="ai-trigger-btn__dot" aria-hidden="true" />
+              <span>Hỏi AI luận sâu</span>
+            </button>
+
+            <div className="pt-control__tools-group">
+              <button
+                type="button"
+                className="pt-btn pt-btn--primary pt-btn--sm"
+                onClick={handleRequestSave}
+              >
                 <span className="pt-sym pt-sym--sparkle" aria-hidden="true" />
                 <span>Lưu bàn</span>
               </button>
 
               <button
                 type="button"
-                className="pt-btn pt-btn--ghost"
+                className="pt-btn pt-btn--ghost pt-btn--sm"
                 onClick={() => setIsDrawerOpen(true)}
               >
                 <span>Đã lưu</span>
@@ -435,19 +465,10 @@ export function PhiTinhView() {
 
               <button
                 type="button"
-                className="pt-btn pt-btn--ghost"
+                className="pt-btn pt-btn--ghost pt-btn--sm"
                 onClick={() => setIsShareOpen(true)}
               >
                 <span>Chia sẻ</span>
-              </button>
-
-              <button
-                type="button"
-                className="pt-btn pt-btn--ghost"
-                onClick={() => setIsGuideOpen(true)}
-              >
-                <span className="pt-sym pt-sym--info" aria-hidden="true" />
-                <span>Hướng dẫn</span>
               </button>
             </div>
           </div>
