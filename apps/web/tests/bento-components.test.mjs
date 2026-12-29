@@ -378,6 +378,9 @@ test("6. Header, Sidebar & MainLayout đồng bộ LunarEngine 0ms, active route
   assert.equal(todaySnap.sDay, 26);
   assert.equal(todaySnap.sMonth, 12);
   assert.equal(todaySnap.sYear, 2026);
+  assert.ok(todaySnap.ageHarmony?.tamHop && todaySnap.ageHarmony.tamHop !== "—");
+  assert.ok(todaySnap.ageHarmony?.lucHop && todaySnap.ageHarmony.lucHop !== "—");
+  assert.ok(todaySnap.ageHarmony?.xung && todaySnap.ageHarmony.xung !== "—");
   assert.ok(notifications.length >= 1, "Phải sinh ít nhất 1 thông báo thời vận từ LunarEngine");
 
   const guestLayoutHtml = renderWithProviders(React.createElement(MainLayout), {
@@ -393,6 +396,9 @@ test("6. Header, Sidebar & MainLayout đồng bộ LunarEngine 0ms, active route
   assert.ok(guestLayoutHtml.includes("header__auth-guest"));
   assert.ok(guestLayoutHtml.includes("sidebar__link sidebar__link--active"));
   assert.ok(guestLayoutHtml.includes("sidebar__mobile-themes"));
+  assert.ok(guestLayoutHtml.includes("bento-shell-footer__grid"));
+  assert.ok(guestLayoutHtml.includes("bento-shell-footer__elements"));
+  assert.ok(guestLayoutHtml.includes("bento-shell-footer__bottom"));
 
   const authedLayoutHtml = renderWithProviders(React.createElement(MainLayout), {
     route: "/ho-so",
@@ -412,4 +418,27 @@ test("6. Header, Sidebar & MainLayout đồng bộ LunarEngine 0ms, active route
   assert.ok(authedLayoutHtml.includes("LK"));
   assert.ok(authedLayoutHtml.includes("Lê Minh Khôi"));
   assert.ok(authedLayoutHtml.includes("Mệnh Kim"));
+});
+
+test("7. HomeView hiển thị đầy đủ Tam hợp / Lục hợp / Xung và loại bỏ hoàn toàn nhãn nháp kỹ thuật", async () => {
+  const homeMod = await vite.ssrLoadModule("/src/features/home/views/HomeView.jsx");
+  const reduxMod = await vite.ssrLoadModule("react-redux");
+  const storeMod = await vite.ssrLoadModule("/src/store/index.js");
+  const store = storeMod.createAppStore({ persist: false, syncTheme: false });
+
+  const homeHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(homeMod.HomeView)
+    ),
+    { route: "/" }
+  );
+
+  assert.match(homeHtml, /Tam hợp:\s*[^<—\s]/);
+  assert.match(homeHtml, /Lục hợp:\s*[^<—•\s]+.*•\s*Xung:\s*[^<—\s]+/);
+  assert.equal(homeHtml.includes("SCSS 7-1"), false);
+  assert.equal(homeHtml.includes("Shared Engines Browser Bundle"), false);
+  assert.equal(homeHtml.includes("Kiểm tra nạp Shared Engines"), false);
+  assert.equal(homeHtml.includes("apps/api"), false);
 });

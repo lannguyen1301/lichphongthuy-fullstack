@@ -1,12 +1,16 @@
 "use client";
 
-import { Suspense, useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import AppErrorBoundary from "@/components/common/AppErrorBoundary.jsx";
 import PageLoader from "@/components/common/PageLoader.jsx";
 import { BentoModal, Header, ShareModal, Sidebar } from "@/components/bento/index.js";
 import { useTheme } from "@/hooks/useTheme.js";
 import { AppLink as Link, useAppPathname } from "@/lib/navigation.jsx";
-import { getDayLunarSnapshot } from "@/services/enginesClient.js";
+import {
+  getDayLunarSnapshot,
+  getVietnamDateParts,
+  readSsrAnchoredVietnamParts,
+} from "@/services/enginesClient.js";
 
 function pad2(num) {
   return String(num ?? "").padStart(2, "0");
@@ -14,13 +18,31 @@ function pad2(num) {
 
 export function MainLayout({ children }) {
   const pathname = useAppPathname();
-  const { theme, setTheme, elements } = useTheme();
+  const {
+    theme,
+    setTheme,
+    colorMode,
+    setColorMode,
+    activeElementMeta,
+    activeModeMeta,
+    elements,
+    colorModes,
+  } = useTheme();
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDaySummaryOpen, setIsDaySummaryOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
 
-  const todaySnap = useMemo(() => getDayLunarSnapshot(new Date()), []);
+  const [lunarAnchor, setLunarAnchor] = useState(() => readSsrAnchoredVietnamParts());
+
+  useEffect(() => {
+    const liveParts = getVietnamDateParts();
+    setLunarAnchor((prev) =>
+      prev.isoDate === liveParts.isoDate && prev.hour === liveParts.hour ? prev : liveParts
+    );
+  }, []);
+
+  const todaySnap = useMemo(() => getDayLunarSnapshot(lunarAnchor), [lunarAnchor]);
 
   const handleToggleSidebar = useCallback(() => {
     setIsSidebarOpen((prev) => !prev);
@@ -32,6 +54,17 @@ export function MainLayout({ children }) {
 
   const handleOpenDaySummary = useCallback(() => {
     setIsDaySummaryOpen(true);
+  }, []);
+
+  const handleScrollTop = useCallback(() => {
+    if (typeof window === "undefined") return;
+    const prefersReducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
   }, []);
 
   return (
@@ -61,93 +94,208 @@ export function MainLayout({ children }) {
         </AppErrorBoundary>
       </main>
 
-      <footer className="bento-shell-footer">
+      <footer className="bento-shell-footer" aria-label="Chân trang Lịch Phong Thủy">
         <div className="container">
           <div className="bento-shell-footer__box">
-            <div className="bento-shell-footer__copy">
-              <p style={{ margin: 0 }}>
-                <strong>Lịch Phong Thủy v2</strong> — Lõi tính toán Deterministic Ngũ Hành Lạc Thư •
-                Trung lập &amp; thực dụng.
-              </p>
+            <div className="bento-shell-footer__grid">
+              <div className="bento-shell-footer__brand">
+                <Link to="/" className="bento-shell-footer__logo">
+                  <img
+                    src="/assets/icons/logo.svg"
+                    alt="Lịch Phong Thủy"
+                    width="36"
+                    height="38"
+                    className="bento-shell-footer__logo-img"
+                  />
+                  <span className="bento-shell-footer__logo-copy">
+                    <strong className="bento-shell-footer__brand-name">Lịch Phong Thủy</strong>
+                    <span className="bento-shell-footer__brand-tag">
+                      Lịch Vạn Niên &amp; Cổ Học GMT+7
+                    </span>
+                  </span>
+                </Link>
+
+                <p className="bento-shell-footer__desc">
+                  Tra cứu Âm Dương lịch, Tiết Khí, Bát Tự, Phong Thủy SIM, Kỳ Môn Độn Giáp, Huyền
+                  Không Phi Tinh, 64 Quẻ Kinh Dịch &amp; Văn Khấn theo hướng trung lập, thực tế.
+                </p>
+
+                <div className="bento-shell-footer__actions">
+                  <button
+                    type="button"
+                    className="bento-surface__chip"
+                    onClick={handleOpenDaySummary}
+                  >
+                    <img
+                      src="/assets/icons/sparkle.svg"
+                      alt=""
+                      aria-hidden="true"
+                      width="15"
+                      height="15"
+                      className="bento-shell-footer__sparkle"
+                    />
+                    <span>Xem nhanh hôm nay</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="bento-surface__chip"
+                    onClick={() => setIsShareOpen(true)}
+                    aria-label="Mở hộp thoại chia sẻ Lịch Phong Thủy"
+                  >
+                    <span className="ui-ico ui-ico--share" aria-hidden="true" />
+                    <span>Chia sẻ</span>
+                  </button>
+                </div>
+              </div>
+
               <nav
+                className="bento-shell-footer__col"
                 aria-label="Liên kết chuyên mục tra cứu nhanh"
-                className="bento-surface__chips"
-                style={{ marginTop: "0.8rem" }}
               >
-                <Link to="/lich-thang" className="bento-surface__chip">
-                  Lịch Tháng
-                </Link>
-                <Link to="/lich-ngay" className="bento-surface__chip">
-                  Lịch Ngày
-                </Link>
-                <Link to="/kinh-dich" className="bento-surface__chip">
-                  64 Quẻ Kinh Dịch
-                </Link>
-                <Link to="/van-khan" className="bento-surface__chip">
-                  Văn Khấn
-                </Link>
-                <Link to="/danh-nhan" className="bento-surface__chip">
-                  Danh Nhân
-                </Link>
-                <Link to="/phong-thuy-sim" className="bento-surface__chip">
-                  Phong Thủy SIM
-                </Link>
-                <Link to="/ky-mon" className="bento-surface__chip">
-                  Kỳ Môn
-                </Link>
-                <Link to="/phi-tinh" className="bento-surface__chip">
-                  Phi Tinh
-                </Link>
+                <h2 className="bento-shell-footer__heading">Chuyên mục chính</h2>
+                <ul className="bento-shell-footer__links bento-shell-footer__links--two-col">
+                  <li>
+                    <Link to="/lich-thang" className="bento-shell-footer__link">
+                      Lịch Tháng
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/lich-ngay" className="bento-shell-footer__link">
+                      Lịch Ngày
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/phong-thuy-sim" className="bento-shell-footer__link">
+                      Phong Thủy SIM
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/ky-mon" className="bento-shell-footer__link">
+                      Kỳ Môn Độn Giáp
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/phi-tinh" className="bento-shell-footer__link">
+                      Huyền Không Phi Tinh
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/kinh-dich" className="bento-shell-footer__link">
+                      64 Quẻ Kinh Dịch
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/van-khan" className="bento-shell-footer__link">
+                      Văn Khấn Cổ Truyền
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/danh-nhan" className="bento-shell-footer__link">
+                      Danh Nhân Lịch Sử
+                    </Link>
+                  </li>
+                </ul>
               </nav>
-              <nav
-                aria-label="Thông tin pháp lý và liên hệ"
-                className="bento-surface__chips"
-                style={{ marginTop: "0.65rem" }}
-              >
-                <Link to="/gioi-thieu" className="bento-surface__chip">
-                  Giới thiệu
-                </Link>
-                <Link to="/lien-he" className="bento-surface__chip">
-                  Liên hệ
-                </Link>
-                <Link to="/chinh-sach-bao-mat" className="bento-surface__chip">
-                  Chính sách bảo mật
-                </Link>
-                <Link to="/dieu-khoan-su-dung" className="bento-surface__chip">
-                  Điều khoản sử dụng
-                </Link>
-                <Link to="/mien-tru-trach-nhiem" className="bento-surface__chip">
-                  Miễn trừ trách nhiệm
-                </Link>
+
+              <nav className="bento-shell-footer__col" aria-label="Thông tin pháp lý và liên hệ">
+                <h2 className="bento-shell-footer__heading">Pháp lý &amp; Hỗ trợ</h2>
+                <ul className="bento-shell-footer__links">
+                  <li>
+                    <Link to="/gioi-thieu" className="bento-shell-footer__link">
+                      Giới thiệu
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/lien-he" className="bento-shell-footer__link">
+                      Liên hệ
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/chinh-sach-bao-mat" className="bento-shell-footer__link">
+                      Chính sách bảo mật
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/dieu-khoan-su-dung" className="bento-shell-footer__link">
+                      Điều khoản sử dụng
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/mien-tru-trach-nhiem" className="bento-shell-footer__link">
+                      Miễn trừ trách nhiệm
+                    </Link>
+                  </li>
+                </ul>
               </nav>
+
+              <div className="bento-shell-footer__themes">
+                <h2 className="bento-shell-footer__heading">Giao diện Ngũ Hành</h2>
+                <p className="bento-shell-footer__theme-note">
+                  Đang dùng: <strong>{activeElementMeta.label}</strong> • Chế độ{" "}
+                  <strong>{activeModeMeta.label}</strong>
+                </p>
+
+                <div
+                  role="group"
+                  aria-label="Chọn nhanh 5 Theme Ngũ Hành"
+                  className="bento-shell-footer__elements"
+                >
+                  {elements.map((el) => {
+                    const isActive = el.key === theme;
+                    return (
+                      <button
+                        key={el.key}
+                        type="button"
+                        className={`bento-shell-footer__element-btn${isActive ? " is-active" : ""}`}
+                        aria-pressed={isActive}
+                        aria-label={el.label}
+                        onClick={() => setTheme(el.key)}
+                      >
+                        <img src={el.icon} alt="" aria-hidden="true" width="18" height="18" />
+                        <span>{el.shortLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Chọn nhanh chế độ Sáng hoặc Tối"
+                  className="bento-shell-footer__modes"
+                >
+                  {colorModes.map((modeItem) => {
+                    const isActive = modeItem.key === colorMode;
+                    return (
+                      <button
+                        key={modeItem.key}
+                        type="button"
+                        className={`bento-shell-footer__mode-btn${isActive ? " is-active" : ""}`}
+                        aria-pressed={isActive}
+                        onClick={() => setColorMode(modeItem.key)}
+                      >
+                        {modeItem.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
-            <div className="bento-shell-footer__themes">
-              <div role="group" aria-label="Chọn nhanh 5 Theme Ngũ Hành" className="bento-surface__chips">
-                {elements.map((el) => {
-                  const isActive = el.key === theme;
-                  return (
-                    <button
-                      key={el.key}
-                      type="button"
-                      className={`bento-surface__chip${isActive ? " is-active" : ""}`}
-                      aria-pressed={isActive}
-                      onClick={() => setTheme(el.key)}
-                    >
-                      {el.shortLabel}
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="bento-shell-footer__bottom">
+              <p className="bento-shell-footer__copy">
+                © {todaySnap.sYear} <strong>Lịch Phong Thủy</strong> (lichphongthuy.vn) • Mọi nội
+                dung mang tính chất tham khảo văn hóa &amp; lối sống cân bằng, thực tế.
+              </p>
 
               <button
                 type="button"
-                className="bento-surface__chip"
-                onClick={() => setIsShareOpen(true)}
-                aria-label="Mở hộp thoại chia sẻ Lịch Phong Thủy"
+                className="bento-shell-footer__top-btn"
+                onClick={handleScrollTop}
+                aria-label="Cuộn lên đầu trang"
               >
-                <span className="ui-ico ui-ico--share" aria-hidden="true" />
-                <span>Chia sẻ</span>
+                <span>Lên đầu trang</span>
+                <span aria-hidden="true">↑</span>
               </button>
             </div>
           </div>
@@ -187,7 +335,7 @@ export function MainLayout({ children }) {
           <p className="day-term-modal__advice">
             Hỷ Thần: <strong>{todaySnap.directions?.hy}</strong> • Tài Thần:{" "}
             <strong>{todaySnap.directions?.tai}</strong>. Tam hợp: {todaySnap.ageHarmony?.tamHop} •
-            Lục hợp: {todaySnap.ageHarmony?.lucHop}.
+            Lục hợp: {todaySnap.ageHarmony?.lucHop} • Xung: {todaySnap.ageHarmony?.xung}.
           </p>
         </div>
       </BentoModal>

@@ -12,7 +12,11 @@ import { useAuth } from "@/hooks/useAuth.jsx";
 import { useDebounce } from "@/hooks/useDebounce.js";
 import { useDismissibleLayer } from "@/hooks/useDismissibleLayer.js";
 import UserAvatar from "@/components/common/UserAvatar.jsx";
-import { getDayLunarSnapshot } from "@/services/enginesClient.js";
+import {
+  getDayLunarSnapshot,
+  getVietnamDateParts,
+  readSsrAnchoredVietnamParts,
+} from "@/services/enginesClient.js";
 
 function pad2(num) {
   return String(num ?? "").padStart(2, "0");
@@ -32,11 +36,14 @@ function normalizeText(input) {
  * Sinh danh sách thông báo thời vận Deterministic (0ms) từ LunarEngine cho Hôm nay (T-0) & Ngày mai (T-1).
  */
 export function buildDeterministicLunarNotifications(baseDate = new Date()) {
-  const today = baseDate instanceof Date ? baseDate : new Date(baseDate);
-  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 8, 0, 0);
+  const todayParts = getVietnamDateParts(baseDate);
+  // 02:00 UTC của ngày kế tiếp tương ứng đúng 09:00 sáng GMT+7, tránh lệch múi giờ hệ điều hành
+  const tomorrowUtc = new Date(
+    Date.UTC(todayParts.year, todayParts.month - 1, todayParts.day + 1, 2, 0, 0)
+  );
 
-  const todaySnap = getDayLunarSnapshot(today);
-  const tomorrowSnap = getDayLunarSnapshot(tomorrow);
+  const todaySnap = getDayLunarSnapshot(todayParts);
+  const tomorrowSnap = getDayLunarSnapshot(tomorrowUtc);
   const list = [];
 
   if (todaySnap.lunarDay === 1 || todaySnap.lunarDay === 15) {
@@ -220,9 +227,24 @@ export function Header({
   const quickSearchDialogRef = useRef(null);
   const quickSearchInputRef = useRef(null);
 
+  const [lunarAnchor, setLunarAnchor] = useState(() =>
+    referenceDate ? getVietnamDateParts(referenceDate) : readSsrAnchoredVietnamParts()
+  );
+
+  useEffect(() => {
+    if (referenceDate) {
+      setLunarAnchor(getVietnamDateParts(referenceDate));
+      return;
+    }
+    const liveParts = getVietnamDateParts();
+    setLunarAnchor((prev) =>
+      prev.isoDate === liveParts.isoDate && prev.hour === liveParts.hour ? prev : liveParts
+    );
+  }, [referenceDate]);
+
   const { todaySnap, notifications: lunarNotifications } = useMemo(
-    () => buildDeterministicLunarNotifications(referenceDate || new Date()),
-    [referenceDate]
+    () => buildDeterministicLunarNotifications(referenceDate || lunarAnchor),
+    [referenceDate, lunarAnchor]
   );
 
   const allNotifications = useMemo(

@@ -23,3 +23,102 @@
         }
     }
 }
+
+.home-hero-actions {
+    position: relative;
+    z-index: 2;
+    margin-top: 0.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.home-personal-card {
+    justify-content: space-between;
+
+    &__intro {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+    }
+
+    &__group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    &__elements {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+
+    &__element-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        min-height: 5.6rem;
+        padding: 0.65rem 0.25rem;
+        border-radius: 1.3rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        font-size: 1.22rem;
+        font-weight: 800;
+        color: var(--text-color);
+        transition:
+            background-color 0.18s ease,
+            border-color 0.18s ease,
+            color 0.18s ease,
+            transform 0.18s ease;
+
+        img {
+            width: 1.9rem;
+            height: 1.9rem;
+            object-fit: contain;
+        }
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        &.is-active,
+        &[aria-pressed="true"] {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.5rem 1.4rem var(--shadow-color);
+
+            img {
+                filter: brightness(0) invert(1);
+            }
+        }
+    }
+
+    &__modes {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.6rem;
+
+        .bento-surface__chip {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    &__shortcuts {
+        gap: 0.85rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-personal-card__element-btn {
+        transition: none;
+    }
+}

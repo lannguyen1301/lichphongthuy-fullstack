@@ -21,6 +21,10 @@ const nextAdsEnabled =
   typeof process !== "undefined" ? process.env.NEXT_PUBLIC_ADS_ENABLED : undefined;
 const nextAdsenseClient =
   typeof process !== "undefined" ? process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID : undefined;
+const nextOauthGoogleUrl =
+  typeof process !== "undefined" ? process.env.NEXT_PUBLIC_OAUTH_GOOGLE_URL : undefined;
+const nextOauthFacebookUrl =
+  typeof process !== "undefined" ? process.env.NEXT_PUBLIC_OAUTH_FACEBOOK_URL : undefined;
 const nodeEnv = typeof process !== "undefined" ? process.env.NODE_ENV : undefined;
 const internalApiOriginRaw =
   typeof process !== "undefined"
@@ -74,6 +78,24 @@ export function normalizeMediaBaseUrl(rawBaseUrl) {
   return cleaned;
 }
 
+/**
+ * Chuẩn hóa đường dẫn khởi tạo OAuth (Google / Facebook).
+ * Chỉ chấp nhận đường dẫn tương đối nội bộ (`/api/...`) hoặc URL `http(s)://` hợp lệ; trả `""` nếu chưa cấu hình.
+ * @param {string | null | undefined} rawOauthUrl
+ * @returns {string}
+ */
+export function normalizeOAuthUrl(rawOauthUrl) {
+  const cleaned = String(rawOauthUrl ?? "").trim();
+  if (!cleaned) return "";
+  if (cleaned.startsWith("/") && !cleaned.startsWith("//") && !cleaned.includes("\\")) {
+    return cleaned;
+  }
+  if (/^https?:\/\//i.test(cleaned)) {
+    return cleaned;
+  }
+  return "";
+}
+
 export const appConfig = {
   appName: String(nextAppName || metaEnv.VITE_APP_NAME || "Lịch Phong Thủy").trim(),
   appUrl: String(nextAppUrl || metaEnv.VITE_APP_URL || "http://localhost:5173")
@@ -95,6 +117,12 @@ export const appConfig = {
       .trim()
       .toLowerCase() === "true",
   adsenseClientId: String(nextAdsenseClient ?? metaEnv.VITE_ADSENSE_CLIENT_ID ?? "").trim(),
+  oauthGoogleUrl: normalizeOAuthUrl(
+    nextOauthGoogleUrl ?? metaEnv.VITE_OAUTH_GOOGLE_URL ?? ""
+  ),
+  oauthFacebookUrl: normalizeOAuthUrl(
+    nextOauthFacebookUrl ?? metaEnv.VITE_OAUTH_FACEBOOK_URL ?? ""
+  ),
   isDev: nodeEnv ? nodeEnv !== "production" : Boolean(metaEnv.DEV),
   isProd: nodeEnv ? nodeEnv === "production" : Boolean(metaEnv.PROD),
 };

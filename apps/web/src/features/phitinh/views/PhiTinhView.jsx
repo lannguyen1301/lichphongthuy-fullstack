@@ -22,6 +22,7 @@ import PersonalizationBar, {
 import SaveReadingModal from "@/features/readings/components/SaveReadingModal.jsx";
 import SavedReadingsDrawer from "@/features/readings/components/SavedReadingsDrawer.jsx";
 import {
+  getSsrSafeVietnamNowParts,
   getVietnamNowParts,
   resolvePersonalizationSelection,
   shiftSolarDateTimeByHours,
@@ -44,7 +45,7 @@ export function PhiTinhView() {
   const selectRemoteFloorplan = floorplan.selectRemote;
 
   const readingIdParam = searchParams.get("readingId") || "";
-  const nowVn = useMemo(() => getVietnamNowParts(), []);
+  const nowVn = useMemo(() => getSsrSafeVietnamNowParts(), []);
 
   const [mode, setMode] = useState(() =>
     searchParams.get("mode") === "house" ? "house" : "time"
@@ -61,6 +62,22 @@ export function PhiTinhView() {
     const h = Number(rawHour);
     return Number.isInteger(h) && h >= 0 && h <= 23 ? h : nowVn.hour;
   });
+
+  useEffect(() => {
+    if (readingIdParam) return;
+    const liveVn = getVietnamNowParts();
+    if (!isRealDateOnly(searchParams.get("date"))) {
+      setDate((prev) => (prev === liveVn.date ? prev : liveVn.date));
+    }
+    const rawHour = searchParams.get("hour");
+    if (rawHour === null || rawHour.trim() === "") {
+      setHour((prev) => (prev === liveVn.hour ? prev : liveVn.hour));
+    }
+    setHouseState((prev) =>
+      prev.annualYear === liveVn.year ? prev : { ...prev, annualYear: liveVn.year }
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [minute, setMinute] = useState(0);
   const [activeLayers, setActiveLayers] = useState({
     year: true,

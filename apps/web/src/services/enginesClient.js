@@ -6,19 +6,23 @@ import {
   DestinyEngine,
   ensureEnginesReadyAsync,
 } from "@lichphongthuy/shared-engines";
+import {
+  getVietnamDateParts,
+  normalizeAgeHarmony,
+  readSsrAnchoredVietnamParts,
+} from "@/utils/lunarHarmony.js";
 
 /**
  * Lấy trọn bộ thông tin Âm/Dương lịch, Can Chi, Nạp Âm, Tiết Khí & Giờ Hoàng Đạo
  * chạy đồng bộ 0ms ngay trên trình duyệt qua LunarEngine (Deterministic First).
  */
 export function getDayLunarSnapshot(targetDate = new Date()) {
-  const date = targetDate instanceof Date ? targetDate : new Date(targetDate);
-  return LunarEngine.getFullDayInfo(
-    date.getDate(),
-    date.getMonth() + 1,
-    date.getFullYear(),
-    date.getHours()
-  );
+  const parts = getVietnamDateParts(targetDate);
+  const info = LunarEngine.getFullDayInfo(parts.day, parts.month, parts.year, parts.hour);
+  return {
+    ...info,
+    ageHarmony: normalizeAgeHarmony(info?.ageHarmony),
+  };
 }
 
 /**
@@ -41,4 +45,7 @@ export {
   KyMonEngine,
   PhiTinhEngine,
   DestinyEngine,
+  normalizeAgeHarmony,
+  getVietnamDateParts,
+  readSsrAnchoredVietnamParts,
 };

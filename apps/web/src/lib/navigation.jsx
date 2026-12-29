@@ -140,7 +140,8 @@ export function peekNavigationState(currentPathname) {
     return memoryTransientEntry.state;
   }
 
-  if (typeof window !== "undefined") {
+  // Không đọc sessionStorage trong pha hydrate đầu tiên để đảm bảo khớp 100% với HTML SSR
+  if (typeof window !== "undefined" && window.__LPT_HYDRATED__) {
     try {
       const raw = window.sessionStorage.getItem(TRANSIENT_NAV_STATE_KEY);
       if (!raw) return null;

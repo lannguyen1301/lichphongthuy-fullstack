@@ -34,11 +34,8 @@ export function useResendCooldown(
   scopeKey = "default",
   defaultSeconds = appConfig.emailResendCooldownSeconds
 ) {
-  const [secondsLeft, setSecondsLeft] = useState(() => {
-    const expiresAt = readStoredExpiry(scopeKey);
-    const diff = Math.ceil((expiresAt - Date.now()) / 1000);
-    return diff > 0 ? diff : 0;
-  });
+  // Khởi tạo 0 đồng nhất giữa SSR và lần render đầu trên trình duyệt để tránh lệch text hydration
+  const [secondsLeft, setSecondsLeft] = useState(0);
 
   useEffect(() => {
     const expiresAt = readStoredExpiry(scopeKey);

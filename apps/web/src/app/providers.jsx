@@ -21,6 +21,9 @@ export function AppProviders({ children }) {
   }
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.__LPT_HYDRATED__ = true;
+    }
     getAppPersistor();
   }, []);
 

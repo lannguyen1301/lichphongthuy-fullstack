@@ -88,6 +88,24 @@ test("3. SCSS 7-1 biên dịch sạch đủ 5 Theme Ngũ Hành, Dark Mode tay/t�
     false,
     "CSS đã biên dịch không được còn đường dẫn tương đối lỗi ../icons/"
   );
+  assert.ok(
+    cssContent.includes(".bento-shell-footer__grid"),
+    "CSS phải biên dịch đầy đủ bố cục cột cho .bento-shell-footer"
+  );
+
+  const rootLayoutSource = fs.readFileSync(
+    path.join(webRoot, "src", "app", "layout.jsx"),
+    "utf8"
+  );
+  assert.equal(
+    rootLayoutSource.includes("PRELOAD_LOCAL_FONTS"),
+    false,
+    "RootLayout không được preload cứng 4 font gây cảnh báo vàng trên Chrome"
+  );
+  assert.ok(
+    rootLayoutSource.includes("data-ssr-date"),
+    "RootLayout phải neo mốc data-ssr-date GMT+7 chống lệch hydration #418"
+  );
 });
 
 test("4. Cấu hình định tuyến AppRoutes khớp đủ URL tiếng Việt chuẩn SEO và Redirect tương thích", () => {

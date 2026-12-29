@@ -21,6 +21,7 @@ import { isRealDateOnly } from "@/features/profile/schemas/profile.schema.js";
 import SaveReadingModal from "@/features/readings/components/SaveReadingModal.jsx";
 import SavedReadingsDrawer from "@/features/readings/components/SavedReadingsDrawer.jsx";
 import {
+  getSsrSafeVietnamNowParts,
   getVietnamNowParts,
   shiftSolarDateTimeByHours,
 } from "@/features/readings/schemas/reading.schema.js";
@@ -50,7 +51,7 @@ export function KyMonView() {
   const selectRemoteFloorplan = floorplan.selectRemote;
 
   const readingIdParam = searchParams.get("readingId") || "";
-  const nowVn = useMemo(() => getVietnamNowParts(), []);
+  const nowVn = useMemo(() => getSsrSafeVietnamNowParts(), []);
 
   const initialTabParam = searchParams.get("tab") || (searchParams.get("phone") ? "purpose" : "board");
   const [activeTab, setActiveTab] = useState(
@@ -67,6 +68,21 @@ export function KyMonView() {
     const h = Number(rawHour);
     return Number.isInteger(h) && h >= 0 && h <= 23 ? h : nowVn.hour;
   });
+
+  // Cập nhật về đúng ngày/giờ thực của người dùng ngay sau khi hydrate nếu URL không khóa cứng date/hour
+  useEffect(() => {
+    if (readingIdParam) return;
+    const liveVn = getVietnamNowParts();
+    if (!isRealDateOnly(searchParams.get("date"))) {
+      setDate((prev) => (prev === liveVn.date ? prev : liveVn.date));
+    }
+    const rawHour = searchParams.get("hour");
+    if (rawHour === null || rawHour.trim() === "") {
+      setHour((prev) => (prev === liveVn.hour ? prev : liveVn.hour));
+    }
+    // Chỉ chạy một lần sau khi mount để đồng bộ mốc giờ thực sau SSG/ISR
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [minute, setMinute] = useState(0);
   const [purposeId, setPurposeId] = useState(() => searchParams.get("purpose") || "tai_loc");
   const [density, setDensity] = useState("full");

@@ -5,8 +5,11 @@ import { AppLink as Link } from "@/lib/navigation.jsx";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { useThemeContext } from "@/hooks/useThemeContext.jsx";
-import { checkApiHealth } from "@/services/httpClient.js";
-import { ensureClientEnginesReady, getDayLunarSnapshot } from "@/services/enginesClient.js";
+import {
+  getDayLunarSnapshot,
+  getVietnamDateParts,
+  readSsrAnchoredVietnamParts,
+} from "@/services/enginesClient.js";
 
 const FEATURE_CARDS = [
   {
@@ -32,6 +35,10 @@ const FEATURE_CARDS = [
   },
 ];
 
+function pad2(num) {
+  return String(num ?? "").padStart(2, "0");
+}
+
 export function HomeView() {
   const { isAuthenticated, user } = useAuth();
   const {
@@ -45,49 +52,17 @@ export function HomeView() {
     colorModes,
   } = useThemeContext();
 
-  const dayInfo = useMemo(() => getDayLunarSnapshot(new Date()), []);
+  const [lunarAnchor, setLunarAnchor] = useState(() => readSsrAnchoredVietnamParts());
   const [isAiOpen, setIsAiOpen] = useState(false);
 
-  const [apiStatus, setApiStatus] = useState({
-    state: "checking",
-    label: "Đang kiểm tra kết nối apps/api...",
-  });
-
-  const [enginesReadyState, setEnginesReadyState] = useState("idle");
-
   useEffect(() => {
-    const controller = new AbortController();
-
-    checkApiHealth(controller.signal)
-      .then((res) => {
-        const dbStatus = res?.data?.database?.status || "ready";
-        setApiStatus({
-          state: "online",
-          label: `API trực tuyến • DB: ${dbStatus}`,
-        });
-      })
-      .catch((err) => {
-        if (err?.code === "REQUEST_ABORTED" && controller.signal.aborted) {
-          return;
-        }
-        setApiStatus({
-          state: "offline",
-          label: "Chế độ Client độc lập (bật dev:api :4000 để nối DB)",
-        });
-      });
-
-    return () => controller.abort();
+    const liveParts = getVietnamDateParts();
+    setLunarAnchor((prev) =>
+      prev.isoDate === liveParts.isoDate && prev.hour === liveParts.hour ? prev : liveParts
+    );
   }, []);
 
-  const handleWarmupEngines = async () => {
-    setEnginesReadyState("loading");
-    try {
-      await ensureClientEnginesReady();
-      setEnginesReadyState("ready");
-    } catch (_err) {
-      setEnginesReadyState("error");
-    }
-  };
+  const dayInfo = useMemo(() => getDayLunarSnapshot(lunarAnchor), [lunarAnchor]);
 
   const fortuneModifier =
     dayInfo.fortuneStatus === "good"
@@ -95,6 +70,8 @@ export function HomeView() {
       : dayInfo.fortuneStatus === "bad"
         ? "bento-surface__status--bad"
         : "bento-surface__status--info";
+
+  const todayIso = `${dayInfo.sYear}-${pad2(dayInfo.sMonth)}-${pad2(dayInfo.sDay)}`;
 
   return (
     <div className="container">
@@ -111,16 +88,13 @@ export function HomeView() {
             </div>
 
             <h1 className="bento-surface__title">
-              Dương lịch {String(dayInfo.sDay).padStart(2, "0")}/
-              {String(dayInfo.sMonth).padStart(2, "0")}/{dayInfo.sYear} — Âm lịch{" "}
-              {String(dayInfo.lunarDay).padStart(2, "0")}/
-              {String(dayInfo.lunarMonth).padStart(2, "0")} ({dayInfo.yearCanChi})
+              Dương lịch {pad2(dayInfo.sDay)}/{pad2(dayInfo.sMonth)}/{dayInfo.sYear} — Âm lịch{" "}
+              {pad2(dayInfo.lunarDay)}/{pad2(dayInfo.lunarMonth)} ({dayInfo.yearCanChi})
             </h1>
 
             <p className="bento-surface__desc">
               {dayInfo.lunarMonthFullLabel} • Nạp âm ngày: <strong>{dayInfo.dayNapAm}</strong>. Mọi
-              thông số lịch pháp được tính trực tiếp bằng <code>LunarEngine</code> chuẩn múi giờ
-              Việt Nam GMT+7.
+              thông số lịch pháp và tiết khí được đối chiếu chuẩn xác theo múi giờ Việt Nam GMT+7.
             </p>
 
             <div className="bento-surface__meta-grid">
@@ -161,15 +135,7 @@ export function HomeView() {
               </div>
             </div>
 
-            <div
-              style={{
-                marginTop: "1.4rem",
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                gap: "0.8rem",
-              }}
-            >
+            <div className="home-hero-actions">
               <button
                 type="button"
                 className="ai-trigger-btn"
@@ -179,7 +145,10 @@ export function HomeView() {
                 <span>Hỏi AI luận sâu</span>
               </button>
               <Link to="/lich-thang" className="bento-surface__chip">
-                Lịch Tháng {String(dayInfo.sMonth).padStart(2, "0")}/{dayInfo.sYear} →
+                Lịch Tháng {pad2(dayInfo.sMonth)}/{dayInfo.sYear} →
+              </Link>
+              <Link to={`/lich-ngay/${todayIso}`} className="bento-surface__chip">
+                Chi tiết ngày {pad2(dayInfo.sDay)}/{pad2(dayInfo.sMonth)}
               </Link>
             </div>
 
@@ -191,48 +160,60 @@ export function HomeView() {
             />
           </article>
 
-          <aside className="bento-surface" aria-label="Bảng điều khiển Ngũ Hành và Kết nối hệ thống">
+          <aside
+            className="bento-surface home-personal-card"
+            aria-label="Không gian Ngũ Hành và Lối tắt tiện ích"
+          >
             <div className="bento-surface__row">
-              <span className="bento-surface__eyebrow">Luxury Minimalist • SCSS 7-1</span>
-              <span
-                className={`bento-surface__status ${
-                  apiStatus.state === "online"
-                    ? "bento-surface__status--good"
-                    : "bento-surface__status--info"
-                }`}
-              >
-                {apiStatus.label}
+              <span className="bento-surface__eyebrow">Không gian Cá nhân hóa</span>
+              <span className="bento-surface__status">
+                {activeElementMeta.shortLabel} • {resolvedColorMode === "dark" ? "Nền Tối" : "Nền Sáng"}
               </span>
             </div>
 
-            <h2 className="bento-surface__subtitle">
-              Theme {activeElementMeta.label} ({resolvedColorMode === "dark" ? "Nền Tối" : "Nền Sáng"})
-            </h2>
-            <p className="bento-surface__desc">{activeElementMeta.desc}.</p>
+            <div className="home-personal-card__intro">
+              <h2 className="bento-surface__subtitle">
+                Sắc thái {activeElementMeta.label}
+              </h2>
+              <p className="bento-surface__desc">
+                {activeElementMeta.desc}. Chọn bảng màu Ngũ Hành và độ sáng phù hợp để không gian
+                tra cứu luôn hài hòa, dịu mắt.
+              </p>
+            </div>
 
-            <div>
-              <p className="bento-surface__label">1. Chọn 5 Theme Ngũ Hành</p>
-              <div className="bento-surface__chips" style={{ marginTop: "0.8rem" }}>
+            <div className="home-personal-card__group">
+              <span className="bento-surface__label">Bảng màu 5 Theme Ngũ Hành</span>
+              <div
+                className="home-personal-card__elements"
+                role="group"
+                aria-label="Chọn nhanh 5 Theme Ngũ Hành"
+              >
                 {elements.map((item) => {
                   const isActive = item.key === theme;
                   return (
                     <button
                       key={item.key}
                       type="button"
-                      className={`bento-surface__chip${isActive ? " is-active" : ""}`}
+                      className={`home-personal-card__element-btn${isActive ? " is-active" : ""}`}
                       aria-pressed={isActive}
+                      aria-label={item.label}
                       onClick={() => setTheme(item.key)}
                     >
-                      <span>{item.label}</span>
+                      <img src={item.icon} alt="" aria-hidden="true" width="18" height="18" />
+                      <span>{item.shortLabel}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div>
-              <p className="bento-surface__label">2. Chế độ Sáng / Tối</p>
-              <div className="bento-surface__chips" style={{ marginTop: "0.8rem" }}>
+            <div className="home-personal-card__group">
+              <span className="bento-surface__label">Chế độ Sáng / Tối</span>
+              <div
+                className="home-personal-card__modes"
+                role="group"
+                aria-label="Chọn chế độ nền hiển thị"
+              >
                 {colorModes.map((modeItem) => {
                   const isActive = modeItem.key === colorMode;
                   return (
@@ -250,28 +231,23 @@ export function HomeView() {
               </div>
             </div>
 
-            <div className="bento-surface__subcard">
-              <span className="bento-surface__label">Shared Engines Browser Bundle</span>
-              <span className="bento-surface__hint">
-                {enginesReadyState === "ready"
-                  ? "Đã nạp thành công dữ liệu JSON cho SimEngine, KyMonEngine & PhiTinhEngine."
-                  : enginesReadyState === "error"
-                    ? "Không thể nạp dữ liệu JSON."
-                    : "LunarEngine đã chạy tức thời (0ms). Dữ liệu JSON lớn được tách chunk lazy-load."}
-              </span>
-              <div style={{ marginTop: "0.6rem" }}>
-                <button
-                  type="button"
-                  className="bento-surface__chip"
-                  onClick={handleWarmupEngines}
-                  disabled={enginesReadyState === "loading" || enginesReadyState === "ready"}
-                >
-                  {enginesReadyState === "loading"
-                    ? "Đang nạp chunk JSON..."
-                    : enginesReadyState === "ready"
-                      ? "Shared Engines: Sẵn sàng 100%"
-                      : "Kiểm tra nạp Shared Engines"}
-                </button>
+            <div className="bento-surface__subcard home-personal-card__shortcuts">
+              <span className="bento-surface__label">Lối tắt tiện ích thường dùng</span>
+              <div className="bento-surface__chips">
+                <Link to="/phong-thuy-sim" className="bento-surface__chip">
+                  Chấm điểm SIM
+                </Link>
+                <Link to="/ky-mon" className="bento-surface__chip">
+                  Lập bàn Kỳ Môn
+                </Link>
+                <Link to="/danh-nhan" className="bento-surface__chip">
+                  Danh Nhân Việt Nam
+                </Link>
+                <Link to={isAuthenticated ? "/ho-so" : "/dang-nhap"} className="bento-surface__chip">
+                  {isAuthenticated
+                    ? `Hồ sơ ${user?.fullName ? user.fullName.split(" ").slice(-1)[0] : "Bản mệnh"} →`
+                    : "Đồng bộ Hồ sơ Bản mệnh →"}
+                </Link>
               </div>
             </div>
           </aside>
@@ -300,9 +276,7 @@ export function HomeView() {
           aria-label="Kho tri thức Lịch pháp, Kinh Dịch và Văn Khấn"
         >
           <Link
-            to={`/lich-ngay/${dayInfo.sYear}-${String(dayInfo.sMonth).padStart(2, "0")}-${String(
-              dayInfo.sDay
-            ).padStart(2, "0")}`}
+            to={`/lich-ngay/${todayIso}`}
             className="bento-surface bento-surface--interactive"
           >
             <span className="bento-surface__eyebrow">Lịch Pháp GMT+7</span>
@@ -349,10 +323,10 @@ export function HomeView() {
         open={isAiOpen}
         onClose={() => setIsAiOpen(false)}
         feature="bazi"
-        contextTitle={`Thời vận ngày ${String(dayInfo.sDay).padStart(2, "0")}/${String(dayInfo.sMonth).padStart(2, "0")}/${dayInfo.sYear} (${dayInfo.dayCanChi})`}
-        contextSummary={`Âm lịch ${String(dayInfo.lunarDay).padStart(2, "0")}/${String(dayInfo.lunarMonth).padStart(2, "0")} • Tiết ${dayInfo.solarTerm} • Trực ${dayInfo.trucObj?.name || ""}`}
+        contextTitle={`Thời vận ngày ${pad2(dayInfo.sDay)}/${pad2(dayInfo.sMonth)}/${dayInfo.sYear} (${dayInfo.dayCanChi})`}
+        contextSummary={`Âm lịch ${pad2(dayInfo.lunarDay)}/${pad2(dayInfo.lunarMonth)} • Tiết ${dayInfo.solarTerm} • Trực ${dayInfo.trucObj?.name || ""}`}
         contextInput={{
-          targetDate: `${dayInfo.sYear}-${String(dayInfo.sMonth).padStart(2, "0")}-${String(dayInfo.sDay).padStart(2, "0")}`,
+          targetDate: todayIso,
           ...(isAuthenticated && user?.birthDate ? { useMyProfile: true } : {}),
         }}
       />

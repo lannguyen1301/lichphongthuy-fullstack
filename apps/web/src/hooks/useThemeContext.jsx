@@ -52,7 +52,7 @@ export const COLOR_MODES_META = [
 
 const ThemeContext = createContext(null);
 
-function readInitialTheme() {
+function readClientTheme() {
   if (typeof window === "undefined") return appConfig.defaultTheme;
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -64,7 +64,7 @@ function readInitialTheme() {
   return VALID_THEMES.includes(domAttr) ? domAttr : appConfig.defaultTheme;
 }
 
-function readInitialColorMode() {
+function readClientColorMode() {
   if (typeof window === "undefined") return appConfig.defaultColorMode;
   try {
     const saved = window.localStorage.getItem(MODE_STORAGE_KEY);
@@ -84,11 +84,19 @@ function detectSystemPrefersDark() {
 }
 
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState(readInitialTheme);
-  const [colorMode, setColorModeState] = useState(readInitialColorMode);
-  const [systemPrefersDark, setSystemPrefersDark] = useState(detectSystemPrefersDark);
+  // Bắt buộc khởi tạo đồng nhất giữa SSR và frame hydrate đầu tiên trên trình duyệt để triệt tiêu React error #418.
+  // Màu CSS thực tế trên <html> đã được themeInitScript gắn đồng bộ từ <head> nên 0ms FOUC.
+  const [theme, setThemeState] = useState(appConfig.defaultTheme);
+  const [colorMode, setColorModeState] = useState(appConfig.defaultColorMode);
+  const [systemPrefersDark, setSystemPrefersDark] = useState(false);
+  const [isThemeHydrated, setIsThemeHydrated] = useState(false);
 
   useEffect(() => {
+    setThemeState(readClientTheme());
+    setColorModeState(readClientColorMode());
+    setSystemPrefersDark(detectSystemPrefersDark());
+    setIsThemeHydrated(true);
+
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return undefined;
     }
@@ -99,22 +107,24 @@ export function ThemeProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    if (!isThemeHydrated) return;
     document.documentElement.setAttribute("data-theme", theme);
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch (_err) {
       // Ignore quota/privacy errors
     }
-  }, [theme]);
+  }, [theme, isThemeHydrated]);
 
   useEffect(() => {
+    if (!isThemeHydrated) return;
     document.documentElement.setAttribute("data-color-mode", colorMode);
     try {
       window.localStorage.setItem(MODE_STORAGE_KEY, colorMode);
     } catch (_err) {
       // Ignore quota/privacy errors
     }
-  }, [colorMode]);
+  }, [colorMode, isThemeHydrated]);
 
   const setTheme = useCallback((nextTheme) => {
     if (VALID_THEMES.includes(nextTheme)) {

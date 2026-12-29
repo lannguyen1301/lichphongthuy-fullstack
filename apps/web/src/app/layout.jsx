@@ -13,6 +13,7 @@ import {
   buildWebSiteJsonLd,
 } from "@/lib/seo.js";
 import { buildThemeInitScript } from "@/lib/themeScript.js";
+import { getVietnamDateParts } from "@/utils/lunarHarmony.js";
 import AppProviders from "@/app/providers.jsx";
 
 const DEFAULT_TITLE = "Lịch Phong Thủy — Lịch Vạn Niên, Kỳ Môn, Phi Tinh & Phong Thủy SIM";
@@ -73,34 +74,20 @@ export const viewport = {
   initialScale: 1,
 };
 
-const PRELOAD_LOCAL_FONTS = [
-  "/assets/fonts/PlusJakartaSans-Regular.woff2",
-  "/assets/fonts/PlusJakartaSans-SemiBold.woff2",
-  "/assets/fonts/PlusJakartaSans-Bold.woff2",
-  "/assets/fonts/PlusJakartaSans-ExtraBold.woff2",
-];
-
 export default function RootLayout({ children }) {
   const themeInitScript = buildThemeInitScript();
+  const ssrVnNow = getVietnamDateParts();
 
   return (
     <html
       lang="vi"
       data-theme={appConfig.defaultTheme}
       data-color-mode={appConfig.defaultColorMode}
+      data-ssr-date={ssrVnNow.isoDate}
+      data-ssr-hour={String(ssrVnNow.hour)}
       suppressHydrationWarning
     >
       <head>
-        {PRELOAD_LOCAL_FONTS.map((fontHref) => (
-          <link
-            key={fontHref}
-            rel="preload"
-            href={fontHref}
-            as="font"
-            type="font/woff2"
-            crossOrigin="anonymous"
-          />
-        ))}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <JsonLd id="ld-website" data={buildWebSiteJsonLd()} />
       </head>

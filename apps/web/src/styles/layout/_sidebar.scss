@@ -21,7 +21,9 @@ html:not(.is-sidebar-ready) {
     .pillar-nav__link,
     .pillar-nav__indicator,
     .header,
-    main {
+    main,
+    .bento-shell-footer,
+    .footer {
         transition: none !important;
     }
 }
@@ -35,7 +37,9 @@ html.is-sidebar-booting .sidebar {
 @media (min-width: 768px) {
     html.has-sidebar-inset {
         .header,
-        main {
+        main,
+        .bento-shell-footer,
+        .footer {
             padding-left: 7.4rem;
         }
     }

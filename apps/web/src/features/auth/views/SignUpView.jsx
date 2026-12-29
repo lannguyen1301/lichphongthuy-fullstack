@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppLink as Link, useAppNavigate as useNavigate } from "@/lib/navigation.jsx";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { FormAlert, PasswordField, SubmitButton, TextField } from "@/components/forms/index.js";
 import PasswordStrength from "@/features/auth/components/PasswordStrength.jsx";
+import SocialAuthButtons from "@/features/auth/components/SocialAuthButtons.jsx";
 import { registerSchema } from "@/features/auth/schemas/auth.schema.js";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { useTheme } from "@/hooks/useTheme.js";
@@ -17,7 +18,7 @@ export function SignUpView() {
   const { register: registerAccount } = useAuth();
   const { theme, setTheme } = useTheme();
 
-  const [formAlert, setFormAlert] = useState("");
+  const [formAlert, setFormAlert] = useState({ type: "error", message: "" });
 
   const {
     register,
@@ -25,7 +26,7 @@ export function SignUpView() {
     watch,
     setValue,
     setError,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm({
     resolver: yupResolver(registerSchema),
     defaultValues: {
@@ -40,13 +41,19 @@ export function SignUpView() {
   const watchedPassword = watch("password", "");
   const watchedElement = watch("themeElement", theme || "earth");
 
+  useEffect(() => {
+    if (theme && !dirtyFields.themeElement) {
+      setValue("themeElement", theme, { shouldValidate: false, shouldDirty: false });
+    }
+  }, [theme, dirtyFields.themeElement, setValue]);
+
   const handleSelectElement = (elementKey) => {
     setValue("themeElement", elementKey, { shouldValidate: true, shouldDirty: true });
     setTheme(elementKey);
   };
 
   const onSubmit = async (values) => {
-    setFormAlert("");
+    setFormAlert({ type: "error", message: "" });
     try {
       const payload = await registerAccount({
         fullName: values.fullName.trim(),
@@ -70,7 +77,7 @@ export function SignUpView() {
         "themeElement",
       ]);
       if (formMessage) {
-        setFormAlert(formMessage);
+        setFormAlert({ type: "error", message: formMessage });
       }
     }
   };
@@ -99,7 +106,14 @@ export function SignUpView() {
         </p>
       </div>
 
-      <FormAlert type="error" message={formAlert} />
+      <FormAlert type={formAlert.type} message={formAlert.message} />
+
+      <SocialAuthButtons
+        disabled={isSubmitting}
+        onUnavailable={(_provider, message) => {
+          setFormAlert({ type: "info", message });
+        }}
+      />
 
       <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <TextField

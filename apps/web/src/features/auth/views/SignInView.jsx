@@ -11,6 +11,7 @@ import {
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { FormAlert, PasswordField, SubmitButton, TextField } from "@/components/forms/index.js";
+import SocialAuthButtons from "@/features/auth/components/SocialAuthButtons.jsx";
 import { loginSchema } from "@/features/auth/schemas/auth.schema.js";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { applyServerErrors } from "@/utils/formErrors.js";
@@ -97,6 +98,14 @@ export function SignInView() {
 
       <FormAlert type={formAlert.type} message={formAlert.message} />
 
+      <SocialAuthButtons
+        disabled={isSubmitting}
+        returnPath={rawReturnFrom}
+        onUnavailable={(_provider, message) => {
+          setFormAlert({ type: "info", message });
+        }}
+      />
+
       <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <TextField
           label="Địa chỉ Email"
@@ -125,13 +134,12 @@ export function SignInView() {
         </SubmitButton>
       </form>
 
-      <div className="auth-divider">
-        <span>Hoặc</span>
+      <div className="auth-card__foot">
+        <Link to="/" className="auth-link-btn auth-link-btn--full">
+          <span>Trải nghiệm Lịch Vạn Niên không cần đăng nhập</span>
+          <span className="ui-ico ui-ico--arrow-right" aria-hidden="true" />
+        </Link>
       </div>
-
-      <Link to="/" className="auth-link-btn">
-        <span>Trải nghiệm Lịch Vạn Niên không cần đăng nhập</span>
-      </Link>
     </article>
   );
 }

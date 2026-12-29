@@ -245,6 +245,11 @@ test("2. Toàn bộ 5 màn hình Auth xuất đúng cấu trúc BEM (.auth-card,
   assert.ok(signInHtml.includes("Phiên đăng nhập trước đó đã hết hạn"));
   assert.ok(signInHtml.includes('href="/quen-mat-khau"'));
   assert.ok(signInHtml.includes("auth-form__eye-btn"));
+  assert.ok(signInHtml.includes("Tiếp tục với Google"));
+  assert.ok(signInHtml.includes("Tiếp tục với Facebook"));
+  assert.ok(signInHtml.includes("Hoặc tiếp tục với email"));
+  assert.ok(signInHtml.includes('data-oauth-provider="google"'));
+  assert.ok(signInHtml.includes('data-oauth-provider="facebook"'));
 
   const signUpHtml = renderTree(React.createElement(SignUpView), {
     initialEntries: ["/dang-ky"],
@@ -252,6 +257,9 @@ test("2. Toàn bộ 5 màn hình Auth xuất đúng cấu trúc BEM (.auth-card,
   assert.ok(signUpHtml.includes("auth-elements"));
   assert.ok(signUpHtml.includes("auth-strength"));
   assert.ok(signUpHtml.includes("Tạo tài khoản"));
+  assert.ok(signUpHtml.includes("Tiếp tục với Google"));
+  assert.ok(signUpHtml.includes("Tiếp tục với Facebook"));
+  assert.ok(signUpHtml.includes("Hoặc tiếp tục với email"));
 
   const verifyInboxHtml = renderTree(React.createElement(VerifyEmailView), {
     initialEntries: [{ pathname: "/xac-thuc-email", state: { email: "test@lichphongthuy.vn", justRegistered: true } }],

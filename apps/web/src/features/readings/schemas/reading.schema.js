@@ -166,6 +166,39 @@ export function getVietnamNowParts(baseDate = new Date()) {
 }
 
 /**
+ * Đọc mốc ngày/giờ GMT+7 đồng nhất với HTML SSR khi trang đang ở frame hydrate đầu tiên,
+ * sau khi hydrate xong sẽ dùng trực tiếp giờ thực `getVietnamNowParts()`.
+ */
+export function getSsrSafeVietnamNowParts() {
+  if (
+    typeof window !== "undefined" &&
+    !window.__LPT_HYDRATED__ &&
+    typeof document !== "undefined" &&
+    document.documentElement
+  ) {
+    const ssrDate = document.documentElement.getAttribute("data-ssr-date") || "";
+    const ssrHourRaw = document.documentElement.getAttribute("data-ssr-hour");
+    const match = ssrDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (match) {
+      const parsedHour =
+        ssrHourRaw !== null && ssrHourRaw !== "" ? Number.parseInt(ssrHourRaw, 10) : 9;
+      const hour =
+        Number.isInteger(parsedHour) && parsedHour >= 0 && parsedHour <= 23 ? parsedHour : 9;
+      return {
+        date: ssrDate,
+        year: Number(match[1]),
+        month: Number(match[2]),
+        day: Number(match[3]),
+        hour,
+        minute: 0,
+      };
+    }
+  }
+
+  return getVietnamNowParts();
+}
+
+/**
  * Lùi hoặc tiến thời điểm Dương lịch theo số giờ (ví dụ -2h / +2h để chuyển canh giờ),
  * tự giới hạn an toàn trong khoảng năm 1900..2100 của Backend.
  */

@@ -11,6 +11,7 @@ import {
   parseStrictSolarIsoDate,
   shiftIsoDateByDays,
 } from "@/lib/seo.js";
+import { normalizeAgeHarmony } from "@/utils/lunarHarmony.js";
 
 export const revalidate = 86400;
 
@@ -31,7 +32,11 @@ export async function generateMetadata({ params }) {
     });
   }
 
-  const snap = LunarEngine.getFullDayInfo(parsed.day, parsed.month, parsed.year, 9);
+  const rawSnap = LunarEngine.getFullDayInfo(parsed.day, parsed.month, parsed.year, 9);
+  const snap = {
+    ...rawSnap,
+    ageHarmony: normalizeAgeHarmony(rawSnap?.ageHarmony),
+  };
   const solarStr = `${pad2(snap.sDay)}/${pad2(snap.sMonth)}/${snap.sYear}`;
   const lunarStr = `${pad2(snap.lunarDay)}/${pad2(snap.lunarMonth)} Âm lịch (${snap.yearCanChi})`;
 
@@ -57,7 +62,11 @@ export default async function LichNgayDetailPage({ params }) {
     notFound();
   }
 
-  const snap = LunarEngine.getFullDayInfo(parsed.day, parsed.month, parsed.year, 9);
+  const rawSnap = LunarEngine.getFullDayInfo(parsed.day, parsed.month, parsed.year, 9);
+  const snap = {
+    ...rawSnap,
+    ageHarmony: normalizeAgeHarmony(rawSnap?.ageHarmony),
+  };
   const solarStr = `${pad2(snap.sDay)}/${pad2(snap.sMonth)}/${snap.sYear}`;
   const lunarStr = `${pad2(snap.lunarDay)}/${pad2(snap.lunarMonth)}`;
   const prevIso = shiftIsoDateByDays(parsed.iso, -1);

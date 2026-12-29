@@ -6,8 +6,7 @@
 $base-font-size: 62.5% !default; // Thiết lập 1rem = 10px
 $body-font-size: 1.6rem !default;
 $body-font-family:
-    Plus Jakarta Sans,
-    sans-serif,
+    "Plus Jakarta Sans",
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
@@ -17,7 +16,8 @@ $body-font-family:
     Ubuntu,
     Cantarell,
     "Open Sans",
-    "Helvetica Neue" !default;
+    "Helvetica Neue",
+    sans-serif !default;
 
 // 2. GRID SYSTEM (Hệ Thống Lưới & Điểm Ngắt Desktop-First: max-width)
 $grid-breakpoints: (

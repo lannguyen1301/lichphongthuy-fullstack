@@ -9,13 +9,23 @@
 
 .auth-bento {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.15fr);
     align-items: stretch;
     gap: 2.4rem;
 
     @include abs.screen(lg) {
         grid-template-columns: 1fr;
         gap: 2rem;
+    }
+
+    &__panel {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+
+        @include abs.screen(lg) {
+            order: -1;
+        }
     }
 }
 
@@ -163,7 +173,8 @@
     @extend %bentoCard;
     @extend %flexColumn;
     justify-content: center;
-    gap: 2rem;
+    flex: 1;
+    gap: 1.8rem;
     padding: 3.2rem 3.4rem;
     border-radius: 2.8rem;
     box-shadow: 0 0.8rem 2.8rem var(--shadow-color);
@@ -173,9 +184,14 @@
     }
 
     @include abs.screen(sm) {
-        padding: 2.2rem 1.8rem;
+        padding: 2.2rem 1.6rem;
         border-radius: 2rem;
-        gap: 1.8rem;
+        gap: 1.6rem;
+    }
+
+    &__foot {
+        padding-top: 0.4rem;
+        border-top: 1px dashed var(--border-color);
     }
 
     &__head {
@@ -465,14 +481,14 @@
     }
 }
 
-// Đường phân cách "Hoặc tiếp tục với"
+// Đường phân cách "Hoặc tiếp tục với email"
 .auth-divider {
     display: flex;
     align-items: center;
     gap: 1.2rem;
-    margin: 0.3rem 0;
+    margin: 0.2rem 0;
     color: var(--text-muted);
-    font-size: 1.25rem;
+    font-size: 1.24rem;
     font-weight: 700;
 
     &::before,
@@ -488,10 +504,21 @@
     }
 }
 
-// Cụm nút đăng nhập / đăng ký nhanh (Google full-width + Facebook & X 2 cột)
-.auth-social {
+.auth-oauth-block {
     @extend %flexColumn;
+    gap: 1.4rem;
+}
+
+// Cụm nút đăng nhập / đăng ký kết hợp Mạng xã hội (Google & Facebook)
+.auth-social {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+    }
 
     &__row {
         display: grid;
@@ -508,37 +535,27 @@
         @extend %transInteractive;
         gap: 0.9rem;
         width: 100%;
-        height: 4.6rem;
-        padding: 0 1.6rem;
-        background-color: var(--body-bg);
+        min-height: 4.6rem;
+        padding: 0.6rem 1.2rem;
+        background-color: var(--bg-surface);
         border: 1.5px solid var(--border-color);
         border-radius: 1.4rem;
-        font-size: 1.4rem;
-        font-weight: 700;
+        font-size: 1.36rem;
+        font-weight: 800;
         color: var(--text-color);
 
         &:hover,
         &:focus-visible {
-            background-color: var(--bg-surface);
+            background-color: var(--body-bg);
             border-color: var(--primary-color);
-            transform: translateY(-2px);
+            color: var(--primary-color);
+            transform: translateY(-1.5px);
             box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
         }
 
         &:disabled {
             opacity: 0.65;
             pointer-events: none;
-        }
-
-        &--facebook:hover,
-        &--facebook:focus-visible {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-        }
-
-        &--x:hover,
-        &--x:focus-visible {
-            border-color: var(--text-color);
         }
     }
 
@@ -547,6 +564,10 @@
         width: 2rem;
         height: 2rem;
         display: block;
+    }
+
+    &__label {
+        @extend %textEllipsis;
     }
 }
 
