@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import phitinhCatalogData from "@lichphongthuy/shared-engines/data/phitinh-data.json" with { type: "json" };
-import { BentoModal } from "@/components/bento/index.js";
+import { BentoModal, SlidingPills } from "@/components/bento/index.js";
 import PhiTinhStarArtwork from "@/features/phitinh/components/PhiTinhStarArtwork.jsx";
 
 const CATALOG_FILTERS = [
-  { key: "all", label: "Tất cả 9 Sao" },
-  { key: "good", label: "Cát Tinh Vận 9" },
-  { key: "bad", label: "Sao Cần Giữ Tĩnh" },
+  { value: "all", label: "Tất cả 9 Sao" },
+  { value: "good", label: "Cát Tinh Vận 9" },
+  { value: "bad", label: "Sao Cần Giữ Tĩnh" },
 ];
 
 export function getPhiTinhStarsCatalog() {
@@ -72,22 +72,15 @@ export function PhiTinhStarCatalog({
             </p>
           </div>
 
-          <div className="pt-catalog__filters" role="group" aria-label="Lọc danh mục 9 sao">
-            {CATALOG_FILTERS.map((f) => {
-              const isActive = filter === f.key;
-              return (
-                <button
-                  key={f.key}
-                  type="button"
-                  aria-pressed={isActive}
-                  className={`pt-filter-chip${isActive ? " is-active" : ""}`}
-                  onClick={() => setFilter(f.key)}
-                >
-                  {f.label}
-                </button>
-              );
-            })}
-          </div>
+          <SlidingPills
+            size="sm"
+            className="pt-catalog__filters"
+            roleMode="radiogroup"
+            ariaLabel="Lọc danh mục 9 sao"
+            options={CATALOG_FILTERS}
+            value={filter}
+            onChange={setFilter}
+          />
         </div>
 
         <div className="pt-catalog__grid">

@@ -37,6 +37,7 @@ export function KyMonTimeToolbar({
     return Array.from({ length: maxDay }, (_, idx) => ({
       value: idx + 1,
       label: `Ngày ${String(idx + 1).padStart(2, "0")}`,
+      shortLabel: String(idx + 1),
     }));
   }, [dateParts.year, dateParts.month]);
 
@@ -58,6 +59,8 @@ export function KyMonTimeToolbar({
             <BentoPicker
               value={dateParts.day}
               options={dayOptions}
+              variant="days"
+              headerTitle="Chọn Ngày Dương Lịch"
               onChange={(val) => updateDatePart("day", val)}
               ariaLabel="Chọn ngày Dương lịch lập bàn"
             />
@@ -68,6 +71,8 @@ export function KyMonTimeToolbar({
             <BentoPicker
               value={dateParts.month}
               options={MONTH_OPTIONS}
+              variant="months"
+              headerTitle="Chọn Tháng Dương Lịch"
               onChange={(val) => updateDatePart("month", val)}
               ariaLabel="Chọn tháng Dương lịch lập bàn"
             />

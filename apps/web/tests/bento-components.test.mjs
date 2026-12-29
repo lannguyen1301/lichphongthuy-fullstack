@@ -389,10 +389,21 @@ test("6. Header, ConverterModal, Sidebar 6 trụ cột, Footer 3 tầng & MainLa
     [
       ["Trang chủ", "/"],
       ["Lịch", "/lich-ngay"],
-      ["Mệnh lý", "/ho-so"],
+      ["Mệnh lý", null],
       ["Phong thủy", "/phi-tinh"],
       ["Sao hạn", "/van-khan"],
       ["Tiện ích", "/kinh-dich"],
+    ]
+  );
+  const menhLyItem = DEFAULT_SIDEBAR_ITEMS.find((it) => it.key === "menhly");
+  assert.equal(menhLyItem?.submenuOnly, true, "Trụ cột Mệnh lý phải mở submenu thay vì điều hướng thẳng");
+  assert.deepEqual(
+    menhLyItem?.subItems?.map((sub) => [sub.label, sub.to || null, Boolean(sub.comingSoon)]),
+    [
+      ["Hồ Sơ Bản Mệnh", "/ho-so", false],
+      ["Lá Số Bát Tự", null, true],
+      ["Tử Vi Nam Phái", null, true],
+      ["Hợp Tuổi", null, true],
     ]
   );
 

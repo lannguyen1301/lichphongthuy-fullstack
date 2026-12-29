@@ -357,7 +357,7 @@
     z-index: 15;
     margin-bottom: 1.8rem;
 
-    &:has(details[open]) {
+    &:has(details[open], .bento-picker[open]) {
         z-index: 60;
     }
 

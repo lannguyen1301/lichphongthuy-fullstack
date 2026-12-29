@@ -56,9 +56,9 @@ const MOUNTAIN_PRESET_OPTIONS = [
 ];
 
 const SUBSTITUTE_OPTIONS = [
-  { key: "auto", label: "Tự động (>3°)" },
-  { key: "false", label: "Hạ Quái" },
-  { key: "true", label: "Thế Quái" },
+  { value: "auto", label: "Tự động (>3°)" },
+  { value: "false", label: "Hạ Quái" },
+  { value: "true", label: "Thế Quái" },
 ];
 
 export function PhiTinhHousePanel({
@@ -250,27 +250,19 @@ export function PhiTinhHousePanel({
 
             <div className="pt-field">
               <span className="pt-field__label">Phép lập Hạ Quái / Thế Quái</span>
-              <div className="pt-seg" role="radiogroup" aria-label="Chọn phép Hạ Quái hoặc Thế Quái">
-                {SUBSTITUTE_OPTIONS.map((opt) => {
-                  const isActive = activeSubKey === opt.key;
-                  return (
-                    <button
-                      key={opt.key}
-                      type="button"
-                      role="radio"
-                      aria-checked={isActive}
-                      className={`pt-seg__btn${isActive ? " is-active" : ""}`}
-                      onClick={() => {
-                        const parsed =
-                          opt.key === "true" ? true : opt.key === "false" ? false : "auto";
-                        onChangeHouseState?.({ useSubstitute: parsed });
-                      }}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
+              <SlidingPills
+                fullWidth
+                className="pt-seg"
+                roleMode="radiogroup"
+                ariaLabel="Chọn phép Hạ Quái hoặc Thế Quái"
+                options={SUBSTITUTE_OPTIONS}
+                value={activeSubKey}
+                onChange={(nextKey) => {
+                  const parsed =
+                    nextKey === "true" ? true : nextKey === "false" ? false : "auto";
+                  onChangeHouseState?.({ useSubstitute: parsed });
+                }}
+              />
             </div>
           </div>
         </section>

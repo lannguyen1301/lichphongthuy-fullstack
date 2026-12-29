@@ -44,7 +44,8 @@ export const DEFAULT_SIDEBAR_ITEMS = [
   },
   {
     key: "menhly",
-    to: "/ho-so",
+    to: null,
+    submenuOnly: true,
     matchPrefixes: ["/ho-so"],
     label: "Mệnh lý",
     title: "Mệnh Lý, Hồ Sơ Bản Mệnh, Bát Tự & Tử Vi",
@@ -118,6 +119,15 @@ function isSidebarItemActive(item, currentPath) {
 }
 
 const SIDEBAR_SUBMENU_STYLES = `
+  button.sidebar__link {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+  }
+
   @media (min-width: 768px) {
     .sidebar {
       overflow: visible !important;
@@ -140,7 +150,9 @@ const SIDEBAR_SUBMENU_STYLES = `
       left: calc(100% + 1.2rem);
       top: 50%;
       transform: translateY(-50%) translateX(-0.6rem);
-      min-width: 23.6rem;
+      min-width: 27.6rem;
+      width: max-content;
+      max-width: min(32rem, calc(100vw - 9.6rem));
       padding: 1rem;
       border-radius: 1.6rem;
       border: 1px solid var(--border-color, rgba(120, 120, 128, 0.22));
@@ -178,6 +190,9 @@ const SIDEBAR_SUBMENU_STYLES = `
     .sidebar__item--align-top.is-flyout-open > .sidebar__submenu,
     .sidebar__item--align-bottom.is-flyout-open > .sidebar__submenu {
       transform: translateX(0);
+    }
+    .sidebar__sublink {
+      white-space: nowrap;
     }
   }
 
@@ -242,6 +257,7 @@ const SIDEBAR_SUBMENU_STYLES = `
     background: var(--bg-surface, rgba(120, 120, 128, 0.08));
     font-size: 1.02rem;
     font-weight: 700;
+    white-space: nowrap;
     color: var(--text-muted, #64748b);
   }
 
@@ -254,6 +270,9 @@ const SIDEBAR_SUBMENU_STYLES = `
     .sidebar__item--has-sub > .sidebar__link {
       position: relative;
       width: 100%;
+    }
+    button.sidebar__link {
+      padding: 0 1.4rem;
     }
     .sidebar__chevron {
       margin-left: auto;
@@ -310,6 +329,7 @@ export function Sidebar({
   }, [items, pathname]);
 
   const [openFlyoutKey, setOpenFlyoutKey] = useState(null);
+  const [pinnedFlyoutKey, setPinnedFlyoutKey] = useState(null);
   const [mobileExpandedKey, setMobileExpandedKey] = useState(activeGroupKey);
 
   const { theme, setTheme, colorMode, setColorMode, elements, colorModes } = useTheme();
@@ -318,6 +338,7 @@ export function Sidebar({
   useEffect(() => {
     setMobileExpandedKey(activeGroupKey);
     setOpenFlyoutKey(null);
+    setPinnedFlyoutKey(null);
   }, [activeGroupKey, pathname]);
 
   // Đóng ngăn kéo mobile tự động khi người dùng chuyển route
@@ -332,16 +353,19 @@ export function Sidebar({
 
   // Đóng flyout desktop khi bấm ra ngoài hoặc nhấn Escape
   useEffect(() => {
-    if (!openFlyoutKey || typeof document === "undefined") return undefined;
+    if (!openFlyoutKey && !pinnedFlyoutKey) return undefined;
+    if (typeof document === "undefined") return undefined;
 
     const handlePointerDown = (event) => {
       if (sidebarRef.current && !sidebarRef.current.contains(event.target)) {
         setOpenFlyoutKey(null);
+        setPinnedFlyoutKey(null);
       }
     };
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setOpenFlyoutKey(null);
+        setPinnedFlyoutKey(null);
       }
     };
 
@@ -351,7 +375,7 @@ export function Sidebar({
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [openFlyoutKey]);
+  }, [openFlyoutKey, pinnedFlyoutKey]);
 
   // Đo đạc tọa độ Desktop `--sidebar-left` & `has-sidebar-inset` khớp 1:1 với `sidebar.js` bản gốc
   useEffect(() => {
@@ -522,17 +546,37 @@ export function Sidebar({
                 .filter(Boolean)
                 .join(" ");
 
+              const isSubmenuTriggerOnly = hasSub && (Boolean(item.submenuOnly) || !item.to);
+              const triggerContent = (
+                <>
+                  <i
+                    className={`sidebar__ico sidebar__ico--${item.iconMod || "home"}`}
+                    aria-hidden="true"
+                  />
+                  <span className="sidebar__tooltip">{item.label}</span>
+                  {hasSub ? (
+                    <span className="sidebar__chevron" aria-hidden="true">
+                      <i className="ui-ico ui-ico--chev-right" aria-hidden="true" />
+                    </span>
+                  ) : null}
+                </>
+              );
+
               return (
                 <li
                   key={item.key || item.to}
                   className={liClassName}
                   onMouseEnter={() => {
                     if (hasSub && typeof window !== "undefined" && window.innerWidth >= 768) {
+                      if (pinnedFlyoutKey && pinnedFlyoutKey !== item.key) {
+                        setPinnedFlyoutKey(null);
+                      }
                       setOpenFlyoutKey(item.key);
                     }
                   }}
                   onMouseLeave={() => {
                     if (hasSub && typeof window !== "undefined" && window.innerWidth >= 768) {
+                      if (pinnedFlyoutKey === item.key) return;
                       setOpenFlyoutKey((prev) => (prev === item.key ? null : prev));
                     }
                   }}
@@ -548,55 +592,79 @@ export function Sidebar({
                       typeof window !== "undefined" &&
                       window.innerWidth >= 768
                     ) {
+                      if (pinnedFlyoutKey === item.key) {
+                        setPinnedFlyoutKey(null);
+                      }
                       setOpenFlyoutKey((prev) => (prev === item.key ? null : prev));
                     }
                   }}
                 >
-                  <Link
-                    to={item.to}
-                    data-nav-group={item.key}
-                    aria-label={item.label}
-                    aria-current={isActive ? "page" : undefined}
-                    aria-haspopup={hasSub ? "true" : undefined}
-                    aria-expanded={
-                      hasSub ? (isOpen ? isMobileExpanded : isFlyoutOpen) : undefined
-                    }
-                    title={item.title || item.label}
-                    className={`sidebar__link${isActive ? " sidebar__link--active" : ""}`}
-                    onClick={(event) => {
-                      if (hasSub && typeof window !== "undefined") {
-                        if (window.innerWidth < 768) {
-                          event.preventDefault();
+                  {isSubmenuTriggerOnly ? (
+                    <button
+                      type="button"
+                      data-nav-group={item.key}
+                      aria-label={item.label}
+                      aria-haspopup="true"
+                      aria-expanded={isOpen ? isMobileExpanded : isFlyoutOpen}
+                      title={item.title || item.label}
+                      className={`sidebar__link${isActive ? " sidebar__link--active" : ""}`}
+                      onClick={() => {
+                        if (typeof window !== "undefined" && window.innerWidth < 768) {
                           setMobileExpandedKey((prev) =>
                             prev === item.key ? null : item.key
                           );
                           return;
                         }
-                        const isTouchDesktop =
-                          window.matchMedia?.("(hover: none)")?.matches ?? false;
-                        if (isTouchDesktop && openFlyoutKey !== item.key) {
-                          event.preventDefault();
+                        if (pinnedFlyoutKey === item.key) {
+                          setPinnedFlyoutKey(null);
+                          setOpenFlyoutKey(null);
+                        } else {
+                          setPinnedFlyoutKey(item.key);
                           setOpenFlyoutKey(item.key);
-                          return;
                         }
+                      }}
+                    >
+                      {triggerContent}
+                    </button>
+                  ) : (
+                    <Link
+                      to={item.to}
+                      data-nav-group={item.key}
+                      aria-label={item.label}
+                      aria-current={isActive ? "page" : undefined}
+                      aria-haspopup={hasSub ? "true" : undefined}
+                      aria-expanded={
+                        hasSub ? (isOpen ? isMobileExpanded : isFlyoutOpen) : undefined
                       }
-                      setOpenFlyoutKey(null);
-                      if (isOpen) {
-                        onClose?.();
-                      }
-                    }}
-                  >
-                    <i
-                      className={`sidebar__ico sidebar__ico--${item.iconMod || "home"}`}
-                      aria-hidden="true"
-                    />
-                    <span className="sidebar__tooltip">{item.label}</span>
-                    {hasSub ? (
-                      <span className="sidebar__chevron" aria-hidden="true">
-                        <i className="ui-ico ui-ico--chev-right" aria-hidden="true" />
-                      </span>
-                    ) : null}
-                  </Link>
+                      title={item.title || item.label}
+                      className={`sidebar__link${isActive ? " sidebar__link--active" : ""}`}
+                      onClick={(event) => {
+                        if (hasSub && typeof window !== "undefined") {
+                          if (window.innerWidth < 768) {
+                            event.preventDefault();
+                            setMobileExpandedKey((prev) =>
+                              prev === item.key ? null : item.key
+                            );
+                            return;
+                          }
+                          const isTouchDesktop =
+                            window.matchMedia?.("(hover: none)")?.matches ?? false;
+                          if (isTouchDesktop && openFlyoutKey !== item.key) {
+                            event.preventDefault();
+                            setOpenFlyoutKey(item.key);
+                            return;
+                          }
+                        }
+                        setOpenFlyoutKey(null);
+                        setPinnedFlyoutKey(null);
+                        if (isOpen) {
+                          onClose?.();
+                        }
+                      }}
+                    >
+                      {triggerContent}
+                    </Link>
+                  )}
 
                   {hasSub ? (
                     <div
@@ -634,6 +702,7 @@ export function Sidebar({
                                 }`}
                                 onClick={() => {
                                   setOpenFlyoutKey(null);
+                                  setPinnedFlyoutKey(null);
                                   if (isOpen) {
                                     onClose?.();
                                   }

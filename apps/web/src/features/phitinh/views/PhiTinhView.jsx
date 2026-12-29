@@ -6,7 +6,7 @@ import {
   useAppNavigate as useNavigate,
   useAppSearchParams as useSearchParams,
 } from "@/lib/navigation.jsx";
-import { ShareModal } from "@/components/bento/index.js";
+import { ShareModal, SlidingPills } from "@/components/bento/index.js";
 import { FormAlert } from "@/components/forms/index.js";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import { useFloorplanManager } from "@/features/floorplan/index.js";
@@ -35,6 +35,19 @@ import {
 } from "@/store/api/phitinhApi.js";
 import { useGetReadingQuery } from "@/store/api/readingApi.js";
 import { resolveErrorMessage } from "@/utils/errorMessages.js";
+
+const PHITINH_MODE_OPTIONS = [
+  {
+    value: "time",
+    label: "Thời Không 4 Lớp",
+    icon: <span className="pt-ico pt-ico--luoshu" aria-hidden="true" />,
+  },
+  {
+    value: "house",
+    label: "Tinh Bàn Nhà Ở",
+    icon: <span className="pt-ico pt-ico--luopan" aria-hidden="true" />,
+  },
+];
 
 export function PhiTinhView() {
   const navigate = useNavigate();
@@ -389,29 +402,14 @@ export function PhiTinhView() {
             </div>
 
             <div className="pt-control__right">
-              <div className="pt-mode-tabs" role="tablist" aria-label="Chọn chế độ Phi Tinh">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === "time"}
-                  className={`pt-mode-tabs__btn${mode === "time" ? " is-active" : ""}`}
-                  onClick={() => handleSwitchMode("time")}
-                >
-                  <span className="pt-ico pt-ico--luoshu" aria-hidden="true" />
-                  <span>Thời Không 4 Lớp</span>
-                </button>
-
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === "house"}
-                  className={`pt-mode-tabs__btn${mode === "house" ? " is-active" : ""}`}
-                  onClick={() => handleSwitchMode("house")}
-                >
-                  <span className="pt-ico pt-ico--luopan" aria-hidden="true" />
-                  <span>Tinh Bàn Nhà Ở</span>
-                </button>
-              </div>
+              <SlidingPills
+                className="pt-mode-tabs"
+                roleMode="tablist"
+                ariaLabel="Chọn chế độ Phi Tinh"
+                value={mode}
+                onChange={handleSwitchMode}
+                options={PHITINH_MODE_OPTIONS}
+              />
 
               <button
                 type="button"

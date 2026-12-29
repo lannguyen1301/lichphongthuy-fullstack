@@ -1,9 +1,25 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { useDebounce } from "@/hooks/useDebounce.js";
 import { useDismissibleLayer } from "@/hooks/useDismissibleLayer.js";
 
 const VALID_VARIANTS = ["list", "days", "months", "years", "hours"];
+const DESKTOP_MIN_WIDTH = 768;
+const VIEWPORT_MARGIN = 12;
+const POPOVER_GAP = 8;
+const MAX_POPOVER_HEIGHT = 320;
+const MIN_POPOVER_HEIGHT = 180;
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function normalizeSearchText(input) {
   return String(input || "")
@@ -49,12 +65,19 @@ export function BentoPicker({
 
   const [isOpen, setIsOpen] = useState(Boolean(defaultOpen && !disabled));
   const [searchQuery, setSearchQuery] = useState("");
+  const [popoverLayout, setPopoverLayout] = useState({
+    placement: "bottom",
+    shiftX: 0,
+    maxHeight: null,
+  });
   const debouncedQuery = useDebounce(searchQuery, 150);
 
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
   const popoverRef = useRef(null);
+  const listboxRef = useRef(null);
   const searchInputRef = useRef(null);
+  const shiftXRef = useRef(0);
 
   const selectedOption = useMemo(
     () => options.find((item) => item.value === value) || null,
@@ -130,17 +153,124 @@ export function BentoPicker({
     lockOnlyBelowPx: 768,
   });
 
-  useEffect(() => {
-    if (!isOpen) return;
-    if (isSearchEnabled && searchInputRef.current) {
-      searchInputRef.current.focus({ preventScroll: true });
+  const updatePopoverPosition = useCallback(() => {
+    if (typeof window === "undefined") return;
+
+    if (window.innerWidth < DESKTOP_MIN_WIDTH) {
+      shiftXRef.current = 0;
+      setPopoverLayout((prev) =>
+        prev.placement === "bottom" && prev.shiftX === 0 && prev.maxHeight === null
+          ? prev
+          : { placement: "bottom", shiftX: 0, maxHeight: null }
+      );
       return;
     }
-    const activeOptBtn = popoverRef.current?.querySelector(".bento-picker__option.is-selected");
-    if (activeOptBtn instanceof HTMLElement) {
-      activeOptBtn.focus({ preventScroll: true });
+
+    const triggerEl = triggerRef.current;
+    const popoverEl = popoverRef.current;
+    if (!triggerEl || !popoverEl) return;
+
+    const triggerRect = triggerEl.getBoundingClientRect();
+    const popoverRect = popoverEl.getBoundingClientRect();
+    const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
+
+    const spaceBelow = viewportH - triggerRect.bottom - VIEWPORT_MARGIN - POPOVER_GAP;
+    const spaceAbove = triggerRect.top - VIEWPORT_MARGIN - POPOVER_GAP;
+    const contentHeight = popoverEl.scrollHeight || popoverRect.height || MAX_POPOVER_HEIGHT;
+    const desiredHeight = Math.min(contentHeight, MAX_POPOVER_HEIGHT);
+
+    const shouldFlipUp = spaceBelow < desiredHeight && spaceAbove > spaceBelow;
+    const availableVert = shouldFlipUp ? spaceAbove : spaceBelow;
+    const nextMaxHeight = Math.max(
+      MIN_POPOVER_HEIGHT,
+      Math.min(MAX_POPOVER_HEIGHT, Math.floor(availableVert))
+    );
+
+    const prevShift = shiftXRef.current;
+    const naturalLeft = popoverRect.left - prevShift;
+    const naturalRight = popoverRect.right - prevShift;
+    let nextShiftX = 0;
+
+    if (naturalRight > viewportW - VIEWPORT_MARGIN) {
+      nextShiftX = viewportW - VIEWPORT_MARGIN - naturalRight;
     }
-  }, [isOpen, isSearchEnabled]);
+    if (naturalLeft + nextShiftX < VIEWPORT_MARGIN) {
+      nextShiftX = VIEWPORT_MARGIN - naturalLeft;
+    }
+    nextShiftX = Math.round(nextShiftX);
+    shiftXRef.current = nextShiftX;
+
+    const nextPlacement = shouldFlipUp ? "top" : "bottom";
+    setPopoverLayout((prev) =>
+      prev.placement === nextPlacement &&
+      prev.shiftX === nextShiftX &&
+      prev.maxHeight === nextMaxHeight
+        ? prev
+        : {
+            placement: nextPlacement,
+            shiftX: nextShiftX,
+            maxHeight: nextMaxHeight,
+          }
+    );
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!isOpen) {
+      shiftXRef.current = 0;
+      setPopoverLayout((prev) =>
+        prev.placement === "bottom" && prev.shiftX === 0 && prev.maxHeight === null
+          ? prev
+          : { placement: "bottom", shiftX: 0, maxHeight: null }
+      );
+      return undefined;
+    }
+
+    updatePopoverPosition();
+
+    const handleReposition = () => updatePopoverPosition();
+    window.addEventListener("resize", handleReposition);
+    window.addEventListener("scroll", handleReposition, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener("resize", handleReposition);
+      window.removeEventListener("scroll", handleReposition, { capture: true });
+    };
+  }, [isOpen, visibleOptions.length, safePageIndex, updatePopoverPosition]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const scrollSelectedIntoView = () => {
+      const listboxEl = listboxRef.current;
+      const activeOptBtn = popoverRef.current?.querySelector(".bento-picker__option.is-selected");
+      if (listboxEl instanceof HTMLElement && activeOptBtn instanceof HTMLElement) {
+        const nextScrollTop =
+          activeOptBtn.offsetTop - Math.max(0, (listboxEl.clientHeight - activeOptBtn.offsetHeight) / 2);
+        listboxEl.scrollTop = Math.max(0, nextScrollTop);
+      }
+
+      if (isSearchEnabled && searchInputRef.current) {
+        searchInputRef.current.focus({ preventScroll: true });
+      } else if (activeOptBtn instanceof HTMLElement) {
+        activeOptBtn.focus({ preventScroll: true });
+      }
+    };
+
+    const rafId =
+      typeof window !== "undefined" && typeof window.requestAnimationFrame === "function"
+        ? window.requestAnimationFrame(scrollSelectedIntoView)
+        : 0;
+
+    if (!rafId) {
+      scrollSelectedIntoView();
+    }
+
+    return () => {
+      if (rafId && typeof window !== "undefined") {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [isOpen, isSearchEnabled, safePageIndex]);
 
   const handleToggle = () => {
     if (disabled) return;
@@ -203,9 +333,22 @@ export function BentoPicker({
     "bento-picker__popover",
     safeVariant !== "list" ? `bento-picker__popover--${safeVariant}` : "",
     align === "right" ? "bento-picker__popover--align-right" : "",
+    popoverLayout.placement === "top" ? "bento-picker__popover--top" : "",
   ]
     .filter(Boolean)
     .join(" ");
+
+  const popoverStyle =
+    popoverLayout.maxHeight !== null || popoverLayout.shiftX !== 0
+      ? {
+          ...(popoverLayout.maxHeight !== null
+            ? { maxHeight: `${popoverLayout.maxHeight}px` }
+            : {}),
+          ...(popoverLayout.shiftX !== 0
+            ? { "--picker-shift-x": `${popoverLayout.shiftX}px` }
+            : {}),
+        }
+      : undefined;
 
   const listContainerClass =
     safeVariant === "list"
@@ -257,7 +400,7 @@ export function BentoPicker({
       {backdropNode}
 
       {isOpen && (
-        <div ref={popoverRef} className={popoverClasses}>
+        <div ref={popoverRef} className={popoverClasses} style={popoverStyle}>
           {headerTitle ? <div className="bento-picker__head">{headerTitle}</div> : null}
 
           {isSearchEnabled ? (
@@ -299,6 +442,7 @@ export function BentoPicker({
           ) : null}
 
           <div
+            ref={listboxRef}
             id={listboxId}
             role="listbox"
             aria-label={headerTitle || ariaLabel || "Danh sách lựa chọn"}
@@ -331,7 +475,7 @@ export function BentoPicker({
                   className={optionClasses}
                   onClick={() => handleSelectOption(opt)}
                 >
-                  <span>{opt.label}</span>
+                  <span>{opt.shortLabel ?? opt.label}</span>
                   {opt.subLabel ? <small>{opt.subLabel}</small> : null}
                 </button>
               );

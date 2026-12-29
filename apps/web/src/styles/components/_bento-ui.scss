@@ -58,14 +58,14 @@
         left: 0;
         height: calc(100% - 0.8rem);
         width: var(--pill-w, 0px);
-        transform: translate3d(var(--pill-x, 0px), 0, 0);
+        transform: translate3d(var(--pill-x, 0px), var(--pill-y, 0px), 0);
         border-radius: 1.05rem;
         background-color: var(--primary-color);
         box-shadow: 0 0.4rem 1.2rem color-mix(in srgb, var(--primary-color) 28%, transparent);
         z-index: 0;
         pointer-events: none;
         opacity: 0;
-        will-change: transform, width;
+        will-change: transform, width, height;
 
         &.is-visible {
             opacity: 1;
@@ -73,8 +73,9 @@
 
         &.is-animated {
             transition:
-                transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
                 background-color 0.2s ease;
         }
     }

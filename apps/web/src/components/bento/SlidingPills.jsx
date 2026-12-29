@@ -1,11 +1,22 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 const VALID_ROLE_MODES = ["tablist", "radiogroup", "group"];
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 /**
  * SlidingPills — Thanh chọn Tab / Filter có viên thuốc trượt mượt bằng GPU.
  * - Kế thừa 100% class BEM `.bento-pills` từ `src/styles/components/_bento-ui.scss`.
- * - Khi chưa đo DOM (SSR / frame 0), CSS tự fallback nền `--primary-color` không chớp nháy.
+ * - Đồng bộ `transform: translate3d(x, y, 0)`, `width`, `height` mượt theo `bento-ui.js`.
+ * - Khi chưa đo DOM (SSR / hydration frame 0), CSS tự fallback nền `--primary-color` không gây Hydration Error #418.
  * - Hỗ trợ đầy đủ phím mũi tên Trái/Phải/Home/End và `ResizeObserver`.
  */
 export function SlidingPills({
@@ -26,16 +37,36 @@ export function SlidingPills({
   const containerRef = useRef(null);
   const itemRefs = useRef(new Map());
   const hasMeasuredOnceRef = useRef(false);
+  const prevValueRef = useRef(value);
+  const lastRectRef = useRef({ x: 0, y: 0, w: 0, h: 0 });
+  const enableAnimRafRef = useRef(0);
 
   const [indicator, setIndicator] = useState({
     x: 0,
+    y: 0,
     w: 0,
+    h: 0,
     visible: false,
     animated: false,
   });
 
+  const scheduleEnableAnimation = useCallback(() => {
+    if (typeof window === "undefined" || prefersReducedMotion()) return;
+    if (enableAnimRafRef.current) {
+      window.cancelAnimationFrame(enableAnimRafRef.current);
+    }
+    enableAnimRafRef.current = window.requestAnimationFrame(() => {
+      enableAnimRafRef.current = window.requestAnimationFrame(() => {
+        enableAnimRafRef.current = 0;
+        setIndicator((prev) =>
+          prev.visible && !prev.animated ? { ...prev, animated: true } : prev
+        );
+      });
+    });
+  }, []);
+
   const measureIndicator = useCallback(
-    (allowAnimation = false) => {
+    (allowAnimation = false, { skipIfUnchanged = false } = {}) => {
       const containerEl = containerRef.current;
       const activeEl = itemRefs.current.get(value);
 
@@ -45,55 +76,102 @@ export function SlidingPills({
       }
 
       const nextX = activeEl.offsetLeft;
+      const nextY = activeEl.offsetTop;
       const nextW = activeEl.offsetWidth;
+      const nextH = activeEl.offsetHeight;
+
+      if (nextW <= 0 || nextH <= 0) {
+        return;
+      }
+
+      const prev = lastRectRef.current;
+      const isSameRect =
+        hasMeasuredOnceRef.current &&
+        prev.x === nextX &&
+        prev.y === nextY &&
+        prev.w === nextW &&
+        prev.h === nextH;
+
+      if (skipIfUnchanged && isSameRect) {
+        return;
+      }
+
+      const isFirstMeasure = !hasMeasuredOnceRef.current;
+      const shouldAnimate =
+        !isFirstMeasure && allowAnimation && !prefersReducedMotion();
+
+      lastRectRef.current = { x: nextX, y: nextY, w: nextW, h: nextH };
+      hasMeasuredOnceRef.current = true;
 
       setIndicator({
         x: nextX,
+        y: nextY,
         w: nextW,
-        visible: nextW > 0,
-        animated: allowAnimation && hasMeasuredOnceRef.current,
+        h: nextH,
+        visible: true,
+        animated: shouldAnimate,
       });
 
-      if (nextW > 0) {
-        hasMeasuredOnceRef.current = true;
+      if (!shouldAnimate) {
+        scheduleEnableAnimation();
       }
     },
-    [value]
+    [value, scheduleEnableAnimation]
   );
 
-  useEffect(() => {
-    measureIndicator(true);
+  useIsomorphicLayoutEffect(() => {
+    const valueChanged = prevValueRef.current !== value;
+    prevValueRef.current = value;
 
-    const activeEl = itemRefs.current.get(value);
-    if (activeEl && typeof activeEl.scrollIntoView === "function") {
-      const prefersReduced =
-        typeof window !== "undefined" &&
-        typeof window.matchMedia === "function" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    measureIndicator(valueChanged, { skipIfUnchanged: !valueChanged });
 
-      activeEl.scrollIntoView({
-        behavior: prefersReduced ? "auto" : "smooth",
-        inline: "nearest",
-        block: "nearest",
-      });
+    if (valueChanged) {
+      const containerEl = containerRef.current;
+      const activeEl = itemRefs.current.get(value);
+      if (
+        containerEl &&
+        activeEl &&
+        containerEl.scrollWidth > containerEl.clientWidth + 2 &&
+        typeof activeEl.scrollIntoView === "function"
+      ) {
+        activeEl.scrollIntoView({
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+          inline: "nearest",
+          block: "nearest",
+        });
+      }
     }
   }, [value, options, fullWidth, size, measureIndicator]);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
 
-    const handleResize = () => measureIndicator(false);
+    const handleResize = () => measureIndicator(false, { skipIfUnchanged: true });
     window.addEventListener("resize", handleResize);
 
     let observer = null;
     if (typeof ResizeObserver === "function" && containerRef.current) {
-      observer = new ResizeObserver(() => measureIndicator(false));
+      observer = new ResizeObserver(handleResize);
       observer.observe(containerRef.current);
     }
 
+    let cancelled = false;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) {
+          measureIndicator(false, { skipIfUnchanged: true });
+        }
+      });
+    }
+
     return () => {
+      cancelled = true;
       window.removeEventListener("resize", handleResize);
       observer?.disconnect();
+      if (enableAnimRafRef.current) {
+        window.cancelAnimationFrame(enableAnimRafRef.current);
+        enableAnimRafRef.current = 0;
+      }
     };
   }, [measureIndicator]);
 
@@ -155,6 +233,15 @@ export function SlidingPills({
     .filter(Boolean)
     .join(" ");
 
+  const indicatorStyle = indicator.visible
+    ? {
+        top: 0,
+        width: `${indicator.w}px`,
+        height: `${indicator.h}px`,
+        transform: `translate3d(${indicator.x}px, ${indicator.y}px, 0)`,
+      }
+    : undefined;
+
   return (
     <div
       ref={containerRef}
@@ -163,10 +250,12 @@ export function SlidingPills({
       className={rootClasses}
       style={{
         "--pill-x": `${indicator.x}px`,
+        "--pill-y": `${indicator.y}px`,
         "--pill-w": `${indicator.w}px`,
+        "--pill-h": `${indicator.h}px`,
       }}
     >
-      <span className={indicatorClasses} aria-hidden="true" />
+      <span className={indicatorClasses} style={indicatorStyle} aria-hidden="true" />
 
       {options.map((opt, index) => {
         const isActive = opt.value === value;
