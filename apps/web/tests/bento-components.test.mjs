@@ -389,10 +389,10 @@ test("6. Header, ConverterModal, Sidebar 6 trụ cột, Footer 3 tầng & MainLa
     [
       ["Trang chủ", "/"],
       ["Lịch", "/lich-ngay"],
-      ["Mệnh lý", "/ky-mon"],
+      ["Mệnh lý", "/ho-so"],
       ["Phong thủy", "/phi-tinh"],
       ["Sao hạn", "/van-khan"],
-      ["Tiện ích", "/phong-thuy-sim"],
+      ["Tiện ích", "/kinh-dich"],
     ]
   );
 

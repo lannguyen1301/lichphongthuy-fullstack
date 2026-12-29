@@ -192,6 +192,7 @@ export const AppLink = forwardRef(function AppLink(
   ref
 ) {
   const nextCtx = useContext(NextNavContext);
+  const routerNavCtx = useContext(UNSAFE_NavigationContext);
   const target = href ?? to ?? "/";
 
   if (nextCtx?.isNext && nextCtx.LinkComponent) {
@@ -222,6 +223,15 @@ export const AppLink = forwardRef(function AppLink(
       >
         {children}
       </NextLink>
+    );
+  }
+
+  if (!routerNavCtx) {
+    const fallbackHref = typeof target === "string" ? target : parseHrefParts(target, "/").href;
+    return (
+      <a ref={ref} href={fallbackHref} onClick={onClick} {...rest}>
+        {children}
+      </a>
     );
   }
 

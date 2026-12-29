@@ -225,7 +225,7 @@ test("OnThisDaySection, SCSS 7-1 BEM (CLS = 0) và tích hợp lên Lịch Ngày
     path.join(WEB_ROOT, "src/app/(main)/lich-ngay/[date]/page.jsx"),
     "utf8"
   );
-  assert.match(dayPageSrc, /<OnThisDaySection\s+date=\{parsed\.iso\}\s*\/>/);
+  assert.match(dayPageSrc, /<OnThisDaySection\s+date=\{parsed\.iso\}(?:\s+[^>]*)?\/>/);
 });
 
 test("audit-history-media.mjs PASS trên kho dữ liệu thật và bắt chính xác lỗi khóa ngoại / hoa–thường", () => {

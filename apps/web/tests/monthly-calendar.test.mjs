@@ -21,6 +21,8 @@ let indexPageMod;
 let detailPageMod;
 let dayDetailPageMod;
 let sitemapMod;
+let storeMod;
+let reactReduxMod;
 
 const CJS_SHIM_PACKAGES = new Set([
   "@lichphongthuy/shared-engines",
@@ -105,15 +107,25 @@ before(async () => {
     },
   });
 
-  [seoMod, monthlyMod, indexPageMod, detailPageMod, dayDetailPageMod, sitemapMod] =
-    await Promise.all([
-      vite.ssrLoadModule("/src/lib/seo.js"),
-      vite.ssrLoadModule("/src/lib/monthlyCalendar.js"),
-      vite.ssrLoadModule("/src/app/(main)/lich-thang/page.jsx"),
-      vite.ssrLoadModule("/src/app/(main)/lich-thang/[year]/[month]/page.jsx"),
-      vite.ssrLoadModule("/src/app/(main)/lich-ngay/[date]/page.jsx"),
-      vite.ssrLoadModule("/src/app/sitemap.js"),
-    ]);
+  [
+    seoMod,
+    monthlyMod,
+    indexPageMod,
+    detailPageMod,
+    dayDetailPageMod,
+    sitemapMod,
+    storeMod,
+    reactReduxMod,
+  ] = await Promise.all([
+    vite.ssrLoadModule("/src/lib/seo.js"),
+    vite.ssrLoadModule("/src/lib/monthlyCalendar.js"),
+    vite.ssrLoadModule("/src/app/(main)/lich-thang/page.jsx"),
+    vite.ssrLoadModule("/src/app/(main)/lich-thang/[year]/[month]/page.jsx"),
+    vite.ssrLoadModule("/src/app/(main)/lich-ngay/[date]/page.jsx"),
+    vite.ssrLoadModule("/src/app/sitemap.js"),
+    vite.ssrLoadModule("/src/store/index.js"),
+    vite.ssrLoadModule("react-redux"),
+  ]);
 });
 
 after(async () => {
@@ -353,8 +365,13 @@ test("MC-6. Sitemap bổ sung đúng 12 tháng (-2..+9 UTC+7) & kiểm chứng l
 
     // Trang /lich-ngay/[date] có nút quay lại đúng Lịch Tháng /lich-thang/YYYY/MM
     const LichNgayDetailPage = dayDetailPageMod.default;
+    const { Provider } = reactReduxMod;
+    const store = storeMod.createAppStore({ persist: false, syncTheme: false });
+    const dayPageElement = await LichNgayDetailPage({
+      params: Promise.resolve({ date: "2026-12-29" }),
+    });
     const dayHtml = renderToStaticMarkup(
-      await LichNgayDetailPage({ params: Promise.resolve({ date: "2026-12-29" }) })
+      React.createElement(Provider, { store }, dayPageElement)
     );
     assert.ok(dayHtml.includes('href="/lich-thang/2026/12"'));
 

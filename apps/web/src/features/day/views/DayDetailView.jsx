@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import NextLink from "next/link";
-import { useRouter } from "next/navigation";
+import { useAppNavigate } from "../../../lib/navigation.jsx";
 import ShareModal from "@/components/bento/ShareModal.jsx";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import {
@@ -148,7 +148,7 @@ export function DayDetailView({
   onThisDaySlot = null,
   bottomAdSlot = null,
 }) {
-  const router = useRouter();
+  const navigate = useAppNavigate();
   const { isAuthenticated, user } = useAuth();
 
   const model = useMemo(
@@ -207,14 +207,14 @@ export function DayDetailView({
       const targetMonth = Math.min(12, Math.max(1, Number(detail.month) || month));
       const targetDay = clampSolarDayInMonth(detail.day || day, targetMonth, targetYear);
       const nextTargetIso = formatIsoDate(targetYear, targetMonth, targetDay);
-      router.push(`/lich-ngay/${nextTargetIso}`);
+      navigate(`/lich-ngay/${nextTargetIso}`);
     };
 
     window.addEventListener("converter-jump-to-date", handleConverterJump);
     return () => {
       window.removeEventListener("converter-jump-to-date", handleConverterJump);
     };
-  }, [router, day, month, year]);
+  }, [navigate, day, month, year]);
 
   const modalPayload = useMemo(
     () => buildTermModalPayload(modalRequest, model),
