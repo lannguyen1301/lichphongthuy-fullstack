@@ -24,11 +24,16 @@ if (env.scheduler.enabled && env.scheduler.inProcess) {
   );
 }
 
-const server = app.listen(env.port, () => {
+const onServerListening = () => {
+  const displayHost = env.host || "localhost";
   console.log(
-    `[API Server] Đang chạy tại http://localhost:${env.port}${env.apiPrefix} (env: ${env.nodeEnv})`
+    `[API Server] Đang chạy tại http://${displayHost}:${env.port}${env.apiPrefix} (env: ${env.nodeEnv})`
   );
-});
+};
+
+const server = env.host
+  ? app.listen(env.port, env.host, onServerListening)
+  : app.listen(env.port, onServerListening);
 
 async function gracefulShutdown(signal) {
   console.log(`\n[API Server] Nhận tín hiệu ${signal}, đang đóng kết nối an toàn...`);

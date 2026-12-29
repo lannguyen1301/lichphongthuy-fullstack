@@ -6,6 +6,7 @@ const dotenv = require("dotenv");
 dotenv.config({ path: path.join(__dirname, "..", "..", ".env") });
 
 const nodeEnv = process.env.NODE_ENV || "development";
+const host = (process.env.HOST || "").trim();
 const port = Number(process.env.PORT) || 4000;
 const apiPrefix = process.env.API_PREFIX || "/api/v1";
 
@@ -395,6 +396,7 @@ module.exports = {
   isDev: nodeEnv === "development",
   isProd: nodeEnv === "production",
   isTest: nodeEnv === "test",
+  host,
   port,
   apiPrefix,
   corsOrigins,
