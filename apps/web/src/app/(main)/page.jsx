@@ -2,6 +2,7 @@ import AdSlot from "@/components/ads/AdSlot.jsx";
 import OnThisDaySection from "@/components/history/OnThisDaySection.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
 import HomeView from "@/features/home/views/HomeView.jsx";
+import { getHomeBlocHistoryPayload } from "@/lib/homeHistoryDay.js";
 import {
   buildBreadcrumbJsonLd,
   buildPageMetadata,
@@ -30,6 +31,8 @@ export const metadata = buildPageMetadata({
 
 export default function HomePage() {
   const todayIso = getVietnamTodayIso();
+  const initialHistory = getHomeBlocHistoryPayload(todayIso);
+
   const schemas = [
     buildWebApplicationJsonLd({
       name: "Lịch Phong Thủy v2 — Lịch Vạn Niên & Huyền Học Deterministic",
@@ -42,7 +45,7 @@ export default function HomePage() {
   return (
     <>
       <JsonLd id="ld-home" data={schemas} />
-      <HomeView />
+      <HomeView initialHistory={initialHistory} />
       <div className="container">
         <OnThisDaySection date={todayIso} compact={true} />
         <AdSlot variant="leaderboard" slotId="home-bottom-leaderboard" />

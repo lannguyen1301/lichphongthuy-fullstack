@@ -1,323 +1,628 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppLink as Link } from "@/lib/navigation.jsx";
+import ShareModal from "@/components/bento/ShareModal.jsx";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
-import { useAuth } from "@/hooks/useAuth.jsx";
-import { useThemeContext } from "@/hooks/useThemeContext.jsx";
+import HomeBlocCard from "@/features/home/components/HomeBlocCard.jsx";
+import HomeFengShuiStack from "@/features/home/components/HomeFengShuiStack.jsx";
+import HomeMonthCalendar from "@/features/home/components/HomeMonthCalendar.jsx";
 import {
-  getDayLunarSnapshot,
+  resolveBlocDayStatus,
+  resolveCellHolidayDisplay,
+} from "@/features/home/data/holidaysCatalog.js";
+import {
+  MAX_CALENDAR_YEAR,
+  MIN_CALENDAR_YEAR,
+  buildDailyFengShuiDetail,
+  buildMonthCalendarCells,
+  clampSolarDayInMonth,
+  formatIsoDate,
+  getSolarDaySnapshot,
+  pad2,
+  parseHomeDateQuery,
+} from "@/features/home/utils/homeCalendarUtils.js";
+import { buildClientFallbackHistoryPayload } from "@/features/home/utils/homeHistoryFallback.js";
+import { useAuth } from "@/hooks/useAuth.jsx";
+import {
+  LunarEngine,
   getVietnamDateParts,
   readSsrAnchoredVietnamParts,
 } from "@/services/enginesClient.js";
 
-const FEATURE_CARDS = [
-  {
-    to: "/phong-thuy-sim",
-    eyebrow: "Hệ Ngũ Hành Lạc Thư",
-    title: "Tra cứu Phong Thủy SIM",
-    desc: "Phân tích 4 tầng chuẩn xác: Bát Cực Linh Số (kẹp 0/5 & 24 chế hóa), Dụng Thần Bát Tự, Quẻ Mai Hoa và 80 Linh Động Số.",
-    cta: "Mở không gian SIM",
-  },
-  {
-    to: "/ky-mon",
-    eyebrow: "Thời Gia Chuyển Bàn",
-    title: "Kỳ Môn Độn Giáp",
-    desc: "Định cục Sách Bổ Pháp theo kinh độ Mặt Trời GMT+7, Ký Khôn Nhị Cung, chấm điểm 8 Cửa và 10 Dụng Thần sự việc.",
-    cta: "Mở bàn Kỳ Môn",
-  },
-  {
-    to: "/phi-tinh",
-    eyebrow: "Thẩm Thị Huyền Không",
-    title: "Huyền Không Phi Tinh",
-    desc: "Lập tinh bàn Thời Không (Niên • Nguyệt • Nhật • Thời) và Tinh Bàn Nhà Ở 24 Sơn hướng Vận 1–9 kết hợp Cung Phi.",
-    cta: "Mở tinh bàn Phi Tinh",
-  },
-];
-
-function pad2(num) {
-  return String(num ?? "").padStart(2, "0");
+function syncDateToBrowserUrl(isoDate, { clear = false } = {}) {
+  if (typeof window === "undefined") return;
+  try {
+    const url = new URL(window.location.href);
+    if (clear) {
+      url.searchParams.delete("date");
+    } else {
+      url.searchParams.set("date", isoDate);
+    }
+    window.history.replaceState(
+      { isoDate },
+      "",
+      `${url.pathname}${url.search}${url.hash}`
+    );
+  } catch {
+    // Bỏ qua nếu môi trường test hạn chế History API
+  }
 }
 
-export function HomeView() {
-  const { isAuthenticated, user } = useAuth();
-  const {
-    theme,
-    setTheme,
-    colorMode,
-    setColorMode,
-    resolvedColorMode,
-    activeElementMeta,
-    elements,
-    colorModes,
-  } = useThemeContext();
+function resolveDefaultScope(payload) {
+  if (payload?.vnEvents?.length > 0) return "vn";
+  if (payload?.intlEvents?.length > 0) return "intl";
+  return "vn";
+}
 
-  const [lunarAnchor, setLunarAnchor] = useState(() => readSsrAnchoredVietnamParts());
+export function HomeView({ initialHistory = null }) {
+  const { isAuthenticated, user } = useAuth();
+
+  const [calendarState, setCalendarState] = useState(() => {
+    const anchored = readSsrAnchoredVietnamParts();
+    return {
+      today: {
+        year: anchored.year,
+        month: anchored.month,
+        day: anchored.day,
+        isoDate: anchored.isoDate,
+      },
+      selected: {
+        year: anchored.year,
+        month: anchored.month,
+        day: anchored.day,
+        isoDate: anchored.isoDate,
+      },
+      viewYear: anchored.year,
+      viewMonth: anchored.month,
+    };
+  });
+
+  const historyCacheRef = useRef(new Map());
+  if (initialHistory?.iso && !historyCacheRef.current.has(initialHistory.iso)) {
+    historyCacheRef.current.set(initialHistory.iso, initialHistory);
+  }
+
+  const [historyPayload, setHistoryPayload] = useState(() => {
+    const anchored = readSsrAnchoredVietnamParts();
+    if (initialHistory && initialHistory.iso === anchored.isoDate) {
+      return initialHistory;
+    }
+    return buildClientFallbackHistoryPayload(
+      anchored.year,
+      anchored.month,
+      anchored.day
+    );
+  });
+
+  const [activeScope, setActiveScope] = useState(() =>
+    resolveDefaultScope(initialHistory)
+  );
+  const [vnIndex, setVnIndex] = useState(0);
+  const [intlIndex, setIntlIndex] = useState(0);
+  const [isHistoryLoading, setIsHistoryLoading] = useState(false);
+  const [isSwapping, setIsSwapping] = useState(false);
+
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
 
-  useEffect(() => {
-    const liveParts = getVietnamDateParts();
-    setLunarAnchor((prev) =>
-      prev.isoDate === liveParts.isoDate && prev.hour === liveParts.hour ? prev : liveParts
-    );
+  const requestTokenRef = useRef(0);
+  const abortCtrlRef = useRef(null);
+  const loadingTimerRef = useRef(null);
+  const swapTimerRef = useRef(null);
+
+  const clearPendingTimers = useCallback(() => {
+    if (loadingTimerRef.current) {
+      clearTimeout(loadingTimerRef.current);
+      loadingTimerRef.current = null;
+    }
+    if (swapTimerRef.current) {
+      clearTimeout(swapTimerRef.current);
+      swapTimerRef.current = null;
+    }
   }, []);
 
-  const dayInfo = useMemo(() => getDayLunarSnapshot(lunarAnchor), [lunarAnchor]);
+  const triggerSwapFeedback = useCallback(() => {
+    if (swapTimerRef.current) {
+      clearTimeout(swapTimerRef.current);
+    }
+    setIsSwapping(true);
+    swapTimerRef.current = setTimeout(() => {
+      setIsSwapping(false);
+      swapTimerRef.current = null;
+    }, 420);
+  }, []);
 
-  const fortuneModifier =
-    dayInfo.fortuneStatus === "good"
-      ? "bento-surface__status--good"
-      : dayInfo.fortuneStatus === "bad"
-        ? "bento-surface__status--bad"
-        : "bento-surface__status--info";
+  const applyHistoryPayload = useCallback(
+    (payload, animate = true) => {
+      setHistoryPayload(payload);
+      setVnIndex(0);
+      setIntlIndex(0);
+      setActiveScope(resolveDefaultScope(payload));
+      setIsHistoryLoading(false);
+      if (animate) {
+        triggerSwapFeedback();
+      }
+    },
+    [triggerSwapFeedback]
+  );
 
-  const todayIso = `${dayInfo.sYear}-${pad2(dayInfo.sMonth)}-${pad2(dayInfo.sDay)}`;
+  const loadHistoryForDate = useCallback(
+    async ({ year, month, day, isoDate }, { animate = true } = {}) => {
+      const targetIso = isoDate || formatIsoDate(year, month, day);
+
+      if (abortCtrlRef.current) {
+        abortCtrlRef.current.abort();
+        abortCtrlRef.current = null;
+      }
+      if (loadingTimerRef.current) {
+        clearTimeout(loadingTimerRef.current);
+        loadingTimerRef.current = null;
+      }
+
+      const cached = historyCacheRef.current.get(targetIso);
+      if (cached) {
+        applyHistoryPayload(cached, animate);
+        return;
+      }
+
+      const reqId = requestTokenRef.current + 1;
+      requestTokenRef.current = reqId;
+
+      if (typeof window === "undefined" || typeof window.fetch !== "function") {
+        applyHistoryPayload(
+          buildClientFallbackHistoryPayload(year, month, day),
+          false
+        );
+        return;
+      }
+
+      const controller = new AbortController();
+      abortCtrlRef.current = controller;
+
+      loadingTimerRef.current = setTimeout(() => {
+        if (requestTokenRef.current === reqId) {
+          setIsHistoryLoading(true);
+        }
+      }, 220);
+
+      try {
+        const res = await window.fetch(
+          `/api/history-day?date=${encodeURIComponent(targetIso)}`,
+          {
+            method: "GET",
+            signal: controller.signal,
+            headers: { Accept: "application/json" },
+          }
+        );
+
+        if (requestTokenRef.current !== reqId) return;
+
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && json?.data) {
+            historyCacheRef.current.set(targetIso, json.data);
+            if (loadingTimerRef.current) {
+              clearTimeout(loadingTimerRef.current);
+              loadingTimerRef.current = null;
+            }
+            applyHistoryPayload(json.data, animate);
+            return;
+          }
+        }
+      } catch (err) {
+        if (err?.name === "AbortError") {
+          return;
+        }
+      }
+
+      if (requestTokenRef.current === reqId) {
+        if (loadingTimerRef.current) {
+          clearTimeout(loadingTimerRef.current);
+          loadingTimerRef.current = null;
+        }
+        const fallbackPayload = buildClientFallbackHistoryPayload(year, month, day);
+        applyHistoryPayload(fallbackPayload, animate);
+      }
+    },
+    [applyHistoryPayload]
+  );
+
+  // Sau khi hydrate xong: đồng bộ ?date=YYYY-MM-DD trên URL (nếu có) và mốc ngày thực GMT+7
+  useEffect(() => {
+    const liveParts = getVietnamDateParts();
+    const liveToday = {
+      year: liveParts.year,
+      month: liveParts.month,
+      day: liveParts.day,
+      isoDate: liveParts.isoDate,
+    };
+
+    const urlDate =
+      typeof window !== "undefined"
+        ? parseHomeDateQuery(new URLSearchParams(window.location.search).get("date"))
+        : null;
+
+    if (urlDate) {
+      setCalendarState({
+        today: liveToday,
+        selected: urlDate,
+        viewYear: urlDate.year,
+        viewMonth: urlDate.month,
+      });
+      loadHistoryForDate(urlDate, { animate: false });
+    } else {
+      setCalendarState((prev) => {
+        const dayChanged = prev.today.isoDate !== liveToday.isoDate;
+        if (!dayChanged) return prev;
+        return {
+          today: liveToday,
+          selected: liveToday,
+          viewYear: liveToday.year,
+          viewMonth: liveToday.month,
+        };
+      });
+
+      if (!historyCacheRef.current.has(liveToday.isoDate)) {
+        loadHistoryForDate(liveToday, { animate: false });
+      } else if (historyPayload.iso !== liveToday.isoDate) {
+        applyHistoryPayload(historyCacheRef.current.get(liveToday.isoDate), false);
+      }
+    }
+
+    const handlePopState = () => {
+      const latestTodayParts = getVietnamDateParts();
+      const latestToday = {
+        year: latestTodayParts.year,
+        month: latestTodayParts.month,
+        day: latestTodayParts.day,
+        isoDate: latestTodayParts.isoDate,
+      };
+      const nextUrlDate = parseHomeDateQuery(
+        new URLSearchParams(window.location.search).get("date")
+      );
+      const target = nextUrlDate || latestToday;
+
+      setCalendarState({
+        today: latestToday,
+        selected: target,
+        viewYear: target.year,
+        viewMonth: target.month,
+      });
+      loadHistoryForDate(target, { animate: true });
+    };
+
+    const handleConverterJump = (event) => {
+      const detail = event?.detail;
+      if (!detail) return;
+      const year = Math.min(
+        MAX_CALENDAR_YEAR,
+        Math.max(MIN_CALENDAR_YEAR, Number(detail.year) || liveToday.year)
+      );
+      const month = Math.min(12, Math.max(1, Number(detail.month) || liveToday.month));
+      const day = clampSolarDayInMonth(detail.day, month, year);
+      const target = {
+        year,
+        month,
+        day,
+        isoDate: formatIsoDate(year, month, day),
+      };
+
+      setCalendarState((prev) => ({
+        ...prev,
+        selected: target,
+        viewYear: year,
+        viewMonth: month,
+      }));
+      syncDateToBrowserUrl(target.isoDate);
+      loadHistoryForDate(target, { animate: true });
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    window.addEventListener("converter-jump-to-date", handleConverterJump);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+      window.removeEventListener("converter-jump-to-date", handleConverterJump);
+      if (abortCtrlRef.current) {
+        abortCtrlRef.current.abort();
+      }
+      clearPendingTimers();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const { today, selected, viewYear, viewMonth } = calendarState;
+
+  const dayInfo = useMemo(
+    () => getSolarDaySnapshot(selected.day, selected.month, selected.year, 9),
+    [selected.day, selected.month, selected.year]
+  );
+
+  const selectedHolidayDisplay = useMemo(
+    () =>
+      resolveCellHolidayDisplay(
+        selected.day,
+        selected.month,
+        selected.year,
+        dayInfo,
+        LunarEngine.getFullDayInfo
+      ),
+    [selected.day, selected.month, selected.year, dayInfo]
+  );
+
+  const dayStatus = useMemo(
+    () => resolveBlocDayStatus(dayInfo, selectedHolidayDisplay),
+    [dayInfo, selectedHolidayDisplay]
+  );
+
+  const fengShuiDetail = useMemo(
+    () => buildDailyFengShuiDetail(dayInfo),
+    [dayInfo]
+  );
+
+  const monthCells = useMemo(
+    () =>
+      buildMonthCalendarCells({
+        year: viewYear,
+        month: viewMonth,
+        selectedDate: selected,
+        todayDate: today,
+      }),
+    [viewYear, viewMonth, selected, today]
+  );
+
+  const vnEvents = historyPayload?.vnEvents || [];
+  const intlEvents = historyPayload?.intlEvents || [];
+
+  const activeHistoryItem = useMemo(() => {
+    if (activeScope === "intl" && intlEvents.length > 0) {
+      return intlEvents[intlIndex % intlEvents.length];
+    }
+    if (vnEvents.length > 0) {
+      return vnEvents[vnIndex % vnEvents.length];
+    }
+    if (intlEvents.length > 0) {
+      return intlEvents[intlIndex % intlEvents.length];
+    }
+    return (
+      historyPayload?.fallbackItem ||
+      buildClientFallbackHistoryPayload(
+        selected.year,
+        selected.month,
+        selected.day
+      ).fallbackItem
+    );
+  }, [
+    activeScope,
+    intlEvents,
+    intlIndex,
+    vnEvents,
+    vnIndex,
+    historyPayload,
+    selected.year,
+    selected.month,
+    selected.day,
+  ]);
+
+  const selectMonthAndPreferredDay = useCallback(
+    (nextYear, nextMonth, preferredDay = null, { clearUrl = false } = {}) => {
+      const clampedYear = Math.min(
+        MAX_CALENDAR_YEAR,
+        Math.max(MIN_CALENDAR_YEAR, Number(nextYear))
+      );
+      const clampedMonth = Math.min(12, Math.max(1, Number(nextMonth)));
+
+      const fallbackDay =
+        clampedYear === today.year && clampedMonth === today.month ? today.day : 1;
+      const targetDay = clampSolarDayInMonth(
+        preferredDay ?? fallbackDay,
+        clampedMonth,
+        clampedYear
+      );
+      const targetIso = formatIsoDate(clampedYear, clampedMonth, targetDay);
+      const nextSelected = {
+        year: clampedYear,
+        month: clampedMonth,
+        day: targetDay,
+        isoDate: targetIso,
+      };
+
+      setCalendarState((prev) => ({
+        ...prev,
+        selected: nextSelected,
+        viewYear: clampedYear,
+        viewMonth: clampedMonth,
+      }));
+
+      syncDateToBrowserUrl(targetIso, { clear: clearUrl });
+      loadHistoryForDate(nextSelected, { animate: true });
+    },
+    [today.year, today.month, today.day, loadHistoryForDate]
+  );
+
+  const handlePrevMonth = useCallback(() => {
+    if (viewYear <= MIN_CALENDAR_YEAR && viewMonth <= 1) return;
+    const targetMonth = viewMonth === 1 ? 12 : viewMonth - 1;
+    const targetYear = viewMonth === 1 ? viewYear - 1 : viewYear;
+    selectMonthAndPreferredDay(targetYear, targetMonth, null);
+  }, [viewYear, viewMonth, selectMonthAndPreferredDay]);
+
+  const handleNextMonth = useCallback(() => {
+    if (viewYear >= MAX_CALENDAR_YEAR && viewMonth >= 12) return;
+    const targetMonth = viewMonth === 12 ? 1 : viewMonth + 1;
+    const targetYear = viewMonth === 12 ? viewYear + 1 : viewYear;
+    selectMonthAndPreferredDay(targetYear, targetMonth, null);
+  }, [viewYear, viewMonth, selectMonthAndPreferredDay]);
+
+  const handleSelectToday = useCallback(() => {
+    const liveParts = getVietnamDateParts();
+    const liveToday = {
+      year: liveParts.year,
+      month: liveParts.month,
+      day: liveParts.day,
+      isoDate: liveParts.isoDate,
+    };
+
+    setCalendarState({
+      today: liveToday,
+      selected: liveToday,
+      viewYear: liveToday.year,
+      viewMonth: liveToday.month,
+    });
+    syncDateToBrowserUrl(liveToday.isoDate, { clear: true });
+    loadHistoryForDate(liveToday, { animate: true });
+  }, [loadHistoryForDate]);
+
+  const handleSelectMonth = useCallback(
+    (nextMonth) => {
+      selectMonthAndPreferredDay(viewYear, nextMonth, null);
+    },
+    [viewYear, selectMonthAndPreferredDay]
+  );
+
+  const handleSelectYear = useCallback(
+    (nextYear) => {
+      selectMonthAndPreferredDay(nextYear, viewMonth, null);
+    },
+    [viewMonth, selectMonthAndPreferredDay]
+  );
+
+  const handleSelectCell = useCallback(
+    (cell) => {
+      if (cell.year < MIN_CALENDAR_YEAR || cell.year > MAX_CALENDAR_YEAR) return;
+      if (cell.isMuted) {
+        selectMonthAndPreferredDay(cell.year, cell.month, cell.day);
+        return;
+      }
+
+      const nextSelected = {
+        year: cell.year,
+        month: cell.month,
+        day: cell.day,
+        isoDate: cell.isoDate,
+      };
+      setCalendarState((prev) => ({
+        ...prev,
+        selected: nextSelected,
+      }));
+      syncDateToBrowserUrl(cell.isoDate);
+      loadHistoryForDate(nextSelected, { animate: true });
+    },
+    [selectMonthAndPreferredDay, loadHistoryForDate]
+  );
+
+  const handleSelectVnEvent = useCallback(() => {
+    if (!vnEvents.length) return;
+    if (activeScope === "vn" && vnEvents.length > 1) {
+      setVnIndex((prev) => (prev + 1) % vnEvents.length);
+    }
+    setActiveScope("vn");
+    triggerSwapFeedback();
+  }, [vnEvents.length, activeScope, triggerSwapFeedback]);
+
+  const handleSelectIntlEvent = useCallback(() => {
+    if (!intlEvents.length) return;
+    if (activeScope === "intl" && intlEvents.length > 1) {
+      setIntlIndex((prev) => (prev + 1) % intlEvents.length);
+    }
+    setActiveScope("intl");
+    triggerSwapFeedback();
+  }, [intlEvents.length, activeScope, triggerSwapFeedback]);
+
+  const sharePayload = useMemo(() => {
+    const dd = pad2(selected.day);
+    const mm = pad2(selected.month);
+    const origin =
+      typeof window !== "undefined" && window.location?.origin
+        ? window.location.origin
+        : "https://lichphongthuy.vn";
+    const url = `${origin}/?date=${selected.isoDate}`;
+    const title = `Lịch Vạn Niên ngày ${dd}/${mm}/${selected.year}`;
+    const metaParts = [
+      `ÂL ${dayInfo.lunarDay} ${dayInfo.lunarMonthFullLabel}`,
+      `Ngày ${dayInfo.dayCanChi}`,
+      dayStatus.text,
+    ]
+      .filter(Boolean)
+      .join(" • ");
+
+    return {
+      badge: `Lịch Vạn Niên • ${dd}/${mm}`,
+      url,
+      title,
+      shareText: metaParts ? `${title} (${metaParts})` : title,
+    };
+  }, [selected, dayInfo, dayStatus.text]);
 
   return (
-    <div className="container">
-      <div className="bento-workspace">
-        <section className="bento-workspace__hero-grid" aria-label="Tổng quan Lịch Vạn Niên hôm nay">
-          <article className="bento-surface bento-surface--elevated">
-            <div className="bento-surface__row">
-              <span className="bento-surface__eyebrow">
-                {dayInfo.bilingualWeekday} • Tiết {dayInfo.solarTerm}
-              </span>
-              <span className={`bento-surface__status ${fortuneModifier}`}>
-                {dayInfo.fortuneLabel} • Trực {dayInfo.trucObj?.name}
-              </span>
-            </div>
-
-            <h1 className="bento-surface__title">
-              Dương lịch {pad2(dayInfo.sDay)}/{pad2(dayInfo.sMonth)}/{dayInfo.sYear} — Âm lịch{" "}
-              {pad2(dayInfo.lunarDay)}/{pad2(dayInfo.lunarMonth)} ({dayInfo.yearCanChi})
-            </h1>
-
-            <p className="bento-surface__desc">
-              {dayInfo.lunarMonthFullLabel} • Nạp âm ngày: <strong>{dayInfo.dayNapAm}</strong>. Mọi
-              thông số lịch pháp và tiết khí được đối chiếu chuẩn xác theo múi giờ Việt Nam GMT+7.
-            </p>
-
-            <div className="bento-surface__meta-grid">
-              <div className="bento-surface__subcard">
-                <span className="bento-surface__label">Tứ Trụ Hiện Thời</span>
-                <strong className="bento-surface__value">
-                  {dayInfo.dayCanChi} • {dayInfo.monthCanChi}
-                </strong>
-                <span className="bento-surface__hint">
-                  Năm {dayInfo.yearCanChi} ({dayInfo.yearNapAm})
-                </span>
-              </div>
-
-              <div className="bento-surface__subcard">
-                <span className="bento-surface__label">Hướng Cát Thần</span>
-                <strong className="bento-surface__value">
-                  Hỷ Thần: {dayInfo.directions?.hy}
-                </strong>
-                <span className="bento-surface__hint">
-                  Tài Thần: {dayInfo.directions?.tai}
-                </span>
-              </div>
-
-              <div className="bento-surface__subcard">
-                <span className="bento-surface__label">Giờ Hoàng Đạo Trong Ngày</span>
-                <strong className="bento-surface__value">6 khung giờ cát</strong>
-                <span className="bento-surface__hint">{dayInfo.goodHoursStr}</span>
-              </div>
-
-              <div className="bento-surface__subcard">
-                <span className="bento-surface__label">Tuổi Hợp / Xung Ngày</span>
-                <strong className="bento-surface__value">
-                  Tam hợp: {dayInfo.ageHarmony?.tamHop}
-                </strong>
-                <span className="bento-surface__hint">
-                  Lục hợp: {dayInfo.ageHarmony?.lucHop} • Xung: {dayInfo.ageHarmony?.xung}
-                </span>
-              </div>
-            </div>
-
-            <div className="home-hero-actions">
-              <button
-                type="button"
-                className="ai-trigger-btn"
-                onClick={() => setIsAiOpen(true)}
-              >
-                <span className="ai-trigger-btn__dot" aria-hidden="true" />
-                <span>Hỏi AI luận sâu</span>
-              </button>
-              <Link to="/lich-thang" className="bento-surface__chip">
-                Lịch Tháng {pad2(dayInfo.sMonth)}/{dayInfo.sYear} →
-              </Link>
-              <Link to={`/lich-ngay/${todayIso}`} className="bento-surface__chip">
-                Chi tiết ngày {pad2(dayInfo.sDay)}/{pad2(dayInfo.sMonth)}
-              </Link>
-            </div>
-
-            <img
-              src={`/assets/icons/zodiac/${dayInfo.zodiacFile}.svg`}
-              alt=""
-              aria-hidden="true"
-              className="bento-surface__watermark"
+    <div className="main home-page">
+      <div className="container">
+        <div className="row home-page__row">
+          <div className="col-5 col-lg-12 home-page__left">
+            <HomeBlocCard
+              dayInfo={dayInfo}
+              dayStatus={dayStatus}
+              activeItem={activeHistoryItem}
+              vnCount={vnEvents.length}
+              intlCount={intlEvents.length}
+              activeScope={activeScope}
+              isHistoryLoading={isHistoryLoading}
+              isSwapping={isSwapping}
+              onSelectVnEvent={handleSelectVnEvent}
+              onSelectIntlEvent={handleSelectIntlEvent}
+              onOpenShare={() => setIsShareOpen(true)}
             />
-          </article>
 
-          <aside
-            className="bento-surface home-personal-card"
-            aria-label="Không gian Ngũ Hành và Lối tắt tiện ích"
-          >
-            <div className="bento-surface__row">
-              <span className="bento-surface__eyebrow">Không gian Cá nhân hóa</span>
-              <span className="bento-surface__status">
-                {activeElementMeta.shortLabel} • {resolvedColorMode === "dark" ? "Nền Tối" : "Nền Sáng"}
-              </span>
-            </div>
+            <HomeFengShuiStack
+              dayInfo={dayInfo}
+              isoDate={selected.isoDate}
+              fengShuiDetail={fengShuiDetail}
+              quoteText={activeHistoryItem?.quote}
+              quoteAuthor={activeHistoryItem?.quoteAuthor}
+              footerActions={
+                <>
+                  <button
+                    type="button"
+                    className="ai-trigger-btn"
+                    onClick={() => setIsAiOpen(true)}
+                  >
+                    <span className="ai-trigger-btn__dot" aria-hidden="true" />
+                    <span>Hỏi AI luận sâu</span>
+                  </button>
+                  <Link to="/lich-thang" className="fengshui-card__seo-link">
+                    <span>Xem Lịch Tháng chi tiết</span>
+                    <i className="ui-ico ui-ico--arrow-right" aria-hidden="true" />
+                  </Link>
+                </>
+              }
+            />
+          </div>
 
-            <div className="home-personal-card__intro">
-              <h2 className="bento-surface__subtitle">
-                Sắc thái {activeElementMeta.label}
-              </h2>
-              <p className="bento-surface__desc">
-                {activeElementMeta.desc}. Chọn bảng màu Ngũ Hành và độ sáng phù hợp để không gian
-                tra cứu luôn hài hòa, dịu mắt.
-              </p>
-            </div>
-
-            <div className="home-personal-card__group">
-              <span className="bento-surface__label">Bảng màu 5 Theme Ngũ Hành</span>
-              <div
-                className="home-personal-card__elements"
-                role="group"
-                aria-label="Chọn nhanh 5 Theme Ngũ Hành"
-              >
-                {elements.map((item) => {
-                  const isActive = item.key === theme;
-                  return (
-                    <button
-                      key={item.key}
-                      type="button"
-                      className={`home-personal-card__element-btn${isActive ? " is-active" : ""}`}
-                      aria-pressed={isActive}
-                      aria-label={item.label}
-                      onClick={() => setTheme(item.key)}
-                    >
-                      <img src={item.icon} alt="" aria-hidden="true" width="18" height="18" />
-                      <span>{item.shortLabel}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="home-personal-card__group">
-              <span className="bento-surface__label">Chế độ Sáng / Tối</span>
-              <div
-                className="home-personal-card__modes"
-                role="group"
-                aria-label="Chọn chế độ nền hiển thị"
-              >
-                {colorModes.map((modeItem) => {
-                  const isActive = modeItem.key === colorMode;
-                  return (
-                    <button
-                      key={modeItem.key}
-                      type="button"
-                      className={`bento-surface__chip${isActive ? " is-active" : ""}`}
-                      aria-pressed={isActive}
-                      onClick={() => setColorMode(modeItem.key)}
-                    >
-                      <span>{modeItem.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="bento-surface__subcard home-personal-card__shortcuts">
-              <span className="bento-surface__label">Lối tắt tiện ích thường dùng</span>
-              <div className="bento-surface__chips">
-                <Link to="/phong-thuy-sim" className="bento-surface__chip">
-                  Chấm điểm SIM
-                </Link>
-                <Link to="/ky-mon" className="bento-surface__chip">
-                  Lập bàn Kỳ Môn
-                </Link>
-                <Link to="/danh-nhan" className="bento-surface__chip">
-                  Danh Nhân Việt Nam
-                </Link>
-                <Link to={isAuthenticated ? "/ho-so" : "/dang-nhap"} className="bento-surface__chip">
-                  {isAuthenticated
-                    ? `Hồ sơ ${user?.fullName ? user.fullName.split(" ").slice(-1)[0] : "Bản mệnh"} →`
-                    : "Đồng bộ Hồ sơ Bản mệnh →"}
-                </Link>
-              </div>
-            </div>
-          </aside>
-        </section>
-
-        <section className="bento-workspace__trio-grid" aria-label="Các phân hệ Huyền học chủ lực">
-          {FEATURE_CARDS.map((card) => (
-            <Link
-              key={card.to}
-              to={card.to}
-              className="bento-surface bento-surface--interactive"
-            >
-              <span className="bento-surface__eyebrow">{card.eyebrow}</span>
-              <h2 className="bento-surface__subtitle">{card.title}</h2>
-              <p className="bento-surface__desc">{card.desc}</p>
-              <span className="bento-surface__cta">
-                <span>{card.cta}</span>
-                <span className="ui-ico ui-ico--arrow-right" aria-hidden="true" />
-              </span>
-            </Link>
-          ))}
-        </section>
-
-        <section
-          className="bento-workspace__trio-grid"
-          aria-label="Kho tri thức Lịch pháp, Kinh Dịch và Văn Khấn"
-        >
-          <Link
-            to={`/lich-ngay/${todayIso}`}
-            className="bento-surface bento-surface--interactive"
-          >
-            <span className="bento-surface__eyebrow">Lịch Pháp GMT+7</span>
-            <h2 className="bento-surface__subtitle">Lịch Ngày Chi Tiết</h2>
-            <p className="bento-surface__desc">
-              Tra cứu sâu từng ngày Dương/Âm lịch, Can Chi Tam Trụ, Nạp Âm, 12 Trực, Giờ Hoàng Đạo
-              và Hướng Cát Thần xuất hành.
-            </p>
-            <span className="bento-surface__cta">
-              <span>Xem chi tiết ngày hôm nay</span>
-              <span className="ui-ico ui-ico--arrow-right" aria-hidden="true" />
-            </span>
-          </Link>
-
-          <Link to="/kinh-dich" className="bento-surface bento-surface--interactive">
-            <span className="bento-surface__eyebrow">Thượng Kinh • Hạ Kinh</span>
-            <h2 className="bento-surface__subtitle">64 Quẻ Kinh Dịch</h2>
-            <p className="bento-surface__desc">
-              Hệ thống đầy đủ 64 quẻ Chu Dịch kèm hình tượng 6 hào, Thoán từ, Đại tượng và lời
-              khuyên hành xử cân bằng, thực tế.
-            </p>
-            <span className="bento-surface__cta">
-              <span>Tra cứu 64 Quẻ</span>
-              <span className="ui-ico ui-ico--arrow-right" aria-hidden="true" />
-            </span>
-          </Link>
-
-          <Link to="/van-khan" className="bento-surface bento-surface--interactive">
-            <span className="bento-surface__eyebrow">Văn Hóa Lễ Nghi</span>
-            <h2 className="bento-surface__subtitle">Văn Khấn Cổ Truyền</h2>
-            <p className="bento-surface__desc">
-              Tuyển tập bài văn khấn Mùng 1, Ngày Rằm, Thần Tài, Lễ Tết, Khai Trương, Nhập Trạch kèm
-              hướng dẫn sắm lễ giản dị, trang nghiêm.
-            </p>
-            <span className="bento-surface__cta">
-              <span>Mở sổ Văn Khấn</span>
-              <span className="ui-ico ui-ico--arrow-right" aria-hidden="true" />
-            </span>
-          </Link>
-        </section>
+          <div className="col-7 col-lg-12 home-page__right">
+            <HomeMonthCalendar
+              viewYear={viewYear}
+              viewMonth={viewMonth}
+              cells={monthCells}
+              onPrevMonth={handlePrevMonth}
+              onNextMonth={handleNextMonth}
+              onSelectToday={handleSelectToday}
+              onSelectMonth={handleSelectMonth}
+              onSelectYear={handleSelectYear}
+              onSelectCell={handleSelectCell}
+            />
+          </div>
+        </div>
       </div>
+
+      <ShareModal
+        open={isShareOpen}
+        onClose={() => setIsShareOpen(false)}
+        badge={sharePayload.badge}
+        url={sharePayload.url}
+        title={sharePayload.title}
+        shareText={sharePayload.shareText}
+      />
 
       <AiConsultDrawer
         open={isAiOpen}
@@ -326,7 +631,7 @@ export function HomeView() {
         contextTitle={`Thời vận ngày ${pad2(dayInfo.sDay)}/${pad2(dayInfo.sMonth)}/${dayInfo.sYear} (${dayInfo.dayCanChi})`}
         contextSummary={`Âm lịch ${pad2(dayInfo.lunarDay)}/${pad2(dayInfo.lunarMonth)} • Tiết ${dayInfo.solarTerm} • Trực ${dayInfo.trucObj?.name || ""}`}
         contextInput={{
-          targetDate: todayIso,
+          targetDate: selected.isoDate,
           ...(isAuthenticated && user?.birthDate ? { useMyProfile: true } : {}),
         }}
       />

@@ -31,10 +31,15 @@
         color: var(--text-color);
         @extend %transInteractive;
 
-        &:hover {
+        &:hover:not(:disabled) {
             border-color: var(--primary-color);
             color: var(--primary-color);
             transform: translateY(-1px);
+        }
+
+        &:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
         }
     }
 
@@ -321,7 +326,7 @@
     // 2. Hàng Thứ trong tuần (Bento Header Cells)
     &__weekdays {
         display: grid;
-        grid-template-columns: repeat(7, 1fr);
+        grid-template-columns: repeat(7, minmax(0, 1fr));
         gap: 0.8rem;
 
         @include abs.screen(sm) {
@@ -359,7 +364,7 @@
     // 3. Lưới 42 ô ngày (Bento Góc Đối Xứng + Tooltip chọn lọc cho Ngày Lễ)
     &__grid {
         display: grid;
-        grid-template-columns: repeat(7, 1fr);
+        grid-template-columns: repeat(7, minmax(0, 1fr));
         gap: 0.8rem;
 
         @include abs.screen(sm) {

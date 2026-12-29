@@ -413,6 +413,35 @@
         font-weight: 700;
         color: var(--text-color);
     }
+
+    &__ai-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        padding-top: 1.2rem;
+        border-top: 1px dashed var(--border-color);
+
+        @include abs.screen(sm) {
+            justify-content: center;
+        }
+    }
+
+    &__seo-link {
+        @extend %inlineFlexCenter;
+        gap: 0.5rem;
+        font-size: 1.28rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--primary-hover);
+            transform: translateX(2px);
+        }
+    }
 }
 
 // 3. Việc Nên Làm / Không Nên Làm (2 Hộp Bento Con + Tag Chips)
