@@ -1,0 +1,687 @@
+// scss/pages/_monthly-calendar.scss
+// Bố cục Lịch Tháng Âm Dương SSR 0ms (/lich-thang/[year]/[month])
+// Chuẩn Bento Luxury Minimalist, 5 Theme Ngũ Hành ([data-theme]) + Dark Mode,
+// Khóa cứng lưới 7 cột `minmax(0, 1fr)` đảm bảo TUYỆT ĐỐI không tràn ngang trên Mobile 390px.
+
+.monthly-cal {
+    max-width: 100%;
+    overflow-x: clip;
+
+    &__header {
+        display: flex;
+        flex-direction: column;
+        gap: 1.6rem;
+
+        @media (max-width: 575.98px) {
+            padding: 1.6rem 1.4rem;
+            gap: 1.3rem;
+        }
+    }
+
+    &__hero-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.4rem;
+    }
+
+    &__hero-copy {
+        flex: 1 1 44rem;
+        min-width: 0;
+    }
+
+    &__title {
+        margin: 0.5rem 0 0.7rem;
+    }
+
+    &__year-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    &__year-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.65rem 1.25rem;
+        border-radius: 99.9rem;
+        background-color: color-mix(in srgb, var(--primary-color) 12%, var(--bg-surface));
+        border: 1px solid color-mix(in srgb, var(--primary-color) 36%, var(--border-color));
+        font-size: 1.34rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+
+    &__nav-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        padding-top: 1.2rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    &__nav-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem;
+        min-width: 0;
+    }
+
+    &__month-strip {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 0.55rem;
+
+        @media (max-width: 991.98px) {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+
+        @media (max-width: 575.98px) {
+            gap: 0.4rem;
+        }
+    }
+
+    &__month-pill {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        padding: 0.7rem 0.4rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.26rem;
+        font-weight: 700;
+        color: var(--text-color);
+        text-decoration: none;
+        text-align: center;
+        transition:
+            border-color 0.16s ease,
+            background-color 0.16s ease,
+            color 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        &.is-active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
+    &__month-pill-short {
+        display: none;
+
+        @media (max-width: 1199.98px) {
+            display: inline;
+        }
+    }
+
+    &__month-pill-full {
+        display: inline;
+        white-space: nowrap;
+
+        @media (max-width: 1199.98px) {
+            display: none;
+        }
+    }
+
+    // Khung bảng lưới 7 cột
+    &__board {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 2rem;
+
+        @media (max-width: 767.98px) {
+            padding: 1.2rem 0.9rem;
+        }
+
+        @media (max-width: 419.98px) {
+            padding: 1rem 0.65rem;
+        }
+    }
+
+    &__legend {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1.6rem;
+        margin-bottom: 1.4rem;
+        font-size: 1.24rem;
+        font-weight: 600;
+        color: var(--text-muted);
+
+        @media (max-width: 575.98px) {
+            gap: 0.55rem 1.1rem;
+            margin-bottom: 1rem;
+            font-size: 1.16rem;
+        }
+    }
+
+    &__legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    &__legend-swatch {
+        display: inline-block;
+        width: 1.1rem;
+        height: 1.1rem;
+        border-radius: 0.35rem;
+        flex-shrink: 0;
+
+        &--term {
+            background-color: color-mix(in srgb, var(--primary-color) 18%, var(--bg-surface));
+            border: 1px solid color-mix(in srgb, var(--primary-color) 48%, var(--border-color));
+        }
+
+        &--today {
+            background-color: color-mix(in srgb, var(--primary-color) 14%, var(--body-bg));
+            border: 1.5px solid var(--primary-color);
+        }
+    }
+
+    &__dot {
+        display: inline-block;
+        width: 0.78rem;
+        height: 0.78rem;
+        border-radius: 50%;
+        flex-shrink: 0;
+
+        @media (max-width: 575.98px) {
+            width: 0.62rem;
+            height: 0.62rem;
+        }
+
+        &--good {
+            background-color: #16a34a;
+            box-shadow: 0 0 0 2px color-mix(in srgb, #16a34a 22%, transparent);
+        }
+
+        &--bad {
+            background-color: color-mix(in srgb, var(--text-muted) 58%, transparent);
+        }
+    }
+
+    &__weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+
+        @media (max-width: 767.98px) {
+            gap: 0.35rem;
+            margin-bottom: 0.45rem;
+        }
+
+        @media (max-width: 419.98px) {
+            gap: 0.25rem;
+        }
+    }
+
+    &__weekday {
+        min-width: 0;
+        padding: 0.75rem 0.4rem;
+        border-radius: 1rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        text-align: center;
+        font-size: 1.26rem;
+        font-weight: 800;
+        color: var(--text-muted);
+
+        @media (max-width: 575.98px) {
+            padding: 0.5rem 0.15rem;
+            border-radius: 0.75rem;
+            font-size: 1.14rem;
+        }
+
+        &--weekend {
+            color: var(--text-color);
+        }
+
+        &--sunday {
+            color: var(--primary-color);
+            border-color: color-mix(in srgb, var(--primary-color) 32%, var(--border-color));
+        }
+    }
+
+    &__weekday-short {
+        display: none;
+
+        @media (max-width: 767.98px) {
+            display: inline;
+        }
+    }
+
+    &__weekday-full {
+        display: inline;
+
+        @media (max-width: 767.98px) {
+            display: none;
+        }
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0.75rem;
+        width: 100%;
+        max-width: 100%;
+
+        @media (max-width: 767.98px) {
+            gap: 0.35rem;
+        }
+
+        @media (max-width: 419.98px) {
+            gap: 0.25rem;
+        }
+    }
+
+    &__cell {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.4rem;
+        min-width: 0;
+        min-height: 10.6rem;
+        padding: 1rem;
+        border-radius: 1.4rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+        text-decoration: none;
+        box-sizing: border-box;
+        overflow: hidden;
+        transition:
+            transform 0.16s ease,
+            border-color 0.16s ease,
+            box-shadow 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            transform: translateY(-2px);
+            border-color: var(--primary-color);
+            box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+
+            &:hover,
+            &:focus-visible {
+                transform: none;
+            }
+        }
+
+        @media (max-width: 991.98px) {
+            min-height: 8.8rem;
+            padding: 0.75rem 0.6rem;
+            border-radius: 1.1rem;
+        }
+
+        @media (max-width: 575.98px) {
+            min-height: 6.6rem;
+            padding: 0.5rem 0.3rem;
+            border-radius: 0.85rem;
+            gap: 0.22rem;
+        }
+
+        &--empty {
+            background-color: color-mix(in srgb, var(--bg-surface) 55%, transparent);
+            border-style: dashed;
+            opacity: 0.45;
+            pointer-events: none;
+
+            @media (max-width: 575.98px) {
+                min-height: 6.6rem;
+            }
+        }
+
+        &--sunday {
+            .monthly-cal__solar {
+                color: var(--primary-color);
+            }
+        }
+
+        &--milestone {
+            .monthly-cal__lunar {
+                color: var(--primary-color);
+                font-weight: 800;
+            }
+        }
+
+        &--today {
+            background-color: color-mix(in srgb, var(--primary-color) 10%, var(--body-bg));
+            border: 1.5px solid var(--primary-color);
+            box-shadow: 0 0.4rem 1.4rem color-mix(in srgb, var(--primary-color) 18%, transparent);
+        }
+    }
+
+    &__cell-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.3rem;
+        min-width: 0;
+    }
+
+    &__solar {
+        font-size: 1.9rem;
+        font-weight: 800;
+        line-height: 1.1;
+        color: var(--text-color);
+
+        @media (max-width: 767.98px) {
+            font-size: 1.48rem;
+        }
+
+        @media (max-width: 419.98px) {
+            font-size: 1.36rem;
+        }
+    }
+
+    &__lunar-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.25rem;
+        min-width: 0;
+    }
+
+    &__lunar {
+        font-size: 1.26rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--text-muted);
+
+        @media (max-width: 575.98px) {
+            font-size: 1.04rem;
+        }
+    }
+
+    &__leap {
+        font-size: 1.06rem;
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--primary-color);
+
+        @media (max-width: 575.98px) {
+            font-size: 0.86rem;
+        }
+    }
+
+    &__cell-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 0;
+
+        @media (max-width: 767.98px) {
+            display: none;
+        }
+    }
+
+    &__fortune {
+        font-size: 1.1rem;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        &--good {
+            color: #16a34a;
+        }
+
+        &--bad {
+            color: var(--text-muted);
+        }
+    }
+
+    &__canchi {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__term-badge {
+        display: block;
+        max-width: 100%;
+        padding: 0.18rem 0.55rem;
+        border-radius: 0.6rem;
+        background-color: color-mix(in srgb, var(--primary-color) 14%, var(--bg-surface));
+        border: 1px solid color-mix(in srgb, var(--primary-color) 38%, var(--border-color));
+        font-size: 1.06rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--primary-color);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        @media (max-width: 575.98px) {
+            padding: 0.12rem 0.25rem;
+            border-radius: 0.4rem;
+            font-size: 0.86rem;
+        }
+    }
+
+    &__today-tag {
+        align-self: flex-start;
+        max-width: 100%;
+        padding: 0.14rem 0.55rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.02rem;
+        font-weight: 800;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        @media (max-width: 575.98px) {
+            padding: 0.1rem 0.3rem;
+            font-size: 0.82rem;
+        }
+    }
+
+    // Khối tổng hợp bên dưới lưới
+    &__summary-two-col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem;
+        align-items: start;
+
+        @media (max-width: 991.98px) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__summary-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+        margin-top: 0.4rem;
+    }
+
+    &__list-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.2rem 1.4rem;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: inherit;
+        text-decoration: none;
+        transition: border-color 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+        }
+    }
+
+    &__list-main {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        min-width: 0;
+    }
+
+    &__list-title {
+        font-size: 1.44rem;
+        font-weight: 800;
+        line-height: 1.4;
+        color: var(--text-color);
+    }
+
+    &__list-sub {
+        margin: 0;
+        font-size: 1.28rem;
+        line-height: 1.55;
+        color: var(--text-muted);
+    }
+
+    &__list-arrow {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        flex-shrink: 0;
+    }
+
+    &__term-card {
+        padding: 1.35rem 1.5rem;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+    }
+
+    &__term-card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        margin-bottom: 0.45rem;
+    }
+
+    &__term-range {
+        padding: 0.22rem 0.8rem;
+        border-radius: 99.9rem;
+        background-color: color-mix(in srgb, var(--primary-color) 12%, var(--body-bg));
+        border: 1px solid color-mix(in srgb, var(--primary-color) 32%, var(--border-color));
+        font-size: 1.16rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    &__auspicious-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.1rem;
+        margin-top: 1.4rem;
+
+        @media (max-width: 991.98px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media (max-width: 575.98px) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__auspicious-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.38rem;
+        padding: 1.3rem 1.4rem;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: inherit;
+        text-decoration: none;
+        transition:
+            transform 0.16s ease,
+            border-color 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            transform: translateY(-2px);
+            border-color: var(--primary-color);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+
+            &:hover,
+            &:focus-visible {
+                transform: none;
+            }
+        }
+    }
+
+    &__auspicious-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+    }
+
+    &__auspicious-date {
+        font-size: 1.44rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__auspicious-star {
+        padding: 0.2rem 0.75rem;
+        border-radius: 99.9rem;
+        background-color: color-mix(in srgb, #16a34a 14%, var(--body-bg));
+        border: 1px solid color-mix(in srgb, #16a34a 38%, var(--border-color));
+        font-size: 1.14rem;
+        font-weight: 800;
+        color: #16a34a;
+        white-space: nowrap;
+    }
+
+    &__auspicious-lunar {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    &__auspicious-meta {
+        font-size: 1.22rem;
+        line-height: 1.45;
+        color: var(--text-muted);
+    }
+}

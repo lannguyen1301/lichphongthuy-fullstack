@@ -99,6 +99,119 @@ export function getVietnamTodayIso(now = new Date()) {
 }
 
 /**
+ * Lấy Năm/Tháng hiện tại theo giờ Việt Nam `UTC+7`, tháng luôn 2 chữ số `01`..`12`.
+ */
+export function getVietnamCurrentYearMonth(now = new Date()) {
+  const todayIso = getVietnamTodayIso(now);
+  const [yearStr, monthStr] = todayIso.split("-");
+  return {
+    year: Number(yearStr),
+    month: Number(monthStr),
+    yearStr,
+    monthStr,
+    todayIso,
+    path: `/lich-thang/${yearStr}/${monthStr}`,
+  };
+}
+
+/**
+ * Kiểm tra chặt chẽ tham số route `/lich-thang/[year]/[month]`:
+ * - `year` bắt buộc 4 chữ số nguyên trong khoảng `1900..2100`
+ * - `month` nguyên trong khoảng `1..12` (chấp nhận 1 hoặc 2 chữ số để phát hiện redirect canonical `1 -> 01`)
+ * - Trả về `null` nếu sai định dạng hoặc ngoài dải `1900..2100` / `1..12`.
+ */
+export function parseMonthlyCalendarParams(rawYear, rawMonth) {
+  if (typeof rawYear !== "string" && typeof rawYear !== "number") return null;
+  if (typeof rawMonth !== "string" && typeof rawMonth !== "number") return null;
+
+  const yText = String(rawYear);
+  const mText = String(rawMonth);
+
+  if (!/^\d{4}$/.test(yText) || !/^\d{1,2}$/.test(mText)) {
+    return null;
+  }
+
+  const year = Number(yText);
+  const month = Number(mText);
+
+  if (
+    !Number.isInteger(year) ||
+    year < MIN_SOLAR_YEAR ||
+    year > MAX_SOLAR_YEAR ||
+    !Number.isInteger(month) ||
+    month < 1 ||
+    month > 12
+  ) {
+    return null;
+  }
+
+  const yearStr = String(year).padStart(4, "0");
+  const monthStr = String(month).padStart(2, "0");
+  const canonicalPath = `/lich-thang/${yearStr}/${monthStr}`;
+
+  return {
+    year,
+    month,
+    yearStr,
+    monthStr,
+    canonicalPath,
+    needsCanonicalRedirect: mText !== monthStr,
+  };
+}
+
+/**
+ * Cộng / trừ số tháng trên mốc `(year, month)` trong phạm vi hợp lệ `1900..2100`.
+ */
+export function shiftYearMonth(year, month, deltaMonths = 0) {
+  const y = Number(year);
+  const m = Number(month);
+  if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12) {
+    return null;
+  }
+
+  const totalMonths = y * 12 + (m - 1) + Number(deltaMonths || 0);
+  const nextYear = Math.floor(totalMonths / 12);
+  const nextMonth = ((totalMonths % 12) + 12) % 12 + 1;
+
+  if (nextYear < MIN_SOLAR_YEAR || nextYear > MAX_SOLAR_YEAR) {
+    return null;
+  }
+
+  const yearStr = String(nextYear).padStart(4, "0");
+  const monthStr = String(nextMonth).padStart(2, "0");
+
+  return {
+    year: nextYear,
+    month: nextMonth,
+    yearStr,
+    monthStr,
+    ym: `${yearStr}-${monthStr}`,
+    path: `/lich-thang/${yearStr}/${monthStr}`,
+  };
+}
+
+/**
+ * Sinh dải tháng `YYYY/MM` quanh mốc `centerIso` (mặc định `-2` đến `+9` = 12 tháng cho `sitemap.js`).
+ */
+export function buildYearMonthWindow(centerIso, pastMonths = 2, futureMonths = 9) {
+  const parsedCenter = parseStrictSolarIsoDate(centerIso) || parseStrictSolarIsoDate(getVietnamTodayIso());
+  if (!parsedCenter) return [];
+
+  const list = [];
+  for (let offset = -Math.abs(pastMonths); offset <= Math.abs(futureMonths); offset += 1) {
+    const shifted = shiftYearMonth(parsedCenter.year, parsedCenter.month, offset);
+    if (shifted) {
+      list.push({
+        ...shifted,
+        offset,
+        isCurrent: offset === 0,
+      });
+    }
+  }
+  return list;
+}
+
+/**
  * Kiểm tra chặt chẽ chuỗi ngày Dương lịch `YYYY-MM-DD`:
  * - Phải đúng định dạng 4-2-2 chữ số
  * - Năm nằm trong khoảng `1900..2100`

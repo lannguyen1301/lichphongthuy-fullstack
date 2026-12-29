@@ -32,6 +32,12 @@ export const DEFAULT_SIDEBAR_ITEMS = [
     iconMod: "phongthuy",
   },
   {
+    key: "lich-thang",
+    to: "/lich-thang",
+    label: "Lịch Tháng Âm Dương",
+    iconMod: "calendar",
+  },
+  {
     key: "lich-ngay",
     to: "/lich-ngay",
     label: "Lịch Ngày Chi Tiết",

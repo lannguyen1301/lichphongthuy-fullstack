@@ -2,6 +2,7 @@ import { getAllHexagrams, getVanKhanCatalog } from "@lichphongthuy/shared-engine
 import {
   buildAbsoluteUrl,
   buildIsoDateWindow,
+  buildYearMonthWindow,
   getVietnamTodayIso,
 } from "@/lib/seo.js";
 
@@ -43,6 +44,13 @@ export default async function sitemap() {
     priority: entry.priority,
   }));
 
+  const monthEntries = buildYearMonthWindow(todayVnIso, 2, 9).map((ym) => ({
+    url: buildAbsoluteUrl(ym.path),
+    lastModified: now,
+    changeFrequency: ym.isCurrent ? "daily" : "weekly",
+    priority: ym.isCurrent ? 0.9 : 0.82,
+  }));
+
   const dayEntries = buildIsoDateWindow(todayVnIso, 15, 45).map((iso) => ({
     url: buildAbsoluteUrl(`/lich-ngay/${iso}`),
     lastModified: now,
@@ -67,6 +75,7 @@ export default async function sitemap() {
   return [
     ...corePages,
     ...legalPages,
+    ...monthEntries,
     ...dayEntries,
     ...hexagramEntries,
     ...vanKhanEntries,

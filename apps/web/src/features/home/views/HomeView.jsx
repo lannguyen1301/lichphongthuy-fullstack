@@ -161,7 +161,15 @@ export function HomeView() {
               </div>
             </div>
 
-            <div style={{ marginTop: "1.4rem", display: "flex", flexWrap: "wrap", gap: "0.8rem" }}>
+            <div
+              style={{
+                marginTop: "1.4rem",
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: "0.8rem",
+              }}
+            >
               <button
                 type="button"
                 className="ai-trigger-btn"
@@ -170,6 +178,9 @@ export function HomeView() {
                 <span className="ai-trigger-btn__dot" aria-hidden="true" />
                 <span>Hỏi AI luận sâu</span>
               </button>
+              <Link to="/lich-thang" className="bento-surface__chip">
+                Lịch Tháng {String(dayInfo.sMonth).padStart(2, "0")}/{dayInfo.sYear} →
+              </Link>
             </div>
 
             <img

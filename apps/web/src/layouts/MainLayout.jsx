@@ -74,6 +74,9 @@ export function MainLayout({ children }) {
                 className="bento-surface__chips"
                 style={{ marginTop: "0.8rem" }}
               >
+                <Link to="/lich-thang" className="bento-surface__chip">
+                  Lịch Tháng
+                </Link>
                 <Link to="/lich-ngay" className="bento-surface__chip">
                   Lịch Ngày
                 </Link>

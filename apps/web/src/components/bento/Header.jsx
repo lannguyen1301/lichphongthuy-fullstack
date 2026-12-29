@@ -110,6 +110,15 @@ const QUICK_SEARCH_NAV_ITEMS = [
     keywords: "huyen khong phi tinh cuu tinh van 9 nha o 24 son",
   },
   {
+    id: "nav-lich-thang",
+    group: "Tra cứu Văn hóa & Lịch pháp",
+    title: "Lịch Tháng Âm Dương (Lịch Vạn Niên)",
+    sub: "Lưới lịch 7 cột Thứ 2 – Chủ Nhật, Ngày Hoàng Đạo, Mùng 1 & Rằm, Tiết Khí GMT+7",
+    badge: "Lịch Tháng",
+    to: "/lich-thang",
+    keywords: "lich thang am duong lich van nien ngay hoang dao mung 1 ram tiet khi",
+  },
+  {
     id: "nav-lich-ngay",
     group: "Tra cứu Văn hóa & Lịch pháp",
     title: "Lịch Ngày Âm Dương Chi Tiết",

@@ -97,7 +97,11 @@ export default async function LichNgayDetailPage({ params }) {
           <span className="seo-breadcrumb__sep" aria-hidden="true">
             /
           </span>
-          <span>Lịch Vạn Niên</span>
+          <NextLink
+            href={`/lich-thang/${String(parsed.year).padStart(4, "0")}/${pad2(parsed.month)}`}
+          >
+            Lịch Tháng {pad2(parsed.month)}/{parsed.year}
+          </NextLink>
           <span className="seo-breadcrumb__sep" aria-hidden="true">
             /
           </span>
@@ -120,6 +124,13 @@ export default async function LichNgayDetailPage({ params }) {
               </NextLink>
             ) : null}
           </div>
+
+          <NextLink
+            href={`/lich-thang/${String(parsed.year).padStart(4, "0")}/${pad2(parsed.month)}`}
+            className="bento-surface__chip"
+          >
+            ← Lịch Tháng {pad2(parsed.month)}/{parsed.year}
+          </NextLink>
         </div>
 
         <AdSlot variant="leaderboard" slotId="lich-ngay-top-leaderboard" />
