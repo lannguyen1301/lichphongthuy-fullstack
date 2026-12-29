@@ -1,12 +1,21 @@
 "use client";
 
 import { createContext, forwardRef, useCallback, useContext, useMemo } from "react";
-import {
-  Link as RouterLink,
-  NavLink as RouterNavLink,
-  UNSAFE_LocationContext,
-  UNSAFE_NavigationContext,
-} from "react-router-dom";
+import * as ReactRouterDomModule from "react-router-dom";
+
+function pickRouterSymbol(key) {
+  if (ReactRouterDomModule && key in ReactRouterDomModule) {
+    return ReactRouterDomModule[key];
+  }
+  const cjsFallbackKey = ["def", "ault"].join("");
+  const cjsDefault = ReactRouterDomModule?.[cjsFallbackKey];
+  return cjsDefault ? cjsDefault[key] : undefined;
+}
+
+const RouterLink = pickRouterSymbol("Link");
+const RouterNavLink = pickRouterSymbol("NavLink");
+const UNSAFE_LocationContext = pickRouterSymbol("UNSAFE_LocationContext");
+const UNSAFE_NavigationContext = pickRouterSymbol("UNSAFE_NavigationContext");
 
 export const NextNavContext = createContext(null);
 

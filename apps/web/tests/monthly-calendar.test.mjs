@@ -22,15 +22,36 @@ let detailPageMod;
 let dayDetailPageMod;
 let sitemapMod;
 
+const CJS_SHIM_PACKAGES = new Set([
+  "@lichphongthuy/shared-engines",
+  "@lichphongthuy/shared-engines/seo-data",
+]);
+
 function nextShimPlugin() {
   return {
     name: "test-next-ssr-shim",
+    enforce: "pre",
     resolveId(id) {
       if (id === "next/link") return "\0virtual:next-link";
       if (id === "next/navigation") return "\0virtual:next-navigation";
+      if (CJS_SHIM_PACKAGES.has(id)) return `\0virtual:cjs:${id}`;
       return null;
     },
     load(id) {
+      if (id.startsWith("\0virtual:cjs:")) {
+        const pkgName = id.slice("\0virtual:cjs:".length);
+        const mod = requireCjs(pkgName);
+        const validKeys = Object.keys(mod).filter(
+          (k) => k !== "default" && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k)
+        );
+        return [
+          `import { createRequire } from "node:module";`,
+          `const req = createRequire(${JSON.stringify(import.meta.url)});`,
+          `const mod = req(${JSON.stringify(pkgName)});`,
+          `export default mod;`,
+          ...validKeys.map((k) => `export const ${k} = mod[${JSON.stringify(k)}];`),
+        ].join("\n");
+      }
       if (id === "\0virtual:next-link") {
         return `
           import React from "react";
@@ -76,12 +97,6 @@ before(async () => {
     },
     esbuild: {
       jsx: "automatic",
-    },
-    ssr: {
-      external: [
-        "@lichphongthuy/shared-engines",
-        "@lichphongthuy/shared-engines/seo-data",
-      ],
     },
     resolve: {
       alias: {

@@ -18,11 +18,11 @@ const SITEMAP_COLUMNS = [
     links: [
       { to: "/lich-thang", label: "Lịch Tháng & Hoàng Đạo" },
       { to: "/lich-ngay", label: "Chi Tiết Ngày (ÂL / DL)" },
-      { to: "/danh-nhan", label: "Danh Nhân & Ngày Này Năm Xưa" },
+      { to: "/lich-tuan", label: "Lịch Tuần Phong Thủy" },
+      { to: "/lich-nam", label: "Lịch Năm & 24 Tiết Khí" },
+      { to: "/ngay-le", label: "Sự Kiện, Lễ Tết & Đếm Ngược" },
       { to: "/dong-ho", label: "Đồng Hồ & 12 Canh Giờ" },
       { to: "/", label: "Lịch Dụng Sự & Chọn Ngày Tốt", comingSoon: true },
-      { to: "/", label: "Lịch Tuần Phong Thủy", comingSoon: true },
-      { to: "/", label: "Lịch Năm & 24 Tiết Khí", comingSoon: true },
     ],
   },
   {
@@ -47,10 +47,10 @@ const SITEMAP_COLUMNS = [
       { to: "/phong-thuy-sim", label: "Tra Cứu Phong Thủy SIM" },
       { to: "/van-khan", label: "Kho Văn Khấn Cổ Truyền" },
       { to: "/kinh-dich", label: "Gieo Quẻ Kinh Dịch (64 Quẻ)" },
+      { to: "/danh-nhan", label: "Danh Nhân & Ngày Này Năm Xưa" },
       { to: "/", label: "Bảng Sao Hạn Gia Đình", comingSoon: true },
       { to: "/", label: "Xem Tuổi Xông Đất Đầu Năm", comingSoon: true },
-      { to: "/", label: "Rút Bài Tarot (78 Lá)", comingSoon: true },
-      { to: "/", label: "Thần Số Học Pythagoras", comingSoon: true },
+      { to: "/", label: "Tiện Ích Tarot & Thần Số Học", comingSoon: true },
     ],
   },
 ];

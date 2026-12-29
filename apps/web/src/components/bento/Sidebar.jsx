@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AppLink as Link, useAppPathname } from "@/lib/navigation.jsx";
 import { useTheme } from "@/hooks/useTheme.js";
 import { useDismissibleLayer } from "@/hooks/useDismissibleLayer.js";
@@ -11,55 +11,97 @@ export const DEFAULT_SIDEBAR_ITEMS = [
     to: "/",
     end: true,
     label: "Trang chủ",
-    title: "Trang chủ — Lịch Ngày & Tháng",
+    title: "Trang chủ — Tổng quan Lịch Vạn Niên",
     iconMod: "home",
+    subItems: [
+      { key: "home-overview", to: "/", end: true, label: "Tổng quan Lịch Vạn Niên" },
+      { key: "home-profile", to: "/ho-so", label: "Hồ sơ Bản mệnh" },
+    ],
   },
   {
     key: "calendar",
     to: "/lich-ngay",
-    matchPrefixes: ["/lich-ngay", "/lich-thang"],
+    matchPrefixes: [
+      "/lich-ngay",
+      "/dong-ho",
+      "/lich-tuan",
+      "/lich-thang",
+      "/lich-nam",
+      "/ngay-le",
+    ],
     label: "Lịch",
-    title: "Lịch Chi Tiết (Ngày, Tháng & Hoàng Đạo)",
+    title: "Lịch Vạn Niên (Ngày, Giờ, Tuần, Tháng, Năm & Lễ Tết)",
     iconMod: "calendar",
+    subItems: [
+      { key: "cal-day", to: "/lich-ngay", label: "Lịch Ngày" },
+      { key: "cal-clock", to: "/dong-ho", label: "Đồng Hồ & Giờ" },
+      { key: "cal-week", to: "/lich-tuan", label: "Lịch Tuần" },
+      { key: "cal-month", to: "/lich-thang", label: "Lịch Tháng" },
+      { key: "cal-year", to: "/lich-nam", label: "Lịch Năm" },
+      { key: "cal-festival", to: "/ngay-le", label: "Ngày Lễ" },
+      { key: "cal-dungsu", label: "Lịch Dụng Sự", comingSoon: true },
+    ],
   },
   {
     key: "menhly",
-    to: "/ky-mon",
-    matchPrefixes: ["/ky-mon"],
+    to: "/ho-so",
+    matchPrefixes: ["/ho-so"],
     label: "Mệnh lý",
-    title: "Mệnh Lý & Kỳ Môn Độn Giáp",
+    title: "Mệnh Lý, Hồ Sơ Bản Mệnh, Bát Tự & Tử Vi",
     iconMod: "menhly",
     hasSeparator: true,
+    subItems: [
+      { key: "ml-profile", to: "/ho-so", label: "Hồ Sơ Bản Mệnh" },
+      { key: "ml-bazi", label: "Lá Số Bát Tự", comingSoon: true },
+      { key: "ml-tuvi", label: "Tử Vi Nam Phái", comingSoon: true },
+      { key: "ml-xemtuoi", label: "Hợp Tuổi", comingSoon: true },
+    ],
   },
   {
     key: "phongthuy",
     to: "/phi-tinh",
-    matchPrefixes: ["/phi-tinh"],
+    matchPrefixes: ["/phi-tinh", "/ky-mon", "/phong-thuy-sim"],
     label: "Phong thủy",
-    title: "Phong Thủy (Huyền Không Phi Tinh Vận 9)",
+    title: "Phong Thủy (Phi Tinh Vận 9, Kỳ Môn & Phong Thủy SIM)",
     iconMod: "phongthuy",
+    subItems: [
+      { key: "pt-phitinh", to: "/phi-tinh", label: "Huyền Không Phi Tinh" },
+      { key: "pt-kymon", to: "/ky-mon", label: "Kỳ Môn Độn Giáp" },
+      { key: "pt-sim", to: "/phong-thuy-sim", label: "Phong Thủy SIM" },
+      { key: "pt-battrach", label: "Hướng Nhà & Bát Trạch", comingSoon: true },
+    ],
   },
   {
     key: "vanhan",
     to: "/van-khan",
     matchPrefixes: ["/van-khan", "/danh-nhan"],
     label: "Sao hạn",
-    title: "Vận Hạn, Nghi Lễ & Văn Khấn",
+    title: "Sao Hạn, Nghi Lễ, Văn Khấn & Danh Nhân",
     iconMod: "vanhan",
+    subItems: [
+      { key: "vh-vankhan", to: "/van-khan", label: "Văn Khấn" },
+      { key: "vh-danhnhan", to: "/danh-nhan", label: "Danh Nhân & Sử Việt" },
+      { key: "vh-saohan", label: "Xem Sao Hạn", comingSoon: true },
+      { key: "vh-xongdat", label: "Tuổi Xông Đất", comingSoon: true },
+    ],
   },
   {
     key: "utilities",
-    to: "/phong-thuy-sim",
-    matchPrefixes: ["/phong-thuy-sim", "/kinh-dich"],
+    to: "/kinh-dich",
+    matchPrefixes: ["/kinh-dich"],
     label: "Tiện ích",
-    title: "Tiện Ích Cổ Học (Phong Thủy SIM & 64 Quẻ Kinh Dịch)",
+    title: "Tiện Ích Cổ Học (64 Quẻ Kinh Dịch & Công Cụ Mở Rộng)",
     iconMod: "utilities",
     hasSeparator: true,
+    subItems: [
+      { key: "ut-kinhdich", to: "/kinh-dich", label: "64 Quẻ Kinh Dịch" },
+      { key: "ut-more", label: "Tiện Ích Mở Rộng", comingSoon: true },
+    ],
   },
 ];
 
 function isSidebarItemActive(item, currentPath) {
-  if (!currentPath) return false;
+  if (!currentPath || !item) return false;
   if (item.end) {
     return currentPath === item.to;
   }
@@ -68,17 +110,186 @@ function isSidebarItemActive(item, currentPath) {
       (prefix) => currentPath === prefix || currentPath.startsWith(`${prefix}/`)
     );
   }
+  if (!item.to) return false;
   return (
     currentPath === item.to ||
     (item.to !== "/" && currentPath.startsWith(`${item.to}/`))
   );
 }
 
+const SIDEBAR_SUBMENU_STYLES = `
+  @media (min-width: 768px) {
+    .sidebar {
+      overflow: visible !important;
+    }
+    .sidebar__nav,
+    .sidebar__list {
+      overflow: visible !important;
+    }
+    .sidebar__item--has-sub {
+      position: relative;
+    }
+    .sidebar__item--has-sub > .sidebar__link > .sidebar__tooltip {
+      display: none !important;
+    }
+    .sidebar__chevron {
+      display: none !important;
+    }
+    .sidebar__submenu {
+      position: absolute;
+      left: calc(100% + 1.2rem);
+      top: 50%;
+      transform: translateY(-50%) translateX(-0.6rem);
+      min-width: 23.6rem;
+      padding: 1rem;
+      border-radius: 1.6rem;
+      border: 1px solid var(--border-color, rgba(120, 120, 128, 0.22));
+      background: var(--bg-card, var(--bg-surface, #ffffff));
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.16);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      z-index: 1200;
+    }
+    .sidebar__submenu::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -1.6rem;
+      width: 1.6rem;
+    }
+    .sidebar__item--align-top > .sidebar__submenu {
+      top: -0.4rem;
+      transform: translateX(-0.6rem);
+    }
+    .sidebar__item--align-bottom > .sidebar__submenu {
+      top: auto;
+      bottom: -0.4rem;
+      transform: translateX(-0.6rem);
+    }
+    .sidebar__item--has-sub.is-flyout-open > .sidebar__submenu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(-50%) translateX(0);
+    }
+    .sidebar__item--align-top.is-flyout-open > .sidebar__submenu,
+    .sidebar__item--align-bottom.is-flyout-open > .sidebar__submenu {
+      transform: translateX(0);
+    }
+  }
+
+  .sidebar__submenu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.4rem 0.8rem 0.7rem;
+    margin-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border-color, rgba(120, 120, 128, 0.16));
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted, #64748b);
+  }
+  .sidebar__sublist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .sidebar__sublink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 1rem;
+    font-size: 1.35rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text-primary, #0f172a);
+    text-decoration: none;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  a.sidebar__sublink:hover,
+  a.sidebar__sublink:focus-visible {
+    background: var(--bg-surface, rgba(120, 120, 128, 0.1));
+    color: var(--accent-color, var(--primary-color, #b45309));
+  }
+  .sidebar__sublink--active {
+    background: var(--bg-surface, rgba(120, 120, 128, 0.14));
+    color: var(--accent-color, var(--primary-color, #b45309));
+    font-weight: 700;
+  }
+  .sidebar__sublink--soon {
+    color: var(--text-muted, #64748b);
+    cursor: default;
+    opacity: 0.82;
+  }
+  .sidebar__soon-badge {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 0.12rem 0.58rem;
+    border-radius: 99.9rem;
+    border: 1px solid var(--border-color, rgba(120, 120, 128, 0.24));
+    background: var(--bg-surface, rgba(120, 120, 128, 0.08));
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text-muted, #64748b);
+  }
+
+  @media (max-width: 767.98px) {
+    .sidebar__item--has-sub {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .sidebar__item--has-sub > .sidebar__link {
+      position: relative;
+      width: 100%;
+    }
+    .sidebar__chevron {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      opacity: 0.72;
+      transition: transform 0.18s ease;
+    }
+    .sidebar__item--has-sub.is-mobile-expanded .sidebar__chevron {
+      transform: rotate(90deg);
+    }
+    .sidebar__submenu {
+      display: none;
+      margin: 0.35rem 0 0.5rem 1.2rem;
+      padding: 0.35rem 0 0.35rem 1rem;
+      border-left: 2px solid var(--border-color, rgba(120, 120, 128, 0.22));
+    }
+    .sidebar__item--has-sub.is-mobile-expanded > .sidebar__submenu {
+      display: block;
+    }
+    .sidebar__submenu-head {
+      display: none;
+    }
+    .sidebar__sublink {
+      padding: 0.7rem 0.9rem;
+      font-size: 1.35rem;
+    }
+  }
+`;
+
 /**
  * Sidebar — Thanh Dock 6 trụ cột nổi dọc bên trái trên Desktop (>= 768px) & Ngăn kéo Drawer trên Mobile (< 768px).
- * - Khớp 1:1 với `E:\lichphongthuy2\templates\sidebar.html` & `styles/layout/_sidebar.scss`.
- * - Tự căn tọa độ `--sidebar-left` ôm sát mép ngoài `.container` và bật `html.has-sidebar-inset` khi màn hình hẹp.
- * - Ngăn kéo Mobile tích hợp nút mở `ConverterModal`, 5 Theme Ngũ Hành và Chế độ hiển thị Sáng/Tối/Tự động.
+ * - Khớp 1:1 với `E:\lichphongthuy2\assets\js\sidebar.js` & `styles/layout/_sidebar.scss`.
+ * - Hỗ trợ Flyout Submenu khi rê chuột/focus/chạm trên Desktop và Accordion Submenu trong ngăn kéo Mobile.
  */
 export function Sidebar({
   id = "calendar-sidebar",
@@ -93,8 +304,21 @@ export function Sidebar({
   const sidebarRef = useRef(null);
   const prevPathRef = useRef(pathname);
 
+  const activeGroupKey = useMemo(() => {
+    const matched = items.find((item) => isSidebarItemActive(item, pathname));
+    return matched?.key || "home";
+  }, [items, pathname]);
+
+  const [openFlyoutKey, setOpenFlyoutKey] = useState(null);
+  const [mobileExpandedKey, setMobileExpandedKey] = useState(activeGroupKey);
+
   const { theme, setTheme, colorMode, setColorMode, elements, colorModes } = useTheme();
   const handleConverterTrigger = onOpenConverter || onQuickAction;
+
+  useEffect(() => {
+    setMobileExpandedKey(activeGroupKey);
+    setOpenFlyoutKey(null);
+  }, [activeGroupKey, pathname]);
 
   // Đóng ngăn kéo mobile tự động khi người dùng chuyển route
   useEffect(() => {
@@ -105,6 +329,29 @@ export function Sidebar({
       }
     }
   }, [pathname, isOpen, onClose]);
+
+  // Đóng flyout desktop khi bấm ra ngoài hoặc nhấn Escape
+  useEffect(() => {
+    if (!openFlyoutKey || typeof document === "undefined") return undefined;
+
+    const handlePointerDown = (event) => {
+      if (sidebarRef.current && !sidebarRef.current.contains(event.target)) {
+        setOpenFlyoutKey(null);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setOpenFlyoutKey(null);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [openFlyoutKey]);
 
   // Đo đạc tọa độ Desktop `--sidebar-left` & `has-sidebar-inset` khớp 1:1 với `sidebar.js` bản gốc
   useEffect(() => {
@@ -242,6 +489,7 @@ export function Sidebar({
 
   return (
     <>
+      <style dangerouslySetInnerHTML={{ __html: SIDEBAR_SUBMENU_STYLES }} />
       <aside
         id={id}
         ref={sidebarRef}
@@ -250,22 +498,89 @@ export function Sidebar({
       >
         <nav className="sidebar__nav" aria-label="Danh mục tính năng">
           <ul className="sidebar__list">
-            {items.map((item) => {
+            {items.map((item, idx) => {
               const isActive = isSidebarItemActive(item, pathname);
-              const liClassName = item.hasSeparator
-                ? "sidebar__item sidebar__item--sep"
-                : "sidebar__item";
+              const subItems = Array.isArray(item.subItems) ? item.subItems : [];
+              const hasSub = subItems.length > 0;
+              const isFlyoutOpen = openFlyoutKey === item.key;
+              const isMobileExpanded = mobileExpandedKey === item.key;
+              const alignClass =
+                idx === 0
+                  ? "sidebar__item--align-top"
+                  : idx >= items.length - 2
+                    ? "sidebar__item--align-bottom"
+                    : "";
+
+              const liClassName = [
+                "sidebar__item",
+                item.hasSeparator ? "sidebar__item--sep" : "",
+                hasSub ? "sidebar__item--has-sub" : "",
+                alignClass,
+                isFlyoutOpen ? "is-flyout-open" : "",
+                isMobileExpanded ? "is-mobile-expanded" : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
 
               return (
-                <li key={item.key || item.to} className={liClassName}>
+                <li
+                  key={item.key || item.to}
+                  className={liClassName}
+                  onMouseEnter={() => {
+                    if (hasSub && typeof window !== "undefined" && window.innerWidth >= 768) {
+                      setOpenFlyoutKey(item.key);
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    if (hasSub && typeof window !== "undefined" && window.innerWidth >= 768) {
+                      setOpenFlyoutKey((prev) => (prev === item.key ? null : prev));
+                    }
+                  }}
+                  onFocus={() => {
+                    if (hasSub && typeof window !== "undefined" && window.innerWidth >= 768) {
+                      setOpenFlyoutKey(item.key);
+                    }
+                  }}
+                  onBlur={(event) => {
+                    if (
+                      hasSub &&
+                      !event.currentTarget.contains(event.relatedTarget) &&
+                      typeof window !== "undefined" &&
+                      window.innerWidth >= 768
+                    ) {
+                      setOpenFlyoutKey((prev) => (prev === item.key ? null : prev));
+                    }
+                  }}
+                >
                   <Link
                     to={item.to}
                     data-nav-group={item.key}
                     aria-label={item.label}
                     aria-current={isActive ? "page" : undefined}
+                    aria-haspopup={hasSub ? "true" : undefined}
+                    aria-expanded={
+                      hasSub ? (isOpen ? isMobileExpanded : isFlyoutOpen) : undefined
+                    }
                     title={item.title || item.label}
                     className={`sidebar__link${isActive ? " sidebar__link--active" : ""}`}
-                    onClick={() => {
+                    onClick={(event) => {
+                      if (hasSub && typeof window !== "undefined") {
+                        if (window.innerWidth < 768) {
+                          event.preventDefault();
+                          setMobileExpandedKey((prev) =>
+                            prev === item.key ? null : item.key
+                          );
+                          return;
+                        }
+                        const isTouchDesktop =
+                          window.matchMedia?.("(hover: none)")?.matches ?? false;
+                        if (isTouchDesktop && openFlyoutKey !== item.key) {
+                          event.preventDefault();
+                          setOpenFlyoutKey(item.key);
+                          return;
+                        }
+                      }
+                      setOpenFlyoutKey(null);
                       if (isOpen) {
                         onClose?.();
                       }
@@ -276,7 +591,62 @@ export function Sidebar({
                       aria-hidden="true"
                     />
                     <span className="sidebar__tooltip">{item.label}</span>
+                    {hasSub ? (
+                      <span className="sidebar__chevron" aria-hidden="true">
+                        <i className="ui-ico ui-ico--chev-right" aria-hidden="true" />
+                      </span>
+                    ) : null}
                   </Link>
+
+                  {hasSub ? (
+                    <div
+                      className="sidebar__submenu"
+                      aria-label={`Danh mục con ${item.label}`}
+                    >
+                      <div className="sidebar__submenu-head">
+                        <span>{item.label}</span>
+                      </div>
+                      <ul className="sidebar__sublist">
+                        {subItems.map((sub) => {
+                          if (sub.comingSoon || !sub.to) {
+                            return (
+                              <li key={sub.key || sub.label} className="sidebar__subitem">
+                                <span
+                                  className="sidebar__sublink sidebar__sublink--soon"
+                                  aria-disabled="true"
+                                  title="Tính năng đang hoàn thiện"
+                                >
+                                  <span>{sub.label}</span>
+                                  <small className="sidebar__soon-badge">Sắp có</small>
+                                </span>
+                              </li>
+                            );
+                          }
+
+                          const isSubActive = isSidebarItemActive(sub, pathname);
+                          return (
+                            <li key={sub.key || sub.to} className="sidebar__subitem">
+                              <Link
+                                to={sub.to}
+                                aria-current={isSubActive ? "page" : undefined}
+                                className={`sidebar__sublink${
+                                  isSubActive ? " sidebar__sublink--active" : ""
+                                }`}
+                                onClick={() => {
+                                  setOpenFlyoutKey(null);
+                                  if (isOpen) {
+                                    onClose?.();
+                                  }
+                                }}
+                              >
+                                <span>{sub.label}</span>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ) : null}
                 </li>
               );
             })}
