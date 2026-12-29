@@ -1,5 +1,6 @@
 import NextLink from "next/link";
 import { buildOnThisDayViewModel } from "@/lib/historicalDay.js";
+import { resolveOnThisDayFigureHref } from "@/lib/historicalFiguresSeo.js";
 
 export default function OnThisDaySection({ date, compact = false, data = null }) {
   const vm = buildOnThisDayViewModel(date, { compact, data });
@@ -63,24 +64,44 @@ export default function OnThisDaySection({ date, compact = false, data = null })
                 <div className="on-this-day__block">
                   <h3 className="on-this-day__block-title">Nhân vật lịch sử tiêu biểu</h3>
                   <ul className="on-this-day__figure-list">
-                    {vm.visibleFigures.map((fig) => (
-                      <li key={fig.slug} className="on-this-day__figure-card">
-                        <div className="on-this-day__figure-meta">
-                          <span className="on-this-day__pill">{fig.milestoneTag}</span>
-                          {fig.lifespanLabel ? (
-                            <span className="on-this-day__lifespan">{fig.lifespanLabel}</span>
+                    {vm.visibleFigures.map((fig) => {
+                      const figureHref = resolveOnThisDayFigureHref(fig);
+                      return (
+                        <li key={fig.slug} className="on-this-day__figure-card">
+                          <div className="on-this-day__figure-meta">
+                            <span className="on-this-day__pill">{fig.milestoneTag}</span>
+                            {fig.lifespanLabel ? (
+                              <span className="on-this-day__lifespan">{fig.lifespanLabel}</span>
+                            ) : null}
+                          </div>
+                          <h4 className="on-this-day__figure-name">
+                            {figureHref ? (
+                              <NextLink href={figureHref} className="on-this-day__figure-link">
+                                {fig.ten}
+                              </NextLink>
+                            ) : (
+                              fig.ten
+                            )}
+                          </h4>
+                          {fig.danhHieu ? (
+                            <p className="on-this-day__figure-role">{fig.danhHieu}</p>
                           ) : null}
-                        </div>
-                        <h4 className="on-this-day__figure-name">{fig.ten}</h4>
-                        {fig.danhHieu ? (
-                          <p className="on-this-day__figure-role">{fig.danhHieu}</p>
-                        ) : null}
-                        {fig.moTa ? <p className="on-this-day__figure-desc">{fig.moTa}</p> : null}
-                        {fig.nguonText ? (
-                          <span className="on-this-day__item-source">Nguồn: {fig.nguonText}</span>
-                        ) : null}
-                      </li>
-                    ))}
+                          {fig.moTa ? <p className="on-this-day__figure-desc">{fig.moTa}</p> : null}
+                          <div className="on-this-day__figure-footer">
+                            {fig.nguonText ? (
+                              <span className="on-this-day__item-source">
+                                Nguồn: {fig.nguonText}
+                              </span>
+                            ) : null}
+                            {figureHref ? (
+                              <NextLink href={figureHref} className="on-this-day__figure-cta">
+                                Xem tiểu sử →
+                              </NextLink>
+                            ) : null}
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ) : null}
@@ -133,6 +154,9 @@ export default function OnThisDaySection({ date, compact = false, data = null })
                 </NextLink>
                 <NextLink href="/lich-ngay/2026-01-05" className="on-this-day__chip">
                   Tư liệu ngày 05/01
+                </NextLink>
+                <NextLink href="/danh-nhan" className="on-this-day__chip">
+                  Danh Nhân Lịch Sử
                 </NextLink>
                 <NextLink href="/kinh-dich" className="on-this-day__chip">
                   64 Quẻ Kinh Dịch

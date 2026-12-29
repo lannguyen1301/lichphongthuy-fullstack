@@ -332,6 +332,80 @@ const uploadFloorplanMaxFilesPerUser = parsePositiveInt(
   5
 );
 
+// --- Cấu hình Storage Driver (Local Disk | Cloudflare R2 S3-compatible) ---
+const VALID_STORAGE_DRIVERS = new Set(["local", "r2"]);
+
+/**
+ * Kiểm định cấu hình lưu trữ đối tượng (`STORAGE_DRIVER` = `local` | `r2`).
+ * Chỉ bắt buộc kiểm tra các biến `R2_*` khi `STORAGE_DRIVER=r2`; giữ nguyên mặc định `local` không cần R2.
+ *
+ * @param {Record<string, string | undefined>} [rawEnv=process.env]
+ */
+function parseStorageConfig(rawEnv = process.env) {
+  const rawDriver = String(rawEnv.STORAGE_DRIVER || "local")
+    .trim()
+    .toLowerCase();
+
+  if (!VALID_STORAGE_DRIVERS.has(rawDriver)) {
+    throw new Error(
+      `[Config Error] STORAGE_DRIVER không hợp lệ ("${rawDriver}"). Chỉ chấp nhận "local" hoặc "r2".`
+    );
+  }
+
+  const accountId = String(rawEnv.R2_ACCOUNT_ID || "").trim();
+  const accessKeyId = String(rawEnv.R2_ACCESS_KEY_ID || "").trim();
+  const secretAccessKey = String(rawEnv.R2_SECRET_ACCESS_KEY || "").trim();
+  const bucketName = String(rawEnv.R2_BUCKET_NAME || "").trim();
+  const rawPublicUrl = String(rawEnv.R2_PUBLIC_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
+
+  if (rawDriver === "r2") {
+    const missing = [];
+    if (!accountId) missing.push("R2_ACCOUNT_ID");
+    if (!accessKeyId) missing.push("R2_ACCESS_KEY_ID");
+    if (!secretAccessKey) missing.push("R2_SECRET_ACCESS_KEY");
+    if (!bucketName) missing.push("R2_BUCKET_NAME");
+    if (!rawPublicUrl) missing.push("R2_PUBLIC_URL");
+
+    if (missing.length > 0) {
+      throw new Error(
+        `[Config Error] Khi STORAGE_DRIVER=r2, bắt buộc cấu hình đầy đủ: ${missing.join(", ")}.`
+      );
+    }
+
+    let parsedPublicUrl;
+    try {
+      parsedPublicUrl = new URL(rawPublicUrl);
+    } catch (_err) {
+      throw new Error(
+        `[Config Error] Giá trị R2_PUBLIC_URL không phải URL hợp lệ: "${rawPublicUrl}".`
+      );
+    }
+
+    if (parsedPublicUrl.protocol !== "http:" && parsedPublicUrl.protocol !== "https:") {
+      throw new Error(
+        `[Config Error] R2_PUBLIC_URL chỉ chấp nhận giao thức http:// hoặc https://: "${rawPublicUrl}".`
+      );
+    }
+  }
+
+  return {
+    driver: rawDriver,
+    r2: {
+      accountId,
+      accessKeyId,
+      secretAccessKey,
+      bucketName,
+      publicUrl: rawPublicUrl,
+      region: "auto",
+      endpoint: accountId ? `https://${accountId}.r2.cloudflarestorage.com` : "",
+    },
+  };
+}
+
+const storageConfig = parseStorageConfig(process.env);
+
 // --- Cấu hình AI Provider Adapter, Quota & Cache (Chặng 4) ---
 const VALID_AI_PROVIDERS = new Set(["ollama", "gemini", "openrouter", "mock"]);
 const rawAiProvider = (process.env.AI_PROVIDER || "gemini").trim().toLowerCase();
@@ -490,6 +564,11 @@ module.exports = {
     avatarMaxBytes: uploadAvatarMaxBytes,
     floorplanMaxBytes: uploadFloorplanMaxBytes,
     floorplanMaxFilesPerUser: uploadFloorplanMaxFilesPerUser,
+  },
+  storage: {
+    driver: storageConfig.driver,
+    r2: storageConfig.r2,
+    parseStorageConfig,
   },
   ai: {
     provider: aiProvider,

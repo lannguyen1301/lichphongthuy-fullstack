@@ -86,6 +86,9 @@ export function MainLayout({ children }) {
                 <Link to="/van-khan" className="bento-surface__chip">
                   Văn Khấn
                 </Link>
+                <Link to="/danh-nhan" className="bento-surface__chip">
+                  Danh Nhân
+                </Link>
                 <Link to="/phong-thuy-sim" className="bento-surface__chip">
                   Phong Thủy SIM
                 </Link>

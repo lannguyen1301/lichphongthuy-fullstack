@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { appConfig, normalizeMediaBaseUrl } from "../config/env.js";
 
 export const FALLBACK_HISTORY_COVER_FILE = "fallback-thuy-mac.svg";
 export const FALLBACK_HISTORY_COVER = `/images/history/${FALLBACK_HISTORY_COVER_FILE}`;
@@ -157,34 +158,42 @@ function readDirectoryEntriesExact(dirPath, bypassCache = false) {
   return entriesSet;
 }
 
-/**
- * Kiểm tra thực tế sự tồn tại của tệp ảnh trên `public/images/history/`
- * với so khớp **phân biệt hoa–thường nghiêm ngặt** (chuẩn Linux VPS).
- * Nếu ảnh chưa chép sang, sai hoa–thường hoặc sai định dạng -> rơi về `/images/history/fallback-thuy-mac.svg`.
- */
-export function inspectHistoryImagePath(rawPath, options = {}) {
+function getEffectiveHistoryMediaBaseUrl(options = {}) {
+  const raw =
+    options && options.mediaBaseUrl !== undefined
+      ? options.mediaBaseUrl
+      : typeof process !== "undefined" &&
+          process.env &&
+          process.env.NEXT_PUBLIC_MEDIA_BASE_URL !== undefined
+        ? process.env.NEXT_PUBLIC_MEDIA_BASE_URL
+        : appConfig.mediaBaseUrl;
+
+  return normalizeMediaBaseUrl(raw);
+}
+
+function normalizeHistoryRelativePath(rawPath) {
   const cleaned = cleanHistoryText(rawPath);
   if (!cleaned) {
-    return { src: FALLBACK_HISTORY_COVER, isFallback: true, reason: "empty" };
+    return { ok: false, normalizedRel: "", reason: "empty" };
   }
 
   if (/^https?:\/\//i.test(cleaned) || cleaned.includes("\\") || cleaned.includes("..")) {
-    return { src: FALLBACK_HISTORY_COVER, isFallback: true, reason: "unsafe-path" };
+    return { ok: false, normalizedRel: "", reason: "unsafe-path" };
   }
 
-  let rel = cleaned
+  const rel = cleaned
     .replace(/^\/+/, "")
     .replace(/^public\/+/i, "")
-    .replace(/^images\/history\/+/, "")
-    .replace(/^\.\//, "");
+    .replace(/^(?:images\/+history\/+)+/, "")
+    .replace(/^\.\/+/, "");
 
   if (!rel || rel.includes("..")) {
-    return { src: FALLBACK_HISTORY_COVER, isFallback: true, reason: "invalid-relative" };
+    return { ok: false, normalizedRel: "", reason: "invalid-relative" };
   }
 
   const segments = rel.split("/").filter(Boolean);
   if (segments.length === 0 || segments.length > 3) {
-    return { src: FALLBACK_HISTORY_COVER, isFallback: true, reason: "invalid-depth" };
+    return { ok: false, normalizedRel: "", reason: "invalid-depth" };
   }
 
   const fileName = segments[segments.length - 1];
@@ -192,12 +201,51 @@ export function inspectHistoryImagePath(rawPath, options = {}) {
 
   for (const seg of folderSegments) {
     if (!HISTORY_SEGMENT_RE.test(seg)) {
-      return { src: FALLBACK_HISTORY_COVER, isFallback: true, reason: "invalid-folder-case" };
+      return { ok: false, normalizedRel: "", reason: "invalid-folder-case" };
     }
   }
 
   if (!HISTORY_FILENAME_RE.test(fileName)) {
-    return { src: FALLBACK_HISTORY_COVER, isFallback: true, reason: "invalid-filename-case" };
+    return { ok: false, normalizedRel: "", reason: "invalid-filename-case" };
+  }
+
+  return {
+    ok: true,
+    segments,
+    normalizedRel: segments.join("/"),
+    reason: "ok",
+  };
+}
+
+/**
+ * Kiểm tra đường dẫn ảnh tư liệu lịch sử:
+ * - Khi `mediaBaseUrl` rỗng (mặc định): kiểm tra thực tế sự tồn tại của tệp trên `public/images/history/`
+ *   với so khớp phân biệt hoa–thường nghiêm ngặt (chuẩn Linux VPS); thiếu tệp rơi về `/images/history/fallback-thuy-mac.svg`.
+ * - Khi `NEXT_PUBLIC_MEDIA_BASE_URL` (hoặc `options.mediaBaseUrl`) được cấu hình (ví dụ `https://media.lichphongthuy.vn`):
+ *   ghép URL CDN Cloudflare R2 sạch không bị double slash, vẫn fallback an toàn nếu đường dẫn rỗng hoặc sai chuẩn.
+ */
+export function inspectHistoryImagePath(rawPath, options = {}) {
+  const parsedPath = normalizeHistoryRelativePath(rawPath);
+  if (!parsedPath.ok) {
+    return { src: FALLBACK_HISTORY_COVER, isFallback: true, reason: parsedPath.reason };
+  }
+
+  const { segments, normalizedRel } = parsedPath;
+  const mediaBaseUrl = getEffectiveHistoryMediaBaseUrl(options);
+
+  if (mediaBaseUrl) {
+    if (normalizedRel === FALLBACK_HISTORY_COVER_FILE) {
+      return {
+        src: FALLBACK_HISTORY_COVER,
+        isFallback: true,
+        reason: "ok",
+      };
+    }
+    return {
+      src: `${mediaBaseUrl}/images/history/${normalizedRel}`,
+      isFallback: false,
+      reason: "cdn",
+    };
   }
 
   const { publicHistoryDir } = resolveHistoryDirectories(options);
@@ -220,7 +268,6 @@ export function inspectHistoryImagePath(rawPath, options = {}) {
     return { src: FALLBACK_HISTORY_COVER, isFallback: true, reason: "stat-failed" };
   }
 
-  const normalizedRel = segments.join("/");
   return {
     src: `/images/history/${normalizedRel}`,
     isFallback: normalizedRel === FALLBACK_HISTORY_COVER_FILE,
@@ -228,8 +275,16 @@ export function inspectHistoryImagePath(rawPath, options = {}) {
   };
 }
 
+export function resolveHistoryMediaUrl(relativePath, optionsOrBaseUrl = {}) {
+  const options =
+    typeof optionsOrBaseUrl === "string"
+      ? { mediaBaseUrl: optionsOrBaseUrl }
+      : optionsOrBaseUrl || {};
+  return inspectHistoryImagePath(relativePath, options).src;
+}
+
 export function resolveHistoryImagePath(rawPath, options = {}) {
-  return inspectHistoryImagePath(rawPath, options).src;
+  return resolveHistoryMediaUrl(rawPath, options);
 }
 
 function combineDayMonthAndYear(rawDayMonth, rawYear) {
@@ -261,6 +316,34 @@ function combineDayMonthAndYear(rawDayMonth, rawYear) {
   return `${normalizedDm}/${yr}`;
 }
 
+function buildIsoDateFromDayMonthYear(rawDayMonth, rawYear) {
+  const dm = cleanHistoryText(rawDayMonth);
+  const yr = cleanHistoryText(rawYear);
+
+  if (dm) {
+    const isoMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(dm);
+    if (isoMatch) {
+      return `${isoMatch[1]}-${pad2(isoMatch[2])}-${pad2(isoMatch[3])}`;
+    }
+
+    const fullSlashMatch = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(dm);
+    if (fullSlashMatch) {
+      return `${fullSlashMatch[3]}-${pad2(fullSlashMatch[2])}-${pad2(fullSlashMatch[1])}`;
+    }
+
+    const twoPartMatch = /^(\d{1,2})[/-](\d{1,2})$/.exec(dm);
+    if (twoPartMatch && /^\d{3,4}$/.test(yr)) {
+      return `${yr.padStart(4, "0")}-${pad2(twoPartMatch[2])}-${pad2(twoPartMatch[1])}`;
+    }
+  }
+
+  if (/^\d{3,4}$/.test(yr)) {
+    return yr.padStart(4, "0");
+  }
+
+  return "";
+}
+
 /**
  * Định dạng linh hoạt mốc Sinh / Mất cho nhân vật lịch sử,
  * tự động ẩn hoàn toàn các trường có giá trị `"Không có"` hoặc chuỗi rỗng.
@@ -281,6 +364,8 @@ export function formatFigureLifespan(rawFigure = {}) {
 
   const birthText = combineDayMonthAndYear(ngaySinh, namSinh);
   const deathText = combineDayMonthAndYear(ngayMat, namMat);
+  const birthIso = buildIsoDateFromDayMonthYear(ngaySinh, namSinh);
+  const deathIso = buildIsoDateFromDayMonthYear(ngayMat, namMat);
 
   let label = "";
   if (birthText && deathText) {
@@ -298,6 +383,8 @@ export function formatFigureLifespan(rawFigure = {}) {
     namMat,
     birthText,
     deathText,
+    birthIso,
+    deathIso,
     label,
   };
 }
@@ -511,8 +598,10 @@ function normalizeSlides(rawSlides, options) {
     if (isEmptyHistoryValue(rawSrc)) continue;
 
     const check = inspectHistoryImagePath(rawSrc, options);
+    const resolvedUrl = resolveHistoryMediaUrl(rawSrc, options);
     normalized.push({
-      src: check.src,
+      src: resolvedUrl,
+      url: resolvedUrl,
       isFallback: check.isFallback,
       caption,
     });
@@ -521,7 +610,7 @@ function normalizeSlides(rawSlides, options) {
   return normalized;
 }
 
-function normalizeFigureRecord(rawFigure, parsedDate, options) {
+function normalizeFigureRecord(rawFigure, parsedDate, options = {}) {
   const id = cleanHistoryText(rawFigure.id || rawFigure.slug) || "nhan-vat";
   const slug = cleanHistoryText(rawFigure.slug || rawFigure.id) || id;
   const ten =
@@ -531,15 +620,16 @@ function normalizeFigureRecord(rawFigure, parsedDate, options) {
     rawFigure.danh_hieu ?? rawFigure.vai_tro ?? rawFigure.chuc_danh ?? rawFigure.subtitle
   );
   const lifespan = formatFigureLifespan(rawFigure);
-  const coverInfo = inspectHistoryImagePath(
-    rawFigure.cover ?? rawFigure.anh_bia ?? rawFigure.image,
-    options
-  );
+  const rawCover = rawFigure.cover ?? rawFigure.anh_bia ?? rawFigure.image;
+  const coverInfo = inspectHistoryImagePath(rawCover, options);
+  const coverUrl = resolveHistoryMediaUrl(rawCover, options);
   const slides = normalizeSlides(rawFigure.slides, options);
+  const slideUrls = slides.map((item) => item.src);
   const moTa = cleanHistoryText(
     rawFigure.mo_ta ?? rawFigure.tom_tat ?? rawFigure.summary ?? rawFigure.description
   );
   const nguonList = normalizeHistorySources(rawFigure.nguon ?? rawFigure.source ?? rawFigure.sources);
+  const nguonText = nguonList.join(" • ");
 
   let milestoneTag = cleanHistoryText(rawFigure.loai_ky_niem ?? rawFigure.milestone);
   if (!milestoneTag && parsedDate) {
@@ -557,20 +647,33 @@ function normalizeFigureRecord(rawFigure, parsedDate, options) {
     milestoneTag = "Nhân vật lịch sử";
   }
 
+  const hasValidSlug = HISTORY_SEGMENT_RE.test(slug) && slug !== "nhan-vat";
+  const hasProfile =
+    options.catalogSlugs instanceof Set
+      ? hasValidSlug && options.catalogSlugs.has(slug)
+      : hasValidSlug;
+  const profileHref = hasProfile ? `/danh-nhan/${slug}` : "";
+
   return {
     id,
     slug,
+    href: profileHref,
+    hasProfile,
+    profileHref,
     ten,
     danhHieu,
     ...lifespan,
     lifespanLabel: lifespan.label,
     milestoneTag,
-    cover: coverInfo.src,
+    cover: coverUrl,
+    coverUrl,
     isFallbackCover: coverInfo.isFallback,
     slides,
+    slideUrls,
     moTa,
+    nguon: nguonText,
     nguonList,
-    nguonText: nguonList.join(" • "),
+    nguonText,
   };
 }
 
@@ -642,9 +745,14 @@ export function getHistoricalDayData(dateInput, options = {}) {
 
   const dirs = resolveHistoryDirectories(options);
   const bypassCache = Boolean(options.bypassCache);
-  const resolvedOpts = { ...options, ...dirs, bypassCache };
-
   const figuresIndex = loadFiguresIndex(dirs.dataDir, bypassCache);
+  const catalogSlugs = new Set(
+    figuresIndex.list
+      .map((item) => cleanHistoryText(item?.slug || item?.id))
+      .filter((s) => s && HISTORY_SEGMENT_RE.test(s))
+  );
+  const resolvedOpts = { ...options, ...dirs, bypassCache, catalogSlugs };
+
   const monthInfo = loadMonthData(dirs.dataDir, parsed.monthStr, bypassCache);
 
   const dayEntry =
@@ -802,5 +910,230 @@ export function buildOnThisDayViewModel(dateInput, { compact = false, data = nul
       : `Tranh thủy mặc văn hóa — ${record.solarBadge}`,
     fallbackLead,
     fallbackHint,
+  };
+}
+
+function extractMonthFromDayMonth(rawDayMonth) {
+  const dm = cleanHistoryText(rawDayMonth);
+  if (!dm) return null;
+  const isoMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(dm);
+  if (isoMatch) return Number(isoMatch[2]);
+  const slashMatch = /^(\d{1,2})[/-](\d{1,2})(?:[/-]\d{4})?$/.exec(dm);
+  if (slashMatch) return Number(slashMatch[2]);
+  return null;
+}
+
+function parseMonthDayEntryKey(rawKey, fallbackMonthStr) {
+  const key = cleanHistoryText(rawKey);
+  if (!key) return null;
+
+  const direct = parseHistoricalDateInput(key);
+  if (direct) return direct;
+
+  const twoPart = /^(\d{1,2})-(\d{1,2})$/.exec(key);
+  if (twoPart) {
+    const first = Number(twoPart[1]);
+    const second = Number(twoPart[2]);
+    const expectedMonth = Number(fallbackMonthStr);
+    if (second === expectedMonth) {
+      return parseHistoricalDateInput({ month: second, day: first });
+    }
+    return parseHistoricalDateInput({ month: first, day: second });
+  }
+
+  return null;
+}
+
+/**
+ * Lấy toàn bộ danh sách Danh nhân lịch sử từ `figures.json` đã chuẩn hóa:
+ * - Resolve sẵn `coverUrl` và mảng `slideUrls` qua `resolveHistoryMediaUrl`
+ *   (tự động tương thích cả ổ cứng local lẫn Cloudflare R2 khi bật `NEXT_PUBLIC_MEDIA_BASE_URL`).
+ * - Tự ẩn mọi giá trị `"Không có"` hoặc chuỗi rỗng ở ngày/năm sinh mất.
+ */
+export function getAllHistoricalFigures(options = {}) {
+  const dirs = resolveHistoryDirectories(options);
+  const bypassCache = Boolean(options.bypassCache);
+  const figuresIndex = loadFiguresIndex(dirs.dataDir, bypassCache);
+
+  const catalogSlugs = new Set(
+    figuresIndex.list
+      .map((item) => cleanHistoryText(item?.slug || item?.id))
+      .filter((s) => s && HISTORY_SEGMENT_RE.test(s))
+  );
+
+  const resolvedOpts = { ...options, ...dirs, bypassCache, catalogSlugs };
+  const seenSlugs = new Set();
+  const normalizedList = [];
+
+  for (const rawItem of figuresIndex.list) {
+    const candidateSlug = cleanHistoryText(rawItem?.slug || rawItem?.id);
+    if (!candidateSlug || !HISTORY_SEGMENT_RE.test(candidateSlug)) continue;
+    if (seenSlugs.has(candidateSlug)) continue;
+
+    seenSlugs.add(candidateSlug);
+    normalizedList.push(normalizeFigureRecord(rawItem, null, resolvedOpts));
+  }
+
+  return normalizedList;
+}
+
+/**
+ * Tra cứu chính xác Danh nhân lịch sử theo `slug`:
+ * - Kèm `relatedDays`: các ngày kỷ niệm liên quan có thực trong `months/month-*.json`.
+ * - Kèm `relatedFigures`: gợi ý tối đa 3–4 nhân vật liên quan nhất.
+ * - Trả về `null` nếu `slug` rỗng, sai định dạng hoặc không tồn tại.
+ */
+export function getHistoricalFigureBySlug(slug, options = {}) {
+  const cleanSlug = cleanHistoryText(slug);
+  if (!cleanSlug || !HISTORY_SEGMENT_RE.test(cleanSlug)) {
+    return null;
+  }
+
+  const allFigures = getAllHistoricalFigures(options);
+  const target = allFigures.find((fig) => fig.slug === cleanSlug);
+  if (!target) {
+    return null;
+  }
+
+  const dirs = resolveHistoryDirectories(options);
+  const bypassCache = Boolean(options.bypassCache);
+  const referenceYear =
+    /^\d{4}$/.test(String(options.referenceYear || ""))
+      ? String(options.referenceYear)
+      : getHistoryVietnamTodayIso().slice(0, 4);
+
+  const relatedDaysMap = new Map();
+  const coOccurringKeys = new Set();
+
+  for (let monthNum = 1; monthNum <= 12; monthNum += 1) {
+    const monthStr = pad2(monthNum);
+    const monthInfo = loadMonthData(dirs.dataDir, monthStr, bypassCache);
+    if (!monthInfo.exists) continue;
+
+    for (const [rawKey, dayEntry] of monthInfo.daysMap.entries()) {
+      if (!dayEntry || typeof dayEntry !== "object") continue;
+      const parsedDate = parseMonthDayEntryKey(rawKey, monthStr);
+      if (!parsedDate) continue;
+
+      const rawFigureRefs = [];
+      if (Array.isArray(dayEntry.figureIds)) rawFigureRefs.push(...dayEntry.figureIds);
+      if (Array.isArray(dayEntry.figures)) rawFigureRefs.push(...dayEntry.figures);
+      if (Array.isArray(dayEntry.nhan_vat)) rawFigureRefs.push(...dayEntry.nhan_vat);
+
+      let matchedRef = null;
+      const dayRefKeys = [];
+
+      for (const ref of rawFigureRefs) {
+        const refKey =
+          typeof ref === "string"
+            ? cleanHistoryText(ref)
+            : ref && typeof ref === "object"
+              ? cleanHistoryText(ref.id ?? ref.slug ?? ref.figureId ?? ref.figure_id)
+              : "";
+        if (!refKey) continue;
+        dayRefKeys.push(refKey);
+        if (refKey === target.slug || refKey === target.id) {
+          matchedRef = ref;
+        }
+      }
+
+      if (!matchedRef || relatedDaysMap.has(parsedDate.mmdd)) {
+        continue;
+      }
+
+      for (const key of dayRefKeys) {
+        if (key !== target.slug && key !== target.id) {
+          coOccurringKeys.add(key);
+        }
+      }
+
+      let milestoneTag =
+        typeof matchedRef === "object"
+          ? cleanHistoryText(matchedRef.loai_ky_niem ?? matchedRef.milestone)
+          : "";
+      if (!milestoneTag) {
+        const isBirth = matchesDayMonth(target.ngaySinh, parsedDate.month, parsedDate.day);
+        const isDeath = matchesDayMonth(target.ngayMat, parsedDate.month, parsedDate.day);
+        if (isBirth && isDeath) {
+          milestoneTag = "Kỷ niệm ngày sinh & ngày mất";
+        } else if (isBirth) {
+          milestoneTag = "Kỷ niệm ngày sinh";
+        } else if (isDeath) {
+          milestoneTag = "Tưởng niệm ngày mất";
+        } else {
+          milestoneTag = "Ngày kỷ niệm lịch sử";
+        }
+      }
+
+      const iso = parsedDate.iso || `${referenceYear}-${parsedDate.mmdd}`;
+      relatedDaysMap.set(parsedDate.mmdd, {
+        mmdd: parsedDate.mmdd,
+        ddmm: parsedDate.ddmm,
+        month: parsedDate.month,
+        day: parsedDate.day,
+        iso,
+        href: `/lich-ngay/${iso}`,
+        solarBadge: `Ngày ${parsedDate.dayStr} tháng ${parsedDate.monthStr} Dương lịch`,
+        milestoneTag,
+        title:
+          cleanHistoryText(dayEntry.title ?? dayEntry.tieu_de) ||
+          `Ngày này năm xưa — Ngày ${parsedDate.ddmm} Dương lịch`,
+        summary: cleanHistoryText(dayEntry.summary ?? dayEntry.mo_ta ?? dayEntry.description),
+      });
+    }
+  }
+
+  const relatedDays = Array.from(relatedDaysMap.values()).sort((a, b) =>
+    a.mmdd.localeCompare(b.mmdd)
+  );
+
+  const targetSources = new Set(target.nguonList.map((s) => s.toLowerCase()));
+  const targetMonths = new Set(
+    [extractMonthFromDayMonth(target.ngaySinh), extractMonthFromDayMonth(target.ngayMat)].filter(
+      Boolean
+    )
+  );
+  const targetCentury = /^\d{4}$/.test(target.namSinh)
+    ? Math.floor(Number(target.namSinh) / 100)
+    : null;
+
+  const maxRelated = Number.isInteger(options.maxRelated)
+    ? Math.max(1, Math.min(4, options.maxRelated))
+    : 4;
+
+  const relatedFigures = allFigures
+    .filter((item) => item.slug !== target.slug)
+    .map((item, idx) => {
+      let score = 0;
+      if (coOccurringKeys.has(item.slug) || coOccurringKeys.has(item.id)) {
+        score += 4;
+      }
+      if (item.nguonList.some((src) => targetSources.has(src.toLowerCase()))) {
+        score += 3;
+      }
+      const itemMonths = [
+        extractMonthFromDayMonth(item.ngaySinh),
+        extractMonthFromDayMonth(item.ngayMat),
+      ].filter(Boolean);
+      if (itemMonths.some((m) => targetMonths.has(m))) {
+        score += 2;
+      }
+      if (
+        targetCentury !== null &&
+        /^\d{4}$/.test(item.namSinh) &&
+        Math.floor(Number(item.namSinh) / 100) === targetCentury
+      ) {
+        score += 1;
+      }
+      return { item, score, idx };
+    })
+    .sort((a, b) => b.score - a.score || a.idx - b.idx)
+    .slice(0, maxRelated)
+    .map((entry) => entry.item);
+
+  return {
+    ...target,
+    relatedDays,
+    relatedFigures,
   };
 }

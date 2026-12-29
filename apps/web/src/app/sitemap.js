@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { getAllHexagrams, getVanKhanCatalog } from "@lichphongthuy/shared-engines/seo-data";
 import {
   buildAbsoluteUrl,
@@ -8,13 +11,28 @@ import {
 
 export const revalidate = 3600;
 
+async function loadHistoricalFiguresForSitemap() {
+  const candidates = [
+    path.resolve(process.cwd(), "src/lib/historicalDay.js"),
+    path.resolve(process.cwd(), "apps/web/src/lib/historicalDay.js"),
+  ];
+  const modulePath = candidates.find((candidate) => fs.existsSync(candidate));
+  if (!modulePath) return [];
+
+  const mod = await import(/* webpackIgnore: true */ pathToFileURL(modulePath).href);
+  return typeof mod.getAllHistoricalFigures === "function"
+    ? mod.getAllHistoricalFigures()
+    : [];
+}
+
 export default async function sitemap() {
   const now = new Date();
   const todayVnIso = getVietnamTodayIso(now);
 
-  const [hexagrams, vankhanCatalog] = await Promise.all([
+  const [hexagrams, vankhanCatalog, historicalFigures] = await Promise.all([
     getAllHexagrams(),
     getVanKhanCatalog(),
+    loadHistoricalFiguresForSitemap(),
   ]);
 
   const corePages = [
@@ -24,6 +42,7 @@ export default async function sitemap() {
     { path: "/phi-tinh", changeFrequency: "weekly", priority: 0.9 },
     { path: "/kinh-dich", changeFrequency: "monthly", priority: 0.88 },
     { path: "/van-khan", changeFrequency: "monthly", priority: 0.88 },
+    { path: "/danh-nhan", changeFrequency: "weekly", priority: 0.88 },
   ].map((entry) => ({
     url: buildAbsoluteUrl(entry.path),
     lastModified: now,
@@ -72,6 +91,13 @@ export default async function sitemap() {
     priority: 0.82,
   }));
 
+  const figureEntries = historicalFigures.map((fig) => ({
+    url: buildAbsoluteUrl(`/danh-nhan/${fig.slug}`),
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.82,
+  }));
+
   return [
     ...corePages,
     ...legalPages,
@@ -79,5 +105,6 @@ export default async function sitemap() {
     ...dayEntries,
     ...hexagramEntries,
     ...vanKhanEntries,
+    ...figureEntries,
   ];
 }

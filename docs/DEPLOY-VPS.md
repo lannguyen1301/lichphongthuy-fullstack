@@ -10,12 +10,13 @@ Tài liệu triển khai thực tế hệ thống **Lịch Phong Thủy v2** (`l
 Internet (80/443)
    │
    ▼  [UFW Firewall: Chỉ mở 22, 80, 443]
-Nginx Reverse Proxy (TLS 1.2/1.3 Let's Encrypt, Gzip, HSTS)
+Nginx Reverse Proxy (TLS 1.2/1.3 Let's Encrypt, Gzip, HSTS, Anti-Crawl & Hotlink Guard)
    ├── /api/v1/ai/*   ──(SSE: buffering off, gzip off, timeout 300s)──► 127.0.0.1:4000 (PM2: lpt-api)
    ├── /api/v1/*      ──(REST API + client_max_body_size 8m)──────────► 127.0.0.1:4000 (PM2: lpt-api)
-   ├── /uploads/*     ──(Static Media qua Express uploadedFilesGuard)─► 127.0.0.1:4000 (PM2: lpt-api)
+   ├── /uploads/*     ──(Express Guard + lpt_media 25r/s + Hotlink)───► 127.0.0.1:4000 (PM2: lpt-api)
+   ├── /images/*      ──(Public Artwork + lpt_media 25r/s + Hotlink)──► 127.0.0.1:3000 (PM2: lpt-web)
    ├── /_next/static/* ─(Cache immutable 365d)────────────────────────► 127.0.0.1:3000 (PM2: lpt-web)
-   └── /*             ──(Next.js 15 App Router SSR/SSG)───────────────► 127.0.0.1:3000 (PM2: lpt-web)
+   └── /*             ──(Next.js 15 SSR/SSG + lpt_ssr 15r/s)──────────► 127.0.0.1:3000 (PM2: lpt-web)
                                                                               │
               ┌───────────────────────────────────────────────────────────────┘
               ▼
@@ -174,7 +175,9 @@ sudo certbot certonly --webroot \
   --agree-tos --no-eff-email \
   --deploy-hook "systemctl reload nginx"
 
-# 6.2. Kích hoạt cấu hình Reverse Proxy chuẩn của dự án
+# 6.2. Nạp cấu hình Chống Crawl / Rate Limit (http {}) & Reverse Proxy chuẩn của dự án
+# QUAN TRỌNG: Phải chép rate-limit.conf vào /etc/nginx/conf.d/ trước để khai báo $is_bad_scraper, lpt_ssr, lpt_media, lpt_conn
+sudo cp /var/www/lichphongthuy/deploy/nginx/rate-limit.conf /etc/nginx/conf.d/rate-limit.conf
 sudo cp /var/www/lichphongthuy/deploy/nginx/lichphongthuy.vn.conf /etc/nginx/sites-available/lichphongthuy.vn.conf
 sudo ln -sfn /etc/nginx/sites-available/lichphongthuy.vn.conf /etc/nginx/sites-enabled/lichphongthuy.vn.conf
 sudo rm -f /etc/nginx/sites-enabled/default
@@ -219,14 +222,68 @@ DEPLOY_BRANCH=main ./deploy/scripts/deploy.sh
 
 ---
 
-## 9. Bảng Checklist Smoke Test Sau Khi Lên Sóng (05/01/2027)
+## 9. Bảo vệ Biên Cloudflare Proxy, Bot Fight Mode & Cloudflare R2 Custom Domain (10GB Free)
+
+### 9.1. Bật Cloudflare Proxy (Đám mây cam) + Bot Fight Mode
+
+Sau khi Certbot đã cấp chứng chỉ SSL Let's Encrypt thành công ở **Mục 6.1**:
+
+1. **DNS:** Trong Cloudflare Dashboard -> **DNS -> Records**, bật biểu tượng **Proxied (Đám mây cam)** cho `lichphongthuy.vn` và `www`.
+2. **SSL/TLS:** Vào **SSL/TLS -> Overview**, chọn chế độ **Full (Strict)** để mã hóa đầu-cuối từ Cloudflare về chứng chỉ Let's Encrypt trên VPS.
+3. **Bot Fight Mode:** Vào **Security -> Bots**, bật **Bot Fight Mode** (gói Free). Cloudflare sẽ tự động chặn bot cào dữ liệu tự động nhưng vẫn cho phép **Verified Bots** (`Googlebot`, `Bingbot`, crawler MXH).
+4. **Khôi phục IP Client thật sau Cloudflare (Khuyến nghị khi bật Đám mây cam):** Tạo thêm `/etc/nginx/conf.d/cloudflare-realip.conf` khai báo `real_ip_header CF-Connecting-IP;` kèm danh sách dải IP chính thức của Cloudflare (`https://www.cloudflare.com/ips-v4` và `ips-v6`) với `set_real_ip_from`, giúp `limit_req_zone` (`lpt_ssr`, `lpt_media`) giới hạn chính xác theo IP người dùng thật thay vì IP biên Cloudflare.
+
+### 9.2. Trỏ Cloudflare R2 Custom Domain (`media.lichphongthuy.vn` — 10GB miễn phí, 0đ Egress)
+
+Kiến trúc dự án mặc định chạy `STORAGE_DRIVER=local` và `NEXT_PUBLIC_MEDIA_BASE_URL=""` trên ổ cứng VPS. Khi kho ảnh Lịch sử (`public/images/history/`) hoặc ảnh người dùng tải lên tăng lớn, kích hoạt Cloudflare R2 (miễn phí **10GB lưu trữ/tháng**, **1 triệu Class A + 10 triệu Class B operations/tháng**, **0đ băng thông Egress**) theo 4 bước:
+
+1. **Tạo Bucket & Gắn Custom Domain:**
+   - Vào Cloudflare Dashboard -> **R2 Object Storage -> Create bucket** -> đặt tên `lichphongthuy-media` (Location Hint: **Asia-Pacific / APAC**).
+   - Mở bucket `lichphongthuy-media` -> tab **Settings -> Public Access -> Custom Domains -> Connect Domain** -> nhập `media.lichphongthuy.vn`. Cloudflare tự động tạo bản ghi DNS proxied và cấp SSL miễn phí.
+   - Cấu hình **CORS Policy** trên bucket chỉ cho phép `AllowedOrigins: ["https://lichphongthuy.vn"]` với `AllowedMethods: ["GET", "HEAD"]` để `<ProtectedArtwork mode="canvas" />` vẽ mảnh ảnh không bị lỗi taint canvas, đồng thời chặn website lạ fetch chéo.
+   - (Tùy chọn) Trong **Security -> WAF -> Custom rules**, tạo rule chặn Hotlink cho `http.host eq "media.lichphongthuy.vn"` khi `http.referer` khác rỗng và không thuộc `lichphongthuy.vn`, `google.com`, `google.com.vn`, `bing.com`, `facebook.com`, `zalo.me`.
+
+2. **Tạo R2 API Token (S3-compatible):**
+   - Vào **R2 -> Manage R2 API Tokens -> Create API Token** -> chọn quyền **Object Read & Write**, giới hạn phạm vi đúng bucket `lichphongthuy-media`.
+   - Lưu lại `Account ID`, `Access Key ID` và `Secret Access Key`.
+
+3. **Đồng bộ kho ảnh tĩnh hiện có lên R2 (nếu chuyển cả ảnh Lịch sử sang CDN):**
+   - Đẩy thư mục `apps/web/public/images/history/` lên R2 giữ nguyên prefix `images/history/...` và thư mục `/var/lib/lichphongthuy/uploads/` lên prefix `uploads/...` (qua `rclone` hoặc `wrangler r2 object put`).
+
+4. **Kích hoạt biến môi trường trên VPS (Không cần cài AWS SDK — Backend dùng sẵn AWS SigV4 bằng `node:crypto`):**
+
+   Trong `apps/api/.env`:
+   ```dotenv
+   STORAGE_DRIVER=r2
+   R2_ACCOUNT_ID=<cloudflare_account_id>
+   R2_ACCESS_KEY_ID=<r2_access_key_id>
+   R2_SECRET_ACCESS_KEY=<r2_secret_access_key>
+   R2_BUCKET_NAME=lichphongthuy-media
+   R2_PUBLIC_URL=https://media.lichphongthuy.vn
+   ```
+
+   Trong `apps/web/.env.production`:
+   ```dotenv
+   NEXT_PUBLIC_MEDIA_BASE_URL="https://media.lichphongthuy.vn"
+   ```
+
+   Build lại bundle Frontend và reload PM2:
+   ```bash
+   cd /var/www/lichphongthuy
+   NODE_ENV=production npm run build:web
+   pm2 reload lpt-api lpt-web --update-env
+   ```
+
+---
+
+## 10. Bảng Checklist Smoke Test Sau Khi Lên Sóng (05/01/2027)
 
 Chỉ đánh dấu `[x]` Mục 6.2 trong `ROADMAP-FULLSTACK.md` sau khi toàn bộ các mục dưới đây đạt **PASS**:
 
 | # | Hạng mục kiểm tra | Lệnh / Thao tác xác minh | Kỳ vọng đạt (PASS) | TT |
 |---|---|---|---|---|
 | 1 | **Redirect HTTP & `www`** | `curl -sI http://lichphongthuy.vn` & `curl -sI https://www.lichphongthuy.vn` | Trả về `301 Moved Permanently` về đúng `https://lichphongthuy.vn/...` | [ ] |
-| 2 | **Chứng chỉ SSL & Security Headers** | `curl -sI https://lichphongthuy.vn` | TLS 1.2/1.3 hợp lệ, có `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options` (không bị nhân đôi header) | [ ] |
+| 2 | **Chứng chỉ SSL & Security Headers** | `curl -sI -A "Mozilla/5.0" https://lichphongthuy.vn` | TLS 1.2/1.3 hợp lệ, có `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options` (không bị nhân đôi header) | [ ] |
 | 3 | **Cô lập cổng nội bộ** | `ss -tlnp` & quét từ máy ngoài vào `:3000`, `:4000`, `:5432`, `:6379` | Các cổng nội bộ chỉ bind `127.0.0.1` và bị UFW chặn hoàn toàn từ Internet | [ ] |
 | 4 | **API Health & DB/Redis** | `curl -s https://lichphongthuy.vn/api/v1/health` | HTTP `200`, JSON báo kết nối PostgreSQL 18 và Redis sẵn sàng | [ ] |
 | 5 | **SSR / SEO & Sitemap** | Mở View Source `/`, `/kinh-dich`, `/van-khan`, `/phong-thuy-sim`, `/ky-mon`, `/sitemap.xml`, `/robots.txt` | HTML có đầy đủ thẻ `<title>`, Meta Description, OpenGraph động, JSON-LD, không hiện khung Ads trống (`NEXT_PUBLIC_ADS_ENABLED=false`) | [ ] |
@@ -236,3 +293,4 @@ Chỉ đánh dấu `[x]` Mục 6.2 trong `ROADMAP-FULLSTACK.md` sau khi toàn b�
 | 9 | **AI Drawer Streaming (SSE)** | Bấm "Hỏi AI luận sâu" trên kết quả SIM / Kỳ Môn / Bát Tự | Chữ chạy mượt từng cụm từ theo thời gian thực (không bị Nginx gom cục chờ xong mới đổ ra), nút Dừng hoạt động ngay | [ ] |
 | 10 | **Upload Ảnh & Giới hạn Body** | Upload avatar hợp lệ (<2MB), mặt bằng (<5MB), thử file giả đuôi `.png` và file 6MB / 10MB | Ảnh thật hiển thị qua `/uploads/...`; file giả bị chặn Magic Bytes; file 6MB trả JSON `413 FILE_TOO_LARGE`; file 10MB bị Nginx chặn `413` | [ ] |
 | 11 | **PM2 Reboot & Cron Backup** | `sudo reboot` VPS + kiểm tra `/var/backups/lichphongthuy/` sáng hôm sau | Sau reboot `lpt-api` & `lpt-web` tự sống dậy (`pm2 ls` = `online`), có bản backup `.sql.gz` mới nguyên vẹn | [ ] |
+| 12 | **Anti-Crawl, Rate Limit & Hotlink** | `curl -sI https://lichphongthuy.vn` (UA `curl`), `curl -sI -A "Googlebot/2.1" https://lichphongthuy.vn`, `curl -sI -A "Mozilla/5.0" -e "https://evil-site.com/" https://lichphongthuy.vn/images/history/fallback-thuy-mac.svg` | UA `curl`/`Wget`/`HTTrack` bị chặn `403` (trừ `/api/v1/health` vẫn `200`); `Googlebot`/`Zalo` trả `200`; trang lạ nhúng ảnh bị chặn `403` | [ ] |

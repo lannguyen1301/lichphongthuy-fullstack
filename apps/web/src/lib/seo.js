@@ -23,10 +23,19 @@ export function buildAbsoluteUrl(pathname = "/") {
   return `${SITE_URL}${normalized}`;
 }
 
+function inferOgImageMimeType(imageUrl = "") {
+  const clean = String(imageUrl || "").split("?")[0].toLowerCase();
+  if (clean.endsWith(".webp")) return "image/webp";
+  if (clean.endsWith(".png")) return "image/png";
+  if (clean.endsWith(".jpg") || clean.endsWith(".jpeg")) return "image/jpeg";
+  return "";
+}
+
 /**
  * Chuẩn hóa Metadata cho từng trang Next.js App Router:
  * - Tự gắn `alternates.canonical` riêng cho từng route (không đặt cứng ở root layout).
  * - Hỗ trợ `noIndex: true` cho nhóm `(auth)` và `/ho-so`.
+ * - Hỗ trợ `ogImage` tùy chỉnh (ví dụ ảnh bìa danh nhân hợp lệ) với fallback về `/opengraph-image`.
  */
 export function buildPageMetadata({
   title,
@@ -34,9 +43,31 @@ export function buildPageMetadata({
   path = "/",
   keywords = [],
   ogType = "website",
+  ogImage = null,
   noIndex = false,
 } = {}) {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  const customOgImage =
+    typeof ogImage === "string" && ogImage.trim() && !/\.svg($|\?)/i.test(ogImage.trim())
+      ? ogImage.trim()
+      : "";
+  const customMime = customOgImage ? inferOgImageMimeType(customOgImage) : "";
+
+  const ogImageEntry = customOgImage
+    ? {
+        url: customOgImage,
+        width: 1280,
+        height: 720,
+        ...(customMime ? { type: customMime } : {}),
+        alt: `${title} — ${SITE_NAME}`,
+      }
+    : {
+        url: DEFAULT_OG_IMAGE,
+        width: DEFAULT_OG_IMAGE_WIDTH,
+        height: DEFAULT_OG_IMAGE_HEIGHT,
+        type: "image/png",
+        alt: `${title} — ${SITE_NAME}`,
+      };
 
   const meta = {
     title,
@@ -56,21 +87,13 @@ export function buildPageMetadata({
       url: cleanPath,
       title: `${title} | ${SITE_NAME}`,
       description,
-      images: [
-        {
-          url: DEFAULT_OG_IMAGE,
-          width: DEFAULT_OG_IMAGE_WIDTH,
-          height: DEFAULT_OG_IMAGE_HEIGHT,
-          type: "image/png",
-          alt: `${title} — ${SITE_NAME}`,
-        },
-      ],
+      images: [ogImageEntry],
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | ${SITE_NAME}`,
       description,
-      images: [DEFAULT_TWITTER_IMAGE],
+      images: [customOgImage || DEFAULT_TWITTER_IMAGE],
     },
   };
 
@@ -433,5 +456,46 @@ export function buildBreadcrumbJsonLd(items = []) {
       name: item.name,
       item: buildAbsoluteUrl(item.path || "/"),
     })),
+  };
+}
+
+export function buildPersonJsonLd({
+  name,
+  description,
+  path = "/danh-nhan",
+  image,
+  birthDate,
+  deathDate,
+  jobTitle,
+  sources = [],
+} = {}) {
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name,
+    ...(description ? { description } : {}),
+    url: buildAbsoluteUrl(cleanPath),
+    mainEntityOfPage: {
+      "@type": "ProfilePage",
+      "@id": buildAbsoluteUrl(cleanPath),
+    },
+    ...(image ? { image: buildAbsoluteUrl(image) } : {}),
+    ...(birthDate ? { birthDate } : {}),
+    ...(deathDate ? { deathDate } : {}),
+    ...(jobTitle ? { jobTitle } : {}),
+    nationality: {
+      "@type": "Country",
+      name: "Việt Nam",
+    },
+    ...(Array.isArray(sources) && sources.length > 0
+      ? {
+          subjectOf: sources.map((sourceName) => ({
+            "@type": "CreativeWork",
+            name: sourceName,
+            inLanguage: "vi-VN",
+          })),
+        }
+      : {}),
   };
 }

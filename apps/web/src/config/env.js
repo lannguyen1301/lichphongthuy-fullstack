@@ -59,6 +59,21 @@ const normalizedInternalApiOrigin = String(
   .trim()
   .replace(/\/+$/, "");
 
+/**
+ * Chuẩn hóa URL gốc CDN / Cloudflare R2 (loại bỏ dấu `/` dư ở cuối, chỉ nhận `http(s)://`).
+ * Trả về `""` khi để trống hoặc không hợp lệ để ứng dụng tự động rơi về chế độ local.
+ * @param {string | null | undefined} rawBaseUrl
+ * @returns {string}
+ */
+export function normalizeMediaBaseUrl(rawBaseUrl) {
+  const cleaned = String(rawBaseUrl ?? "")
+    .trim()
+    .replace(/\/+$/, "");
+  if (!cleaned) return "";
+  if (!/^https?:\/\//i.test(cleaned)) return "";
+  return cleaned;
+}
+
 export const appConfig = {
   appName: String(nextAppName || metaEnv.VITE_APP_NAME || "Lịch Phong Thủy").trim(),
   appUrl: String(nextAppUrl || metaEnv.VITE_APP_URL || "http://localhost:5173")
@@ -69,10 +84,8 @@ export const appConfig = {
   serverApiBaseUrl: /^https?:\/\//i.test(normalizedApiBaseUrl)
     ? normalizedApiBaseUrl
     : `${normalizedInternalApiOrigin}${normalizedApiBaseUrl}`,
-  // Gốc tải ảnh upload (avatar, mặt bằng). Để trống = cùng origin (Next rewrite `/uploads` ở dev, Nginx/CDN ở production)
-  mediaBaseUrl: String(nextMediaBaseUrl ?? metaEnv.VITE_MEDIA_BASE_URL ?? "")
-    .trim()
-    .replace(/\/+$/, ""),
+  // Gốc tải ảnh media & upload (Cloudflare R2 Custom Domain như https://media.lichphongthuy.vn; để trống = dùng local)
+  mediaBaseUrl: normalizeMediaBaseUrl(nextMediaBaseUrl ?? metaEnv.VITE_MEDIA_BASE_URL ?? ""),
   defaultTheme: VALID_THEMES.includes(rawDefaultTheme) ? rawDefaultTheme : "earth",
   defaultColorMode: VALID_COLOR_MODES.includes(rawDefaultMode) ? rawDefaultMode : "system",
   emailResendCooldownSeconds:

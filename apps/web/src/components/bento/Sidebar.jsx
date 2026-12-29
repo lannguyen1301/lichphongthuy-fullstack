@@ -56,6 +56,12 @@ export const DEFAULT_SIDEBAR_ITEMS = [
     iconMod: "vanhan",
   },
   {
+    key: "danh-nhan",
+    to: "/danh-nhan",
+    label: "Danh Nhân Lịch Sử",
+    iconMod: "vanhan",
+  },
+  {
     key: "profile",
     to: "/ho-so",
     label: "Hồ Sơ Bản Mệnh",

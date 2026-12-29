@@ -146,6 +146,15 @@ const QUICK_SEARCH_NAV_ITEMS = [
     keywords: "van khan co truyen mung 1 ngay ram than tai nhap trach khai truong",
   },
   {
+    id: "nav-danh-nhan",
+    group: "Tra cứu Văn hóa & Lịch pháp",
+    title: "Danh Nhân Lịch Sử Việt Nam",
+    sub: "Tiểu sử, năm sinh – năm mất, tranh thủy mặc tư liệu và các ngày kỷ niệm lịch sử",
+    badge: "Danh Nhân",
+    to: "/danh-nhan",
+    keywords: "danh nhan lich su tieu su ngay nay nam xua nhan vat van hoa",
+  },
+  {
     id: "nav-profile",
     group: "Tài khoản & Cá nhân hóa",
     title: "Hồ sơ Bản mệnh & Gia đình",
