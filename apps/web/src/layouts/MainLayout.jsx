@@ -93,6 +93,27 @@ export function MainLayout({ children }) {
                   Phi Tinh
                 </Link>
               </nav>
+              <nav
+                aria-label="Thông tin pháp lý và liên hệ"
+                className="bento-surface__chips"
+                style={{ marginTop: "0.65rem" }}
+              >
+                <Link to="/gioi-thieu" className="bento-surface__chip">
+                  Giới thiệu
+                </Link>
+                <Link to="/lien-he" className="bento-surface__chip">
+                  Liên hệ
+                </Link>
+                <Link to="/chinh-sach-bao-mat" className="bento-surface__chip">
+                  Chính sách bảo mật
+                </Link>
+                <Link to="/dieu-khoan-su-dung" className="bento-surface__chip">
+                  Điều khoản sử dụng
+                </Link>
+                <Link to="/mien-tru-trach-nhiem" className="bento-surface__chip">
+                  Miễn trừ trách nhiệm
+                </Link>
+              </nav>
             </div>
 
             <div className="bento-shell-footer__themes">

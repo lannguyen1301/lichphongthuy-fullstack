@@ -3,6 +3,9 @@ import { appConfig } from "@/config/env.js";
 export const SITE_NAME = appConfig.appName || "Lịch Phong Thủy";
 export const SITE_URL = (appConfig.appUrl || "https://lichphongthuy.vn").replace(/\/+$/, "");
 export const DEFAULT_OG_IMAGE = "/assets/icons/logo.svg";
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "lienhe@lichphongthuy.vn";
+export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "hotro@lichphongthuy.vn";
+export const ADS_CONTACT_EMAIL = process.env.NEXT_PUBLIC_ADS_EMAIL || "quangcao@lichphongthuy.vn";
 
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MIN_SOLAR_YEAR = 1900;
@@ -262,6 +265,42 @@ export function buildArticleJsonLd({
         url: buildAbsoluteUrl(DEFAULT_OG_IMAGE),
       },
     },
+  };
+}
+
+export function buildWebPageJsonLd({
+  type = "WebPage",
+  name,
+  description,
+  path = "/",
+  datePublished = "2026-01-01",
+  dateModified = "2026-12-29",
+  mainEntity,
+} = {}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    name,
+    description,
+    url: buildAbsoluteUrl(path),
+    inLanguage: "vi-VN",
+    datePublished,
+    dateModified,
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: buildAbsoluteUrl(DEFAULT_OG_IMAGE),
+      },
+    },
+    ...(mainEntity ? { mainEntity } : {}),
   };
 }
 

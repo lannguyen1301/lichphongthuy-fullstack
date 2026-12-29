@@ -30,6 +30,19 @@ export default async function sitemap() {
     priority: entry.priority,
   }));
 
+  const legalPages = [
+    { path: "/gioi-thieu", changeFrequency: "monthly", priority: 0.65 },
+    { path: "/lien-he", changeFrequency: "monthly", priority: 0.65 },
+    { path: "/chinh-sach-bao-mat", changeFrequency: "yearly", priority: 0.55 },
+    { path: "/dieu-khoan-su-dung", changeFrequency: "yearly", priority: 0.55 },
+    { path: "/mien-tru-trach-nhiem", changeFrequency: "yearly", priority: 0.55 },
+  ].map((entry) => ({
+    url: buildAbsoluteUrl(entry.path),
+    lastModified: now,
+    changeFrequency: entry.changeFrequency,
+    priority: entry.priority,
+  }));
+
   const dayEntries = buildIsoDateWindow(todayVnIso, 15, 45).map((iso) => ({
     url: buildAbsoluteUrl(`/lich-ngay/${iso}`),
     lastModified: now,
@@ -51,5 +64,11 @@ export default async function sitemap() {
     priority: 0.82,
   }));
 
-  return [...corePages, ...dayEntries, ...hexagramEntries, ...vanKhanEntries];
+  return [
+    ...corePages,
+    ...legalPages,
+    ...dayEntries,
+    ...hexagramEntries,
+    ...vanKhanEntries,
+  ];
 }
