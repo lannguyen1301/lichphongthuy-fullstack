@@ -17,6 +17,7 @@ import {
 } from "@/services/enginesClient.js";
 import {
   DEFAULT_CAT,
+  DEFAULT_COVER_IMG,
   DEFAULT_SUB,
   SUB_NAV_MAP,
   UTILITY_CATEGORIES,
@@ -31,7 +32,10 @@ import IChingPanel from "../components/IChingPanel.jsx";
 import TarotPanel from "../components/TarotPanel.jsx";
 import NumerologyPanel from "../components/NumerologyPanel.jsx";
 import CardLightbox from "../components/CardLightbox.jsx";
-import UpcomingUtilitySlot from "../components/UpcomingUtilitySlot.jsx";
+import HistoryPanel from "../components/HistoryPanel.jsx";
+import HoroscopePanel from "../components/HoroscopePanel.jsx";
+import BiorhythmPanel from "../components/BiorhythmPanel.jsx";
+import FengShuiToolsPanel from "../components/FengShuiToolsPanel.jsx";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -40,8 +44,8 @@ const useIsomorphicLayoutEffect =
  * UtilitiesView — Trung tâm Tiện Ích Vạn Niên Đa Năng (/tien-ich) khớp 1:1 utilities.html & _util-base.scss:
  * - Header Bento 2 tầng: Brand row + Modal Đổi Ngày + Hamburger Mobile + Primary Navbar 10 mục trượt mượt + Sub-Navbar SlidingPills.
  * - Đồng bộ 2 chiều với URL Query (?tab=...&tool=...&term=...) và hash legacy (#cat/sub).
- * - Gói 3D-1: Hoàn thiện 100% Đồng hồ (Stopwatch / Timer / Alarm), Đổi ngày Âm-Dương, 24 Tiết Khí và Tính thời gian (Đếm ngày công / Cộng trừ ngày).
- * - Sẵn sàng cắm 3D-2 (Kinh Dịch & Tarot, Thần số học) và 3D-3 (Ngày Này Năm Xưa, Cung Hoàng Đạo, Nhịp sinh học, Từ điển Cổ học).
+ * - Hoàn thiện 10/10 chuyên mục: Đồng hồ, Đổi ngày, 24 Tiết Khí, Tính thời gian (3D-1),
+ *   Kinh Dịch & Tarot, Thần số học (3D-2), Ngày Này Năm Xưa, 12 Cung Hoàng Đạo, Nhịp sinh học & Từ điển Cổ học (3D-3).
  */
 export function UtilitiesView() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -494,8 +498,28 @@ export function UtilitiesView() {
               onOpenDetailModal={setDetailModal}
               onOpenLightbox={setLightboxPayload}
             />
+          ) : activeCat === "history" ? (
+            <HistoryPanel
+              anchorParts={anchorParts}
+              onOpenDetailModal={setDetailModal}
+            />
+          ) : activeCat === "horoscope" ? (
+            <HoroscopePanel
+              anchorParts={anchorParts}
+              onOpenDetailModal={setDetailModal}
+            />
+          ) : activeCat === "biorhythm" ? (
+            <BiorhythmPanel
+              anchorParts={anchorParts}
+              onOpenDetailModal={setDetailModal}
+            />
           ) : (
-            <UpcomingUtilitySlot categoryId={activeCat} activeSub={activeSub} />
+            <FengShuiToolsPanel
+              activeSub={activeSub}
+              highlightTerm={activeHighlight}
+              onSelectSub={(nextSub) => handleSelectRoute("fengshui", nextSub)}
+              onOpenDetailModal={setDetailModal}
+            />
           )}
         </div>
       </div>
@@ -551,6 +575,24 @@ export function UtilitiesView() {
       >
         {detailModal ? (
           <>
+            {detailModal.mediaCover ? (
+              <div className="util-modal-media util-modal-media--inline">
+                <img
+                  src={detailModal.mediaCover}
+                  alt={detailModal.mediaAlt || detailModal.title || ""}
+                  loading="lazy"
+                  decoding="async"
+                  onError={(e) => {
+                    if (e.currentTarget.dataset.fbApplied) return;
+                    e.currentTarget.dataset.fbApplied = "1";
+                    e.currentTarget.src = DEFAULT_COVER_IMG;
+                  }}
+                />
+              </div>
+            ) : null}
+            {detailModal.customVisualNode ? (
+              <div className="util-modal-custom-visual">{detailModal.customVisualNode}</div>
+            ) : null}
             <div className="day-term-modal__box">
               <h4 className="day-term-modal__box-title">
                 {detailModal.box1Title || "Ý nghĩa & Nội dung chi tiết"}

@@ -900,3 +900,155 @@ test("12. Gói 3D-2: Kinh Dịch 64 Quẻ, Tarot 78 Lá & Thần Số Học Pyth
   assert.ok(numCalHtml.includes("/lich-ngay/"));
   assert.equal(numCalHtml.includes("day.html"), false, "Không được có link chết day.html");
 });
+
+test("13. Gói 3D-3: Ngày Này Năm Xưa, 12 Cung Hoàng Đạo, Nhịp Sinh Học & Từ Điển Cổ Học hoàn tất 10/10 chuyên mục /tien-ich (SSR-safe, 0 link chết .html)", async () => {
+  const exploreUtilsMod = await vite.ssrLoadModule(
+    "/src/features/utilities/utils/exploreUtils.js"
+  );
+  const utilitiesViewMod = await vite.ssrLoadModule(
+    "/src/features/utilities/views/UtilitiesView.jsx"
+  );
+
+  // 0. Đảm bảo đã xóa sạch khung chờ UpcomingUtilitySlot.jsx & ảnh bìa mặc định tồn tại trên đĩa
+  assert.equal(
+    fs.existsSync(
+      path.join(webRoot, "src/features/utilities/components/UpcomingUtilitySlot.jsx")
+    ),
+    false,
+    "UpcomingUtilitySlot.jsx phải được xóa sau khi hoàn tất 10/10 chuyên mục"
+  );
+  assert.equal(
+    fs.existsSync(
+      path.join(
+        webRoot,
+        "public/assets/images/calendar-covers/thang-11/nguyen-thi-minh-khai-01-11-1910-28-08-1941.jpg"
+      )
+    ),
+    true,
+    "Ảnh bìa mặc định calendar-covers phải tồn tại trong apps/web/public/assets/images"
+  );
+
+  // 1. Kiểm chứng thuật toán Ngày Này Năm Xưa (Mục 5)
+  const janItems = exploreUtilsMod.buildHistoryItemsForMonth(1, 2026);
+  assert.ok(janItems.length >= 10, "Tháng 01 phải có nhiều tư liệu danh nhân & sự kiện");
+  const janIntl = exploreUtilsMod.filterHistoryItems(janItems, { scope: "intl" });
+  const janVn = exploreUtilsMod.filterHistoryItems(janItems, { scope: "vn" });
+  assert.ok(janIntl.length >= 1, "Phải lọc được sự kiện Quốc tế trong tháng 01");
+  assert.ok(janVn.length >= 1, "Phải lọc được danh nhân/sự kiện Việt Nam trong tháng 01");
+  const page7 = exploreUtilsMod.arrangeHistoryBentoPage(
+    janItems.slice(0, 7).map((item, idx) => ({ item, globalIdx: idx }))
+  );
+  assert.equal(page7.length, 7);
+  assert.equal(page7[0].isFeatured, true, "Trang 7 thẻ phải nổi bật ô 0 (span 2)");
+  assert.equal(page7[6].isFeatured, true, "Trang 7 thẻ phải nổi bật ô 6 (span 2)");
+
+  // 2. Kiểm chứng thuật toán 12 Cung Hoàng Đạo (Mục 6)
+  const anchor = { year: 2026, month: 12, day: 30 };
+  const signs = exploreUtilsMod.getHoroscopeSigns(anchor);
+  assert.equal(signs.length, 12, "Phải nạp đủ 12 Cung Hoàng Đạo từ horoscope.json");
+  assert.equal(exploreUtilsMod.getMaxDayOfMonth(2), 29, "Tháng 2 phải cho phép chọn ngày sinh 29/02");
+  assert.equal(
+    exploreUtilsMod.getSignByMonthDay(signs, 1, 13)?.key,
+    "capricorn",
+    "13/01 phải thuộc cung Ma Kết (capricorn)"
+  );
+  assert.equal(
+    exploreUtilsMod.getSignByMonthDay(signs, 2, 29)?.key,
+    "pisces",
+    "29/02 phải thuộc cung Song Ngư (pisces)"
+  );
+
+  // 3. Kiểm chứng thuật toán Nhịp Sinh Học (Mục 9)
+  const bioModel = exploreUtilsMod.computeBiorhythmChartModel({
+    birth: { day: 13, month: 1, year: 1987 },
+    anchorParts: anchor,
+    dayOffset: 0,
+  });
+  assert.equal(bioModel.activeSnap.items.length, 4, "Phải tính đủ 4 chu kỳ Thể chất/Tình cảm/Trí tuệ/Trực giác");
+  assert.equal(bioModel.svg.wavePaths.length, 4, "Biểu đồ SVG phải vẽ đủ 4 đường sóng sin");
+  assert.equal(bioModel.svg.cursorDots.length, 4, "Phải vẽ đủ 4 điểm nút tại ngày đang chọn");
+  assert.ok(bioModel.activeSnap.daysAlive > 10000);
+
+  // 4. Kiểm chứng Từ Điển Cổ Học (Mục 10)
+  assert.equal(exploreUtilsMod.FENGSHUI_DICT.length, 44, "Từ điển Cổ học phải có đủ 44 mục");
+  assert.equal(
+    exploreUtilsMod.filterFengShuiDict({ filterKey: "fs-napam" }).length,
+    30,
+    "Nhóm Nạp Âm Ngũ Hành phải có đủ 30 mục"
+  );
+  assert.equal(
+    exploreUtilsMod.filterFengShuiDict({ filterKey: "fs-lucdieu" }).length,
+    6,
+    "Nhóm Khổng Minh Lục Diệu phải có đủ 6 mục"
+  );
+  assert.equal(
+    exploreUtilsMod.filterFengShuiDict({ filterKey: "fs-bagua" }).length,
+    8,
+    "Nhóm Bát Quái Hậu Thiên phải có đủ 8 mục"
+  );
+  assert.ok(
+    exploreUtilsMod
+      .filterFengShuiDict({ filterKey: "fs-all", query: "lu trung hoa" })
+      .some((x) => x.title === "Lư Trung Hỏa"),
+    "Tìm kiếm không dấu phải tìm thấy Lư Trung Hỏa"
+  );
+  assert.equal(
+    exploreUtilsMod.findNapAmByYear(1987)?.title,
+    "Lư Trung Hỏa",
+    "Năm 1987 (Đinh Mão) phải ứng Nạp Âm Lư Trung Hỏa"
+  );
+
+  // 5. Kiểm chứng SSR cho cả 4 tab mới & nút Nạp từ Hồ sơ (0 link chết .html)
+  const demoSession = {
+    user: {
+      id: "u-exp",
+      fullName: "Nguyễn Minh Khôi",
+      birthDate: "1987-01-13",
+      email: "khoi@lichphongthuy.vn",
+    },
+    accessToken: "jwt-demo",
+  };
+
+  const historyHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    { route: "/tien-ich?tab=history" }
+  );
+  assert.ok(historyHtml.includes("panel-history"));
+  assert.ok(historyHtml.includes("Ngày Này Năm Xưa • Sự Kiện &amp; Danh Nhân Lịch Sử"));
+  assert.ok(historyHtml.includes("util-history-card"));
+  assert.equal(historyHtml.includes("detail.html"), false, "Không được có link chết detail.html");
+
+  const horoscopeHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    { route: "/tien-ich?tab=horoscope", initialSession: demoSession }
+  );
+  assert.ok(horoscopeHtml.includes("panel-horoscope"));
+  assert.ok(horoscopeHtml.includes("Khám Phá 12 Cung Hoàng Đạo (Horoscope)"));
+  assert.ok(horoscopeHtml.includes("/assets/icons/horoscope/capricorn.svg"));
+  assert.ok(horoscopeHtml.includes("Nạp từ Hồ sơ"), "User đăng nhập phải thấy nút Nạp từ Hồ sơ ở Cung Hoàng Đạo");
+  assert.equal(horoscopeHtml.includes("bazi.html"), false, "Không được có link chết bazi.html");
+
+  const bioHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    { route: "/tien-ich?tab=biorhythm", initialSession: demoSession }
+  );
+  assert.ok(bioHtml.includes("panel-biorhythm"));
+  assert.ok(bioHtml.includes("Phân Tích Nhịp Sinh Học (Biorhythm)"));
+  assert.ok(bioHtml.includes("bio-interactive-svg"));
+  assert.ok(bioHtml.includes("util-bio-wave-path"));
+  assert.ok(bioHtml.includes("Nạp từ Hồ sơ"), "User đăng nhập phải thấy nút Nạp từ Hồ sơ ở Nhịp Sinh Học");
+  assert.equal(bioHtml.includes("day.html"), false, "Không được có link chết day.html");
+
+  const fsHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    { route: "/tien-ich?tab=fengshui&tool=fs-all", initialSession: demoSession }
+  );
+  assert.ok(fsHtml.includes("panel-fengshui"));
+  assert.ok(fsHtml.includes("Từ Điển Bách Khoa Phong Thủy &amp; Lục Thập Hoa Giáp"));
+  assert.ok(fsHtml.includes("44 mục"));
+  assert.ok(fsHtml.includes("Hải Trung Kim"));
+  assert.ok(fsHtml.includes("Cung Đại An"));
+  assert.ok(fsHtml.includes("Quẻ Càn"));
+  assert.ok(fsHtml.includes("Nạp từ Hồ sơ"), "User đăng nhập phải thấy nút Nạp từ Hồ sơ ở Từ điển Cổ học");
+  assert.equal(fsHtml.includes("bazi.html"), false, "Không được có link chết bazi.html");
+});

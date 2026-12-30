@@ -774,6 +774,26 @@
 // ==========================================================================
 // 4. TỪ ĐIỂN CỔ HỌC (MỤC 10)
 // ==========================================================================
+.util-fs-head-tools {
+    @extend %flexItemCenter;
+    flex-wrap: wrap;
+    gap: 1rem;
+    max-width: 100%;
+
+    @include abs.screen(sm) {
+        width: 100%;
+    }
+}
+
+.util-modal-media--inline {
+    border-radius: 1.6rem;
+    border: 1px solid var(--border-color);
+}
+
+.util-modal-custom-visual {
+    width: 100%;
+}
+
 .util-fs-toolbar {
     @extend %flexBetween;
     flex-wrap: wrap;
