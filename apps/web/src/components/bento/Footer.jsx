@@ -50,7 +50,7 @@ const SITEMAP_COLUMNS = [
       { to: "/danh-nhan", label: "Danh Nhân & Ngày Này Năm Xưa" },
       { to: "/", label: "Bảng Sao Hạn Gia Đình", comingSoon: true },
       { to: "/", label: "Xem Tuổi Xông Đất Đầu Năm", comingSoon: true },
-      { to: "/", label: "Tiện Ích Tarot & Thần Số Học", comingSoon: true },
+      { to: "/tien-ich", label: "Trung Tâm Tiện Ích Vạn Niên" },
     ],
   },
 ];

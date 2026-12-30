@@ -526,6 +526,15 @@ const QUICK_SEARCH_NAV_ITEMS = [
     keywords: "huyen khong phi tinh cuu tinh van 9 nha o 24 son",
   },
   {
+    id: "nav-tien-ich",
+    group: "Tiện Ích Cổ Học & Nghi Lễ",
+    title: "Trung Tâm Tiện Ích Vạn Niên Đa Năng",
+    sub: "Đồng hồ bấm giờ, đếm ngược, báo thức, đổi ngày Âm Dương, 24 Tiết Khí & tính ngày công văn phòng",
+    badge: "Tiện Ích",
+    to: "/tien-ich",
+    keywords: "tien ich van nien dong ho bam gio dem nguoc bao thuc doi ngay am duong 24 tiet khi tinh thoi gian ngay cong",
+  },
+  {
     id: "nav-sim",
     group: "Tiện Ích Cổ Học & Nghi Lễ",
     title: "Tra cứu Phong Thủy SIM",

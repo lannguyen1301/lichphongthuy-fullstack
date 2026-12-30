@@ -392,8 +392,14 @@ test("6. Header, ConverterModal, Sidebar 6 trụ cột, Footer 3 tầng & MainLa
       ["Mệnh lý", "/bat-tu"],
       ["Phong thủy", "/phi-tinh"],
       ["Sao hạn", "/van-khan"],
-      ["Tiện ích", "/kinh-dich"],
+      ["Tiện ích", "/tien-ich"],
     ]
+  );
+  const utilitiesItem = DEFAULT_SIDEBAR_ITEMS.find((it) => it.key === "utilities");
+  assert.ok(
+    utilitiesItem?.matchPrefixes?.includes("/tien-ich") &&
+      utilitiesItem?.matchPrefixes?.includes("/kinh-dich"),
+    "Trụ cột Tiện ích phải mở khóa /tien-ich và giữ nguyên /kinh-dich trong matchPrefixes"
   );
   const menhLyItem = DEFAULT_SIDEBAR_ITEMS.find((it) => it.key === "menhly");
   assert.equal(Boolean(menhLyItem?.submenuOnly), false, "Trụ cột Mệnh lý đã mở khóa điều hướng tới /bat-tu");
@@ -670,4 +676,119 @@ test("10. XemTuoiView (/hop-tuoi) xử lý chuẩn sinh trước Tết, 3 chế 
   assert.ok(babyHtml.includes("Quét Năm Sinh Con Hợp Cả Cha"));
   assert.ok(babyHtml.includes("Bảng Xếp Hạng Năm Sinh Con"));
   assert.ok(babyHtml.includes("xt-baby-card"));
+});
+
+test("11. UtilitiesView (/tien-ich) port chuẩn 1:1 Khung 10 Tiện ích, Đồng hồ (Stopwatch/Timer/Alarm), Đổi ngày, 24 Tiết Khí & Tính thời gian SSR-safe", async () => {
+  const utilCoreMod = await vite.ssrLoadModule("/src/features/utilities/utils/utilCore.js");
+  const calendarUtilsMod = await vite.ssrLoadModule(
+    "/src/features/utilities/utils/calendarUtils.js"
+  );
+  const clockUtilsMod = await vite.ssrLoadModule("/src/features/utilities/utils/clockUtils.js");
+  const utilitiesViewMod = await vite.ssrLoadModule(
+    "/src/features/utilities/views/UtilitiesView.jsx"
+  );
+
+  // 1. Kiểm chứng route parser (?tab, ?tool, ?term, #hash)
+  assert.equal(utilCoreMod.UTILITY_CATEGORIES.length, 10, "Phải giữ đủ 10 chuyên mục trên thanh điều hướng chính");
+  assert.deepEqual(
+    utilCoreMod.resolveUtilityRoute(new URLSearchParams("tab=clock&tool=timer")),
+    { cat: "clock", sub: "timer", highlight: "", hasExplicitUrl: true }
+  );
+  assert.deepEqual(
+    utilCoreMod.resolveUtilityRoute(new URLSearchParams("tab=datediff&tool=add")),
+    { cat: "datediff", sub: "add", highlight: "", hasExplicitUrl: true }
+  );
+  assert.deepEqual(
+    utilCoreMod.resolveUtilityRoute(new URLSearchParams("term=lap-xuan")),
+    { cat: "solarterm", sub: "", highlight: "lap-xuan", hasExplicitUrl: true }
+  );
+  assert.ok(utilCoreMod.WORLD_CITIES.length > 0, "Phải nạp được world-cities.json từ @lichphongthuy/shared-engines");
+
+  // 2. Kiểm chứng logic Lịch & Đồng hồ deterministic
+  const convRes = calendarUtilsMod.convertInlineDate({
+    day: 21,
+    month: 12,
+    year: 2026,
+    mode: "solar2lunar",
+    isLeap: false,
+  });
+  assert.equal(convRes.cards.length, 6, "Đổi ngày tại chỗ phải xuất đủ 6 thẻ Bento kết quả");
+  assert.equal(convRes.cards[1].title, "13/11/2026");
+
+  const terms2026 = calendarUtilsMod.getTermsForYear(2026);
+  assert.equal(terms2026.length, 24, "Phải tính đủ 24 Tiết khí chuẩn thiên văn UTC+7");
+
+  const diffReport = calendarUtilsMod.computeDateDiffReport({
+    start: { day: 1, month: 1, year: 2026 },
+    end: { day: 31, month: 1, year: 2026 },
+    includeEnd: true,
+    workweek: "mon-fri",
+    excludeHolidays: true,
+  });
+  assert.equal(diffReport.totalDays, 31);
+  assert.ok(diffReport.office.workdays > 0 && diffReport.office.workdays < 31);
+  assert.ok(diffReport.office.holidaysHit.length >= 1, "Tháng 1/2026 phải ghi nhận Tết Dương lịch 01/01");
+
+  const addWorkRes = calendarUtilsMod.computeDateAddSubReport({
+    base: { day: 1, month: 1, year: 2026 },
+    mode: "add",
+    unitMode: "workdays",
+    workweek: "mon-fri",
+    weeks: 0,
+    days: 5,
+  });
+  assert.ok(addWorkRes.isoDate && addWorkRes.lunarText.includes("Âm lịch"));
+
+  assert.deepEqual(clockUtilsMod.computeAlarmBentoSpans(1), [12]);
+  assert.deepEqual(clockUtilsMod.computeAlarmBentoSpans(2), [7, 5]);
+  assert.equal(clockUtilsMod.formatStopwatch(65430).main, "00:01:05");
+  assert.equal(clockUtilsMod.formatStopwatch(65430).ms, ".43");
+
+  // 3. Kiểm chứng SSR cho các tab chính & slot 3D-2/3D-3
+  const defaultHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    { route: "/tien-ich" }
+  );
+  assert.ok(defaultHtml.includes("util-page"));
+  assert.ok(defaultHtml.includes("Tiện Ích Vạn Niên Đa Năng"));
+  assert.ok(defaultHtml.includes("Đồng Hồ Bấm Giờ Trực Tuyến (Stopwatch)"));
+  assert.ok(defaultHtml.includes("Đồng hồ đếm ngược"));
+  assert.ok(defaultHtml.includes("Đồng hồ báo thức"));
+  assert.ok(defaultHtml.includes("Kinh Dịch &amp; Tarot"));
+  assert.ok(defaultHtml.includes("Từ điển Cổ học"));
+
+  const converterHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    { route: "/tien-ich?tab=converter" }
+  );
+  assert.ok(converterHtml.includes("Công Cụ Quy Đổi Ngày Dương Lịch"));
+  assert.ok(converterHtml.includes("6 Giờ Hoàng Đạo"));
+
+  const solarTermHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    { route: "/tien-ich?tab=solarterm" }
+  );
+  assert.ok(solarTermHtml.includes("Tra Cứu 24 Tiết Khí Năm"));
+  assert.ok(solarTermHtml.includes("Tiết Lập Xuân"));
+
+  const dateDiffHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    { route: "/tien-ich?tab=datediff&tool=diff" }
+  );
+  assert.ok(dateDiffHtml.includes("Tính Thời Gian Giữa 2 Mốc Ngày"));
+  assert.ok(dateDiffHtml.includes("Ngày Quan Trọng &amp; Lễ Tết"));
+
+  const addSubHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    { route: "/tien-ich?tab=datediff&tool=add" }
+  );
+  assert.ok(addSubHtml.includes("Cộng Thêm Ngày &amp; Tra Cứu Âm Lịch Ngày Đích"));
+  assert.ok(addSubHtml.includes("100 ngày (Bách nhật)"));
+
+  const divinationSlotHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    { route: "/tien-ich?tab=divination&tool=iching" }
+  );
+  assert.ok(divinationSlotHtml.includes("Rút Quẻ Kinh Dịch"));
+  assert.ok(divinationSlotHtml.includes('href="/kinh-dich"'));
 });

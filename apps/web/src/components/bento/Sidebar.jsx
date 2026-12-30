@@ -87,15 +87,15 @@ export const DEFAULT_SIDEBAR_ITEMS = [
   },
   {
     key: "utilities",
-    to: "/kinh-dich",
-    matchPrefixes: ["/kinh-dich"],
+    to: "/tien-ich",
+    matchPrefixes: ["/tien-ich", "/kinh-dich"],
     label: "Tiện ích",
-    title: "Tiện Ích Cổ Học (64 Quẻ Kinh Dịch & Công Cụ Mở Rộng)",
+    title: "Tiện Ích Vạn Niên & Cổ Học (Trung Tâm Tiện Ích, 64 Quẻ Kinh Dịch)",
     iconMod: "utilities",
     hasSeparator: true,
     subItems: [
+      { key: "ut-hub", to: "/tien-ich", end: true, label: "Trung tâm Tiện ích" },
       { key: "ut-kinhdich", to: "/kinh-dich", label: "64 Quẻ Kinh Dịch" },
-      { key: "ut-more", label: "Tiện Ích Mở Rộng", comingSoon: true },
     ],
   },
 ];
