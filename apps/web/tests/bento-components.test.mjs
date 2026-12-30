@@ -391,8 +391,23 @@ test("6. Header, ConverterModal, Sidebar 6 trụ cột, Footer 3 tầng & MainLa
       ["Lịch", "/lich-ngay"],
       ["Mệnh lý", "/bat-tu"],
       ["Phong thủy", "/phi-tinh"],
-      ["Sao hạn", "/van-khan"],
+      ["Sao hạn", "/sao-han"],
       ["Tiện ích", "/tien-ich"],
+    ]
+  );
+  const vanHanItem = DEFAULT_SIDEBAR_ITEMS.find((it) => it.key === "vanhan");
+  assert.ok(
+    vanHanItem?.matchPrefixes?.includes("/sao-han") &&
+      vanHanItem?.matchPrefixes?.includes("/xong-dat"),
+    "Trụ cột Sao hạn phải bao gồm /sao-han và /xong-dat trong matchPrefixes"
+  );
+  assert.deepEqual(
+    vanHanItem?.subItems?.map((sub) => [sub.label, sub.to || null, Boolean(sub.comingSoon)]),
+    [
+      ["Xem Sao Hạn", "/sao-han", false],
+      ["Tuổi Xông Đất", "/xong-dat", false],
+      ["Văn Khấn", "/van-khan", false],
+      ["Danh Nhân & Sử Việt", "/danh-nhan", false],
     ]
   );
   const utilitiesItem = DEFAULT_SIDEBAR_ITEMS.find((it) => it.key === "utilities");
@@ -1157,4 +1172,164 @@ test("14. Gói 3E-1: BatTrachEngine & BatTrachView (/bat-trach) tính chuẩn Cu
 
   assert.ok(authedHtml.includes("Lấy từ Hồ sơ"), "User đăng nhập phải thấy nút Lấy từ Hồ sơ");
   assert.ok(authedHtml.includes("Nạp nhanh từ Hồ sơ"), "User đăng nhập phải thấy thanh nạp nhanh Hồ sơ");
+});
+
+test("15. Gói 3E-2: SaoHanEngine, XongDatEngine cùng SSR cho SaoHanView (/sao-han) & XongDatView (/xong-dat) chạy chuẩn thuật toán (0 link chết .html)", async () => {
+  const shEngineMod = await vite.ssrLoadModule(
+    "/src/features/saohan/utils/saohan-engine.js"
+  );
+  const shViewMod = await vite.ssrLoadModule(
+    "/src/features/saohan/views/SaoHanView.jsx"
+  );
+  const xdEngineMod = await vite.ssrLoadModule(
+    "/src/features/xongdat/utils/xongdat-engine.js"
+  );
+  const xdViewMod = await vite.ssrLoadModule(
+    "/src/features/xongdat/views/XongDatView.jsx"
+  );
+  const reduxMod = await vite.ssrLoadModule("react-redux");
+  const storeMod = await vite.ssrLoadModule("/src/store/index.js");
+  const store = storeMod.createAppStore({ persist: false, syncTheme: false });
+
+  // 1. Kiểm chứng thuật toán SaoHanEngine (sinh trước Tết, Cửu Diệu Nam/Nữ, Bát Hạn, Tam Tai, Kim Lâu, Hoang Ốc, Thái Tuế)
+  const shBeforeTet = shEngineMod.parseBirthInput("20/01/1987");
+  assert.ok(shBeforeTet, "SaoHanEngine.parseBirthInput phải đọc được ngày Dương dd/mm/yyyy");
+  assert.equal(shBeforeTet.lunarYear, 1986, "20/01/1987 (trước Tết Đinh Mão) phải quy về năm Âm 1986");
+  assert.equal(shBeforeTet.beforeTet, true);
+
+  const evalMale1986 = shEngineMod.evaluatePerson(
+    { name: "Nguyễn Văn An", birthInput: "1986", gender: "male" },
+    2026
+  );
+  assert.equal(evalMale1986.tuoiMu, 41);
+  assert.equal(evalMale1986.star.id, "thaiduong", "Nam 41 tuổi mụ (41 % 9 = 5) phải gặp sao Thái Dương");
+  assert.equal(evalMale1986.han.id, "toan_tan", "Nam 41 tuổi mụ (4+1-1=4) phải gặp hạn Toán Tận");
+  assert.equal(evalMale1986.kimLau.has, false, "41 % 9 = 5 không phạm Kim Lâu");
+  assert.equal(evalMale1986.hoangOc.label, "Ngũ Thọ Tử");
+  assert.equal(evalMale1986.hoangOc.has, true);
+  assert.equal(evalMale1986.thaiTue.has, false);
+
+  const evalFemale1986 = shEngineMod.evaluatePerson(
+    { name: "Trần Thị Bình", birthInput: "1986", gender: "female" },
+    2026
+  );
+  assert.equal(evalFemale1986.star.id, "thotu", "Nữ 41 tuổi mụ (41 % 9 = 5) phải gặp sao Thổ Tú");
+
+  const evalThaiTue = shEngineMod.evaluatePerson(
+    { name: "Tuổi Tý", birthInput: "1996", gender: "male" },
+    2026
+  );
+  assert.equal(evalThaiTue.thaiTue.has, true, "Tuổi Tý năm Ngọ 2026 phải phạm Xung Thái Tuế");
+  assert.equal(evalThaiTue.thaiTue.label, "Xung Thái Tuế");
+
+  // 2. Kiểm chứng thuật toán XongDatEngine (6 tiêu chí, Top 10 ứng viên & Mùng 1 Tết)
+  const xdBeforeTet = xdEngineMod.parseBirthInput("13/01/1987");
+  assert.equal(xdBeforeTet.lunarYear, 1986);
+  assert.equal(xdBeforeTet.beforeTet, true);
+  assert.equal(xdBeforeTet.meta.canChi, "Bính Dần");
+
+  const tet2027 = xdEngineMod.getTetOpeningInfo(2027);
+  assert.equal(tet2027.year, 2027);
+  assert.equal(tet2027.canChi, "Đinh Mùi");
+  assert.equal(tet2027.solarStr, "06/02/2027", "Mùng 1 Tết Đinh Mùi 2027 phải là 06/02/2027");
+  assert.ok(tet2027.goodMorningHours.length >= 1, "Phải tính được Giờ Hoàng Đạo sáng Mùng 1 Tết");
+
+  const xdEval = xdEngineMod.evaluateGuestForHost(1986, 1990, 2027);
+  assert.equal(xdEval.criteria.length, 6, "XongDatEngine phải chấm đủ 6 tiêu chí");
+  assert.ok(xdEval.score >= 0 && xdEval.score <= 100);
+
+  const xdTop = xdEngineMod.getTopCandidates(1986, 2027, { limit: 10 });
+  assert.equal(xdTop.length, 10, "getTopCandidates phải trả về đủ Top 10 tuổi đẹp nhất");
+  assert.ok(xdTop[0].score >= xdTop[9].score, "Danh sách Top 10 phải xếp hạng giảm dần theo điểm");
+
+  // 3. Kiểm chứng SSR SaoHanView (/sao-han) cho khách & thành viên đăng nhập (0 link chết .html)
+  const shGuestHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(shViewMod.SaoHanView)
+    ),
+    { route: "/sao-han?year=2026&birth=1986&gender=male&name=Gia%20Chu" }
+  );
+  assert.ok(shGuestHtml.includes("sh-page"));
+  assert.ok(shGuestHtml.includes("Bảng Sao Hạn Gia Đình"));
+  assert.ok(shGuestHtml.includes("Năm 2026 (Bính Ngọ)"));
+  assert.ok(shGuestHtml.includes("Thái Dương"));
+  assert.ok(shGuestHtml.includes("Toán Tận"));
+  assert.ok(shGuestHtml.includes("Ngũ Thọ Tử"));
+  assert.ok(shGuestHtml.includes("Xuất PDF"));
+  assert.ok(shGuestHtml.includes("Xuất Word"));
+  assert.ok(shGuestHtml.includes("/dang-nhap"));
+  assert.equal(shGuestHtml.includes("vankhan-detail.html"), false, "Không được có link chết vankhan-detail.html");
+  assert.equal(shGuestHtml.includes("profile.html"), false, "Không được có link chết profile.html");
+  assert.equal(shGuestHtml.includes("sign-in.html"), false, "Không được có link chết sign-in.html");
+
+  const shAuthedHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(shViewMod.SaoHanView)
+    ),
+    {
+      route: "/sao-han?year=2026",
+      initialSession: {
+        user: {
+          id: "u-sh",
+          fullName: "Nguyễn Văn An",
+          birthDate: "1987-01-13",
+          gender: "male",
+          email: "an@lichphongthuy.vn",
+        },
+        accessToken: "jwt-demo",
+      },
+    }
+  );
+  assert.ok(shAuthedHtml.includes("Đã tự động đồng bộ"), "User đăng nhập phải thấy đồng bộ Hồ sơ");
+  assert.ok(shAuthedHtml.includes("Nguyễn Văn An"));
+  assert.ok(shAuthedHtml.includes("Thái Dương"));
+  assert.ok(shAuthedHtml.includes("Lưu luôn vào Danh sách Người thân trên Hồ sơ"));
+
+  // 4. Kiểm chứng SSR XongDatView (/xong-dat) cho khách & thành viên đăng nhập (0 link chết .html)
+  const xdGuestHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(xdViewMod.XongDatView)
+    ),
+    { route: "/xong-dat?year=2027&host=1986" }
+  );
+  assert.ok(xdGuestHtml.includes("xd-page"));
+  assert.ok(xdGuestHtml.includes("Xem Tuổi Xông Đất"));
+  assert.ok(xdGuestHtml.includes("Năm 2027 (Đinh Mùi)"));
+  assert.ok(xdGuestHtml.includes("06/02/2027"));
+  assert.ok(xdGuestHtml.includes("1986 — Bính Dần"));
+  assert.ok(xdGuestHtml.includes("Top Tuổi Xông Đất Đẹp Nhất"));
+  assert.ok(xdGuestHtml.includes("xd-cand-card"));
+  assert.ok(xdGuestHtml.includes('href="/sao-han"'));
+  assert.equal(xdGuestHtml.includes("saohan.html"), false, "Không được có link chết saohan.html");
+  assert.equal(xdGuestHtml.includes("sign-in.html"), false, "Không được có link chết sign-in.html");
+  assert.equal(xdGuestHtml.includes("profile.html"), false, "Không được có link chết profile.html");
+
+  const xdAuthedHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(xdViewMod.XongDatView)
+    ),
+    {
+      route: "/xong-dat?year=2027",
+      initialSession: {
+        user: {
+          id: "u-xd",
+          fullName: "Nguyễn Văn An",
+          birthDate: "1987-01-13",
+          gender: "male",
+          email: "an@lichphongthuy.vn",
+        },
+        accessToken: "jwt-demo",
+      },
+    }
+  );
+  assert.ok(xdAuthedHtml.includes("Lấy từ Hồ sơ"), "User đăng nhập phải thấy nút Lấy từ Hồ sơ ở Xông Đất");
+  assert.ok(xdAuthedHtml.includes("Nạp nhanh từ Hồ sơ"), "User đăng nhập phải thấy thanh nạp nhanh Hồ sơ");
 });

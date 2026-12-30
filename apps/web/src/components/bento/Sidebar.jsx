@@ -73,16 +73,16 @@ export const DEFAULT_SIDEBAR_ITEMS = [
   },
   {
     key: "vanhan",
-    to: "/van-khan",
-    matchPrefixes: ["/van-khan", "/danh-nhan"],
+    to: "/sao-han",
+    matchPrefixes: ["/sao-han", "/xong-dat", "/van-khan", "/danh-nhan"],
     label: "Sao hạn",
-    title: "Sao Hạn, Nghi Lễ, Văn Khấn & Danh Nhân",
+    title: "Sao Hạn, Tuổi Xông Đất, Văn Khấn & Danh Nhân",
     iconMod: "vanhan",
     subItems: [
+      { key: "vh-saohan", to: "/sao-han", label: "Xem Sao Hạn" },
+      { key: "vh-xongdat", to: "/xong-dat", label: "Tuổi Xông Đất" },
       { key: "vh-vankhan", to: "/van-khan", label: "Văn Khấn" },
       { key: "vh-danhnhan", to: "/danh-nhan", label: "Danh Nhân & Sử Việt" },
-      { key: "vh-saohan", label: "Xem Sao Hạn", comingSoon: true },
-      { key: "vh-xongdat", label: "Tuổi Xông Đất", comingSoon: true },
     ],
   },
   {
