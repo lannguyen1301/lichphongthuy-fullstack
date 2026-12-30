@@ -481,6 +481,15 @@ const QUICK_SEARCH_NAV_ITEMS = [
     keywords: "ngay le su kien le tet dem nguoc tet nguyen dan phat giao nghi le ghep phep",
   },
   {
+    id: "nav-bazi",
+    group: "Mệnh Lý & Phong Thủy",
+    title: "Lập Lá Số Bát Tự Tử Bình",
+    sub: "Tứ Trụ Năm – Tháng – Ngày – Giờ, Tàng Can, Thập Thần, Thần Sát, Dụng Thần & 8 Đại Vận",
+    badge: "Bát Tự",
+    to: "/bat-tu",
+    keywords: "bat tu tu tru tu binh dung than hy than ky than nhat chu dai van luu nien menh ly",
+  },
+  {
     id: "nav-kymon",
     group: "Mệnh Lý & Phong Thủy",
     title: "Kỳ Môn Độn Giáp",

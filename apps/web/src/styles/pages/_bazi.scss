@@ -1598,6 +1598,166 @@ body.is-bazi-modal-open {
     }
 }
 
+// Bổ sung tinh gọn cho bản Full-stack (AI button, Họ tên tuỳ chọn, Hồ sơ nạp nhanh & Thần Sát)
+.bazi-toolbar {
+    &__ai-btn {
+        gap: 0.7rem;
+    }
+
+    &__ai-icon {
+        width: 1.7rem;
+        height: 1.7rem;
+        filter: var(--zodiac-filter);
+    }
+
+    &__saved-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.8rem 1rem;
+        padding: 0.9rem 1.3rem;
+        border-radius: 1.4rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1px dashed color-mix(in srgb, var(--primary-color) 35%, var(--border-color));
+    }
+
+    &__saved-label {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    &__saved-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        min-width: 0;
+    }
+
+    &__saved-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.45rem 1.1rem;
+        border-radius: 99.9rem;
+        border: 1px solid var(--border-color);
+        background-color: var(--body-bg);
+        color: var(--text-color);
+        font-size: 1.24rem;
+        font-weight: 700;
+        cursor: pointer;
+        @extend %transInteractive;
+
+        small {
+            font-size: 1.08rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        &:hover,
+        &.is-active {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+            color: #ffffff;
+
+            small {
+                color: rgba(255, 255, 255, 0.88);
+            }
+        }
+    }
+
+    &__name-field {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 0;
+
+        @include abs.screen(sm) {
+            width: 100%;
+        }
+    }
+
+    &__name-input {
+        height: 3.6rem;
+        width: 22rem;
+        max-width: 100%;
+        padding: 0 1.2rem;
+        border-radius: 1.1rem;
+        border: 1px solid var(--border-color);
+        background-color: var(--body-bg);
+        color: var(--text-color);
+        font-size: 1.28rem;
+        font-weight: 600;
+
+        &::placeholder {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 1px;
+            border-color: var(--primary-color);
+        }
+
+        @include abs.screen(sm) {
+            flex: 1;
+            width: auto;
+        }
+    }
+}
+
+.bazi-pillar-col__shensha {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+}
+
+.bazi-pillar-col__shensha-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.16rem 0.65rem;
+    border-radius: 99.9rem;
+    background-color: var(--primary-soft-bg, var(--bg-surface));
+    border: 1px solid color-mix(in srgb, var(--primary-color) 28%, var(--border-color));
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+@include abs.screen(sm) {
+    .bazi-toolbar__quick-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.8rem;
+
+        > .btn {
+            width: 100%;
+            justify-content: center;
+            padding-inline: 1rem;
+            font-size: 1.28rem;
+            white-space: nowrap;
+        }
+    }
+
+    .bazi-toolbar__mode-preview {
+        width: 100%;
+        justify-content: center;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .bazi-master-card__name {
+        font-size: 2.2rem;
+    }
+}
+
+
 @media (prefers-reduced-motion: reduce) {
     .bazi-page,
     .bazi-page * {

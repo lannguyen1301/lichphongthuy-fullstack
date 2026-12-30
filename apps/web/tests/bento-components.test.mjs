@@ -389,19 +389,19 @@ test("6. Header, ConverterModal, Sidebar 6 trụ cột, Footer 3 tầng & MainLa
     [
       ["Trang chủ", "/"],
       ["Lịch", "/lich-ngay"],
-      ["Mệnh lý", null],
+      ["Mệnh lý", "/bat-tu"],
       ["Phong thủy", "/phi-tinh"],
       ["Sao hạn", "/van-khan"],
       ["Tiện ích", "/kinh-dich"],
     ]
   );
   const menhLyItem = DEFAULT_SIDEBAR_ITEMS.find((it) => it.key === "menhly");
-  assert.equal(menhLyItem?.submenuOnly, true, "Trụ cột Mệnh lý phải mở submenu thay vì điều hướng thẳng");
+  assert.equal(Boolean(menhLyItem?.submenuOnly), false, "Trụ cột Mệnh lý đã mở khóa điều hướng tới /bat-tu");
   assert.deepEqual(
     menhLyItem?.subItems?.map((sub) => [sub.label, sub.to || null, Boolean(sub.comingSoon)]),
     [
+      ["Lá Số Bát Tự", "/bat-tu", false],
       ["Hồ Sơ Bản Mệnh", "/ho-so", false],
-      ["Lá Số Bát Tự", null, true],
       ["Tử Vi Nam Phái", null, true],
       ["Hợp Tuổi", null, true],
     ]
@@ -502,4 +502,47 @@ test("7. HomeView hiển thị đầy đủ Tam hợp / Lục hợp / Xung và l
   assert.equal(homeHtml.includes("Shared Engines Browser Bundle"), false);
   assert.equal(homeHtml.includes("Kiểm tra nạp Shared Engines"), false);
   assert.equal(homeHtml.includes("apps/api"), false);
+});
+
+test("8. BaziView (/bat-tu) tính chuẩn Tứ Trụ, Dụng Thần, 8 Đại Vận & render SSR an toàn không cần đăng nhập", async () => {
+  const baziCalcMod = await vite.ssrLoadModule("/src/features/bazi/utils/baziCalculator.js");
+  const baziViewMod = await vite.ssrLoadModule("/src/features/bazi/views/BaziView.jsx");
+  const reduxMod = await vite.ssrLoadModule("react-redux");
+  const storeMod = await vite.ssrLoadModule("/src/store/index.js");
+  const store = storeMod.createAppStore({ persist: false, syncTheme: false });
+
+  const chart = baziCalcMod.calculateBaziChart({
+    calendarMode: "solar",
+    selectedDay: 13,
+    selectedMonth: 11,
+    selectedYear: 2026,
+    selectedHourKey: "hoi",
+    selectedGender: "male",
+    selectedLongitude: 106.6,
+    referenceYear: 2026,
+  });
+
+  assert.ok(chart, "calculateBaziChart phải trả về kết quả hợp lệ");
+  assert.equal(chart.pillars.length, 4);
+  assert.equal(chart.pillars[0].canchi, "Bính Ngọ");
+  assert.equal(chart.pillars[2].tenGod, "Nhật Chủ");
+  assert.equal(chart.luckCycles8.length, 8);
+  assert.equal(chart.remedies.length, 4);
+
+  const baziHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(baziViewMod.BaziView)
+    ),
+    { route: "/bat-tu?date=2026-11-13&hour=hoi&gender=male" }
+  );
+
+  assert.ok(baziHtml.includes("bazi-page"));
+  assert.ok(baziHtml.includes("Lập Lá Số Bát Tự &amp; Cân Bằng Ngũ Hành"));
+  assert.ok(baziHtml.includes("bazi-pillars-grid"));
+  assert.ok(baziHtml.includes("bazi-wuxing-card"));
+  assert.ok(baziHtml.includes("bazi-yongshin-card"));
+  assert.ok(baziHtml.includes("bazi-luck-grid"));
+  assert.ok(baziHtml.includes("Đại Vận 8"));
 });
