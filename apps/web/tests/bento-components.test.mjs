@@ -403,8 +403,12 @@ test("6. Header, ConverterModal, Sidebar 6 trụ cột, Footer 3 tầng & MainLa
       ["Lá Số Bát Tự", "/bat-tu", false],
       ["Hồ Sơ Bản Mệnh", "/ho-so", false],
       ["Tử Vi Nam Phái", "/tu-vi", false],
-      ["Hợp Tuổi", null, true],
+      ["Hợp Tuổi", "/hop-tuoi", false],
     ]
+  );
+  assert.ok(
+    menhLyItem?.matchPrefixes?.includes("/hop-tuoi"),
+    "Trụ cột Mệnh lý phải bao gồm /hop-tuoi trong matchPrefixes"
   );
 
   const { todaySnap, notifications } = buildDeterministicLunarNotifications(
@@ -593,4 +597,77 @@ test("9. TuViView (/tu-vi) lập chuẩn lá số 12 cung 110 sao, Tam Phương 
   assert.ok(tuviHtml.includes("BẢN ĐỒ TỬ VI NAM PHÁI"));
   assert.ok(tuviHtml.includes("Tổng Quan Dễ Hiểu"));
   assert.ok(tuviHtml.includes("Bàn Lá Số 12 Cung (110 Sao)"));
+});
+
+test("10. XemTuoiView (/hop-tuoi) xử lý chuẩn sinh trước Tết, 3 chế độ Vợ Chồng / Làm Ăn / Sinh Con & render SSR an toàn không cần đăng nhập", async () => {
+  const xemTuoiEngineMod = await vite.ssrLoadModule(
+    "/src/features/xemtuoi/utils/xemtuoi-engine.js"
+  );
+  const xemTuoiViewMod = await vite.ssrLoadModule(
+    "/src/features/xemtuoi/views/XemTuoiView.jsx"
+  );
+  const reduxMod = await vite.ssrLoadModule("react-redux");
+  const storeMod = await vite.ssrLoadModule("/src/store/index.js");
+  const store = storeMod.createAppStore({ persist: false, syncTheme: false });
+
+  // 13/01/1987 dương lịch sinh trước Tết Đinh Mão (29/01/1987) -> phải quy về năm Âm lịch 1986 (Bính Dần)
+  const beforeTet = xemTuoiEngineMod.parseBirthInput("13/01/1987");
+  assert.ok(beforeTet, "parseBirthInput phải đọc được ngày dd/mm/yyyy");
+  assert.equal(beforeTet.lunarYear, 1986);
+  assert.equal(beforeTet.beforeTet, true);
+  assert.equal(beforeTet.canChi, "Bính Dần");
+
+  const marriageRes = xemTuoiEngineMod.evaluatePair({
+    yearA: 1986,
+    genderA: "male",
+    yearB: 1990,
+    genderB: "female",
+    mode: "marriage",
+  });
+  assert.equal(marriageRes.criteria.length, 5, "Chế độ Vợ Chồng phải chấm đủ 5 tiêu chí");
+  assert.ok(marriageRes.score >= 0 && marriageRes.score <= 100);
+
+  const bizRes = xemTuoiEngineMod.evaluatePair({
+    yearA: 1986,
+    genderA: "male",
+    yearB: 1990,
+    genderB: "female",
+    mode: "business",
+  });
+  assert.equal(bizRes.criteria.length, 4, "Chế độ Làm Ăn phải chấm đủ 4 tiêu chí");
+
+  const babyList = xemTuoiEngineMod.scanBabyYears(1986, 1990, 2027, 10);
+  assert.equal(babyList.length, 10, "scanBabyYears phải quét đủ 10 năm liên tiếp");
+  assert.equal(babyList[0].details.length, 6, "Mỗi năm sinh con phải có đủ 6 tiêu chí Cha–Con & Mẹ–Con");
+
+  const pairHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(xemTuoiViewMod.XemTuoiView)
+    ),
+    { route: "/hop-tuoi?mode=marriage&a=1986&ga=male&b=1990&gb=female" }
+  );
+
+  assert.ok(pairHtml.includes("xt-page"));
+  assert.ok(pairHtml.includes("Xem Tuổi"));
+  assert.ok(pairHtml.includes("Vợ Chồng"));
+  assert.ok(pairHtml.includes("Làm Ăn"));
+  assert.ok(pairHtml.includes("Sinh Con"));
+  assert.ok(pairHtml.includes("xt-score-hero"));
+  assert.ok(pairHtml.includes("Phân Tích Chi Tiết 5 Tiêu Chí"));
+  assert.ok(pairHtml.includes("Lời Khuyên Ứng Dụng"));
+
+  const babyHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(xemTuoiViewMod.XemTuoiView)
+    ),
+    { route: "/hop-tuoi?mode=baby&dad=1986&mom=1990&start=2027" }
+  );
+
+  assert.ok(babyHtml.includes("Quét Năm Sinh Con Hợp Cả Cha"));
+  assert.ok(babyHtml.includes("Bảng Xếp Hạng Năm Sinh Con"));
+  assert.ok(babyHtml.includes("xt-baby-card"));
 });

@@ -499,6 +499,15 @@ const QUICK_SEARCH_NAV_ITEMS = [
     keywords: "tu vi nam phai la so 12 cung 110 sao chinh tinh tu hoa tam phuong tu chinh dai van tieu van luu nien",
   },
   {
+    id: "nav-xemtuoi",
+    group: "Mệnh Lý & Phong Thủy",
+    title: "Xem Tuổi Hợp – Xung (Vợ Chồng, Làm Ăn & Sinh Con)",
+    sub: "Chấm điểm Ngũ Hành Nạp Âm, Thiên Can, Địa Chi, Cung Phi Bát Trạch & Quét năm sinh con hợp bố mẹ",
+    badge: "Hợp Tuổi",
+    to: "/hop-tuoi",
+    keywords: "hop tuoi xem tuoi vo chong lam an sinh con nap am cung phi bat trach tam hop luc hop xung khac",
+  },
+  {
     id: "nav-kymon",
     group: "Mệnh Lý & Phong Thủy",
     title: "Kỳ Môn Độn Giáp",

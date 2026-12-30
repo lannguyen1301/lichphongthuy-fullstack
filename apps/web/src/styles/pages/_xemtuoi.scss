@@ -235,6 +235,18 @@ body.is-xt-modal-open {
         display: none;
     }
 
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    &__target {
+        flex-shrink: 0;
+    }
+
     &__chips {
         display: flex;
         flex-wrap: wrap;
@@ -267,10 +279,68 @@ body.is-xt-modal-open {
 
     &__foot {
         display: flex;
-        justify-content: flex-end;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.9rem;
         padding-top: 1.2rem;
         border-top: 1px dashed var(--border-color);
+
+        @include abs.screen(sm) {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
     }
+}
+
+.xt-foot-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+
+    &--baby {
+        padding-top: 0.6rem;
+        border-top: 1px dashed var(--border-color);
+    }
+
+    @include abs.screen(sm) {
+        width: 100%;
+
+        .xt-btn {
+            flex: 1 1 auto;
+            padding: 0 1.15rem;
+            font-size: 1.22rem;
+        }
+    }
+}
+
+.xt-input-combo {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+
+    .xt-input {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+
+.xt-year-picker {
+    flex: 0 0 auto;
+
+    .bento-picker__trigger {
+        height: 4.3rem;
+        min-width: 8.6rem;
+        padding: 0 1rem;
+        border-radius: 1.25rem;
+    }
+}
+
+.xt-gender-toggle {
+    width: 100%;
+    height: 4.3rem;
 }
 
 .xt-pair-grid {
@@ -434,6 +504,18 @@ body.is-xt-modal-open {
 
         &:hover {
             background-color: var(--primary-hover);
+        }
+    }
+
+    &--ghost {
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        color: var(--text-color);
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background-color: var(--primary-soft-bg);
         }
     }
 }
@@ -952,6 +1034,12 @@ body.is-xt-modal-open {
         padding-top: 1rem;
         border-top: 1px solid var(--border-color);
     }
+}
+
+.xt-modal-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
