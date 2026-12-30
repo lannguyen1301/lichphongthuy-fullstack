@@ -499,18 +499,18 @@ test("3. Trang Kỳ Môn Độn Giáp (/ky-mon): đủ cả 4 Tab Bento (Bàn 3x
     initialEntries: ["/ky-mon?date=2026-12-27&hour=9"],
   });
   assert.ok(tab1Html.includes('class="km-page"'));
-  assert.ok(tab1Html.includes("Kỳ Môn Độn Giáp — Định Cục Thiên Văn GMT+7"));
-  assert.ok(tab1Html.includes("Bàn Cửu Cung Kỳ Môn Độn Giáp"));
+  assert.ok(tab1Html.includes("Kỳ Môn Độn Giáp"));
+  assert.ok(tab1Html.includes("Bàn Kỳ Môn Độn Giáp Cửu Cung 3 nhân 3"));
   assert.ok(tab1Html.includes("Trung Cung 5"));
-  assert.ok(tab1Html.includes("Xếp Hạng Bát Môn &amp; Phương Vị"));
+  assert.ok(tab1Html.includes("Xếp hạng 8 Cửa hiện tại"));
 
   // Tab 2: Dụng Thần & SĐT
   const tab2Html = renderTree(React.createElement(KyMonView), {
     store,
     initialEntries: ["/ky-mon?date=2026-12-27&hour=9&tab=purpose"],
   });
-  assert.ok(tab2Html.includes("Chọn Mục Đích &amp; Soi Dụng Thần"));
-  assert.ok(tab2Html.includes("Đối Chiếu Số Điện Thoại Với Bàn Hiện Tại"));
+  assert.ok(tab2Html.includes("Chọn 10 Dụng Thần sự việc"));
+  assert.ok(tab2Html.includes("Đối chiếu Số Điện Thoại"));
   assert.ok(tab2Html.includes(realPurpose.purpose.label.replace(/&/g, "&amp;")));
   assert.ok(tab2Html.includes(realPurpose.verdictLabel.replace(/&/g, "&amp;")));
 
@@ -519,8 +519,9 @@ test("3. Trang Kỳ Môn Độn Giáp (/ky-mon): đủ cả 4 Tab Bento (Bàn 3x
     store,
     initialEntries: ["/ky-mon?date=2026-12-27&hour=9&tab=compass"],
   });
-  assert.ok(tab3Html.includes("La bàn 24 Sơn hướng"));
-  assert.ok(tab3Html.includes("Hướng Ngọ • Tọa Tý"));
+  assert.ok(tab3Html.includes("La bàn 24 Sơn đối chiếu độ số"));
+  assert.ok(tab3Html.includes("Sơn Ngọ"));
+  assert.ok(tab3Html.includes("Tọa Tý"));
   assert.ok(tab3Html.includes("Nhà phố"));
   assert.ok(tab3Html.includes("Căn hộ"));
   assert.ok(tab3Html.includes("Văn phòng"));
@@ -530,9 +531,9 @@ test("3. Trang Kỳ Môn Độn Giáp (/ky-mon): đủ cả 4 Tab Bento (Bàn 3x
     store,
     initialEntries: ["/ky-mon?date=2026-12-27&hour=9&tab=reading"],
   });
-  assert.ok(tab4Html.includes("Bản Luận Giải 4 Tầng"));
-  assert.ok(tab4Html.includes("Vị Trí Tam Cát Môn (Khai • Hưu • Sinh)"));
-  assert.ok(tab4Html.includes("Chiến Lược Hành Động Cho Khung Giờ Này"));
+  assert.ok(tab4Html.includes("Luận giải Kỳ Môn "));
+  assert.ok(tab4Html.includes("Tam Cát Môn (Khai – Hưu – Sinh)"));
+  assert.ok(tab4Html.includes("Chiến lược hành sự thực tế"));
 
   // Modal chi tiết cung ngoại vi
   const outerCell = realChart.cells.find((c) => !c.isCenter);

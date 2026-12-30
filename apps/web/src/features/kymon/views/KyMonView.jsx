@@ -34,13 +34,19 @@ import { useGetReadingQuery } from "@/store/api/readingApi.js";
 import { resolveErrorMessage } from "@/utils/errorMessages.js";
 
 export const KYMON_TABS = [
-  { value: "board", label: "1. Bàn Cửu Cung 3x3" },
+  { value: "board", label: "1. Lập Bàn Thời Gia" },
   { value: "purpose", label: "2. Dụng Thần & SĐT" },
-  { value: "compass", label: "3. La Bàn & Mặt Bằng" },
+  { value: "compass", label: "3. Kỳ Môn Phong Thủy" },
   { value: "reading", label: "4. Luận Giải Chuyên Sâu" },
 ];
 
 const VALID_KYMON_TABS = new Set(KYMON_TABS.map((t) => t.value));
+
+function normalizeKyMonTab(rawTab, hasPhoneParam) {
+  if (rawTab === "fengshui") return "compass";
+  if (rawTab && VALID_KYMON_TABS.has(rawTab)) return rawTab;
+  return hasPhoneParam ? "purpose" : "board";
+}
 
 export function KyMonView() {
   const navigate = useNavigate();
@@ -53,9 +59,8 @@ export function KyMonView() {
   const readingIdParam = searchParams.get("readingId") || "";
   const nowVn = useMemo(() => getSsrSafeVietnamNowParts(), []);
 
-  const initialTabParam = searchParams.get("tab") || (searchParams.get("phone") ? "purpose" : "board");
-  const [activeTab, setActiveTab] = useState(
-    VALID_KYMON_TABS.has(initialTabParam) ? initialTabParam : "board"
+  const [activeTab, setActiveTab] = useState(() =>
+    normalizeKyMonTab(searchParams.get("tab"), Boolean(searchParams.get("phone")))
   );
 
   const [date, setDate] = useState(() => {
@@ -309,6 +314,20 @@ export function KyMonView() {
     return window.location.href;
   }, [location.search]);
 
+  const heroLiveSummary = useMemo(() => {
+    if (!effectiveChart) return "";
+    const p = effectiveChart.pillars;
+    const zf = effectiveChart.zhiFu?.star?.name || "--";
+    const zs = effectiveChart.zhiShi?.gate?.name || "--";
+    const term = effectiveChart.solarTerm?.name || "--";
+    const dd = String(effectiveChart.solar?.day ?? "").padStart(2, "0");
+    const mm = String(effectiveChart.solar?.month ?? "").padStart(2, "0");
+    const yyyy = effectiveChart.solar?.year ?? "";
+    const hh = String(effectiveChart.solar?.hour ?? hour).padStart(2, "0");
+    const mi = String(effectiveChart.solar?.minute ?? minute).padStart(2, "0");
+    return `Ngày ${dd}/${mm}/${yyyy} (${p?.day?.label || "--"}) • Giờ ${hh}:${mi} (${p?.hour?.label || "--"}) • Tiết ${term} • ${effectiveChart.juLabel} • Trực Phù: ${zf} • Trực Sử: ${zs}`;
+  }, [effectiveChart, hour, minute]);
+
   return (
     <div className="km-page">
       <div className="container">
@@ -350,43 +369,23 @@ export function KyMonView() {
                 <span className="km-sym km-sym--sparkle" aria-hidden="true" />
                 <span>Thời Gia Chuyển Bàn • Sách Bổ Pháp • Ký Khôn 2</span>
               </span>
-              <h1 className="km-hero__title">Kỳ Môn Độn Giáp — Định Cục Thiên Văn GMT+7</h1>
+              <h1 className="km-hero__title">Kỳ Môn Độn Giáp</h1>
               <p className="km-hero__summary">
-                Lập bàn Cửu Cung theo kinh độ Mặt Trời thực tế, chấm điểm 8 Cửa, soi 10 Dụng Thần
-                mưu sự, đối chiếu 4 số đuôi SĐT và áp La bàn 24 Sơn lên mặt bằng thực tế.
+                Lập bàn Cửu Cung theo kinh độ Mặt Trời GMT+7, luận 100 Thập Can Khắc Ứng, 10 Dụng
+                Thần sự việc, đối chiếu số điện thoại và chồng lưới phong thủy mặt bằng.
               </p>
+              {heroLiveSummary ? (
+                <p className="km-hero__live" aria-live="polite">
+                  {heroLiveSummary}
+                </p>
+              ) : null}
             </div>
 
             <div className="km-hero__actions">
               <button
                 type="button"
-                className="ai-trigger-btn"
-                onClick={() => setIsAiOpen(true)}
-              >
-                <span className="ai-trigger-btn__dot" aria-hidden="true" />
-                <span>Hỏi AI luận sâu</span>
-              </button>
-
-              <button
-                type="button"
-                className="km-btn km-btn--primary"
-                onClick={() => openSaveDialog("chart")}
-              >
-                <span className="km-sym km-sym--sparkle" aria-hidden="true" />
-                <span>Lưu bàn</span>
-              </button>
-
-              <button
-                type="button"
                 className="km-btn km-btn--ghost"
-                onClick={() => setIsDrawerOpen(true)}
-              >
-                <span>Đã lưu</span>
-              </button>
-
-              <button
-                type="button"
-                className="km-btn km-btn--ghost"
+                title="Chia sẻ bàn Kỳ Môn hiện tại"
                 onClick={() => setIsShareOpen(true)}
               >
                 <span className="km-sym km-sym--share" aria-hidden="true" />
@@ -396,10 +395,41 @@ export function KyMonView() {
               <button
                 type="button"
                 className="km-btn km-btn--ghost"
+                aria-haspopup="dialog"
                 onClick={() => setIsGuideOpen(true)}
               >
                 <span className="km-sym km-sym--info" aria-hidden="true" />
-                <span>Cổ pháp</span>
+                <span>Hướng dẫn</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="km-hero__utils" role="group" aria-label="Tiện ích AI và lưu trữ Kỳ Môn">
+            <button
+              type="button"
+              className="ai-trigger-btn"
+              onClick={() => setIsAiOpen(true)}
+            >
+              <span className="ai-trigger-btn__dot" aria-hidden="true" />
+              <span>Hỏi AI luận sâu</span>
+            </button>
+
+            <div className="km-hero__utils-group">
+              <button
+                type="button"
+                className="km-btn km-btn--primary km-btn--sm"
+                onClick={() => openSaveDialog("chart")}
+              >
+                <span className="km-sym km-sym--sparkle" aria-hidden="true" />
+                <span>Lưu bàn</span>
+              </button>
+
+              <button
+                type="button"
+                className="km-btn km-btn--ghost km-btn--sm"
+                onClick={() => setIsDrawerOpen(true)}
+              >
+                <span>Đã lưu</span>
               </button>
             </div>
           </div>
@@ -412,7 +442,7 @@ export function KyMonView() {
               setActiveTab(nextTab);
               syncUrlParams({ tab: nextTab });
             }}
-            ariaLabel="4 phân khu Kỳ Môn Độn Giáp"
+            ariaLabel="Chọn 4 chế độ Kỳ Môn Độn Giáp"
             className="km-tabs"
           />
         </section>

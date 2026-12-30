@@ -2,17 +2,18 @@
 
 import { AppLink as Link } from "@/lib/navigation.jsx";
 
-function verdictPillClass(tone) {
-  if (tone === "good") return "is-good";
-  if (tone === "bad") return "is-bad";
-  return "is-warn";
+function toneClass(tone) {
+  if (tone === "good" || tone === "dai_cat" || tone === "cat") return "is-good";
+  if (tone === "bad" || tone === "hung") return "is-bad";
+  if (tone === "warn") return "is-warn";
+  if (tone === "info") return "is-info";
+  return "";
 }
 
-function formatCellBrief(cell) {
-  if (!cell) return "Chưa xác định";
-  return `${cell.palace?.trigram} ${cell.palaceNum} (${cell.palace?.dir}) • ${
-    cell.gate?.name || "Trung Cung"
-  } • ${cell.score}đ`;
+function formatPalaceLoc(cell, includeScore = false) {
+  if (!cell) return "--";
+  const base = `Cung ${cell.palace?.trigram} ${cell.palaceNum} (${cell.palace?.dir})`;
+  return includeScore ? `${base} • ${cell.score}đ` : base;
 }
 
 export function KyMonPurposePhoneTab({
@@ -34,16 +35,17 @@ export function KyMonPurposePhoneTab({
 
   const purposes = chart.purposeMap || [];
   const pa = purposeAnalysis;
+  const cleanDigitsPhone = String(phoneInput || "").replace(/\D/g, "");
 
   return (
     <div className="km-panel is-anim-in">
-      <div className="km-two-col">
+      <div className="km-two-col km-two-col--balanced">
         {/* CỘT TRÁI: 10 DỤNG THẦN SỰ VIỆC */}
-        <section className="km-card" aria-label="Phân tích 10 Dụng Thần sự việc">
+        <section className="km-card" aria-label="Chọn 10 Dụng Thần sự việc">
           <div className="km-card__head">
             <div>
-              <span className="km-card__eyebrow">Ứng dụng mưu sự theo canh giờ</span>
-              <h2 className="km-card__title">Chọn Mục Đích &amp; Soi Dụng Thần</h2>
+              <span className="km-card__eyebrow">Chiêm sự theo việc cần làm</span>
+              <h2 className="km-card__title">Chọn 10 Dụng Thần sự việc</h2>
             </div>
 
             {pa ? (
@@ -58,7 +60,7 @@ export function KyMonPurposePhoneTab({
             ) : null}
           </div>
 
-          <div className="km-purpose-chips" role="group" aria-label="Danh sách 10 sự việc">
+          <div className="km-purpose-chips" role="group" aria-label="Chọn loại sự việc cần xem">
             {purposes.map((item) => {
               const isActive = item.id === (pa?.purpose?.id || purposeId);
               return (
@@ -76,19 +78,11 @@ export function KyMonPurposePhoneTab({
           </div>
 
           {pa ? (
-            <>
-              <div
-                className={`km-purpose-verdict ${
-                  pa.verdictTone === "good"
-                    ? "is-good"
-                    : pa.verdictTone === "bad"
-                      ? "is-bad"
-                      : ""
-                }`.trim()}
-              >
+            <div className="km-purpose-detail" aria-live="polite">
+              <div className={`km-purpose-verdict ${toneClass(pa.verdictTone)}`.trim()}>
                 <div className="km-purpose-verdict__head">
                   <strong>{pa.purpose?.label}</strong>
-                  <span className={`km-pill ${verdictPillClass(pa.verdictTone)}`}>
+                  <span className={`km-pill ${toneClass(pa.verdictTone)}`.trim()}>
                     {pa.verdictLabel}
                   </span>
                 </div>
@@ -97,76 +91,89 @@ export function KyMonPurposePhoneTab({
 
               <div className="km-purpose-compare">
                 <div className="km-mini-box">
-                  <span className="km-mini-box__lbl">Bản thân (Nhật Can {chart.dayStem})</span>
+                  <span className="km-mini-box__lbl">Cung Nhật Can ({chart.dayStem})</span>
                   <strong>
                     {pa.dayCell
-                      ? `${pa.dayCell.palace.trigram} ${pa.dayCell.palaceNum} • ${pa.dayCell.palace.dir}`
-                      : "Trung Cung"}
+                      ? `${pa.dayCell.palace.trigram} ${pa.dayCell.palaceNum} (${pa.dayCell.palace.dir})`
+                      : "Ký Khôn 2"}
                   </strong>
                   <small>
-                    {pa.dayCell
-                      ? `${pa.dayCell.gate?.name} • ${pa.dayCell.star?.name} (${pa.dayCell.score}đ)`
+                    {pa.dayCell?.gate
+                      ? `${pa.dayCell.gate.name} • ${pa.dayCell.star?.name || ""}`
                       : ""}
                   </small>
                 </div>
 
                 <div className="km-mini-box">
-                  <span className="km-mini-box__lbl">Cung Dụng Thần Chính</span>
+                  <span className="km-mini-box__lbl">Cung Dụng Thần chính</span>
                   <strong>
                     {pa.primaryCell
-                      ? `${pa.primaryCell.palace.trigram} ${pa.primaryCell.palaceNum} • ${pa.primaryCell.palace.dir}`
-                      : "Chưa định vị"}
+                      ? `${pa.primaryCell.palace.trigram} ${pa.primaryCell.palaceNum} (${pa.primaryCell.palace.dir})`
+                      : "--"}
                   </strong>
-                  <small>Quan hệ với Bản thân: {pa.relationToDay?.label}</small>
+                  <small>Quan hệ với Nhật Can: {pa.relationToDay?.label}</small>
                 </div>
               </div>
 
               <ul className="km-purpose-locs">
                 {pa.gateCell ? (
                   <li>
-                    <strong>Môn Dụng Thần ({pa.gateCell.gate?.name}):</strong>{" "}
-                    {formatCellBrief(pa.gateCell)}
+                    <strong>Cửa Dụng Thần ({pa.gateCell.gate?.name}):</strong>{" "}
+                    {formatPalaceLoc(pa.gateCell, true)}
                   </li>
                 ) : null}
                 {pa.starCell ? (
                   <li>
-                    <strong>Tinh Dụng Thần ({pa.starCell.star?.name}):</strong>{" "}
-                    {formatCellBrief(pa.starCell)}
+                    <strong>Sao hỗ trợ ({pa.starCell.star?.name}):</strong>{" "}
+                    {formatPalaceLoc(pa.starCell)}
                   </li>
                 ) : null}
                 {pa.deityCell ? (
                   <li>
-                    <strong>Thần Dụng Thần ({pa.deityCell.deity?.name}):</strong>{" "}
-                    {formatCellBrief(pa.deityCell)}
+                    <strong>Thần trợ lực ({pa.deityCell.deity?.name}):</strong>{" "}
+                    {formatPalaceLoc(pa.deityCell)}
                   </li>
                 ) : null}
                 {pa.stemCell && pa.stemVi ? (
                   <li>
-                    <strong>Can Dụng Thần ({pa.stemVi}):</strong> {formatCellBrief(pa.stemCell)}
+                    <strong>Thiên Can ({pa.stemVi}):</strong> {formatPalaceLoc(pa.stemCell)}
                   </li>
                 ) : null}
               </ul>
 
               <div className="km-signs-grid">
                 <div className="km-sign-box is-good">
-                  <h4>Tín hiệu cát lợi</h4>
+                  <h4>Dấu hiệu thuận lợi</h4>
                   <p>{pa.purpose?.goodSigns}</p>
                 </div>
                 <div className="km-sign-box is-warn">
-                  <h4>Điểm cần lưu tâm</h4>
+                  <h4>Dấu hiệu cần đề phòng</h4>
                   <p>{pa.purpose?.badSigns}</p>
                 </div>
               </div>
-            </>
+
+              {pa.primaryCell ? (
+                <button
+                  type="button"
+                  className="km-btn km-btn--ghost"
+                  onClick={() => onSelectCell?.(pa.primaryCell)}
+                >
+                  <span>
+                    Mở chi tiết cung {pa.primaryCell.palace?.trigram} {pa.primaryCell.palaceNum}
+                  </span>
+                  <span className="km-sym km-sym--arrow-right" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </section>
 
         {/* CỘT PHẢI: ĐỐI CHIẾU SỐ ĐIỆN THOẠI TRÊN BÀN KỲ MÔN */}
-        <section className="km-card" aria-label="Đối chiếu số điện thoại trên bàn Kỳ Môn">
+        <section className="km-card" aria-label="Đối chiếu Số Điện Thoại">
           <div className="km-card__head">
             <div>
-              <span className="km-card__eyebrow">Giao thoa Lạc Thư SIM &amp; Thời Gia</span>
-              <h2 className="km-card__title">Đối Chiếu Số Điện Thoại Với Bàn Hiện Tại</h2>
+              <span className="km-card__eyebrow">Kỳ Môn × Phong Thủy SIM</span>
+              <h2 className="km-card__title">Đối chiếu Số Điện Thoại</h2>
             </div>
           </div>
 
@@ -179,16 +186,17 @@ export function KyMonPurposePhoneTab({
             noValidate
           >
             <label htmlFor="km-phone-input" className="km-field__label">
-              Nhập 10 số di động hoặc 4–6 số đuôi cần định cung
+              Nhập SĐT (10 số hoặc 4 số cuối) để định vị cung Lạc Thư
             </label>
             <div className="km-phone-form__row">
               <input
                 id="km-phone-input"
                 type="tel"
                 inputMode="tel"
+                maxLength={18}
                 value={phoneInput}
                 onChange={(e) => onChangePhoneInput?.(e.target.value)}
-                placeholder="Ví dụ: 0912.345.678 hoặc 6868"
+                placeholder="Ví dụ: 0914.913.187"
                 className="km-input"
               />
               <button
@@ -196,7 +204,7 @@ export function KyMonPurposePhoneTab({
                 className="km-btn km-btn--primary"
                 disabled={isMatchingPhone}
               >
-                <span>{isMatchingPhone ? "Đang đối chiếu..." : "Soi cung SĐT"}</span>
+                <span>{isMatchingPhone ? "Đang soi..." : "Soi ngay"}</span>
               </button>
             </div>
 
@@ -207,112 +215,142 @@ export function KyMonPurposePhoneTab({
             ) : null}
           </form>
 
-          {!phoneMatch?.valid ? (
-            <div className="km-phone-placeholder">
-              <p>
-                Nhập số điện thoại để xác định <strong>Cung Lạc Thư 4 số đuôi</strong> (theo phép Ký
-                Khôn Nhị Cung khi dư 5) đang đón Cửa, Sao, Thần nào trong canh giờ này và tương
-                tác sinh khắc ra sao với cung Nhật Can của bạn.
-              </p>
-            </div>
-          ) : (
-            <div>
-              <div className="km-phone-palace">
-                <div className="km-phone-palace__head">
-                  <div>
-                    <span className="km-card__eyebrow">4 số đuôi *{phoneMatch.tail4}</span>
-                    <h3>
-                      Cung {phoneMatch.cell?.palace?.trigram} {phoneMatch.activePalace} •{" "}
-                      {phoneMatch.cell?.palace?.dir}
-                    </h3>
-                  </div>
-                  <span
-                    className={`km-pill ${verdictPillClass(phoneMatch.cell?.tone || "neutral")}`}
-                  >
-                    {phoneMatch.cell?.score} / 100đ
-                  </span>
-                </div>
-
-                {phoneMatch.mappedToKhon2 ? (
-                  <p className="km-note-inline">
-                    4 số đuôi chia 9 dư 5 (Trung Cung) — áp dụng phép{" "}
-                    <strong>Ký Khôn Nhị Cung</strong> chuyển về xét tại Khôn 2 (Tây Nam).
-                  </p>
-                ) : null}
-
-                <ul className="km-purpose-locs">
-                  <li>
-                    <strong>Tổ hợp tại cung:</strong> {phoneMatch.cell?.gate?.name} •{" "}
-                    {phoneMatch.cell?.star?.name} • {phoneMatch.cell?.deity?.name}
-                  </li>
-                  <li>
-                    <strong>Khắc ứng Thiên/Địa:</strong> {phoneMatch.cell?.heavenStem}/
-                    {phoneMatch.cell?.earthStem} — {phoneMatch.cell?.interaction?.name}
-                  </li>
-                  {phoneMatch.relationToDay ? (
-                    <li>
-                      <strong>So với Nhật Can ({chart.dayStem}):</strong>{" "}
-                      {phoneMatch.relationToDay.label}
-                    </li>
-                  ) : null}
-                </ul>
+          <div className="km-phone-result" aria-live="polite">
+            {!phoneMatch?.valid ? (
+              <div className="km-phone-placeholder">
+                <p>
+                  Nhập số điện thoại ở trên để đối chiếu <strong>4 số cuối chia 9</strong> sang cung
+                  Lạc Thư trên bàn Kỳ Môn hiện tại, đồng thời chấm điểm nhanh qua lõi{" "}
+                  <strong>SimEngine</strong>.
+                </p>
               </div>
-
-              {phoneMatch.simAnalysis?.valid ? (
-                <div className="km-phone-sim-box">
-                  <div className="km-phone-sim-box__head">
+            ) : (
+              <>
+                <div className={`km-phone-palace ${toneClass(phoneMatch.cell?.tone)}`.trim()}>
+                  <div className="km-phone-palace__head">
                     <div>
-                      <span className="km-card__eyebrow">Điểm nội tại 4 tầng SimEngine</span>
+                      <span className="km-mini-box__lbl">
+                        4 số cuối {phoneMatch.tail4} chia 9 dư{" "}
+                        {phoneMatch.rawPalace ?? phoneMatch.activePalace}
+                      </span>
                       <h3>
-                        {phoneMatch.simAnalysis.formatted} — {phoneMatch.simAnalysis.totalScore}/100
+                        Cung {phoneMatch.cell?.palace?.trigram}{" "}
+                        {phoneMatch.cell?.palaceNum ?? phoneMatch.activePalace} (
+                        {phoneMatch.cell?.palace?.dir})
                       </h3>
                     </div>
-                    <span
-                      className={`km-pill ${verdictPillClass(
-                        phoneMatch.simAnalysis.grade?.tone
-                      )}`}
-                    >
-                      {phoneMatch.simAnalysis.grade?.label}
+                    <span className={`km-pill ${toneClass(phoneMatch.cell?.tone)}`.trim()}>
+                      {phoneMatch.cell?.score}/100đ
                     </span>
                   </div>
-                  <p className="km-muted">
-                    Quẻ Chủ: <strong>{phoneMatch.simAnalysis.layers?.iching?.primaryHex?.name}</strong>{" "}
-                    → Quẻ Biến:{" "}
-                    <strong>{phoneMatch.simAnalysis.layers?.iching?.transformedHex?.name}</strong>
-                  </p>
+
+                  {phoneMatch.mappedToKhon2 ? (
+                    <p className="km-note-inline">
+                      Số dư rơi vào Trung Cung 5 nên theo phép Chuyển Bàn được{" "}
+                      <strong>ký gửi sang cung Khôn 2</strong>.
+                    </p>
+                  ) : null}
+
+                  <ul className="km-purpose-locs">
+                    <li>
+                      <strong>Cửa – Sao – Thần:</strong> {phoneMatch.cell?.gate?.name} •{" "}
+                      {phoneMatch.cell?.star?.name} • {phoneMatch.cell?.deity?.name}
+                    </li>
+                    <li>
+                      <strong>
+                        Thập Can Khắc Ứng (
+                        {phoneMatch.cell?.interactionKey ||
+                          `${phoneMatch.cell?.heavenStem}/${phoneMatch.cell?.earthStem}`}
+                        ):
+                      </strong>{" "}
+                      {phoneMatch.cell?.interaction?.name}
+                      {phoneMatch.cell?.interaction?.desc
+                        ? ` — ${phoneMatch.cell.interaction.desc}`
+                        : ""}
+                    </li>
+                    <li>
+                      <strong>Quan hệ với Nhật Can ({chart.dayStem}):</strong>{" "}
+                      {phoneMatch.relationToDay?.label || "Bình hòa"}
+                    </li>
+                  </ul>
+
+                  <div className="km-phone-actions">
+                    {phoneMatch.cell ? (
+                      <button
+                        type="button"
+                        className="km-btn km-btn--ghost km-btn--sm"
+                        onClick={() => onSelectCell?.(phoneMatch.cell)}
+                      >
+                        <span>
+                          Xem sâu cung {phoneMatch.cell.palace?.trigram}{" "}
+                          {phoneMatch.cell.palaceNum}
+                        </span>
+                      </button>
+                    ) : null}
+
+                    <button
+                      type="button"
+                      className="km-btn km-btn--ghost km-btn--sm"
+                      onClick={onSavePhoneMatch}
+                    >
+                      <span className="km-sym km-sym--sparkle" aria-hidden="true" />
+                      <span>Lưu đối chiếu</span>
+                    </button>
+
+                    <Link
+                      to={`/phong-thuy-sim?phone=${encodeURIComponent(cleanDigitsPhone || phoneInput.trim())}`}
+                      className="km-btn km-btn--primary km-btn--sm"
+                    >
+                      <span>Mở phân tích SIM &amp; Hóa giải</span>
+                      <span className="km-sym km-sym--arrow-right" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
-              ) : null}
 
-              <div className="km-phone-actions">
-                {phoneMatch.cell ? (
-                  <button
-                    type="button"
-                    className="km-btn km-btn--ghost km-btn--sm"
-                    onClick={() => onSelectCell?.(phoneMatch.cell)}
-                  >
-                    <span>Chi tiết Cung {phoneMatch.activePalace}</span>
-                  </button>
+                {phoneMatch.simAnalysis?.valid ? (
+                  <div className="km-phone-sim-box">
+                    <div className="km-phone-sim-box__head">
+                      <span>Điểm Phong Thủy SIM 4 tầng</span>
+                      <span
+                        className={`km-pill ${toneClass(phoneMatch.simAnalysis.grade?.tone)}`.trim()}
+                      >
+                        {phoneMatch.simAnalysis.totalScore}/100đ •{" "}
+                        {phoneMatch.simAnalysis.grade?.label}
+                      </span>
+                    </div>
+                    <ul className="km-purpose-locs">
+                      {phoneMatch.simAnalysis.layers?.batCuc ? (
+                        <li>
+                          <strong>Bát Cực Linh Số:</strong>{" "}
+                          {phoneMatch.simAnalysis.layers.batCuc.goodCount} cặp Cát /{" "}
+                          {phoneMatch.simAnalysis.layers.batCuc.badCount} cặp Hung (
+                          {phoneMatch.simAnalysis.layers.batCuc.score}/40đ)
+                        </li>
+                      ) : null}
+                      {phoneMatch.simAnalysis.layers?.iching?.primaryHex ? (
+                        <li>
+                          <strong>Quẻ Mai Hoa:</strong>{" "}
+                          {phoneMatch.simAnalysis.layers.iching.primaryHex.name}
+                          {phoneMatch.simAnalysis.layers.iching.primaryHex.ratingLabel
+                            ? ` (${phoneMatch.simAnalysis.layers.iching.primaryHex.ratingLabel})`
+                            : ""}
+                        </li>
+                      ) : null}
+                      {phoneMatch.simAnalysis.layers?.van9LinhDong?.linhDong ? (
+                        <li>
+                          <strong>
+                            80 Linh Động Số (#{phoneMatch.simAnalysis.layers.van9LinhDong.linhDongKey}
+                            ):
+                          </strong>{" "}
+                          {phoneMatch.simAnalysis.layers.van9LinhDong.linhDong.title}
+                        </li>
+                      ) : null}
+                    </ul>
+                  </div>
                 ) : null}
-
-                <button
-                  type="button"
-                  className="km-btn km-btn--ghost km-btn--sm"
-                  onClick={onSavePhoneMatch}
-                >
-                  <span className="km-sym km-sym--sparkle" aria-hidden="true" />
-                  <span>Lưu đối chiếu SĐT</span>
-                </button>
-
-                <Link
-                  to={`/phong-thuy-sim?phone=${encodeURIComponent(phoneInput.trim())}`}
-                  className="km-btn km-btn--primary km-btn--sm"
-                >
-                  <span>Chấm sâu 4 tầng SIM</span>
-                  <span className="km-sym km-sym--arrow-right" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          )}
+              </>
+            )}
+          </div>
         </section>
       </div>
     </div>
