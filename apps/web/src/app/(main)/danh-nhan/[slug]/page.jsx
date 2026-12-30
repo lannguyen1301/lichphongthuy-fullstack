@@ -1,8 +1,10 @@
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import AdSlot from "@/components/ads/AdSlot.jsx";
+import ArticleTtsBar from "@/components/bento/ArticleTtsBar.jsx";
 import ProtectedArtwork from "@/components/media/ProtectedArtwork.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
+import { buildReadableNarration } from "@/features/ai/utils/ttsTextNormalizer.js";
 import { getHistoricalFigureBySlug } from "@/lib/historicalDay.js";
 import {
   buildDanhNhanDetailJsonLd,
@@ -36,6 +38,36 @@ export default async function DanhNhanDetailPage({ params }) {
         .map((line) => line.trim())
         .filter(Boolean)
     : [];
+
+  const lifespanNarration = [
+    figure.birthText ? `Năm sinh: ${figure.birthText}` : "",
+    figure.deathText ? `Năm mất: ${figure.deathText}` : "",
+  ]
+    .filter(Boolean)
+    .join(". ");
+
+  const milestoneItems = (figure.relatedDays || []).map((dayItem) =>
+    [dayItem.solarBadge, dayItem.milestoneTag, dayItem.title, dayItem.summary]
+      .filter(Boolean)
+      .join(" — ")
+  );
+
+  const figureNarration = buildReadableNarration([
+    {
+      heading: `Hồ sơ danh nhân ${figure.ten}`,
+      text: [figure.danhHieu, lifespanNarration].filter(Boolean).join(". "),
+    },
+    {
+      heading: "Tiểu sử và dấu ấn lịch sử",
+      text: bioParagraphs,
+    },
+    milestoneItems.length > 0
+      ? {
+          heading: "Các cột mốc lịch sử chính",
+          items: milestoneItems,
+        }
+      : null,
+  ]);
 
   const detailJsonLd = buildDanhNhanDetailJsonLd(figure);
 
@@ -119,6 +151,13 @@ export default async function DanhNhanDetailPage({ params }) {
             <h2 id="figure-bio-heading" className="seo-legal-section__title">
               Tiểu sử &amp; Dấu ấn Lịch sử
             </h2>
+            <ArticleTtsBar
+              title={`Tiểu sử ${figure.ten}`}
+              text={figureNarration}
+              audioUrl={figure.audioUrl || ""}
+              label="Nghe tiểu sử danh nhân"
+              sourceKey={`danh-nhan-${figure.slug}`}
+            />
             {bioParagraphs.length > 0 ? (
               bioParagraphs.map((paragraph, idx) => (
                 <p key={idx} className="seo-legal-section__text">

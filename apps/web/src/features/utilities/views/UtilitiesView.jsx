@@ -6,11 +6,13 @@ import {
   useAppSearchParams as useSearchParams,
 } from "@/lib/navigation.jsx";
 import {
+  ArticleTtsBar,
   BentoModal,
   ConverterModal,
   ShareModal,
   SlidingPills,
 } from "@/components/bento/index.js";
+import { buildReadableNarration } from "@/features/ai/utils/ttsTextNormalizer.js";
 import {
   getVietnamDateParts,
   readSsrAnchoredVietnamParts,
@@ -592,6 +594,25 @@ export function UtilitiesView() {
             ) : null}
             {detailModal.customVisualNode ? (
               <div className="util-modal-custom-visual">{detailModal.customVisualNode}</div>
+            ) : null}
+            {detailModal.enableTts ? (
+              <ArticleTtsBar
+                compact
+                elevated
+                title={detailModal.title || "Luận giải thẻ bài"}
+                text={buildReadableNarration([
+                  detailModal.title,
+                  { heading: detailModal.box1Title || "Ý nghĩa chi tiết", text: detailModal.desc },
+                  detailModal.advice
+                    ? {
+                        heading: detailModal.box2Title || "Lời khuyên ứng dụng",
+                        text: detailModal.advice,
+                      }
+                    : null,
+                ])}
+                label="Nghe luận giải thẻ bài"
+                sourceKey={`modal-${detailModal.category || ""}-${detailModal.title || ""}`}
+              />
             ) : null}
             <div className="day-term-modal__box">
               <h4 className="day-term-modal__box-title">

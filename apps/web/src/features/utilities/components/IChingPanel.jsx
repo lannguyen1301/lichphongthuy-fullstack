@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppLink as Link } from "@/lib/navigation.jsx";
-import { SlidingPills } from "@/components/bento/index.js";
+import { ArticleTtsBar, SlidingPills } from "@/components/bento/index.js";
+import { buildReadableNarration } from "@/features/ai/utils/ttsTextNormalizer.js";
 import {
   CARD_IMG_HEIGHT,
   CARD_IMG_WIDTH,
@@ -133,6 +134,7 @@ export function IChingPanel({ onOpenDetailModal, onOpenLightbox }) {
         advice: hex.advice,
         actionTo: hex.detailTo,
         actionLabel: `Xem bài phân tích chi tiết Quẻ ${hex.shortName}`,
+        enableTts: true,
       });
     },
     [onOpenDetailModal]
@@ -324,6 +326,27 @@ export function IChingPanel({ onOpenDetailModal, onOpenLightbox }) {
           : "";
 
   const isStepInProgress = castMode === "step" && stepThrows.length > 0 && stepThrows.length < 6;
+
+  const ichingNarration = useMemo(
+    () =>
+      buildReadableNarration([
+        `${rolePrefix}Quẻ số ${currentHex.id}: ${currentHex.fullName}${
+          currentHex.alias ? `, ${currentHex.alias}` : ""
+        }. Đánh giá ${currentHex.statusLabel}, ngũ hành ${currentHex.elementLabel}.`,
+        `Ngoại quái ${currentHex.upper.name}${
+          currentHex.upper.nature ? ` tượng ${currentHex.upper.nature}` : ""
+        }, nội quái ${currentHex.lower.name}${
+          currentHex.lower.nature ? ` tượng ${currentHex.lower.nature}` : ""
+        }.`,
+        currentHex.coupletOpening || currentHex.coupletClosing
+          ? [currentHex.coupletOpening, currentHex.coupletClosing].filter(Boolean).join(". ")
+          : "",
+        { heading: "Thoán từ", text: currentHex.judgment },
+        { heading: "Tượng từ", text: currentHex.symbolism },
+        { heading: "Diễn giải và lời khuyên ứng dụng", text: currentHex.advice },
+      ]),
+    [currentHex, rolePrefix]
+  );
 
   return (
     <div className="util-subpanel" data-subpanel="iching" onMouseMove={handleMouseMove}>
@@ -791,6 +814,13 @@ export function IChingPanel({ onOpenDetailModal, onOpenLightbox }) {
             <div className="util-div-detail-card util-div-detail-card--highlight">
               <strong>Diễn giải &amp; Lời khuyên ứng dụng</strong>
               <p id="ic-hex-advice">{currentHex.advice}</p>
+              <ArticleTtsBar
+                compact
+                title={`${rolePrefix}Quẻ #${currentHex.numberStr}: ${currentHex.fullName}`}
+                text={ichingNarration}
+                label="Nghe luận giải quẻ"
+                sourceKey={`iching-${currentHex.id}-${viewRole || "base"}`}
+              />
             </div>
           </div>
         </article>

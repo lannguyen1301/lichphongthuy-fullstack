@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { SlidingPills } from "@/components/bento/index.js";
+import { ArticleTtsBar, SlidingPills } from "@/components/bento/index.js";
+import { buildReadableNarration } from "@/features/ai/utils/ttsTextNormalizer.js";
 import {
   CARD_IMG_HEIGHT,
   CARD_IMG_WIDTH,
@@ -193,6 +194,7 @@ export function TarotPanel({ onOpenDetailModal, onOpenLightbox }) {
             ? ` | Khi ở ${isRev ? "Chiều Xuôi" : "Chiều Ngược"}: ${altSide.summary}`
             : ""
         }`.trim(),
+        enableTts: true,
       });
     },
     [onOpenDetailModal]
@@ -373,6 +375,37 @@ export function TarotPanel({ onOpenDetailModal, onOpenLightbox }) {
     ? altSide.message || altSide.summary || ""
     : altSide.aspects?.career || altSide.summary || "";
   const yesNoHint = resolveTarotYesNoHint(currentCard, currentOrient);
+
+  const tarotNarration = useMemo(
+    () =>
+      buildReadableNarration([
+        `Lá bài Tarot ${currentCard.label}: ${currentCard.name?.vi}, ${
+          isRev ? "chiều ngược" : "chiều xuôi"
+        }. Thuộc bộ ${suitInfo.label}, nguyên tố ${elemInfo.label}.`,
+        { heading: "Thông điệp tổng quan và lời khuyên", text: side.message },
+        { heading: "Tóm tắt năng lượng", text: side.summary },
+        { heading: "Công việc và tài chính", text: side.aspects?.career },
+        { heading: "Hướng ứng dụng thực tế", text: practiceText },
+        {
+          heading: isRev ? "Chìa khóa hóa giải" : "Điểm cần lưu tâm",
+          text: cautionText,
+        },
+        { heading: "Gợi ý Có hoặc Không", text: yesNoHint },
+      ]),
+    [
+      currentCard.label,
+      currentCard.name?.vi,
+      isRev,
+      suitInfo.label,
+      elemInfo.label,
+      side.message,
+      side.summary,
+      side.aspects?.career,
+      practiceText,
+      cautionText,
+      yesNoHint,
+    ]
+  );
 
   return (
     <div className="util-subpanel" data-subpanel="tarot">
@@ -794,6 +827,16 @@ export function TarotPanel({ onOpenDetailModal, onOpenLightbox }) {
                   <strong id="tr-stat-yesno">{yesNoHint}</strong>
                 </div>
               </div>
+
+              <ArticleTtsBar
+                compact
+                title={`${currentCard.label}. ${currentCard.name?.vi} (${
+                  isRev ? "Chiều Ngược" : "Chiều Xuôi"
+                })`}
+                text={tarotNarration}
+                label="Nghe luận giải thẻ bài"
+                sourceKey={`tarot-${currentCard.id}-${currentOrient}-${spreadMode}-${activeSlotIdx}`}
+              />
             </div>
 
             <div className="util-tr-secondary-grid">

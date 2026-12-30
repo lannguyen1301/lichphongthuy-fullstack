@@ -13,6 +13,10 @@
     gap: 0.8rem;
     max-width: calc(100vw - 3.2rem);
 
+    &--elevated {
+        z-index: 1250;
+    }
+
     &__status {
         margin: 0;
         padding: 0.6rem 1.2rem;
@@ -250,7 +254,193 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tts-dock[data-tts-status="speaking"] .tts-dock__wave i {
+    .tts-dock[data-tts-status="speaking"] .tts-dock__wave i,
+    .article-tts-bar[data-tts-status="speaking"] .tts-dock__wave i {
         animation: none;
+    }
+}
+
+// ==========================================================================
+// ARTICLE TTS BAR — Thanh Bento nghe đọc bài & luận giải thẻ bài dùng chung
+// Đồng bộ 5 Theme Ngũ Hành + Light/Dark mode, responsive Mobile 390px
+// ==========================================================================
+.article-tts-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.9rem 1.2rem;
+    margin: 1.2rem 0 1.6rem;
+    border-radius: 1.4rem;
+    background: var(--bg-surface, #fff);
+    border: 1px solid var(--border-color, rgba(0, 0, 0, 0.12));
+    transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+
+    &[data-tts-status="speaking"] {
+        border-color: var(--primary-color, #c84b31);
+        background: color-mix(in srgb, var(--primary-color, #c84b31) 6%, var(--bg-surface, #fff));
+
+        .tts-dock__wave i {
+            animation: tts-wave-bounce 0.85s ease-in-out infinite;
+
+            &:nth-child(2) {
+                animation-delay: 0.18s;
+            }
+
+            &:nth-child(3) {
+                animation-delay: 0.36s;
+            }
+        }
+    }
+
+    &__main {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.8rem 1rem;
+    }
+
+    &__controls {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    &__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        min-height: 3.6rem;
+        padding: 0.55rem 1.35rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        font-family: inherit;
+        font-size: 1.35rem;
+        font-weight: 600;
+        line-height: 1.25;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+            background-color 0.2s ease,
+            color 0.2s ease,
+            border-color 0.2s ease,
+            transform 0.15s ease;
+
+        &:focus-visible {
+            outline: 2px solid var(--primary-color, #c84b31);
+            outline-offset: 2px;
+        }
+
+        &--primary {
+            background: var(--primary-color, #c84b31);
+            color: #fff;
+
+            &:hover {
+                filter: brightness(1.06);
+                transform: translateY(-1px);
+            }
+        }
+
+        &--sub {
+            min-height: 3.4rem;
+            padding: 0.45rem 1.1rem;
+            font-size: 1.25rem;
+            background: var(--body-bg, rgba(0, 0, 0, 0.04));
+            border-color: var(--border-color, rgba(0, 0, 0, 0.12));
+            color: var(--text-color, #1e1e1e);
+
+            &:hover {
+                border-color: var(--primary-color, #c84b31);
+                color: var(--primary-color, #c84b31);
+            }
+        }
+
+        &--stop {
+            gap: 0.55rem;
+
+            .tts-dock__stop-ico {
+                width: 0.9rem;
+                height: 0.9rem;
+            }
+        }
+    }
+
+    &__meta {
+        font-size: 1.28rem;
+        line-height: 1.4;
+        color: var(--text-muted, #666);
+
+        &--compact {
+            font-size: 1.2rem;
+        }
+    }
+
+    &__notice {
+        margin: 0;
+        font-size: 1.24rem;
+        line-height: 1.45;
+        color: var(--text-muted, #666);
+    }
+
+    // Biến thể compact cho khung luận giải thẻ bài (/tien-ich) & modal chi tiết
+    &--compact {
+        padding: 0.65rem 0.95rem;
+        margin: 0.8rem 0 0;
+        border-radius: 1.15rem;
+
+        .article-tts-bar__main {
+            gap: 0.6rem 0.8rem;
+        }
+
+        .article-tts-bar__btn--primary {
+            min-height: 3.2rem;
+            padding: 0.45rem 1.15rem;
+            font-size: 1.26rem;
+        }
+
+        .article-tts-bar__btn--sub {
+            min-height: 3.1rem;
+            padding: 0.38rem 0.95rem;
+            font-size: 1.2rem;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        padding: 0.8rem 1rem;
+        margin: 1rem 0 1.4rem;
+
+        &__main {
+            gap: 0.65rem;
+        }
+
+        &__btn {
+            min-height: 3.4rem;
+            padding: 0.5rem 1.15rem;
+            font-size: 1.28rem;
+
+            &--sub {
+                min-height: 3.2rem;
+                padding: 0.42rem 0.95rem;
+                font-size: 1.2rem;
+            }
+        }
+
+        &__meta {
+            font-size: 1.2rem;
+        }
+
+        &--compact {
+            padding: 0.6rem 0.85rem;
+            margin: 0.7rem 0 0;
+
+            .article-tts-bar__btn--primary {
+                min-height: 3.1rem;
+                padding: 0.42rem 1rem;
+                font-size: 1.22rem;
+            }
+        }
     }
 }

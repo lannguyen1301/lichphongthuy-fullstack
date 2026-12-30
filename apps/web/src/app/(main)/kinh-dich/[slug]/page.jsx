@@ -7,7 +7,9 @@ import {
   getHexagramBySlug,
 } from "@lichphongthuy/shared-engines/seo-data";
 import AdSlot from "@/components/ads/AdSlot.jsx";
+import ArticleTtsBar from "@/components/bento/ArticleTtsBar.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
+import { buildReadableNarration } from "@/features/ai/utils/ttsTextNormalizer.js";
 import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
@@ -61,6 +63,18 @@ export default async function KinhDichDetailPage({ params }) {
   const canonicalPath = `/kinh-dich/${hex.slug}`;
   const elementLabel = getElementViLabel(hex.element);
   const headline = `Quẻ ${numStr}: ${hex.name?.full} (${hex.name?.alias} • ${hex.name?.hanzi})`;
+  const hexNarration = buildReadableNarration([
+    `Quẻ số ${hex.number}: ${hex.name?.full}${hex.name?.alias ? `, ${hex.name.alias}` : ""}. Ngũ hành ${elementLabel}, đánh giá ${hex.fortune?.label || "Trung Bình"}.`,
+    hex.trigrams?.upper && hex.trigrams?.lower
+      ? `Thượng quái ${hex.trigrams.upper.name} tượng ${hex.trigrams.upper.nature}, Hạ quái ${hex.trigrams.lower.name} tượng ${hex.trigrams.lower.nature}.`
+      : "",
+    { heading: "Thoán từ và đại ý", text: hex.meaning?.judgment },
+    { heading: "Đại Tượng Truyện", text: hex.meaning?.symbolism },
+    { heading: "Công việc và sự nghiệp", text: hex.meaning?.career },
+    { heading: "Tài lộc", text: hex.meaning?.wealth },
+    { heading: "Tình duyên và gia đạo", text: hex.meaning?.love },
+    { heading: "Lời khuyên và ứng dụng thực dụng", text: hex.meaning?.advice },
+  ]);
 
   const schemas = [
     buildArticleJsonLd({
@@ -173,6 +187,14 @@ export default async function KinhDichDetailPage({ params }) {
             </div>
 
             <div className="seo-page__stack" style={{ gap: "1.4rem", marginTop: "1.6rem" }}>
+              <ArticleTtsBar
+                title={`Quẻ ${numStr}: ${hex.name?.full}`}
+                text={hexNarration}
+                audioUrl={hex.audioUrl || ""}
+                label="Nghe luận giải quẻ"
+                sourceKey={`kinh-dich-${hex.slug}`}
+              />
+
               <section className="bento-surface__subcard">
                 <span className="bento-surface__label">1. Thoán Từ (Lời Quẻ)</span>
                 <p className="bento-surface__desc" style={{ marginTop: "0.5rem" }}>

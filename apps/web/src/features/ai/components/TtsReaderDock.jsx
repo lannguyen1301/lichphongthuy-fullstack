@@ -1,4 +1,7 @@
+"use client";
+
 import { useState } from "react";
+import { createPortal } from "react-dom";
 
 /**
  * TtsReaderDock — Thanh điều khiển đọc giọng nói tiếng Việt kế thừa 100%
@@ -11,6 +14,7 @@ export function TtsReaderDock({
   title = "",
   unsupportedNotice = "",
   elevated = false,
+  usePortal = false,
   onTogglePlayPause,
   onCycleRate,
   onStop,
@@ -31,7 +35,7 @@ export function TtsReaderDock({
         ? `Tạm dừng: ${title}`
         : title || "Trình đọc giọng nói tiếng Việt");
 
-  return (
+  const dockNode = (
     <aside
       className={`tts-dock${elevated ? " tts-dock--elevated" : ""}`}
       data-tts-status={status}
@@ -99,6 +103,12 @@ export function TtsReaderDock({
       </div>
     </aside>
   );
+
+  if (usePortal && typeof document !== "undefined") {
+    return createPortal(dockNode, document.body);
+  }
+
+  return dockNode;
 }
 
 export default TtsReaderDock;

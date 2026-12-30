@@ -5,7 +5,9 @@ import {
   getVanKhanCatalog,
 } from "@lichphongthuy/shared-engines/seo-data";
 import AdSlot from "@/components/ads/AdSlot.jsx";
+import ArticleTtsBar from "@/components/bento/ArticleTtsBar.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
+import { buildReadableNarration } from "@/features/ai/utils/ttsTextNormalizer.js";
 import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
@@ -62,6 +64,13 @@ export default async function VanKhanDetailPage({ params }) {
   const canonicalPath = `/van-khan/${item.slug}`;
   const relatedToolHref = resolveVanKhanRelatedHref(item.relatedTool?.href);
   const relatedToolLabel = item.relatedTool?.label || "Xem Lịch Âm Dương & Giờ Hoàng Đạo hôm nay";
+  const prayerNarration = buildReadableNarration([
+    {
+      heading: item.title,
+      text: item.occasion ? `Dịp hành lễ: ${item.occasion}` : "",
+    },
+    ...(item.prayer || []),
+  ]);
 
   const schemas = [
     buildArticleJsonLd({
@@ -124,6 +133,13 @@ export default async function VanKhanDetailPage({ params }) {
               <span className="bento-surface__label" style={{ display: "block", marginBottom: "0.8rem" }}>
                 2. Toàn văn bài khấn
               </span>
+              <ArticleTtsBar
+                title={item.title}
+                text={prayerNarration}
+                audioUrl={item.audioUrl || ""}
+                label="Nghe bài văn khấn"
+                sourceKey={`van-khan-${item.slug}`}
+              />
               <div className="seo-prayer-sheet">
                 {(item.prayer || []).map((para, idx) => {
                   const isChant = /Nam mô A Di Đà Phật/i.test(para);

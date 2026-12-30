@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppLink as Link } from "@/lib/navigation.jsx";
-import { BentoPicker } from "@/components/bento/index.js";
+import { ArticleTtsBar, BentoPicker } from "@/components/bento/index.js";
+import { buildReadableNarration } from "@/features/ai/utils/ttsTextNormalizer.js";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { MAX_YEAR, MIN_YEAR } from "../utils/calendarUtils.js";
 import { getYearCanChi, pad } from "../utils/utilCore.js";
@@ -136,6 +137,7 @@ export function NumerologyPanel({
           : card.description,
         box2Title: "Bài học trưởng thành & Ứng dụng",
         advice: card.lesson,
+        enableTts: true,
       });
     },
     [onOpenDetailModal]
@@ -181,10 +183,49 @@ export function NumerologyPanel({
     return { maxDays, safeDay, cells, selectedEnergy };
   }, [calYear, calMonth, calDay]);
 
+  const selCard = calData.selectedEnergy.card;
+  const selNum = calData.selectedEnergy.num;
+  const selIso = `${calYear}-${pad(calMonth)}-${pad(calData.safeDay)}`;
+
+  const dailyNarration = useMemo(
+    () =>
+      buildReadableNarration([
+        `Con số năng lượng ngày ${pad(calData.safeDay)} tháng ${pad(calMonth)} năm ${calYear} là số ${selNum}: ${selCard.title}, nguyên mẫu ${selCard.archetype}.`,
+        { heading: "Ý nghĩa năng lượng ngày", text: selCard.description },
+        { heading: "Lời khuyên ứng dụng", text: selCard.lesson },
+      ]),
+    [calData.safeDay, calMonth, calYear, selNum, selCard.title, selCard.archetype, selCard.description, selCard.lesson]
+  );
+
+  const personalNarration = useMemo(() => {
+    const cycleSummary = (profile.cycles || [])
+      .map((c) => `${c.label} là số ${c.num}, ${c.card.title}`)
+      .join(". ");
+    const nameSummary = profile.nameIndices
+      ? `Chỉ số họ tên gồm số Sứ Mệnh ${profile.nameIndices.destiny}, số Linh Hồn ${profile.nameIndices.soul}, số Nhân Cách ${profile.nameIndices.personality}, số Thái Độ ${profile.attitude}.`
+      : `Số Thái Độ là ${profile.attitude}, số Ngày Sinh là ${profile.birthday}.`;
+    const arrowSummary = [
+      profile.strengthArrows.length
+        ? `Các mũi tên nổi bật: ${profile.strengthArrows.join(", ")}.`
+        : "",
+      profile.emptyArrows.length
+        ? `Các trục cần bồi đắp: ${profile.emptyArrows.join(", ")}.`
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return buildReadableNarration([
+      `Thần Số Học ngày sinh ${pad(birthDate.day)} tháng ${pad(birthDate.month)} năm ${birthDate.year}. Con số chủ đạo là số ${profile.lifePath}: ${heroCard.title}, nguyên mẫu ${heroCard.archetype}.`,
+      { heading: "Năng lượng cốt lõi", text: heroCard.description },
+      { heading: "Bài học trưởng thành", text: heroCard.lesson },
+      { heading: "Chu kỳ cá nhân", text: cycleSummary },
+      { heading: "Các chỉ số bổ trợ", text: nameSummary },
+      arrowSummary ? { heading: "Biểu đồ ngày sinh", text: arrowSummary } : null,
+    ]);
+  }, [birthDate.day, birthDate.month, birthDate.year, profile, heroCard]);
+
   if (activeSub === "num-calendar") {
-    const selCard = calData.selectedEnergy.card;
-    const selNum = calData.selectedEnergy.num;
-    const selIso = `${calYear}-${pad(calMonth)}-${pad(calData.safeDay)}`;
 
     return (
       <div className="util-subpanel" data-subpanel="num-calendar">
@@ -263,6 +304,13 @@ export function NumerologyPanel({
               <p className="util-date-result-banner__lunar" id="num-day-meaning">
                 {selCard.description} {selCard.lesson}
               </p>
+              <ArticleTtsBar
+                compact
+                title={`Năng lượng ngày ${pad(calData.safeDay)}/${pad(calMonth)}/${calYear} • Số ${selNum}`}
+                text={dailyNarration}
+                label="Nghe luận giải thẻ bài"
+                sourceKey={`num-calendar-${selIso}-${selNum}`}
+              />
             </div>
             <div className="util-date-result-banner__actions">
               <button
@@ -568,6 +616,14 @@ export function NumerologyPanel({
                       </button>
                     ) : null}
                   </div>
+
+                  <ArticleTtsBar
+                    compact
+                    title={`Số Chủ Đạo ${heroNumStr} • ${heroCard.title}`}
+                    text={personalNarration}
+                    label="Nghe luận giải thẻ bài"
+                    sourceKey={`num-personal-${birthDate.year}-${birthDate.month}-${birthDate.day}-${fullName.trim()}`}
+                  />
                 </div>
               </div>
 
