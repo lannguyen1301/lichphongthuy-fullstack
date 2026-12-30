@@ -3,6 +3,7 @@ import {
   getAllHistoricalFigures,
   getHistoricalFigureBySlug,
 } from "@/lib/historicalDay.js";
+import { getValidFigureSlugSet } from "@/lib/historyRelations.js";
 import {
   buildAbsoluteUrl,
   buildBreadcrumbJsonLd,
@@ -136,18 +137,23 @@ export function buildDanhNhanDetailJsonLd(figure) {
   return [personSchema, breadcrumbSchema];
 }
 
-export function resolveOnThisDayFigureHref(fig) {
+export function resolveOnThisDayFigureHref(fig, options = {}) {
   if (!fig || typeof fig !== "object") return "";
   if (fig.hasProfile === false) return "";
+
+  const validSlugs =
+    options.validSlugs instanceof Set ? options.validSlugs : getValidFigureSlugSet();
+
   if (
     typeof fig.profileHref === "string" &&
-    /^\/danh-nhan\/[a-z0-9-]+$/.test(fig.profileHref)
+    /^\/danh-nhan\/([a-z0-9-]+)$/.test(fig.profileHref)
   ) {
-    return fig.profileHref;
+    const extracted = fig.profileHref.slice("/danh-nhan/".length);
+    return validSlugs.has(extracted) ? fig.profileHref : "";
   }
   const slug = typeof fig.slug === "string" ? fig.slug.trim() : "";
   if (!slug || slug === "nhan-vat" || !HISTORY_SEGMENT_RE.test(slug)) {
     return "";
   }
-  return `/danh-nhan/${slug}`;
+  return validSlugs.has(slug) ? `/danh-nhan/${slug}` : "";
 }

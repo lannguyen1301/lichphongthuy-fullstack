@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { AppLink as Link } from "@/lib/navigation.jsx";
 import { BentoPicker, SlidingPills } from "@/components/bento/index.js";
 import { DEFAULT_COVER_IMG, pad } from "../utils/utilCore.js";
 import {
@@ -19,14 +20,40 @@ import {
  * - Bộ lọc phạm vi SlidingPills (Tất cả / Việt Nam / Quốc tế) + BentoPicker Tháng (1-12) & Ngày (Tất cả / 01..31).
  * - Bấm thẻ mở BentoModal kèm ảnh bìa, tiểu sử, danh ngôn & liên kết sạch tới /danh-nhan hoặc /lich-ngay/YYYY-MM-DD (0 link .html).
  */
-export function HistoryPanel({ anchorParts, onOpenDetailModal }) {
+export function HistoryPanel({
+  anchorParts,
+  initialMonth = null,
+  initialDay = 0,
+  onOpenDetailModal,
+}) {
   const anchorMonth = Number(anchorParts?.month) || 12;
   const anchorYear = Number(anchorParts?.year) || 2026;
 
-  const [hiMonth, setHiMonth] = useState(anchorMonth);
-  const [hiDay, setHiDay] = useState(0); // 0 = Tất cả các ngày trong tháng
+  const resolvedInitMonth =
+    Number.isInteger(initialMonth) && initialMonth >= 1 && initialMonth <= 12
+      ? initialMonth
+      : anchorMonth;
+  const resolvedInitDay =
+    Number.isInteger(initialDay) && initialDay >= 1
+      ? Math.min(initialDay, getMaxDayOfMonth(resolvedInitMonth))
+      : 0;
+
+  const [hiMonth, setHiMonth] = useState(resolvedInitMonth);
+  const [hiDay, setHiDay] = useState(resolvedInitDay); // 0 = Tất cả các ngày trong tháng
   const [hiScope, setHiScope] = useState("all");
   const [hiPage, setHiPage] = useState(1);
+
+  useEffect(() => {
+    if (Number.isInteger(initialMonth) && initialMonth >= 1 && initialMonth <= 12) {
+      const clampedDay =
+        Number.isInteger(initialDay) && initialDay >= 1
+          ? Math.min(initialDay, getMaxDayOfMonth(initialMonth))
+          : 0;
+      setHiMonth(initialMonth);
+      setHiDay(clampedDay);
+      setHiPage(1);
+    }
+  }, [initialMonth, initialDay]);
 
   const maxDayOfMonth = useMemo(() => getMaxDayOfMonth(hiMonth), [hiMonth]);
 
@@ -87,6 +114,7 @@ export function HistoryPanel({ anchorParts, onOpenDetailModal }) {
 
   const openHistoryModal = (item) => {
     if (!item || !onOpenDetailModal) return;
+    const primaryFigure = Array.isArray(item.relatedFigures) ? item.relatedFigures[0] : null;
     onOpenDetailModal({
       category: `Ngày Này Năm Xưa • ${item.dateDisplay}`,
       title: item.name,
@@ -102,10 +130,15 @@ export function HistoryPanel({ anchorParts, onOpenDetailModal }) {
       desc: item.summary,
       box2Title: "Danh ngôn & Dấu ấn thời đại",
       advice: item.quote || item.occasion,
-      actionTo: item.isEvent ? item.dayRoute : item.detailRoute,
+      relatedFigures: Array.isArray(item.relatedFigures) ? item.relatedFigures : [],
+      actionTo: item.isEvent
+        ? item.dayRoute
+        : primaryFigure?.href || item.detailRoute,
       actionLabel: item.isEvent
         ? `Xem lịch ngày ${item.shortDate}/${anchorYear}`
-        : "Khám phá kho Danh Nhân & Sử Việt",
+        : primaryFigure
+          ? `Xem hồ sơ ${primaryFigure.shortName || primaryFigure.name}`
+          : "Khám phá kho Danh Nhân & Sử Việt",
     });
   };
 
@@ -243,6 +276,24 @@ export function HistoryPanel({ anchorParts, onOpenDetailModal }) {
                   <div className="util-history-card__body">
                     <strong className="util-history-card__title">{item.name}</strong>
                     <p className="util-history-card__sub">{item.occasion}</p>
+                    {Array.isArray(item.relatedFigures) && item.relatedFigures.length > 0 ? (
+                      <div
+                        className="util-history-card__figures"
+                        aria-label="Hồ sơ danh nhân liên quan"
+                      >
+                        {item.relatedFigures.slice(0, 2).map((fig) => (
+                          <Link
+                            key={fig.slug}
+                            to={fig.href}
+                            className="util-history-card__figure-chip"
+                            onClick={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => e.stopPropagation()}
+                          >
+                            Hồ sơ: {fig.shortName || fig.name} →
+                          </Link>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
 
                   <span className="bento-tooltip" role="tooltip">

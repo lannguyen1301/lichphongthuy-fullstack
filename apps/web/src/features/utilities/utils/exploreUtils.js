@@ -1,6 +1,7 @@
 import figuresRaw from "@lichphongthuy/shared-engines/data/figures.json";
 import worldEventsRaw from "@lichphongthuy/shared-engines/data/world-events.json";
 import horoscopeRaw from "@lichphongthuy/shared-engines/data/horoscope.json";
+import { getRelatedFiguresForEvent } from "@/lib/historyRelations.js";
 import {
   DEFAULT_COVER_IMG,
   getYearCanChi,
@@ -166,6 +167,21 @@ export function buildHistoryItemsForMonth(month, anchorYear = 2026) {
 
     const coverUrl = HISTORY_COVER_MAP[fig.id] || DEFAULT_COVER_IMG;
     const dayRoute = `/lich-ngay/${anchorYear}-${pad(safeMonth)}-${pad(day)}`;
+    const relatedFigures = getRelatedFiguresForEvent(
+      {
+        id: fig.id,
+        slug: fig.id,
+        kind: "figure",
+        isEvent: false,
+        name: fig.name,
+        title: fig.name,
+        occasion,
+        summary: fig.summary || occasion,
+        quote: fig.quote || occasion,
+      },
+      { maxFigures: 4 }
+    );
+    const primaryProfileHref = relatedFigures[0]?.href || "/danh-nhan";
 
     items.push({
       uid: `fig-${fig.id}`,
@@ -185,8 +201,9 @@ export function buildHistoryItemsForMonth(month, anchorYear = 2026) {
       scopeLabel: isIntl ? "Sự kiện Quốc tế" : "Lịch sử Việt Nam",
       typeLabel: "Danh nhân lịch sử",
       coverUrl,
-      detailRoute: "/danh-nhan",
+      detailRoute: primaryProfileHref,
       dayRoute,
+      relatedFigures,
     });
   }
 
@@ -198,6 +215,14 @@ export function buildHistoryItemsForMonth(month, anchorYear = 2026) {
       `${pad(day)}/${pad(safeMonth)}${ev.date.year ? `/${ev.date.year}` : ""}`;
     const coverUrl = HISTORY_COVER_MAP[ev.id] || DEFAULT_COVER_IMG;
     const dayRoute = `/lich-ngay/${anchorYear}-${pad(safeMonth)}-${pad(day)}`;
+    const relatedFigures = getRelatedFiguresForEvent(
+      {
+        ...ev,
+        eventKey: ev.id ? `world-event:${ev.id}` : undefined,
+        isEvent: true,
+      },
+      { maxFigures: 4 }
+    );
 
     items.push({
       uid: `wev-${ev.id}`,
@@ -219,6 +244,7 @@ export function buildHistoryItemsForMonth(month, anchorYear = 2026) {
       coverUrl,
       detailRoute: "/danh-nhan",
       dayRoute,
+      relatedFigures,
     });
   }
 

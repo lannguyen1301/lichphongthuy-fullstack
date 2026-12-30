@@ -11,6 +11,8 @@ import {
   buildDanhNhanDetailMetadata,
   buildDanhNhanStaticParams,
 } from "@/lib/historicalFiguresSeo.js";
+import { getRelatedEventsForFigure } from "@/lib/historyRelations.js";
+import { readSsrAnchoredVietnamParts } from "@/utils/lunarHarmony.js";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -46,11 +48,23 @@ export default async function DanhNhanDetailPage({ params }) {
     .filter(Boolean)
     .join(". ");
 
-  const milestoneItems = (figure.relatedDays || []).map((dayItem) =>
-    [dayItem.solarBadge, dayItem.milestoneTag, dayItem.title, dayItem.summary]
-      .filter(Boolean)
-      .join(" — ")
-  );
+  const anchorParts = readSsrAnchoredVietnamParts();
+  const relatedEvents = getRelatedEventsForFigure(figure.slug, {
+    referenceYear: anchorParts.year,
+  });
+
+  const milestoneItems =
+    relatedEvents.length > 0
+      ? relatedEvents.map((ev) =>
+          [ev.milestoneLabel, ev.dateLabel, ev.title, ev.summary]
+            .filter(Boolean)
+            .join(" — ")
+        )
+      : (figure.relatedDays || []).map((dayItem) =>
+          [dayItem.solarBadge, dayItem.milestoneTag, dayItem.title, dayItem.summary]
+            .filter(Boolean)
+            .join(" — ")
+        );
 
   const figureNarration = buildReadableNarration([
     {
@@ -208,39 +222,58 @@ export default async function DanhNhanDetailPage({ params }) {
 
           <AdSlot variant="in-article" slotId="danh-nhan-in-article" />
 
-          {figure.relatedDays.length > 0 ? (
+          {relatedEvents.length > 0 ? (
             <section
               className="seo-legal-section seo-figure-days"
               aria-labelledby="figure-days-heading"
             >
               <div className="seo-figure-section__head">
                 <h2 id="figure-days-heading" className="seo-legal-section__title">
-                  Ngày kỷ niệm trên Lịch Vạn Niên
+                  Dấu mốc &amp; Sự kiện Lịch sử liên quan
                 </h2>
-                <NextLink href="/lich-thang" className="seo-figure-chip">
-                  Mở Lịch Tháng Âm Dương →
-                </NextLink>
+                <div className="seo-figure-section__links">
+                  <NextLink href="/tien-ich?tab=history" className="seo-figure-chip">
+                    Kho Ngày này năm xưa →
+                  </NextLink>
+                  <NextLink href="/lich-thang" className="seo-figure-chip">
+                    Lịch Tháng Âm Dương →
+                  </NextLink>
+                </div>
               </div>
 
               <div className="seo-figure-days__grid">
-                {figure.relatedDays.map((dayItem) => (
-                  <NextLink
-                    key={dayItem.mmdd}
-                    href={dayItem.href}
-                    className="seo-figure-day-card"
-                  >
+                {relatedEvents.map((ev) => (
+                  <article key={ev.eventKey} className="seo-figure-day-card">
                     <div className="seo-figure-day-card__top">
-                      <span className="seo-figure-day-card__badge">{dayItem.milestoneTag}</span>
-                      <span className="seo-figure-day-card__date">{dayItem.solarBadge}</span>
+                      <span
+                        className={`seo-figure-day-card__badge seo-figure-day-card__badge--${ev.kind}`}
+                      >
+                        {ev.milestoneLabel}
+                      </span>
+                      <span className="seo-figure-day-card__date">
+                        {ev.dateLabel} • {ev.solarBadge}
+                      </span>
                     </div>
-                    <h3 className="seo-figure-day-card__title">{dayItem.title}</h3>
-                    {dayItem.summary ? (
-                      <p className="seo-figure-day-card__desc">{dayItem.summary}</p>
+                    <h3 className="seo-figure-day-card__title">{ev.title}</h3>
+                    {ev.summary ? (
+                      <p className="seo-figure-day-card__desc">{ev.summary}</p>
                     ) : null}
-                    <span className="seo-figure-day-card__cta">
-                      Xem Lịch Ngày {dayItem.ddmm} →
-                    </span>
-                  </NextLink>
+                    <div className="seo-figure-day-card__actions">
+                      {ev.dayHref ? (
+                        <NextLink href={ev.dayHref} className="seo-figure-day-card__cta">
+                          Xem Lịch Ngày {ev.ddmm}/{anchorParts.year} →
+                        </NextLink>
+                      ) : null}
+                      {ev.utilityHref ? (
+                        <NextLink
+                          href={ev.utilityHref}
+                          className="seo-figure-day-card__utility-link"
+                        >
+                          Ngày này năm xưa ({ev.ddmm}) →
+                        </NextLink>
+                      ) : null}
+                    </div>
+                  </article>
                 ))}
               </div>
             </section>

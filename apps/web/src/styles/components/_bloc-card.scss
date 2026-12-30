@@ -293,6 +293,49 @@
         @extend %transTheme;
     }
 
+    &__figure-chips {
+        pointer-events: auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        max-width: 100%;
+    }
+
+    &__figure-chip {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        padding: 0.34rem 0.9rem;
+        border-radius: 99.9rem;
+        background-color: color-mix(in srgb, var(--body-bg) 92%, transparent);
+        border: 1px solid color-mix(in srgb, var(--primary-color) 55%, var(--border-color));
+        color: var(--primary-color);
+        font-size: 1.12rem;
+        font-weight: 800;
+        line-height: 1.25;
+        text-decoration: none;
+        box-shadow: 0 0.35rem 1rem var(--shadow-color);
+        backdrop-filter: blur(8px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        @include abs.screen(sm) {
+            padding: 0.28rem 0.72rem;
+            font-size: 1.02rem;
+        }
+    }
+
     &__caption-btn {
         pointer-events: auto;
         @extend %flexItemCenter;

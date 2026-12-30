@@ -290,6 +290,45 @@
         overflow-wrap: anywhere;
     }
 
+    &__event-figures {
+        margin-top: 0.35rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.55rem;
+    }
+
+    &__figure-chip {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        padding: 0.36rem 0.95rem;
+        border-radius: 99.9rem;
+        background-color: color-mix(in srgb, var(--primary-color) 11%, var(--body-bg));
+        border: 1px solid color-mix(in srgb, var(--primary-color) 34%, var(--border-color));
+        color: var(--primary-color);
+        font-size: 1.22rem;
+        font-weight: 700;
+        line-height: 1.35;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        transition:
+            background-color 0.16s ease,
+            border-color 0.16s ease,
+            color 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
     &__fallback-card {
         display: flex;
         flex-direction: column;

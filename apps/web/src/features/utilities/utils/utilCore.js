@@ -381,6 +381,16 @@ export function resolveUtilityRoute(searchParams, rawHash = "") {
   const termParam = params.get("term");
   const tabParam = params.get("tab") || "";
   const toolParam = params.get("tool") || params.get("sub") || "";
+  const rawMonthParam = Number.parseInt(params.get("month") || "", 10);
+  const rawDayParam = Number.parseInt(params.get("day") || "", 10);
+  const historyMonth =
+    Number.isInteger(rawMonthParam) && rawMonthParam >= 1 && rawMonthParam <= 12
+      ? rawMonthParam
+      : null;
+  const historyDay =
+    Number.isInteger(rawDayParam) && rawDayParam >= 1 && rawDayParam <= 31
+      ? rawDayParam
+      : 0;
 
   if (napamParam) {
     return { cat: "fengshui", sub: "fs-napam", highlight: napamParam, hasExplicitUrl: true };
@@ -393,6 +403,16 @@ export function resolveUtilityRoute(searchParams, rawHash = "") {
   }
   if (termParam || tabParam === "solarterm") {
     return { cat: "solarterm", sub: "", highlight: termParam || "", hasExplicitUrl: true };
+  }
+  if (tabParam === "history" || toolParam === "history") {
+    return {
+      cat: "history",
+      sub: "",
+      highlight: "",
+      historyMonth,
+      historyDay,
+      hasExplicitUrl: true,
+    };
   }
   if (tabParam === "tarot") {
     return { cat: "divination", sub: "tarot", highlight: "", hasExplicitUrl: true };

@@ -29,6 +29,9 @@ export function HomeBlocCard({
   const captionText =
     activeItem?.caption || "Sự kiện & Nhân vật lịch sử tiêu biểu trong ngày";
   const detailHref = activeItem?.detailHref || "/lich-ngay";
+  const relatedFigures = Array.isArray(activeItem?.relatedFigures)
+    ? activeItem.relatedFigures.slice(0, 2)
+    : [];
 
   const rootClassName = className ? `bloc-card ${className}` : "bloc-card";
 
@@ -129,6 +132,21 @@ export function HomeBlocCard({
                   <span id="label-intl-events">{intlBtnLabel}</span>
                 </button>
               ) : null}
+            </div>
+          ) : null}
+
+          {relatedFigures.length > 0 ? (
+            <div className="bloc-card__figure-chips" aria-label="Hồ sơ danh nhân liên quan">
+              {relatedFigures.map((fig) => (
+                <Link
+                  key={fig.slug}
+                  to={fig.href}
+                  className="bloc-card__figure-chip"
+                  title={`Xem hồ sơ tiểu sử ${fig.name}`}
+                >
+                  Hồ sơ: {fig.shortName || fig.name} →
+                </Link>
+              ))}
             </div>
           ) : null}
 

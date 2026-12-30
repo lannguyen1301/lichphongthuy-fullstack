@@ -1,6 +1,7 @@
 import NextLink from "next/link";
 import { buildOnThisDayViewModel } from "@/lib/historicalDay.js";
 import { resolveOnThisDayFigureHref } from "@/lib/historicalFiguresSeo.js";
+import { getRelatedFiguresForEvent } from "@/lib/historyRelations.js";
 
 export default function OnThisDaySection({ date, compact = false, data = null }) {
   const vm = buildOnThisDayViewModel(date, { compact, data });
@@ -110,23 +111,42 @@ export default function OnThisDaySection({ date, compact = false, data = null })
                 <div className="on-this-day__block">
                   <h3 className="on-this-day__block-title">Sự kiện lịch sử trong ngày</h3>
                   <ol className="on-this-day__event-list">
-                    {vm.visibleEvents.map((ev) => (
-                      <li key={ev.id} className="on-this-day__event-card">
-                        <div className="on-this-day__event-meta">
-                          <span className="on-this-day__year-badge">{ev.yearLabel}</span>
-                          {ev.category ? (
-                            <span className="on-this-day__category">{ev.category}</span>
+                    {vm.visibleEvents.map((ev) => {
+                      const relatedFigures = getRelatedFiguresForEvent(ev, { maxFigures: 4 });
+                      return (
+                        <li key={ev.id} className="on-this-day__event-card">
+                          <div className="on-this-day__event-meta">
+                            <span className="on-this-day__year-badge">{ev.yearLabel}</span>
+                            {ev.category ? (
+                              <span className="on-this-day__category">{ev.category}</span>
+                            ) : null}
+                          </div>
+                          <h4 className="on-this-day__event-title">{ev.title}</h4>
+                          {ev.summary ? (
+                            <p className="on-this-day__event-desc">{ev.summary}</p>
                           ) : null}
-                        </div>
-                        <h4 className="on-this-day__event-title">{ev.title}</h4>
-                        {ev.summary ? (
-                          <p className="on-this-day__event-desc">{ev.summary}</p>
-                        ) : null}
-                        {ev.nguonText ? (
-                          <span className="on-this-day__item-source">Nguồn: {ev.nguonText}</span>
-                        ) : null}
-                      </li>
-                    ))}
+                          {relatedFigures.length > 0 ? (
+                            <div
+                              className="on-this-day__event-figures"
+                              aria-label="Danh nhân liên quan"
+                            >
+                              {relatedFigures.map((fig) => (
+                                <NextLink
+                                  key={fig.slug}
+                                  href={fig.href}
+                                  className="on-this-day__figure-chip"
+                                >
+                                  Hồ sơ: {fig.shortName || fig.name} →
+                                </NextLink>
+                              ))}
+                            </div>
+                          ) : null}
+                          {ev.nguonText ? (
+                            <span className="on-this-day__item-source">Nguồn: {ev.nguonText}</span>
+                          ) : null}
+                        </li>
+                      );
+                    })}
                   </ol>
                 </div>
               ) : null}

@@ -503,6 +503,8 @@ export function UtilitiesView() {
           ) : activeCat === "history" ? (
             <HistoryPanel
               anchorParts={anchorParts}
+              initialMonth={routeFromQuery.historyMonth}
+              initialDay={routeFromQuery.historyDay}
               onOpenDetailModal={setDetailModal}
             />
           ) : activeCat === "horoscope" ? (
@@ -626,6 +628,23 @@ export function UtilitiesView() {
                   {detailModal.box2Title || "Lời khuyên ứng dụng & Ghi chú"}
                 </h4>
                 <p className="day-term-modal__advice">{detailModal.advice}</p>
+              </div>
+            ) : null}
+            {Array.isArray(detailModal.relatedFigures) && detailModal.relatedFigures.length > 0 ? (
+              <div className="util-modal-figures">
+                <span className="util-modal-figures__label">Hồ sơ Danh Nhân liên quan:</span>
+                <div className="util-modal-figures__list">
+                  {detailModal.relatedFigures.map((fig) => (
+                    <Link
+                      key={fig.slug}
+                      to={fig.href}
+                      className="util-modal-figures__chip"
+                      onClick={() => setDetailModal(null)}
+                    >
+                      Hồ sơ: {fig.name} →
+                    </Link>
+                  ))}
+                </div>
               </div>
             ) : null}
           </>

@@ -11,6 +11,7 @@ import {
   inspectHistoryImagePath,
   parseHistoricalDateInput,
 } from "./historicalDay.js";
+import { getRelatedFiguresForEvent } from "./historyRelations.js";
 
 const requireCjs = createRequire(import.meta.url);
 
@@ -226,6 +227,18 @@ export function getHomeBlocHistoryPayload(dateInput, options = {}) {
     const caption = buildFigureOccasionCaption(fig, safeMonth, safeDay);
     const detailHref = fig.hasProfile && fig.profileHref ? fig.profileHref : dayDetailHref;
 
+    const relatedFigures = getRelatedFiguresForEvent(
+      {
+        id: fig.id,
+        slug: fig.slug,
+        kind: "figure",
+        title: fig.ten,
+        summary: fig.moTa,
+        profileHref: fig.profileHref,
+      },
+      { maxFigures: 4 }
+    );
+
     vnEvents.push({
       itemKey: `vn-figure-${fig.slug}-${mmdd}`,
       kind: "figure",
@@ -237,6 +250,7 @@ export function getHomeBlocHistoryPayload(dateInput, options = {}) {
       detailHref,
       quote: wrapVietnameseQuote(fig.moTa || dayData.summary, caption),
       quoteAuthor: formatQuoteAuthor(fig.ten, "Danh nhân Việt Nam"),
+      relatedFigures,
     });
   };
 
@@ -262,6 +276,14 @@ export function getHomeBlocHistoryPayload(dateInput, options = {}) {
     const isFallbackCover = Boolean(ev.isFallbackCover && dayData.isFallbackCover);
     const caption = ev.year ? `${ev.title} (${ev.year})` : ev.title;
 
+    const relatedFigures = getRelatedFiguresForEvent(
+      {
+        ...ev,
+        eventKey: `month-event:${ev.id}`,
+      },
+      { maxFigures: 4 }
+    );
+
     vnEvents.push({
       itemKey: `vn-event-${ev.id}-${mmdd}`,
       kind: "event",
@@ -273,10 +295,20 @@ export function getHomeBlocHistoryPayload(dateInput, options = {}) {
       detailHref: dayDetailHref,
       quote: wrapVietnameseQuote(ev.summary || dayData.summary, caption),
       quoteAuthor: formatQuoteAuthor(ev.category || "Lịch sử Việt Nam"),
+      relatedFigures,
     });
   }
 
   if (vnEvents.length === 0 && dayData.hasData && dayData.summary) {
+    const relatedFigures = getRelatedFiguresForEvent(
+      {
+        title: dayData.title,
+        summary: dayData.summary,
+        figures: dayData.figures,
+      },
+      { maxFigures: 4 }
+    );
+
     vnEvents.push({
       itemKey: `vn-day-${mmdd}`,
       kind: "day_summary",
@@ -288,6 +320,7 @@ export function getHomeBlocHistoryPayload(dateInput, options = {}) {
       detailHref: dayDetailHref,
       quote: wrapVietnameseQuote(dayData.summary, dayData.title),
       quoteAuthor: formatQuoteAuthor("Tư liệu Lịch sử Việt Nam"),
+      relatedFigures,
     });
   }
 
@@ -318,6 +351,16 @@ export function getHomeBlocHistoryPayload(dateInput, options = {}) {
       entry.quote_author ?? entry.tac_gia ?? "Tư liệu Quốc tế"
     );
 
+    const relatedFigures = getRelatedFiguresForEvent(
+      {
+        ...entry,
+        eventKey: entry.id ? `world-event:${cleanHistoryText(entry.id)}` : undefined,
+        title,
+        caption,
+      },
+      { maxFigures: 4 }
+    );
+
     intlEvents.push({
       itemKey: `intl-${cleanHistoryText(entry.id) || idx}-${mmdd}`,
       kind: "world_event",
@@ -329,6 +372,7 @@ export function getHomeBlocHistoryPayload(dateInput, options = {}) {
       detailHref: dayDetailHref,
       quote: wrapVietnameseQuote(rawQuote, caption),
       quoteAuthor: formatQuoteAuthor(rawAuthor, "Tư liệu Quốc tế"),
+      relatedFigures,
     });
   }
 
@@ -343,6 +387,7 @@ export function getHomeBlocHistoryPayload(dateInput, options = {}) {
     detailHref: dayDetailHref,
     quote: DEFAULT_HISTORY_QUOTE,
     quoteAuthor: DEFAULT_HISTORY_QUOTE_AUTHOR,
+    relatedFigures: [],
   };
 
   return {

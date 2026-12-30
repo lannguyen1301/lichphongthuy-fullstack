@@ -909,6 +909,19 @@
         font-size: 1.16rem;
         font-weight: 700;
         color: var(--primary-color);
+
+        &--death {
+            background-color: color-mix(in srgb, var(--secondary-color) 12%, var(--body-bg));
+            border-color: color-mix(in srgb, var(--secondary-color) 34%, var(--border-color));
+            color: var(--secondary-color);
+        }
+
+        &--event,
+        &--commemoration {
+            background-color: var(--body-bg);
+            border-color: var(--border-color);
+            color: var(--text-color);
+        }
     }
 
     &__date {
@@ -936,12 +949,67 @@
         overflow: hidden;
     }
 
-    &__cta {
+    &__actions {
         margin-top: auto;
-        padding-top: 0.4rem;
-        font-size: 1.28rem;
+        padding-top: 0.65rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem 1rem;
+    }
+
+    &__cta {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.44rem 1rem;
+        border-radius: 99.9rem;
+        background-color: color-mix(in srgb, var(--primary-color) 11%, var(--body-bg));
+        border: 1px solid color-mix(in srgb, var(--primary-color) 34%, var(--border-color));
+        font-size: 1.24rem;
         font-weight: 800;
         color: var(--primary-color);
+        text-decoration: none;
+        transition:
+            background-color 0.16s ease,
+            border-color 0.16s ease,
+            color 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
+    &__utility-link {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.44rem 0.95rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.22rem;
+        font-weight: 700;
+        color: var(--text-color);
+        text-decoration: none;
+        transition:
+            border-color 0.16s ease,
+            color 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
     }
 }
 
