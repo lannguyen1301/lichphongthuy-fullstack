@@ -22,7 +22,7 @@ import { resolveErrorMessage } from "@/utils/errorMessages.js";
 
 /**
  * SavedReadingsDrawer — Hộp thoại mở nhanh các bản ghi đã lưu ngay trên trang công cụ
- * (`/phong-thuy-sim`, `/ky-mon`, `/phi-tinh`) để nạp lại kết quả chỉ với 1 cú nhấp.
+ * (6/6 phân hệ: SIM, Kỳ Môn, Phi Tinh, Bát Tự, Tử Vi, Kinh Dịch) để nạp lại chỉ với 1 cú nhấp.
  */
 export function SavedReadingsDrawer({
   open = false,
@@ -102,8 +102,8 @@ export function SavedReadingsDrawer({
         {!isAuthenticated ? (
           <div className="saved-readings__empty">
             <p>
-              Đăng nhập tài khoản để lưu trữ tới <strong>100 kết quả tra cứu</strong>, ghim số SIM /
-              lá số yêu thích và đồng bộ xuyên suốt nhiều thiết bị.
+              Đăng nhập tài khoản để lưu trữ tới <strong>100 kết quả tra cứu</strong>, ghim số SIM,
+              lá số Bát Tự / Tử Vi hoặc quẻ Kinh Dịch yêu thích và đồng bộ xuyên suốt nhiều thiết bị.
             </p>
           </div>
         ) : (
@@ -149,6 +149,14 @@ export function SavedReadingsDrawer({
                     >
                       <div className="saved-reading-card__body">
                         <div className="saved-reading-card__badges">
+                          <span
+                            className={`saved-reading-card__badge saved-reading-card__badge--${featureMeta.badgeTone || item.feature}`}
+                          >
+                            {featureMeta.symbol ? (
+                              <span aria-hidden="true">{featureMeta.symbol}</span>
+                            ) : null}
+                            <span>{featureMeta.shortLabel}</span>
+                          </span>
                           {item.isPinned ? (
                             <span className="saved-reading-card__badge saved-reading-card__badge--pin">
                               Đã ghim

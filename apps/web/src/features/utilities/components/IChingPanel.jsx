@@ -1,9 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppLink as Link } from "@/lib/navigation.jsx";
+import {
+  AppLink as Link,
+  useAppLocation as useLocation,
+  useAppNavigate as useNavigate,
+  useAppSearchParams as useSearchParams,
+} from "@/lib/navigation.jsx";
 import { ArticleTtsBar, SlidingPills } from "@/components/bento/index.js";
+import { FormAlert } from "@/components/forms/index.js";
 import { buildReadableNarration } from "@/features/ai/utils/ttsTextNormalizer.js";
+import SaveReadingModal from "@/features/readings/components/SaveReadingModal.jsx";
+import SavedReadingsDrawer from "@/features/readings/components/SavedReadingsDrawer.jsx";
+import { useAuth } from "@/hooks/useAuth.jsx";
+import { useGetReadingQuery } from "@/store/api/readingApi.js";
+import { resolveErrorMessage } from "@/utils/errorMessages.js";
 import {
   CARD_IMG_HEIGHT,
   CARD_IMG_WIDTH,
@@ -37,6 +48,35 @@ function prefersReducedMotion() {
   );
 }
 
+function buildThrowsFromSavedLines(lines) {
+  if (!Array.isArray(lines) || lines.length !== 6) return null;
+  const out = [];
+  for (let idx = 0; idx < 6; idx += 1) {
+    const score = Number(lines[idx]);
+    if (score !== 6 && score !== 7 && score !== 8 && score !== 9) return null;
+    const bit = score === 7 || score === 9 ? 1 : 0;
+    const moving = score === 6 || score === 9;
+    const coins =
+      score === 9
+        ? ["yang", "yang", "yang"]
+        : score === 6
+          ? ["yin", "yin", "yin"]
+          : score === 7
+            ? ["yang", "yin", "yin"]
+            : ["yang", "yang", "yin"];
+    const scoreLabel =
+      score === 9
+        ? "Lão Dương (Động)"
+        : score === 6
+          ? "Lão Âm (Động)"
+          : score === 7
+            ? "Thiếu Dương"
+            : "Thiếu Âm";
+    out.push({ hao: idx + 1, coins, score, scoreLabel, bit, moving });
+  }
+  return out;
+}
+
 /**
  * IChingPanel — Port 1:1 Mục 4.1 Kinh Dịch 64 Quẻ (util-iching.html + util-iching.js + _util-iching.scss):
  * - Gieo 3 đồng xu 3D (hỗ trợ cả Gieo nhanh 1 chạm lẫn Gieo từng hào từ Hào 1 -> Hào 6).
@@ -44,6 +84,19 @@ function prefersReducedMotion() {
  * - Tra cứu trọn bộ 64 lá bài Kinh Dịch (tìm kiếm không dấu, lọc Cát/Hung & Ngũ Hành, phóng to Lightbox, mở BentoModal, link route `/kinh-dich/:slug`).
  */
 export function IChingPanel({ onOpenDetailModal, onOpenLightbox }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { isAuthenticated } = useAuth();
+  const readingIdParam = searchParams.get("readingId") || "";
+
+  const {
+    data: hydratedReading,
+    error: hydrateError,
+  } = useGetReadingQuery(readingIdParam, {
+    skip: !readingIdParam || !isAuthenticated,
+  });
+
   const defaultHex = useMemo(() => getDefaultIchingHexagram(), []);
   const [currentHex, setCurrentHex] = useState(defaultHex);
   const [viewRole, setViewRole] = useState(""); // "" | "primary" | "nuclear" | "changed"
@@ -56,6 +109,9 @@ export function IChingPanel({ onOpenDetailModal, onOpenLightbox }) {
   const [castStatusText, setCastStatusText] = useState("Sẵn sàng gieo 3 đồng xu");
   const [historyIds, setHistoryIds] = useState([]);
   const [isFallbackArt, setIsFallbackArt] = useState(false);
+  const [isSaveOpen, setIsSaveOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [savedNotice, setSavedNotice] = useState("");
 
   // Bộ lọc thư viện 64 quẻ
   const [searchQuery, setSearchQuery] = useState("");
@@ -78,8 +134,10 @@ export function IChingPanel({ onOpenDetailModal, onOpenLightbox }) {
           .filter((n) => n >= 1 && n <= 64)
           .slice(0, 5);
         setHistoryIds(cleanIds);
-        const firstHex = ICHING_BY_ID.get(cleanIds[0]);
-        if (firstHex) setCurrentHex(firstHex);
+        if (!readingIdParam) {
+          const firstHex = ICHING_BY_ID.get(cleanIds[0]);
+          if (firstHex) setCurrentHex(firstHex);
+        }
       }
     } catch (_err) {
       // Bỏ qua nếu localStorage không khả dụng
@@ -87,7 +145,38 @@ export function IChingPanel({ onOpenDetailModal, onOpenLightbox }) {
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Hydrate lại chính xác 6 hào, Quẻ Chính, Hào Động và Quẻ Biến khi mở link replay ?readingId=
+  useEffect(() => {
+    if (!hydratedReading || hydratedReading.feature !== "iching") return;
+    const inp = hydratedReading.inputPayload || {};
+    const throws = buildThrowsFromSavedLines(inp.lines);
+    if (!throws) return;
+    const session = resolveIchingCastSession(throws);
+    if (!session) return;
+
+    setLastCastSession({
+      ...session,
+      castAt: inp.castAt || hydratedReading.createdAt || null,
+    });
+    setCurrentHex(session.primaryHex);
+    setIsFallbackArt(false);
+    setViewRole("primary");
+    setStepThrows([]);
+    setCoinFaces(throws[5].coins);
+    if (inp.castMode === "step" || inp.castMode === "quick") {
+      setCastMode(inp.castMode);
+    }
+    const moveSummary =
+      session.movingIndices.length && session.changedHex
+        ? ` • Động ${session.movingIndices.map((i) => `H${i + 1}`).join(", ")} → Biến #${session.changedHex.numberStr} ${session.changedHex.shortName}`
+        : " • Quẻ Tĩnh (không hào động)";
+    setCastStatusText(
+      `Đã nạp bản lưu: Quẻ #${session.primaryHex.numberStr} ${session.primaryHex.shortName}${moveSummary}`
+    );
+  }, [hydratedReading]);
 
   const persistHistory = useCallback((hexId) => {
     setHistoryIds((prev) => {
@@ -163,11 +252,15 @@ export function IChingPanel({ onOpenDetailModal, onOpenLightbox }) {
     (throws) => {
       const session = resolveIchingCastSession(throws);
       if (!session) return;
-      setLastCastSession(session);
+      setLastCastSession({
+        ...session,
+        castAt: new Date().toISOString(),
+      });
       setCurrentHex(session.primaryHex);
       setIsFallbackArt(false);
       setViewRole("primary");
       setStepThrows([]);
+      setSavedNotice("");
       persistHistory(session.primaryHex.id);
       playDivinationSound("hexagram");
 
@@ -326,6 +419,36 @@ export function IChingPanel({ onOpenDetailModal, onOpenLightbox }) {
           : "";
 
   const isStepInProgress = castMode === "step" && stepThrows.length > 0 && stepThrows.length < 6;
+  const hasCompleteCast = Boolean(lastCastSession?.throws && lastCastSession.throws.length === 6);
+
+  const handleRequestSave = useCallback(() => {
+    if (!hasCompleteCast) return;
+    if (!isAuthenticated) {
+      const returnUrl = `${location.pathname}${location.search}`;
+      navigate(`/dang-nhap?from=${encodeURIComponent(returnUrl)}`);
+      return;
+    }
+    setSavedNotice("");
+    setIsSaveOpen(true);
+  }, [hasCompleteCast, isAuthenticated, location.pathname, location.search, navigate]);
+
+  const savePayload = useMemo(() => {
+    if (!hasCompleteCast) return null;
+    return {
+      lines: lastCastSession.throws.map((t) => Number(t.score)),
+      castMode,
+      ...(lastCastSession.castAt ? { castAt: lastCastSession.castAt } : {}),
+    };
+  }, [hasCompleteCast, lastCastSession, castMode]);
+
+  const defaultSaveTitle = useMemo(() => {
+    if (!hasCompleteCast || !lastCastSession?.primaryHex) return "";
+    const p = lastCastSession.primaryHex;
+    const transPart = lastCastSession.changedHex
+      ? ` → Biến #${lastCastSession.changedHex.numberStr} ${lastCastSession.changedHex.shortName}`
+      : " (Quẻ Tĩnh)";
+    return `Quẻ #${p.numberStr} ${p.fullName}${transPart}`;
+  }, [hasCompleteCast, lastCastSession]);
 
   const ichingNarration = useMemo(
     () =>
@@ -350,6 +473,47 @@ export function IChingPanel({ onOpenDetailModal, onOpenLightbox }) {
 
   return (
     <div className="util-subpanel" data-subpanel="iching" onMouseMove={handleMouseMove}>
+      {readingIdParam && hydratedReading?.feature === "iching" ? (
+        <div className="reading-hydrate-banner" role="status">
+          <span>
+            Đang mở bản lưu: <strong>{hydratedReading.title}</strong>
+          </span>
+          <div className="reading-hydrate-banner__actions">
+            <button
+              type="button"
+              className="saved-reading-card__btn"
+              onClick={() => setIsDrawerOpen(true)}
+            >
+              Đổi quẻ đã lưu
+            </button>
+            <button
+              type="button"
+              className="saved-reading-card__btn"
+              onClick={() => {
+                setSearchParams(
+                  (prev) => {
+                    const next = new URLSearchParams(prev);
+                    next.delete("readingId");
+                    if (!next.get("tab")) next.set("tab", "divination");
+                    if (!next.get("tool")) next.set("tool", "iching");
+                    return next;
+                  },
+                  { replace: true }
+                );
+              }}
+            >
+              Thoát chế độ xem bản lưu
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {readingIdParam && hydrateError ? (
+        <FormAlert variant="profile" type="error" message={resolveErrorMessage(hydrateError)} />
+      ) : null}
+
+      {savedNotice ? <FormAlert variant="profile" type="success" message={savedNotice} /> : null}
+
       <div className="util-card util-divination-card">
         <header className="util-card__head">
           <div>
@@ -533,6 +697,24 @@ export function IChingPanel({ onOpenDetailModal, onOpenLightbox }) {
                         ? `Gieo Hào ${stepThrows.length + 1} / 6`
                         : "Gieo Quẻ Ngay"}
                     </span>
+                  </button>
+                  {hasCompleteCast ? (
+                    <button
+                      type="button"
+                      className="btn util-btn util-btn--outline util-btn--sm"
+                      id="ic-save-reading-btn"
+                      onClick={handleRequestSave}
+                    >
+                      <span>Lưu quẻ</span>
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="btn util-btn util-btn--outline util-btn--sm"
+                    id="ic-saved-drawer-btn"
+                    onClick={() => setIsDrawerOpen(true)}
+                  >
+                    <span>Quẻ đã lưu</span>
                   </button>
                   <button
                     type="button"
@@ -1026,6 +1208,31 @@ export function IChingPanel({ onOpenDetailModal, onOpenLightbox }) {
           </div>
         </section>
       </div>
+
+      <SaveReadingModal
+        open={isSaveOpen}
+        onClose={() => setIsSaveOpen(false)}
+        feature="iching"
+        defaultTitle={defaultSaveTitle}
+        inputPayload={savePayload}
+        onSaved={(reading, msg) => {
+          setSavedNotice(msg || `Đã lưu "${reading?.title || "quẻ Kinh Dịch"}" vào Hồ sơ.`);
+        }}
+      />
+
+      <SavedReadingsDrawer
+        open={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        feature="iching"
+        activeReadingId={readingIdParam}
+        onSelectReading={(item) => {
+          setSearchParams({
+            tab: "divination",
+            tool: "iching",
+            readingId: item.id,
+          });
+        }}
+      />
     </div>
   );
 }

@@ -114,12 +114,31 @@
         border: 1px solid var(--border-color);
     }
 
+    &__quick-links {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
     &__filter-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 1rem;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    &__filter-pills {
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
     }
 
     &__search-row {
@@ -284,6 +303,42 @@
             background-color: var(--primary-color);
             border-color: var(--primary-color);
             color: #ffffff;
+        }
+
+        &--sim {
+            color: color-mix(in srgb, #0f766e 78%, var(--text-color));
+            border-color: color-mix(in srgb, #0f766e 34%, var(--border-color));
+            background-color: color-mix(in srgb, #0f766e 12%, var(--bg-surface));
+        }
+
+        &--kymon {
+            color: color-mix(in srgb, #b45309 78%, var(--text-color));
+            border-color: color-mix(in srgb, #b45309 34%, var(--border-color));
+            background-color: color-mix(in srgb, #b45309 12%, var(--bg-surface));
+        }
+
+        &--phitinh {
+            color: color-mix(in srgb, #1d4ed8 78%, var(--text-color));
+            border-color: color-mix(in srgb, #1d4ed8 34%, var(--border-color));
+            background-color: color-mix(in srgb, #1d4ed8 12%, var(--bg-surface));
+        }
+
+        &--bazi {
+            color: color-mix(in srgb, #15803d 78%, var(--text-color));
+            border-color: color-mix(in srgb, #15803d 34%, var(--border-color));
+            background-color: color-mix(in srgb, #15803d 12%, var(--bg-surface));
+        }
+
+        &--tuvi {
+            color: color-mix(in srgb, #7e22ce 78%, var(--text-color));
+            border-color: color-mix(in srgb, #7e22ce 34%, var(--border-color));
+            background-color: color-mix(in srgb, #7e22ce 12%, var(--bg-surface));
+        }
+
+        &--iching {
+            color: color-mix(in srgb, #be123c 78%, var(--text-color));
+            border-color: color-mix(in srgb, #be123c 34%, var(--border-color));
+            background-color: color-mix(in srgb, #be123c 12%, var(--bg-surface));
         }
     }
 

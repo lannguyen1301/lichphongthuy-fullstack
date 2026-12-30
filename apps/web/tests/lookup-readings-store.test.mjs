@@ -191,6 +191,45 @@ test("1. lookupPayloads: tối đa 1 nguồn bản mệnh, date XOR (y,m,d), per
   assert.equal("purposeId" in kmChart, false);
   assert.equal(buildSavedReadingInputPayload("phitinh", { degree: 180 }).mode, "house");
   assert.equal(buildSavedReadingInputPayload("phitinh", { date: "2026-12-27" }).mode, "time");
+
+  // 3 phân hệ mở khóa mới: bazi, tuvi, iching
+  const baziPayload = buildSavedReadingInputPayload("bazi", {
+    year: 1994,
+    month: 6,
+    day: 18,
+    hourKey: "mao",
+    gender: "male",
+    calendarMode: "solar",
+    longitude: 106.6,
+    fullName: "  Minh An ",
+  });
+  assert.equal(baziPayload.calendarType, "solar");
+  assert.equal(baziPayload.hourKey, "mao");
+  assert.equal(baziPayload.fullName, "Minh An");
+
+  const tuviPayload = buildSavedReadingInputPayload("tuvi", {
+    year: 1987,
+    month: 1,
+    day: 13,
+    hourChiIdx: 9,
+    gender: "female",
+    calendarMode: "lunar",
+    isLeap: true,
+    viewYear: 2026,
+    summaryPreview: { cuc: "Hỏa Lục Cục", mainStars: "Tử Vi" },
+  });
+  assert.equal(tuviPayload.calendarType, "lunar");
+  assert.equal(tuviPayload.isLeap, true);
+  assert.equal(tuviPayload.summaryPreview.cuc, "Hỏa Lục Cục");
+
+  const ichingPayload = buildSavedReadingInputPayload("iching", {
+    lines: [9, 7, 8, 6, 7, 8],
+    castMode: "step",
+    question: "  Hỏi công việc ",
+  });
+  assert.deepEqual(ichingPayload.lines, [9, 7, 8, 6, 7, 8]);
+  assert.equal(ichingPayload.castMode, "step");
+  assert.equal(ichingPayload.question, "Hỏi công việc");
 });
 
 test("2. buildReadingsQueryParams: giới hạn limit ≤ 50, bỏ filter 'all', cắt q 100 ký tự", () => {
@@ -432,6 +471,7 @@ test("6. reading.schema: validate tiêu đề, replay URL, tóm tắt input & d�
     shiftSolarDateTimeByHours,
     resolvePersonalizationSelection,
     READING_FEATURE_META,
+    READING_FILTER_PILLS,
   } = readingSchemaMod;
 
   assert.equal(saveReadingFormSchema.isValidSync({ title: "", isPinned: false }), true);
@@ -440,9 +480,22 @@ test("6. reading.schema: validate tiêu đề, replay URL, tóm tắt input & d�
   assert.equal(renameReadingFormSchema.isValidSync({ title: "   " }), false);
   assert.equal(renameReadingFormSchema.isValidSync({ title: "Tên hợp lệ" }), true);
 
+  // Đủ 6/6 phân hệ trong meta + bộ lọc + replay URL chuẩn
+  assert.deepEqual(Object.keys(READING_FEATURE_META), ["sim", "kymon", "phitinh", "bazi", "tuvi", "iching"]);
+  assert.deepEqual(
+    READING_FILTER_PILLS.map((p) => p.value),
+    ["all", "sim", "kymon", "phitinh", "bazi", "tuvi", "iching"]
+  );
+
   assert.equal(buildReadingReplayUrl({ id: "abc 1", feature: "kymon" }), `${READING_FEATURE_META.kymon.route}?readingId=abc%201`);
   assert.equal(buildReadingReplayUrl({ id: "x1", feature: "phitinh" }), "/phi-tinh?readingId=x1");
   assert.equal(buildReadingReplayUrl({ id: "x1", feature: "sim" }), "/phong-thuy-sim?readingId=x1");
+  assert.equal(buildReadingReplayUrl({ id: "b1", feature: "bazi" }), "/bat-tu?readingId=b1");
+  assert.equal(buildReadingReplayUrl({ id: "t1", feature: "tuvi" }), "/tu-vi?readingId=t1");
+  assert.equal(
+    buildReadingReplayUrl({ id: "i1", feature: "iching" }),
+    "/tien-ich?tab=divination&tool=iching&readingId=i1"
+  );
   assert.equal(buildReadingReplayUrl(null), "/");
 
   assert.ok(
@@ -456,6 +509,33 @@ test("6. reading.schema: validate tiêu đề, replay URL, tóm tắt input & d�
   );
   assert.ok(
     summarizeSavedReadingInput({ feature: "kymon", inputPayload: { mode: "chart", date: "2026-12-27", hour: 6, minute: 5 } }).includes("06:05")
+  );
+  assert.ok(
+    summarizeSavedReadingInput({
+      feature: "bazi",
+      inputPayload: { year: 1994, month: 6, day: 18, hourKey: "mao", gender: "male", calendarType: "solar" },
+    }).includes("18/06/1994")
+  );
+  assert.ok(
+    summarizeSavedReadingInput({
+      feature: "tuvi",
+      inputPayload: {
+        year: 1987,
+        month: 1,
+        day: 13,
+        hourChiIdx: 9,
+        gender: "male",
+        calendarType: "solar",
+        viewYear: 2026,
+        summaryPreview: { cuc: "Hỏa Lục Cục", mainStars: "Tử Vi" },
+      },
+    }).includes("Hỏa Lục Cục")
+  );
+  assert.ok(
+    summarizeSavedReadingInput({
+      feature: "iching",
+      inputPayload: { lines: [9, 7, 8, 6, 7, 8], question: "Công việc" },
+    }).includes("Động H1, H4")
   );
 
   // +2h qua nửa đêm sang ngày kế

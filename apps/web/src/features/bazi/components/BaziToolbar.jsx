@@ -39,6 +39,8 @@ export function BaziToolbar({
   calPreviewValue,
   boundaryNotices = [],
   onApplyNow,
+  onOpenSave,
+  onOpenDrawer,
   onOpenShare,
   onOpenAi,
   onFillSelfProfile,
@@ -172,6 +174,24 @@ export function BaziToolbar({
               className="bazi-toolbar__ai-icon"
             />
             <span>Hỏi AI luận sâu</span>
+          </button>
+
+          <button
+            type="button"
+            className="btn bazi-toolbar__profile-btn"
+            id="bazi-save-btn"
+            onClick={onOpenSave}
+          >
+            <span>Lưu lá số</span>
+          </button>
+
+          <button
+            type="button"
+            className="btn bazi-toolbar__profile-btn"
+            id="bazi-saved-drawer-btn"
+            onClick={onOpenDrawer}
+          >
+            <span>Lá số đã lưu</span>
           </button>
 
           <button

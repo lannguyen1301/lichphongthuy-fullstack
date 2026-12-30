@@ -9,44 +9,65 @@ export const READING_FEATURE_META = Object.freeze({
     label: "Phong Thủy SIM",
     shortLabel: "SIM",
     route: "/phong-thuy-sim",
+    badgeTone: "sim",
+    symbol: "☎",
+    placeholder: "Ví dụ: SIM làm ăn chính 2026...",
   },
   kymon: {
     key: "kymon",
     label: "Kỳ Môn Độn Giáp",
     shortLabel: "Kỳ Môn",
     route: "/ky-mon",
+    badgeTone: "kymon",
+    symbol: "❖",
+    placeholder: "Ví dụ: Bàn Kỳ Môn khai trương...",
   },
   phitinh: {
     key: "phitinh",
     label: "Huyền Không Phi Tinh",
     shortLabel: "Phi Tinh",
     route: "/phi-tinh",
+    badgeTone: "phitinh",
+    symbol: "✦",
+    placeholder: "Ví dụ: Tinh bàn nhà hướng Ngọ Vận 9...",
   },
   bazi: {
     key: "bazi",
     label: "Bát Tự Tứ Trụ",
     shortLabel: "Bát Tự",
-    route: "/ho-so",
+    route: "/bat-tu",
+    badgeTone: "bazi",
+    symbol: "☯",
+    placeholder: "Ví dụ: Lá số Bát Tự Nguyễn Minh An...",
   },
   tuvi: {
     key: "tuvi",
     label: "Tử Vi Nam Phái",
     shortLabel: "Tử Vi",
-    route: "/ho-so",
+    route: "/tu-vi",
+    badgeTone: "tuvi",
+    symbol: "★",
+    placeholder: "Ví dụ: Lá số Tử Vi hạn 2026...",
   },
   iching: {
     key: "iching",
     label: "Kinh Dịch 64 Quẻ",
     shortLabel: "Kinh Dịch",
-    route: "/ho-so",
+    route: "/tien-ich?tab=divination&tool=iching",
+    badgeTone: "iching",
+    symbol: "䷀",
+    placeholder: "Ví dụ: Quẻ hỏi hướng mở rộng dự án...",
   },
 });
 
 export const READING_FILTER_PILLS = [
-  { value: "all", label: "Tất cả công cụ" },
-  { value: "sim", label: "Phong Thủy SIM" },
-  { value: "kymon", label: "Kỳ Môn Độn Giáp" },
-  { value: "phitinh", label: "Huyền Không Phi Tinh" },
+  { value: "all", label: "Tất cả" },
+  { value: "sim", label: "SIM" },
+  { value: "kymon", label: "Kỳ Môn" },
+  { value: "phitinh", label: "Phi Tinh" },
+  { value: "bazi", label: "Bát Tự" },
+  { value: "tuvi", label: "Tử Vi" },
+  { value: "iching", label: "Kinh Dịch" },
 ];
 
 export const READING_SORT_OPTIONS = [
@@ -324,7 +345,8 @@ export function resolvePersonalizationSelection(selection, { isAuthenticated = f
 export function buildReadingReplayUrl(reading) {
   if (!reading?.id) return "/";
   const meta = READING_FEATURE_META[reading.feature] || READING_FEATURE_META.sim;
-  return `${meta.route}?readingId=${encodeURIComponent(reading.id)}`;
+  const separator = meta.route.includes("?") ? "&" : "?";
+  return `${meta.route}${separator}readingId=${encodeURIComponent(reading.id)}`;
 }
 
 export function formatReadingTimestamp(isoString) {
@@ -345,8 +367,41 @@ export function formatReadingTimestamp(isoString) {
   }
 }
 
+const HOUR_KEY_LABELS = {
+  ty: "Giờ Tý",
+  suu: "Giờ Sửu",
+  dan: "Giờ Dần",
+  mao: "Giờ Mão",
+  thin: "Giờ Thìn",
+  ty_snake: "Giờ Tỵ",
+  ti: "Giờ Tỵ",
+  ngo: "Giờ Ngọ",
+  mui: "Giờ Mùi",
+  than: "Giờ Thân",
+  dau: "Giờ Dậu",
+  tuat: "Giờ Tuất",
+  hoi: "Giờ Hợi",
+  unknown: "Chưa rõ giờ (Tam Trụ)",
+};
+
+const CHI_IDX_LABELS = [
+  "Giờ Tý",
+  "Giờ Sửu",
+  "Giờ Dần",
+  "Giờ Mão",
+  "Giờ Thìn",
+  "Giờ Tỵ",
+  "Giờ Ngọ",
+  "Giờ Mùi",
+  "Giờ Thân",
+  "Giờ Dậu",
+  "Giờ Tuất",
+  "Giờ Hợi",
+];
+
 export function summarizeSavedReadingInput(reading) {
   const input = reading?.inputPayload || {};
+  const snap = reading?.resultSnapshot || {};
   const feature = reading?.feature;
 
   if (feature === "sim") {
@@ -379,6 +434,79 @@ export function summarizeSavedReadingInput(reading) {
     const datePart = input.date || "";
     const timePart = `${pad2(input.hour ?? 12)}:${pad2(input.minute ?? 0)}`;
     return `Thời Không Phi Tinh 4 Lớp • ${datePart} ${timePart} (GMT+7)`;
+  }
+
+  if (feature === "bazi") {
+    const parts = [];
+    if (input.fullName) parts.push(input.fullName);
+    parts.push(input.gender === "female" ? "Nữ" : "Nam");
+    if (input.day && input.month && input.year) {
+      const calLabel = input.calendarType === "lunar" ? "Âm lịch" : "Dương lịch";
+      parts.push(`${pad2(input.day)}/${pad2(input.month)}/${input.year} (${calLabel})`);
+    }
+    if (input.hourKey && HOUR_KEY_LABELS[input.hourKey]) {
+      parts.push(HOUR_KEY_LABELS[input.hourKey]);
+    } else if (Number.isInteger(input.hour)) {
+      parts.push(`${pad2(input.hour)}:00`);
+    }
+    if (snap?.yongShen?.dungThanVi) {
+      parts.push(`Dụng Thần: ${snap.yongShen.dungThanVi}`);
+    }
+    return parts.join(" • ") || "Lá số Bát Tự Tứ Trụ";
+  }
+
+  if (feature === "tuvi") {
+    const parts = [];
+    if (input.fullName) parts.push(input.fullName);
+    parts.push(input.gender === "female" ? "Nữ" : "Nam");
+    if (input.day && input.month && input.year) {
+      const calLabel =
+        input.calendarType === "lunar"
+          ? input.isLeap
+            ? "Âm lịch nhuận"
+            : "Âm lịch"
+          : "Dương lịch";
+      parts.push(`${pad2(input.day)}/${pad2(input.month)}/${input.year} (${calLabel})`);
+    }
+    if (Number.isInteger(input.hourChiIdx) && CHI_IDX_LABELS[input.hourChiIdx]) {
+      parts.push(CHI_IDX_LABELS[input.hourChiIdx]);
+    }
+    if (input.viewYear) {
+      parts.push(`Hạn ${input.viewYear}`);
+    }
+    const preview = input.summaryPreview || snap?.summaryPreview;
+    if (typeof preview === "string" && preview.trim()) {
+      parts.push(preview.trim());
+    } else if (preview && typeof preview === "object") {
+      const previewBits = [preview.cuc, preview.mainStars, preview.menh, preview.than].filter(Boolean);
+      if (previewBits.length > 0) {
+        parts.push(previewBits.slice(0, 2).join(" • "));
+      }
+    }
+    return parts.join(" • ") || "Lá số Tử Vi Nam Phái";
+  }
+
+  if (feature === "iching") {
+    const lines = Array.isArray(input.lines) ? input.lines : [];
+    const changing = [];
+    lines.forEach((val, idx) => {
+      if (val === 6 || val === 9) changing.push(`H${idx + 1}`);
+    });
+    const parts = [];
+    if (snap?.primaryName) {
+      parts.push(`Quẻ #${pad2(snap.primaryNumber)} ${snap.primaryName}`);
+    } else if (lines.length === 6) {
+      parts.push(`Lục hào (${lines.join("-")})`);
+    }
+    parts.push(
+      changing.length > 0
+        ? `Động ${changing.join(", ")}${snap?.transformedShortName ? ` → ${snap.transformedShortName}` : ""}`
+        : "Quẻ Tĩnh (không hào động)"
+    );
+    if (input.question) {
+      parts.push(`Hỏi: ${input.question}`);
+    }
+    return parts.join(" • ");
   }
 
   return READING_FEATURE_META[feature]?.label || "Bản ghi tra cứu đã lưu";

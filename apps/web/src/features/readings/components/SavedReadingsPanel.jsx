@@ -86,6 +86,8 @@ export function SavedReadingsPanel() {
     const map = new Map((stats.byFeature || []).map((row) => [row.feature, row.count]));
     return `SIM: ${map.get("sim") || 0} • Kỳ Môn: ${map.get("kymon") || 0} • Phi Tinh: ${
       map.get("phitinh") || 0
+    } • Bát Tự: ${map.get("bazi") || 0} • Tử Vi: ${map.get("tuvi") || 0} • Kinh Dịch: ${
+      map.get("iching") || 0
     }`;
   }, [stats.byFeature]);
 
@@ -133,17 +135,23 @@ export function SavedReadingsPanel() {
         <div>
           <h2 className="profile-panel-head__title">Lịch sử Tra cứu &amp; Lá số Đã lưu</h2>
           <p className="profile-panel-head__sub">
-            Quản lý các số SIM, bàn Kỳ Môn Độn Giáp và Tinh bàn Phi Tinh đã lưu trữ. Bấm{" "}
-            <strong>Xem lại</strong> để mở ngay kết quả chuẩn mà không cần nhập lại tham số.
+            Quản lý trọn bộ 6 phân hệ đã lưu (SIM, Kỳ Môn, Phi Tinh, Bát Tự, Tử Vi và Kinh Dịch).
+            Bấm <strong>Xem lại kết quả</strong> để mở ngay trạng thái chuẩn mà không cần nhập lại.
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: "0.8rem", flexWrap: "wrap" }}>
+        <div className="saved-readings__quick-links">
           <Link to="/phong-thuy-sim" className="btn profile-btn-outline">
-            <span>+ Tra SIM mới</span>
+            <span>+ Tra SIM</span>
           </Link>
-          <Link to="/ky-mon" className="btn profile-btn-outline">
-            <span>+ Lập bàn Kỳ Môn</span>
+          <Link to="/bat-tu" className="btn profile-btn-outline">
+            <span>+ Bát Tự</span>
+          </Link>
+          <Link to="/tu-vi" className="btn profile-btn-outline">
+            <span>+ Tử Vi</span>
+          </Link>
+          <Link to="/tien-ich?tab=divination&tool=iching" className="btn profile-btn-outline">
+            <span>+ Gieo Quẻ</span>
           </Link>
         </div>
       </header>
@@ -192,6 +200,7 @@ export function SavedReadingsPanel() {
             <SlidingPills
               size="sm"
               roleMode="group"
+              className="saved-readings__filter-pills"
               ariaLabel="Lọc theo phân hệ Huyền học"
               options={READING_FILTER_PILLS}
               value={featureFilter}
@@ -249,17 +258,26 @@ export function SavedReadingsPanel() {
             <p>
               {debouncedQuery.trim() || featureFilter !== "all" || onlyPinned
                 ? "Không tìm thấy bản ghi nào khớp với bộ lọc hiện tại."
-                : "Bạn chưa lưu kết quả tra cứu nào. Hãy mở một trong 3 công cụ cốt lõi bên dưới và bấm 'Lưu kết quả' để theo dõi lâu dài."}
+                : "Bạn chưa lưu kết quả tra cứu nào. Hãy mở một trong 6 công cụ bên dưới và bấm 'Lưu' để theo dõi lâu dài."}
             </p>
             <div className="saved-readings__empty-links">
               <Link to="/phong-thuy-sim" className="btn profile-btn-outline">
-                Tra cứu Phong Thủy SIM
+                Phong Thủy SIM
               </Link>
               <Link to="/ky-mon" className="btn profile-btn-outline">
-                Lập bàn Kỳ Môn Độn Giáp
+                Kỳ Môn Độn Giáp
               </Link>
               <Link to="/phi-tinh" className="btn profile-btn-outline">
-                Mở Huyền Không Phi Tinh
+                Huyền Không Phi Tinh
+              </Link>
+              <Link to="/bat-tu" className="btn profile-btn-outline">
+                Bát Tự Tứ Trụ
+              </Link>
+              <Link to="/tu-vi" className="btn profile-btn-outline">
+                Tử Vi Nam Phái
+              </Link>
+              <Link to="/tien-ich?tab=divination&tool=iching" className="btn profile-btn-outline">
+                Gieo Quẻ Kinh Dịch
               </Link>
             </div>
           </div>
@@ -274,7 +292,12 @@ export function SavedReadingsPanel() {
                 >
                   <div className="saved-reading-card__body">
                     <div className="saved-reading-card__badges">
-                      <span className="saved-reading-card__badge">{fMeta.shortLabel}</span>
+                      <span
+                        className={`saved-reading-card__badge saved-reading-card__badge--${fMeta.badgeTone || item.feature}`}
+                      >
+                        {fMeta.symbol ? <span aria-hidden="true">{fMeta.symbol}</span> : null}
+                        <span>{fMeta.shortLabel}</span>
+                      </span>
                       {item.isPinned ? (
                         <span className="saved-reading-card__badge saved-reading-card__badge--pin">
                           ★ Yêu thích

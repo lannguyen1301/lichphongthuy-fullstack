@@ -1,13 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useAppSearchParams as useSearchParams } from "@/lib/navigation.jsx";
+import {
+  useAppLocation as useLocation,
+  useAppNavigate as useNavigate,
+  useAppSearchParams as useSearchParams,
+} from "@/lib/navigation.jsx";
 import { ShareModal } from "@/components/bento/index.js";
+import { FormAlert } from "@/components/forms/index.js";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import TtsReaderDock from "@/features/ai/components/TtsReaderDock.jsx";
 import useTtsReader from "@/features/ai/hooks/useTtsReader.js";
+import SaveReadingModal from "@/features/readings/components/SaveReadingModal.jsx";
+import SavedReadingsDrawer from "@/features/readings/components/SavedReadingsDrawer.jsx";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { useListFamilyMembersQuery } from "@/store/api/familyMemberApi.js";
+import { useGetReadingQuery } from "@/store/api/readingApi.js";
+import { resolveErrorMessage } from "@/utils/errorMessages.js";
 import {
   getVietnamDateParts,
   readSsrAnchoredVietnamParts,
@@ -79,14 +88,24 @@ function mapHourKeyToChiIdx(rawHourKey, birthHourKnown) {
 }
 
 export function TuViView() {
-  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { isAuthenticated, user } = useAuth();
   const tts = useTtsReader();
+  const readingIdParam = searchParams.get("readingId") || "";
 
   const { data: familyData } = useListFamilyMembersQuery(
     { page: 1, limit: 20, sort: "createdAt_desc" },
     { skip: !isAuthenticated }
   );
+
+  const {
+    data: hydratedReading,
+    error: hydrateError,
+  } = useGetReadingQuery(readingIdParam, {
+    skip: !readingIdParam || !isAuthenticated,
+  });
 
   const ssrNow = useMemo(() => readSsrAnchoredVietnamParts(), []);
   const hasUrlParams = Boolean(
@@ -120,22 +139,25 @@ export function TuViView() {
     };
   });
 
-  const [formExpanded, setFormExpanded] = useState(() => !hasUrlParams);
+  const [formExpanded, setFormExpanded] = useState(() => !hasUrlParams && !readingIdParam);
   const [activeViewMode, setActiveViewMode] = useState("plain"); // "plain" | "board"
   const [selectedChiIdx, setSelectedChiIdx] = useState(null);
   const [activeSubjectKey, setActiveSubjectKey] = useState("");
   const [modalState, setModalState] = useState(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [isSaveOpen, setIsSaveOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [savedNotice, setSavedNotice] = useState("");
 
   const modeTabsRef = useRef(null);
   const modeGliderRef = useRef(null);
   const hydratedRef = useRef(false);
 
-  // Sau khi mount trên client: cập nhật năm hiện tại GMT+7 & khôi phục dữ liệu đã lưu (nếu không có URL params)
+  // Sau khi mount trên client: cập nhật năm hiện tại GMT+7 & khôi phục dữ liệu đã lưu (nếu không có URL params / ?readingId=)
   useEffect(() => {
     const live = getVietnamDateParts();
-    if (!hasUrlParams) {
+    if (!hasUrlParams && !readingIdParam) {
       let restored = null;
       try {
         restored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "null");
@@ -171,6 +193,36 @@ export function TuViView() {
     hydratedRef.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Hydrate trọn vẹn lá số Tử Vi khi mở lại từ lịch sử qua ?readingId=
+  useEffect(() => {
+    if (!hydratedReading || hydratedReading.feature !== "tuvi") return;
+    const inp = hydratedReading.inputPayload || {};
+    setFormState((prev) => ({
+      ...prev,
+      nameInput: typeof inp.fullName === "string" ? inp.fullName.slice(0, 60) : "",
+      gender: inp.gender === "female" ? "female" : "male",
+      calendarMode: inp.calendarType === "lunar" ? "lunar" : "solar",
+      day: Number.isInteger(inp.day) ? inp.day : prev.day,
+      month: Number.isInteger(inp.month) ? inp.month : prev.month,
+      year:
+        Number.isInteger(inp.year) && inp.year >= MIN_YEAR && inp.year <= MAX_YEAR
+          ? inp.year
+          : prev.year,
+      isLeap: inp.calendarType === "lunar" ? Boolean(inp.isLeap) : false,
+      hourChiIdx:
+        Number.isInteger(inp.hourChiIdx) && inp.hourChiIdx >= 0 && inp.hourChiIdx <= 11
+          ? inp.hourChiIdx
+          : prev.hourChiIdx,
+      viewYear:
+        Number.isInteger(inp.viewYear) && inp.viewYear >= MIN_YEAR && inp.viewYear <= MAX_YEAR
+          ? inp.viewYear
+          : prev.viewYear,
+    }));
+    setSelectedChiIdx(null);
+    setActiveSubjectKey("");
+    setFormExpanded(false);
+  }, [hydratedReading]);
 
   // Lưu trạng thái vào localStorage sau khi đã hydrate
   useEffect(() => {
@@ -473,9 +525,91 @@ export function TuViView() {
     return lines.join("\n").slice(0, 1850);
   }, [chart, mainStarsLabel]);
 
+  const handleRequestSave = useCallback(() => {
+    if (!isAuthenticated) {
+      const returnUrl = `${location.pathname}${location.search}`;
+      navigate(`/dang-nhap?from=${encodeURIComponent(returnUrl)}`);
+      return;
+    }
+    setSavedNotice("");
+    setIsSaveOpen(true);
+  }, [isAuthenticated, location.pathname, location.search, navigate]);
+
+  const savePayload = useMemo(() => {
+    const m = chart?.meta;
+    const summaryPreview = m
+      ? {
+          menh: `Mệnh tại ${TuViEngine.DIA_CHI[m.menhPos] || ""}`,
+          than: `Thân cư ${m.thanCuPalace || ""}`,
+          cuc: m.cuc?.name || "",
+          mainStars: mainStarsLabel,
+          napAm: m.napAm || "",
+        }
+      : undefined;
+
+    return {
+      year: formState.year,
+      month: formState.month,
+      day: clampedDay,
+      hourChiIdx: formState.hourChiIdx,
+      gender: formState.gender,
+      calendarType: formState.calendarMode,
+      isLeap: formState.calendarMode === "lunar" ? Boolean(formState.isLeap) : false,
+      viewYear: formState.viewYear,
+      ...(formState.nameInput.trim() ? { fullName: formState.nameInput.trim() } : {}),
+      ...(summaryPreview ? { summaryPreview } : {}),
+    };
+  }, [chart, formState, clampedDay, mainStarsLabel]);
+
+  const defaultSaveTitle = useMemo(() => {
+    if (!chart?.meta) return "";
+    const m = chart.meta;
+    const namePart = formState.nameInput.trim() ? ` ${formState.nameInput.trim()}` : "";
+    return `Lá số Tử Vi${namePart} (${m.yearCanChi} • ${m.yinYangGender}) — Hạn ${m.viewYear}`;
+  }, [chart, formState.nameInput]);
+
   return (
     <div className="tuvi-page" id="tuvi-page-root">
       <div className="container">
+        {readingIdParam && hydratedReading?.feature === "tuvi" ? (
+          <div className="reading-hydrate-banner" role="status">
+            <span>
+              Đang mở bản lưu: <strong>{hydratedReading.title}</strong>
+            </span>
+            <div className="reading-hydrate-banner__actions">
+              <button
+                type="button"
+                className="saved-reading-card__btn"
+                onClick={() => setIsDrawerOpen(true)}
+              >
+                Đổi bản lưu khác
+              </button>
+              <button
+                type="button"
+                className="saved-reading-card__btn"
+                onClick={() => {
+                  setSearchParams(
+                    (prev) => {
+                      const next = new URLSearchParams(prev);
+                      next.delete("readingId");
+                      return next;
+                    },
+                    { replace: true }
+                  );
+                }}
+              >
+                Thoát chế độ xem bản lưu
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {readingIdParam && hydrateError ? (
+          <FormAlert variant="profile" type="error" message={resolveErrorMessage(hydrateError)} />
+        ) : null}
+
+        {savedNotice ? <FormAlert variant="profile" type="success" message={savedNotice} /> : null}
+
         {/* 1. BENTO CONTROL BAR + FORM AN LÁ SỐ */}
         <TuViToolbar
           formState={formState}
@@ -532,6 +666,8 @@ export function TuViView() {
           onApplyToday={handleApplyToday}
           onSubmitForm={handleSubmitForm}
           onOpenGuide={() => setModalState({ type: "guide" })}
+          onOpenSave={handleRequestSave}
+          onOpenDrawer={() => setIsDrawerOpen(true)}
           onOpenShare={handleOpenShare}
           onOpenAi={() => setAiOpen(true)}
           onPrint={handlePrint}
@@ -694,6 +830,28 @@ export function TuViView() {
         onCycleRate={tts.cycleRate}
         onStop={tts.stop}
         onDismiss={tts.dismiss}
+      />
+
+      {/* MODAL LƯU LÁ SỐ & DRAWER LỊCH SỬ TỬ VI ĐÃ LƯU */}
+      <SaveReadingModal
+        open={isSaveOpen}
+        onClose={() => setIsSaveOpen(false)}
+        feature="tuvi"
+        defaultTitle={defaultSaveTitle}
+        inputPayload={savePayload}
+        onSaved={(reading, msg) => {
+          setSavedNotice(msg || `Đã lưu "${reading?.title || "lá số Tử Vi"}" vào Hồ sơ.`);
+        }}
+      />
+
+      <SavedReadingsDrawer
+        open={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        feature="tuvi"
+        activeReadingId={readingIdParam}
+        onSelectReading={(item) => {
+          setSearchParams({ readingId: item.id });
+        }}
       />
     </div>
   );

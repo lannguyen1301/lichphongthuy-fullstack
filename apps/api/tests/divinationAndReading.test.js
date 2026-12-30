@@ -534,3 +534,168 @@ test(
     assert.equal(finalCount, 100);
   }
 );
+
+test(
+  "D7. Mở khóa 6/6 Saved Readings (bazi, tuvi, iching): Deterministic Engine, Filter, Validation & Chặn floorplanUrl",
+  { skip: SKIP },
+  async () => {
+    const { user, token } = await kit.createUser({ fullName: "Hội Viên 6 Phân Hệ" });
+
+    // 1. Lưu Bát Tự (Dương lịch + giờ sinh) -> kiểm chứng snapshot Tứ Trụ & Dụng Thần
+    const baziRes = await kit.request("POST", "/readings", {
+      token,
+      body: {
+        feature: "bazi",
+        isPinned: true,
+        inputPayload: {
+          year: 1994,
+          month: 6,
+          day: 18,
+          hourKey: "mao",
+          gender: "male",
+          calendarType: "solar",
+          longitude: 106.6,
+          fullName: "Nguyễn Minh An",
+        },
+      },
+    });
+    assert.equal(baziRes.status, 201, JSON.stringify(baziRes.body));
+    const rBazi = baziRes.body.data.reading;
+    assert.equal(rBazi.feature, "bazi");
+    assert.equal(rBazi.isPinned, true);
+    assert.match(rBazi.title, /^Bát Tự Nguyễn Minh An/);
+    assert.equal(rBazi.inputPayload.hourKey, "mao");
+    assert.ok(rBazi.resultSnapshot.pillars.year.label);
+    assert.ok(rBazi.resultSnapshot.pillars.day.label);
+    assert.ok(rBazi.resultSnapshot.yongShen.dungThanVi);
+    assert.ok(rBazi.resultSnapshot.yongShen.hyThanVi);
+    assert.ok(rBazi.resultSnapshot.yongShen.kyThanVi);
+    assert.ok(rBazi.resultSnapshot.napAm);
+
+    // 2. Lưu Tử Vi (Âm lịch + viewYear + summaryPreview sạch)
+    const tuviRes = await kit.request("POST", "/readings", {
+      token,
+      body: {
+        feature: "tuvi",
+        inputPayload: {
+          year: 1987,
+          month: 1,
+          day: 13,
+          hourChiIdx: 9,
+          gender: "male",
+          calendarType: "solar",
+          viewYear: 2026,
+          fullName: "Trần Quốc Bảo",
+          summaryPreview: {
+            menh: "Mệnh tại Tỵ",
+            than: "Thân cư Quan Lộc",
+            cuc: "Hỏa Lục Cục",
+            mainStars: "Tử Vi – Thất Sát",
+          },
+        },
+      },
+    });
+    assert.equal(tuviRes.status, 201, JSON.stringify(tuviRes.body));
+    const rTuVi = tuviRes.body.data.reading;
+    assert.equal(rTuVi.feature, "tuvi");
+    assert.equal(rTuVi.inputPayload.viewYear, 2026);
+    assert.equal(rTuVi.inputPayload.hourChiIdx, 9);
+    assert.ok(rTuVi.resultSnapshot.yearCanChi);
+    assert.ok(rTuVi.resultSnapshot.yinYangGender);
+    assert.ok(rTuVi.resultSnapshot.napAm);
+    assert.equal(rTuVi.resultSnapshot.summaryPreview.cuc, "Hỏa Lục Cục");
+
+    // 3. Lưu Kinh Dịch (6 hào có hào động 9 & 6 -> Quẻ Chính + Hào Động + Quẻ Biến)
+    // lines = [9, 7, 7, 7, 7, 7] => primary 111111 (#1 Thuần Càn), động H1 -> transformed 011111 (#44 Thiên Phong Cấu)
+    const ichingRes = await kit.request("POST", "/readings", {
+      token,
+      body: {
+        feature: "iching",
+        inputPayload: {
+          lines: [9, 7, 7, 7, 7, 7],
+          castMode: "quick",
+          question: "Hỏi hướng mở rộng dự án năm 2026",
+          castAt: "2026-12-30T07:00:00.000Z",
+        },
+      },
+    });
+    assert.equal(ichingRes.status, 201, JSON.stringify(ichingRes.body));
+    const rIching = ichingRes.body.data.reading;
+    assert.equal(rIching.feature, "iching");
+    assert.deepEqual(rIching.inputPayload.lines, [9, 7, 7, 7, 7, 7]);
+    assert.equal(rIching.resultSnapshot.primaryNumber, 1);
+    assert.equal(rIching.resultSnapshot.primarySlug, "01-can");
+    assert.deepEqual(rIching.resultSnapshot.changingLines, [1]);
+    assert.equal(rIching.resultSnapshot.transformedNumber, 44);
+    assert.ok(rIching.resultSnapshot.transformedName);
+    assert.ok(rIching.resultSnapshot.transformedSlug);
+
+    // 4. Lọc theo từng feature mới & đọc lại chi tiết + thống kê
+    for (const [feat, expectedId] of [
+      ["bazi", rBazi.id],
+      ["tuvi", rTuVi.id],
+      ["iching", rIching.id],
+    ]) {
+      const listRes = await kit.request("GET", `/readings?feature=${feat}`, { token });
+      assert.equal(listRes.status, 200);
+      assert.equal(listRes.body.data.items.length, 1);
+      assert.equal(listRes.body.data.items[0].id, expectedId);
+
+      const getRes = await kit.request("GET", `/readings/${expectedId}`, { token });
+      assert.equal(getRes.status, 200);
+      assert.equal(getRes.body.data.reading.feature, feat);
+    }
+
+    const statsRes = await kit.request("GET", "/readings/stats", { token });
+    assert.equal(statsRes.status, 200);
+    assert.equal(statsRes.body.data.stats.total, 3);
+    assert.equal(statsRes.body.data.stats.byFeature.length, 3);
+
+    // 5. Validation chặt: chống XSS, ngày không tồn tại, 6 hào sai miền giá trị
+    const baziXss = await kit.request("POST", "/readings", {
+      token,
+      body: {
+        feature: "bazi",
+        inputPayload: {
+          year: 1994,
+          month: 6,
+          day: 18,
+          fullName: "<script>alert(1)</script>",
+        },
+      },
+    });
+    expectValidationError(baziXss, "inputPayload.fullName");
+
+    const baziBadDate = await kit.request("POST", "/readings", {
+      token,
+      body: {
+        feature: "bazi",
+        inputPayload: { year: 2026, month: 2, day: 30, calendarType: "solar" },
+      },
+    });
+    expectValidationError(baziBadDate, "inputPayload.day");
+
+    const ichingBadLines = await kit.request("POST", "/readings", {
+      token,
+      body: {
+        feature: "iching",
+        inputPayload: { lines: [5, 7, 8, 9, 7, 8] },
+      },
+    });
+    expectValidationError(ichingBadLines, "inputPayload.lines.0");
+
+    // 6. Bảo toàn bảo mật R1/F1-F4: floorplanUrl PHẢI tiếp tục bị từ chối cho bazi, tuvi, iching
+    const fakeOwnedFloorplan = `/uploads/floorplans/${user.id}/${crypto.randomUUID()}.jpg`;
+    for (const [feat, payload] of [
+      ["bazi", { year: 1994, month: 6, day: 18, floorplanUrl: fakeOwnedFloorplan }],
+      ["tuvi", { year: 1987, month: 1, day: 13, viewYear: 2026, floorplanUrl: fakeOwnedFloorplan }],
+      ["iching", { lines: [7, 7, 7, 7, 7, 7], floorplanUrl: fakeOwnedFloorplan }],
+    ]) {
+      const blocked = await kit.request("POST", "/readings", {
+        token,
+        body: { feature: feat, inputPayload: payload },
+      });
+      expectValidationError(blocked, "inputPayload.floorplanUrl");
+    }
+  }
+);

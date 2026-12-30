@@ -221,6 +221,126 @@ export function extractFloorplanFields(raw = {}) {
   return out;
 }
 
+export function buildBaziReadingBody(raw = {}) {
+  const calendarType =
+    raw.calendarType === "lunar" || raw.calendarMode === "lunar" ? "lunar" : "solar";
+  const out = {
+    year: Number(raw.year),
+    month: Number(raw.month),
+    day: Number(raw.day),
+    gender: raw.gender === "female" ? "female" : "male",
+    calendarType,
+  };
+
+  if (raw.hourKey !== undefined && raw.hourKey !== null && raw.hourKey !== "") {
+    out.hourKey = String(raw.hourKey).trim().toLowerCase();
+  }
+  if (raw.hour !== undefined && raw.hour !== null && raw.hour !== "") {
+    const parsedHour = Number(raw.hour);
+    if (Number.isInteger(parsedHour) && parsedHour >= 0 && parsedHour <= 23) {
+      out.hour = parsedHour;
+    } else if (typeof raw.hour === "string" && raw.hour.trim()) {
+      out.hour = raw.hour.trim().toLowerCase();
+    }
+  } else if (raw.birthHour !== undefined && raw.birthHour !== null && raw.birthHour !== "") {
+    const parsedHour = Number(raw.birthHour);
+    if (Number.isInteger(parsedHour) && parsedHour >= 0 && parsedHour <= 23) {
+      out.hour = parsedHour;
+    } else if (typeof raw.birthHour === "string" && raw.birthHour.trim()) {
+      out.hour = raw.birthHour.trim().toLowerCase();
+    }
+  }
+
+  const lon = Number(raw.longitude);
+  if (raw.longitude !== undefined && raw.longitude !== null && Number.isFinite(lon) && lon >= 100 && lon <= 112) {
+    out.longitude = Math.round(lon * 10) / 10;
+  }
+
+  const fullName = typeof raw.fullName === "string" ? raw.fullName.trim() : "";
+  if (fullName) {
+    out.fullName = fullName.slice(0, 80);
+  }
+
+  return out;
+}
+
+export function buildTuViReadingBody(raw = {}) {
+  const calendarType =
+    raw.calendarType === "lunar" || raw.calendarMode === "lunar" ? "lunar" : "solar";
+  const out = {
+    year: Number(raw.year),
+    month: Number(raw.month),
+    day: Number(raw.day),
+    gender: raw.gender === "female" ? "female" : "male",
+    calendarType,
+    isLeap: calendarType === "lunar" ? Boolean(raw.isLeap) : false,
+  };
+
+  if (raw.hourChiIdx !== undefined && raw.hourChiIdx !== null && raw.hourChiIdx !== "") {
+    const idx = Number(raw.hourChiIdx);
+    if (Number.isInteger(idx) && idx >= 0 && idx <= 11) {
+      out.hourChiIdx = idx;
+    }
+  } else if (raw.hour !== undefined && raw.hour !== null && raw.hour !== "") {
+    const parsedHour = Number(raw.hour);
+    out.hour =
+      Number.isInteger(parsedHour) && parsedHour >= 0 && parsedHour <= 23
+        ? parsedHour
+        : String(raw.hour).trim().toLowerCase();
+  }
+
+  if (raw.viewYear !== undefined && raw.viewYear !== null && raw.viewYear !== "") {
+    out.viewYear = Number(raw.viewYear);
+  }
+
+  const fullName = typeof raw.fullName === "string" ? raw.fullName.trim() : "";
+  if (fullName) {
+    out.fullName = fullName.slice(0, 80);
+  }
+
+  if (typeof raw.summaryPreview === "string" && raw.summaryPreview.trim()) {
+    out.summaryPreview = raw.summaryPreview.trim().slice(0, 280);
+  } else if (raw.summaryPreview && typeof raw.summaryPreview === "object") {
+    const clean = {};
+    for (const [key, maxLen] of [
+      ["menh", 80],
+      ["than", 80],
+      ["cuc", 80],
+      ["mainStars", 140],
+      ["napAm", 80],
+    ]) {
+      if (typeof raw.summaryPreview[key] === "string" && raw.summaryPreview[key].trim()) {
+        clean[key] = raw.summaryPreview[key].trim().slice(0, maxLen);
+      }
+    }
+    if (Object.keys(clean).length > 0) {
+      out.summaryPreview = clean;
+    }
+  }
+
+  return out;
+}
+
+export function buildIchingReadingBody(raw = {}) {
+  const lines = Array.isArray(raw.lines) ? raw.lines.map((n) => Number(n)) : [];
+  const out = {
+    lines,
+    castMode: raw.castMode === "step" ? "step" : "quick",
+  };
+
+  const question = typeof raw.question === "string" ? raw.question.trim() : "";
+  if (question) {
+    out.question = question.slice(0, 240);
+  }
+
+  const castAt = typeof raw.castAt === "string" ? raw.castAt.trim() : "";
+  if (castAt) {
+    out.castAt = castAt.slice(0, 40);
+  }
+
+  return out;
+}
+
 /**
  * Đóng gói `inputPayload` chuẩn Deterministic cho `POST /api/v1/readings`.
  */
@@ -263,6 +383,18 @@ export function buildSavedReadingInputPayload(feature, rawInput = {}) {
           ...extractFloorplanFields(rawInput),
         }
       : { mode: "time", ...buildPhiTinhTimeChartBody(rawInput) };
+  }
+
+  if (feature === "bazi") {
+    return buildBaziReadingBody(rawInput);
+  }
+
+  if (feature === "tuvi") {
+    return buildTuViReadingBody(rawInput);
+  }
+
+  if (feature === "iching") {
+    return buildIchingReadingBody(rawInput);
   }
 
   return { ...rawInput };

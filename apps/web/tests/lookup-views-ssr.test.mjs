@@ -41,6 +41,9 @@ let kymonPalaceModalMod;
 let phitinhViewMod;
 let phitinhArtworkMod;
 let phitinhCatalogMod;
+let baziViewMod;
+let tuviViewMod;
+let ichingPanelMod;
 
 before(async () => {
   engines = await import(sharedEnginesBrowserUrl);
@@ -131,6 +134,11 @@ before(async () => {
   );
   phitinhCatalogMod = await vite.ssrLoadModule(
     "/src/features/phitinh/components/PhiTinhStarCatalog.jsx"
+  );
+  baziViewMod = await vite.ssrLoadModule("/src/features/bazi/views/BaziView.jsx");
+  tuviViewMod = await vite.ssrLoadModule("/src/features/tuvi/views/TuViView.jsx");
+  ichingPanelMod = await vite.ssrLoadModule(
+    "/src/features/utilities/components/IChingPanel.jsx"
   );
 });
 
@@ -696,4 +704,116 @@ test("5. SCSS Animation mượt (.is-anim-in), tôn trọng prefers-reduced-moti
   // Bắt buộc có media query cho màn hình Mobile nhỏ (<= 575.98px bao phủ chuẩn 390px)
   assert.ok(/max-width:\s*575\.98px/.test(compiled));
   assert.ok(compiled.includes(".sim-profile-strip__picker"));
+  assert.ok(compiled.includes(".saved-readings__filter-pills"));
+});
+
+test("6. Gói 5B — Mở khóa 6/6 Saved Readings: SSR an toàn cho BaziView, TuViView, IChingPanel & Hydrate ?readingId=", async () => {
+  const { BaziView } = baziViewMod;
+  const { TuViView } = tuviViewMod;
+  const { IChingPanel } = ichingPanelMod;
+  const { createAppStore } = storeMod;
+  const { readingApi } = readingApiMod;
+
+  const mockReadings = {
+    "bazi-save-1": {
+      id: "bazi-save-1",
+      feature: "bazi",
+      title: "Bát Tự Nguyễn Minh An (18/06/1994)",
+      inputPayload: {
+        year: 1994,
+        month: 6,
+        day: 18,
+        hourKey: "mao",
+        gender: "male",
+        calendarType: "solar",
+        longitude: 106.6,
+        fullName: "Nguyễn Minh An",
+      },
+      resultSnapshot: { yongShen: { dungThanVi: "Thủy" } },
+    },
+    "tuvi-save-1": {
+      id: "tuvi-save-1",
+      feature: "tuvi",
+      title: "Lá số Tử Vi Trần Quốc Bảo — Hạn 2026",
+      inputPayload: {
+        year: 1987,
+        month: 1,
+        day: 13,
+        hourChiIdx: 9,
+        gender: "male",
+        calendarType: "solar",
+        viewYear: 2026,
+        fullName: "Trần Quốc Bảo",
+      },
+      resultSnapshot: { yearCanChi: "Bính Dần" },
+    },
+    "iching-save-1": {
+      id: "iching-save-1",
+      feature: "iching",
+      title: "Quẻ #01 Thuần Càn → Biến #44 Cấu",
+      inputPayload: {
+        lines: [9, 7, 7, 7, 7, 7],
+        castMode: "quick",
+      },
+      resultSnapshot: { primaryNumber: 1, changingLines: [1], transformedNumber: 44 },
+    },
+  };
+
+  const store = createAppStore({
+    persist: false,
+    syncTheme: false,
+    baseUrl: "http://localhost:4000/api/v1",
+    fetchFn: async (input) => {
+      const url = typeof input === "string" ? input : input.url;
+      for (const [id, reading] of Object.entries(mockReadings)) {
+        if (url.includes(`/readings/${id}`)) {
+          return jsonResponse(200, { success: true, data: { reading } });
+        }
+      }
+      return jsonResponse(200, { success: true, data: { items: [] } });
+    },
+    preloadedState: {
+      auth: {
+        user: DEMO_PROFILE,
+        accessToken: "tok-ssr",
+        refreshToken: "ref-ssr",
+        sessionExpired: false,
+      },
+    },
+  });
+
+  await Promise.all([
+    store.dispatch(readingApi.endpoints.getReading.initiate("bazi-save-1")).unwrap(),
+    store.dispatch(readingApi.endpoints.getReading.initiate("tuvi-save-1")).unwrap(),
+    store.dispatch(readingApi.endpoints.getReading.initiate("iching-save-1")).unwrap(),
+  ]);
+
+  // 1. BaziView: nút Lưu lá số + Lá số đã lưu & hydrate banner
+  const baziHtml = renderTree(React.createElement(BaziView), {
+    store,
+    initialEntries: ["/bat-tu?readingId=bazi-save-1"],
+  });
+  assert.ok(baziHtml.includes("Lưu lá số"));
+  assert.ok(baziHtml.includes("Lá số đã lưu"));
+  assert.ok(baziHtml.includes("reading-hydrate-banner"));
+  assert.ok(baziHtml.includes("Bát Tự Nguyễn Minh An (18/06/1994)"));
+
+  // 2. TuViView: nút Lưu lá số + Lá số đã lưu & hydrate banner
+  const tuviHtml = renderTree(React.createElement(TuViView), {
+    store,
+    initialEntries: ["/tu-vi?readingId=tuvi-save-1"],
+  });
+  assert.ok(tuviHtml.includes("Lưu lá số"));
+  assert.ok(tuviHtml.includes("Lá số đã lưu"));
+  assert.ok(tuviHtml.includes("reading-hydrate-banner"));
+  assert.ok(tuviHtml.includes("Lá số Tử Vi Trần Quốc Bảo — Hạn 2026"));
+
+  // 3. IChingPanel: nút Quẻ đã lưu & hydrate banner
+  const ichingHtml = renderTree(React.createElement(IChingPanel), {
+    store,
+    initialEntries: ["/tien-ich?tab=divination&tool=iching&readingId=iching-save-1"],
+  });
+  assert.ok(ichingHtml.includes("Quẻ đã lưu"));
+  assert.ok(ichingHtml.includes("reading-hydrate-banner"));
+  assert.ok(ichingHtml.includes("Quẻ #01 Thuần Càn → Biến #44 Cấu"));
 });

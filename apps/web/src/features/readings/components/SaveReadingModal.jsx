@@ -50,7 +50,8 @@ export function SaveReadingModal({
     }
   }, [open, defaultTitle, reset]);
 
-  const featureLabel = READING_FEATURE_META[feature]?.label || "Tra cứu";
+  const featureMeta = READING_FEATURE_META[feature] || READING_FEATURE_META.sim;
+  const featureLabel = featureMeta.label || "Tra cứu";
 
   const onSubmit = async (values) => {
     if (!inputPayload) return;
@@ -90,7 +91,7 @@ export function SaveReadingModal({
         <TextField
           variant="profile"
           label="Tên gợi nhớ (Tùy chọn — bỏ trống để đặt tự động)"
-          placeholder={defaultTitle || "Ví dụ: SIM làm ăn chính 2026..."}
+          placeholder={defaultTitle || featureMeta.placeholder || "Ví dụ: Bản lưu tra cứu 2026..."}
           error={errors.title?.message}
           {...register("title")}
         />

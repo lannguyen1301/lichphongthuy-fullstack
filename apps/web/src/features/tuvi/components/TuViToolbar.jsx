@@ -66,6 +66,8 @@ export function TuViToolbar({
   onApplyToday,
   onSubmitForm,
   onOpenGuide,
+  onOpenSave,
+  onOpenDrawer,
   onOpenShare,
   onOpenAi,
   onPrint,
@@ -168,6 +170,22 @@ export function TuViToolbar({
             onClick={onToggleForm}
           >
             <span>{formExpanded ? "Thu gọn bộ lọc" : "Đổi ngày sinh"}</span>
+          </button>
+          <button
+            type="button"
+            className="tuvi-btn tuvi-btn--ghost"
+            id="tuvi-btn-save"
+            onClick={onOpenSave}
+          >
+            <span>Lưu lá số</span>
+          </button>
+          <button
+            type="button"
+            className="tuvi-btn tuvi-btn--ghost"
+            id="tuvi-btn-saved-drawer"
+            onClick={onOpenDrawer}
+          >
+            <span>Lá số đã lưu</span>
           </button>
           <button
             type="button"

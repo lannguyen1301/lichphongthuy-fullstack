@@ -1,11 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useAppSearchParams as useSearchParams } from "@/lib/navigation.jsx";
+import {
+  useAppLocation as useLocation,
+  useAppNavigate as useNavigate,
+  useAppSearchParams as useSearchParams,
+} from "@/lib/navigation.jsx";
 import { ShareModal } from "@/components/bento/index.js";
+import { FormAlert } from "@/components/forms/index.js";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
+import SaveReadingModal from "@/features/readings/components/SaveReadingModal.jsx";
+import SavedReadingsDrawer from "@/features/readings/components/SavedReadingsDrawer.jsx";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { useListFamilyMembersQuery } from "@/store/api/familyMemberApi.js";
+import { useGetReadingQuery } from "@/store/api/readingApi.js";
+import { resolveErrorMessage } from "@/utils/errorMessages.js";
 import {
   LunarEngine,
   getVietnamDateParts,
@@ -65,13 +74,23 @@ function resolveBirthHourKey(rawHourKey, birthHourKnown) {
 }
 
 export function BaziView() {
-  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { isAuthenticated, user } = useAuth();
+  const readingIdParam = searchParams.get("readingId") || "";
 
   const { data: familyData } = useListFamilyMembersQuery(
     { page: 1, limit: 20, sort: "createdAt_desc" },
     { skip: !isAuthenticated }
   );
+
+  const {
+    data: hydratedReading,
+    error: hydrateError,
+  } = useGetReadingQuery(readingIdParam, {
+    skip: !readingIdParam || !isAuthenticated,
+  });
 
   const ssrNow = useMemo(() => readSsrAnchoredVietnamParts(), []);
   const hasDateParam = Boolean(parseIsoDateString(searchParams.get("date") || searchParams.get("dob")));
@@ -114,23 +133,63 @@ export function BaziView() {
   const [modalState, setModalState] = useState(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [isSaveOpen, setIsSaveOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [savedNotice, setSavedNotice] = useState("");
   const [profileFeedback, setProfileFeedback] = useState({ label: "Điền từ Hồ sơ", filled: false });
   const feedbackTimerRef = useRef(null);
 
-  // Sau khi mount trên client, cập nhật giờ/ngày hiện tại nếu người dùng không truyền ?date= trên URL (tránh Hydration #418)
+  // Sau khi mount trên client, cập nhật giờ/ngày hiện tại nếu người dùng không truyền ?date= hay ?readingId= (tránh Hydration #418)
   useEffect(() => {
     const live = getVietnamDateParts();
     setReferenceYear((prev) => (prev === live.year ? prev : live.year));
-    if (!hasDateParam) {
+    if (!hasDateParam && !readingIdParam) {
       setSelectedYear(live.year);
       setSelectedMonth(live.month);
       setSelectedDay(live.day);
     }
-    if (!hasHourParam) {
+    if (!hasHourParam && !readingIdParam) {
       setSelectedHourKey(getBranchKeyFromHour24(live.hour));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Hydrate đúng ngày/giờ/giới tính/lịch khi mở lại bản lưu qua ?readingId=
+  useEffect(() => {
+    if (!hydratedReading || hydratedReading.feature !== "bazi") return;
+    const inp = hydratedReading.inputPayload || {};
+    if (inp.calendarType === "lunar" || inp.calendarType === "solar") {
+      setCalendarMode(inp.calendarType);
+    }
+    if (Number.isInteger(inp.year) && inp.year >= MIN_YEAR && inp.year <= MAX_YEAR) {
+      setSelectedYear(inp.year);
+    }
+    if (Number.isInteger(inp.month) && inp.month >= 1 && inp.month <= 12) {
+      setSelectedMonth(inp.month);
+    }
+    if (Number.isInteger(inp.day) && inp.day >= 1 && inp.day <= 31) {
+      setSelectedDay(inp.day);
+    }
+    if (
+      inp.hourKey === "unknown" ||
+      (inp.hourKey && BRANCH_META.some((b) => b.key === inp.hourKey))
+    ) {
+      setSelectedHourKey(inp.hourKey);
+    } else if (Number.isInteger(inp.hour)) {
+      setSelectedHourKey(getBranchKeyFromHour24(inp.hour));
+    }
+    if (inp.gender === "female" || inp.gender === "male") {
+      setSelectedGender(inp.gender);
+    }
+    if (
+      Number.isFinite(Number(inp.longitude)) &&
+      REGIONS_LIST.some((r) => r.lon === Number(inp.longitude))
+    ) {
+      setSelectedLongitude(Number(inp.longitude));
+    }
+    setSubjectName(typeof inp.fullName === "string" ? inp.fullName.slice(0, 80) : "");
+    setActiveSubjectKey("");
+  }, [hydratedReading]);
 
   // Hỗ trợ sự kiện nhảy ngày từ ConverterModal dùng chung trên Header
   useEffect(() => {
@@ -360,6 +419,48 @@ export function BaziView() {
     };
   }, [chart, selectedGender, selectedHourKey]);
 
+  const handleRequestSave = useCallback(() => {
+    if (!isAuthenticated) {
+      const returnUrl = `${location.pathname}${location.search}`;
+      navigate(`/dang-nhap?from=${encodeURIComponent(returnUrl)}`);
+      return;
+    }
+    setSavedNotice("");
+    setIsSaveOpen(true);
+  }, [isAuthenticated, location.pathname, location.search, navigate]);
+
+  const savePayload = useMemo(
+    () => ({
+      year: selectedYear,
+      month: selectedMonth,
+      day: clampedDay,
+      hourKey: selectedHourKey,
+      gender: selectedGender,
+      calendarType: calendarMode,
+      longitude: selectedLongitude,
+      ...(subjectName.trim() ? { fullName: subjectName.trim() } : {}),
+    }),
+    [
+      selectedYear,
+      selectedMonth,
+      clampedDay,
+      selectedHourKey,
+      selectedGender,
+      calendarMode,
+      selectedLongitude,
+      subjectName,
+    ]
+  );
+
+  const defaultSaveTitle = useMemo(() => {
+    if (!chart) return "";
+    const dateTag = `${pad2(clampedDay)}/${pad2(selectedMonth)}/${selectedYear}${
+      calendarMode === "lunar" ? " ÂL" : ""
+    }`;
+    const namePart = chart.subjectName ? ` ${chart.subjectName}` : "";
+    return `Bát Tự${namePart} (${dateTag}) — Nhật Chủ ${chart.dayMasterProfile.title}`;
+  }, [chart, clampedDay, selectedMonth, selectedYear, calendarMode]);
+
   const calPreviewPrefix =
     calendarMode === "solar" ? "Âm lịch tương ứng:" : "Dương lịch quy đổi:";
   const calPreviewValue = chart
@@ -371,6 +472,45 @@ export function BaziView() {
   return (
     <div className="bazi-page" id="bazi-page-root">
       <div className="container">
+        {readingIdParam && hydratedReading?.feature === "bazi" ? (
+          <div className="reading-hydrate-banner" role="status">
+            <span>
+              Đang mở bản lưu: <strong>{hydratedReading.title}</strong>
+            </span>
+            <div className="reading-hydrate-banner__actions">
+              <button
+                type="button"
+                className="saved-reading-card__btn"
+                onClick={() => setIsDrawerOpen(true)}
+              >
+                Đổi bản lưu khác
+              </button>
+              <button
+                type="button"
+                className="saved-reading-card__btn"
+                onClick={() => {
+                  setSearchParams(
+                    (prev) => {
+                      const next = new URLSearchParams(prev);
+                      next.delete("readingId");
+                      return next;
+                    },
+                    { replace: true }
+                  );
+                }}
+              >
+                Thoát chế độ xem bản lưu
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {readingIdParam && hydrateError ? (
+          <FormAlert variant="profile" type="error" message={resolveErrorMessage(hydrateError)} />
+        ) : null}
+
+        {savedNotice ? <FormAlert variant="profile" type="success" message={savedNotice} /> : null}
+
         {/* TẦNG 1: BỘ ĐIỀU KHIỂN LẬP LÁ SỐ */}
         <BaziToolbar
           calendarMode={calendarMode}
@@ -412,6 +552,8 @@ export function BaziView() {
           calPreviewValue={calPreviewValue}
           boundaryNotices={chart?.boundaryNotices || []}
           onApplyNow={handleApplyNow}
+          onOpenSave={handleRequestSave}
+          onOpenDrawer={() => setIsDrawerOpen(true)}
           onOpenShare={handleOpenShare}
           onOpenAi={() => setAiOpen(true)}
           onFillSelfProfile={handleFillSelfProfile}
@@ -487,6 +629,28 @@ export function BaziView() {
         contextTitle={shareTitle}
         contextSummary={shareText}
         contextInput={aiContextInput}
+      />
+
+      {/* MODAL LƯU LÁ SỐ & DRAWER LỊCH SỬ BÁT TỰ ĐÃ LƯU */}
+      <SaveReadingModal
+        open={isSaveOpen}
+        onClose={() => setIsSaveOpen(false)}
+        feature="bazi"
+        defaultTitle={defaultSaveTitle}
+        inputPayload={savePayload}
+        onSaved={(reading, msg) => {
+          setSavedNotice(msg || `Đã lưu "${reading?.title || "lá số Bát Tự"}" vào Hồ sơ.`);
+        }}
+      />
+
+      <SavedReadingsDrawer
+        open={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        feature="bazi"
+        activeReadingId={readingIdParam}
+        onSelectReading={(item) => {
+          setSearchParams({ readingId: item.id });
+        }}
       />
     </div>
   );
