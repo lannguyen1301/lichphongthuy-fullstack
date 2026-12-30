@@ -4,12 +4,33 @@ const { isSafePlainText } = require("#utils/sanitize.js");
 const { uuidParamsSchema } = require("#validations/birthInfo.validation.js");
 
 const AI_CONSULT_FEATURES = ["sim", "kymon", "phitinh", "bazi"];
+const AI_SUBTOPICS = ["tuvi", "xemtuoi", "battrach", "saohan", "xongdat", "dungsu"];
 
 const aiFeatureField = z.enum(AI_CONSULT_FEATURES, {
   errorMap: () => ({
     message: `feature phải thuộc một trong các phân hệ: ${AI_CONSULT_FEATURES.join(", ")}`,
   }),
 });
+
+const aiSubTopicField = z
+  .enum(AI_SUBTOPICS, {
+    errorMap: () => ({
+      message: `subTopic phải thuộc một trong các chuyên mục: ${AI_SUBTOPICS.join(", ")}`,
+    }),
+  })
+  .optional();
+
+const pageSummaryField = z
+  .string({
+    invalid_type_error: "pageSummary phải là chuỗi ký tự",
+  })
+  .trim()
+  .max(2000, "Tóm tắt ngữ cảnh (pageSummary) tối đa 2000 ký tự")
+  .refine(
+    (val) => isSafePlainText(val, { multiline: true, allowComparisonOperators: true }),
+    "Tóm tắt ngữ cảnh không được chứa thẻ HTML hoặc mã thực thi nguy hiểm"
+  )
+  .optional();
 
 const questionField = z
   .string({
@@ -27,6 +48,8 @@ const questionField = z
 const consultAiBodySchema = z
   .object({
     feature: aiFeatureField,
+    subTopic: aiSubTopicField,
+    pageSummary: pageSummaryField,
     question: questionField,
     sessionId: z
       .string({ invalid_type_error: "sessionId phải là chuỗi UUID" })
@@ -80,6 +103,7 @@ const aiSessionParamsSchema = uuidParamsSchema;
 
 module.exports = {
   AI_CONSULT_FEATURES,
+  AI_SUBTOPICS,
   consultAiBodySchema,
   listAiSessionsQuerySchema,
   aiSessionParamsSchema,

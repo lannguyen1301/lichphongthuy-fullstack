@@ -437,3 +437,83 @@ test("F4.3-1. aiStreamClient & AiConsultDrawer xử lý mượt sự kiện SSE 
   assert.equal(deltas.join(""), "### Kết quả đối chiếu\nNgày **15/08 Âm lịch** rất thuận hòa.");
 });
 
+test("Gói 4A — 6 subTopic (tuvi, xemtuoi, battrach, saohan, xongdat, dungsu): Prompt Chips chuyên sâu, nhãn Drawer và truyền pageSummary từ 6 view", async () => {
+  const {
+    AI_SUBTOPIC_LABELS,
+    getAiDomainLabel,
+    getPromptChipsForContext,
+  } = await vite.ssrLoadModule("/src/features/ai/constants/aiPromptChips.js");
+  const { AiConsultDrawer } = await vite.ssrLoadModule(
+    "/src/features/ai/components/AiConsultDrawer.jsx"
+  );
+
+  const subTopics = [
+    { feature: "bazi", subTopic: "tuvi", labelRegex: /Tử Vi Đẩu Số Nam Phái/i },
+    { feature: "bazi", subTopic: "xemtuoi", labelRegex: /Xem Tuổi Hợp – Xung/i },
+    { feature: "phitinh", subTopic: "battrach", labelRegex: /Phong Thủy Bát Trạch/i },
+    { feature: "bazi", subTopic: "saohan", labelRegex: /Cửu Diệu Sao Hạn/i },
+    { feature: "bazi", subTopic: "xongdat", labelRegex: /Tuổi Xông Đất Đầu Năm/i },
+    { feature: "bazi", subTopic: "dungsu", labelRegex: /Trạch Nhật Dụng Sự/i },
+  ];
+
+  // Tương thích ngược: không truyền subTopic vẫn trả bộ chip gốc của bazi / phitinh
+  const legacyBaziChips = getPromptChipsForContext("bazi");
+  assert.equal(legacyBaziChips[0].id, "bazi_balance");
+  assert.equal(getAiDomainLabel("bazi"), "Bát Tự & Thời Vận");
+
+  for (const item of subTopics) {
+    assert.ok(AI_SUBTOPIC_LABELS[item.subTopic], `Phải có nhãn cho ${item.subTopic}`);
+    const label = getAiDomainLabel(item.feature, item.subTopic);
+    assert.match(label, item.labelRegex);
+
+    const chips = getPromptChipsForContext(item.feature, "", item.subTopic);
+    assert.ok(Array.isArray(chips) && chips.length >= 3, `${item.subTopic} phải có >= 3 prompt chips`);
+    assert.notEqual(
+      chips[0].id,
+      legacyBaziChips[0].id,
+      `${item.subTopic} phải dùng bộ chip chuyên môn riêng thay vì chip bazi chung`
+    );
+
+    const drawerHtml = renderTree(
+      React.createElement(AiConsultDrawer, {
+        open: true,
+        disablePortal: true,
+        feature: item.feature,
+        subTopic: item.subTopic,
+        contextTitle: `Tiêu đề ${item.subTopic}`,
+        contextSummary: `Tóm tắt ${item.subTopic}`,
+        pageSummary: `Dữ liệu Deterministic thực tế cho ${item.subTopic}`,
+        contextInput: { targetDate: "2026-12-27" },
+      })
+    );
+    assert.match(drawerHtml, item.labelRegex);
+    const expectedChipText = chips[0].label.replace(/&/g, "&amp;");
+    assert.ok(
+      drawerHtml.includes(expectedChipText),
+      `AiConsultDrawer phải hiển thị chip chuyên môn của ${item.subTopic}`
+    );
+  }
+
+  // Kiểm tra 6 view mới đều đã gắn subTopic + pageSummary vào AiConsultDrawer và render SSR ổn định
+  const viewFiles = [
+    { file: "src/features/tuvi/views/TuViView.jsx", subTopic: "tuvi" },
+    { file: "src/features/xemtuoi/views/XemTuoiView.jsx", subTopic: "xemtuoi" },
+    { file: "src/features/battrach/views/BatTrachView.jsx", subTopic: "battrach" },
+    { file: "src/features/saohan/views/SaoHanView.jsx", subTopic: "saohan" },
+    { file: "src/features/xongdat/views/XongDatView.jsx", subTopic: "xongdat" },
+    { file: "src/features/dungsu/views/DungSuView.jsx", subTopic: "dungsu" },
+  ];
+
+  for (const vf of viewFiles) {
+    const src = fs.readFileSync(path.join(webRoot, vf.file), "utf8");
+    assert.ok(
+      src.includes(`subTopic="${vf.subTopic}"`),
+      `${vf.file} phải truyền subTopic="${vf.subTopic}" cho AiConsultDrawer`
+    );
+    assert.ok(
+      src.includes("pageSummary={aiPageSummary}"),
+      `${vf.file} phải truyền pageSummary={aiPageSummary} cho AiConsultDrawer`
+    );
+  }
+});
+

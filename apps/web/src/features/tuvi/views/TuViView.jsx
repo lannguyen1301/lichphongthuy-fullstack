@@ -451,6 +451,28 @@ export function TuViView() {
     };
   }, [chart, formState.gender, mainStarsLabel]);
 
+  const aiPageSummary = useMemo(() => {
+    if (!chart) return "";
+    const m = chart.meta;
+    const lines = [
+      `Lá số Tử Vi Nam Phái: ${m.name} (${m.yinYangGender}), DL ${m.solar.formatted} (ÂL ${m.lunar.formatted}), giờ ${m.hour.name}.`,
+      `Tuổi ${m.yearCanChi} (${m.napAm}), ${m.cuc.name} (${m.menhCucRelation.label}).`,
+      `Cung Mệnh: ${mainStarsLabel}; Thân cư ${m.thanCuPalace}.`,
+      `Hạn năm ${m.viewYear} (${m.tuoiMu} tuổi mụ): Đại Vận tại ${chart.palaces[m.activeDaiVanChi]?.name || "—"}, Tiểu Vận tại ${chart.palaces[m.activeTieuVanChi]?.name || "—"}.`,
+    ];
+    if (chart.tuHoa?.length) {
+      lines.push(
+        `Tứ Hóa: ${chart.tuHoa.map((t) => `${t.hoaName} ${t.starName} (${t.palaceName})`).join(", ")}.`
+      );
+    }
+    if (chart.patterns?.length) {
+      lines.push(
+        `Cách cục nổi bật: ${chart.patterns.slice(0, 6).map((p) => p.name).join(", ")}.`
+      );
+    }
+    return lines.join("\n").slice(0, 1850);
+  }, [chart, mainStarsLabel]);
+
   return (
     <div className="tuvi-page" id="tuvi-page-root">
       <div className="container">
@@ -654,8 +676,10 @@ export function TuViView() {
         open={aiOpen}
         onClose={() => setAiOpen(false)}
         feature="bazi"
+        subTopic="tuvi"
         contextTitle={shareTitle}
         contextSummary={shareText}
+        pageSummary={aiPageSummary}
         contextInput={aiContextInput}
       />
 

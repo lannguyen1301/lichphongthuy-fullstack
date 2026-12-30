@@ -9,6 +9,19 @@ const simService = require("#services/sim.service.js");
 const kymonService = require("#services/kymon.service.js");
 const phitinhService = require("#services/phitinh.service.js");
 const birthContextService = require("#services/birthContext.service.js");
+const {
+  normalizeSubTopic,
+  sanitizePageSummary,
+} = require("#services/ai/promptBuilder.js");
+
+const SUBTOPIC_TITLE_PREFIX = {
+  tuvi: "Luận Tử Vi Nam Phái",
+  xemtuoi: "Luận Xem Tuổi Hợp – Xung",
+  battrach: "Luận Bát Trạch Minh Cảnh",
+  saohan: "Luận Sao Hạn & 5 Đại Hạn",
+  xongdat: "Luận Tuổi Xông Đất Đầu Năm",
+  dungsu: "Luận Trạch Nhật Dụng Sự",
+};
 
 const SOLAR_HISTORICAL_MILESTONES = {
   "1/1": ["Tết Dương lịch — Khởi đầu năm mới"],
@@ -578,11 +591,14 @@ async function serializeBaziContext(contextInput = {}, authUserId = null) {
 }
 
 /**
- * Chuẩn hóa ngữ cảnh Deterministic cho phiên tư vấn AI (`sim`, `kymon`, `phitinh`, `bazi`).
+ * Chuẩn hóa ngữ cảnh Deterministic cho phiên tư vấn AI (`sim`, `kymon`, `phitinh`, `bazi`),
+ * hỗ trợ tùy chọn `subTopic` (6 chuyên mục mở rộng) và `pageSummary` (tóm tắt kết quả màn hình).
  */
 async function serializeConsultationContext({
   feature,
   contextInput = {},
+  subTopic = null,
+  pageSummary = "",
   authUserId = null,
 } = {}) {
   ensureEnginesReady();
@@ -611,15 +627,37 @@ async function serializeConsultationContext({
       );
   }
 
+  const cleanSubTopic = normalizeSubTopic(subTopic || contextInput?.subTopic);
+  const cleanPageSummary = sanitizePageSummary(pageSummary || contextInput?.pageSummary);
+
+  let canonicalContext = serialized.canonicalContext;
+  let defaultTitle = serialized.defaultTitle;
+
+  if (cleanSubTopic || cleanPageSummary) {
+    canonicalContext = {
+      ...serialized.canonicalContext,
+      ...(cleanSubTopic ? { subTopic: cleanSubTopic } : {}),
+      ...(cleanPageSummary ? { pageSummary: cleanPageSummary } : {}),
+    };
+
+    if (cleanSubTopic && SUBTOPIC_TITLE_PREFIX[cleanSubTopic]) {
+      const firstLine = cleanPageSummary ? cleanPageSummary.split("\n")[0].trim() : "";
+      const suffix = firstLine ? ` — ${firstLine.slice(0, 96)}` : "";
+      defaultTitle = `${SUBTOPIC_TITLE_PREFIX[cleanSubTopic]}${suffix}`.slice(0, 190);
+    }
+  }
+
   const contextHash = computeDeterministicHash({
     feature: cleanFeature,
-    canonicalContext: serialized.canonicalContext,
+    canonicalContext,
   });
 
   return {
     feature: cleanFeature,
-    defaultTitle: serialized.defaultTitle,
-    canonicalContext: serialized.canonicalContext,
+    subTopic: cleanSubTopic,
+    pageSummary: cleanPageSummary,
+    defaultTitle,
+    canonicalContext,
     contextHash,
   };
 }

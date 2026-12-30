@@ -3,16 +3,18 @@ import { useStore } from "react-redux";
 import { streamAiConsultation } from "@/services/aiStreamClient.js";
 import { resolveErrorMessage } from "@/utils/errorMessages.js";
 
-function computeContextKey(feature, contextInput) {
+function computeContextKey(feature, subTopic, pageSummary, contextInput) {
   try {
-    return `${feature}::${JSON.stringify(contextInput ?? {})}`;
+    return `${feature}::${subTopic || ""}::${pageSummary || ""}::${JSON.stringify(contextInput ?? {})}`;
   } catch (_err) {
-    return `${feature}::fallback`;
+    return `${feature}::${subTopic || ""}::fallback`;
   }
 }
 
 export function useAiConsult({
   feature = "sim",
+  subTopic = "",
+  pageSummary = "",
   contextInput = {},
   initialMessages = [],
 } = {}) {
@@ -26,8 +28,8 @@ export function useAiConsult({
 
   const abortControllerRef = useRef(null);
   const contextKey = useMemo(
-    () => computeContextKey(feature, contextInput),
-    [feature, contextInput]
+    () => computeContextKey(feature, subTopic, pageSummary, contextInput),
+    [feature, subTopic, pageSummary, contextInput]
   );
   const lastContextKeyRef = useRef(contextKey);
 
@@ -109,10 +111,15 @@ export function useAiConsult({
       ]);
       setIsStreaming(true);
 
+      const cleanSubTopic = typeof subTopic === "string" ? subTopic.trim() : "";
+      const cleanPageSummary = typeof pageSummary === "string" ? pageSummary.trim() : "";
+
       const requestPayload = {
         feature,
         question: cleanQuestion,
+        ...(cleanSubTopic ? { subTopic: cleanSubTopic } : {}),
         ...(sessionId ? { sessionId } : { contextInput }),
+        ...(!sessionId && cleanPageSummary ? { pageSummary: cleanPageSummary } : {}),
         ...(sessionId && guestToken ? { guestToken } : {}),
       };
 
@@ -180,7 +187,7 @@ export function useAiConsult({
         setActiveToolName("");
       }
     },
-    [feature, contextInput, sessionId, guestToken, isStreaming, store]
+    [feature, subTopic, pageSummary, contextInput, sessionId, guestToken, isStreaming, store]
   );
 
   useEffect(() => {

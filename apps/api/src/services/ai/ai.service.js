@@ -16,6 +16,8 @@ const {
   serializeHistoricalDayContext,
 } = require("#services/ai/contextSerializer.js");
 const {
+  normalizeSubTopic,
+  sanitizePageSummary,
   sanitizeUserQuestion,
   buildConsultationPrompt,
   buildHistoricalTributePrompt,
@@ -273,6 +275,8 @@ async function generateHistoricalTribute({
  */
 async function generateStructuredReading({
   feature,
+  subTopic = null,
+  pageSummary = "",
   contextInput = {},
   question,
   history = [],
@@ -282,12 +286,16 @@ async function generateStructuredReading({
 } = {}) {
   const serialized = await serializeConsultationContext({
     feature,
+    subTopic,
+    pageSummary,
     contextInput,
     authUserId,
   });
 
   const prompt = buildConsultationPrompt({
     feature: serialized.feature,
+    subTopic: serialized.subTopic,
+    pageSummary: serialized.pageSummary,
     canonicalContext: serialized.canonicalContext,
     question,
     history,
@@ -302,6 +310,7 @@ async function generateStructuredReading({
 
   return {
     feature: serialized.feature,
+    ...(serialized.subTopic ? { subTopic: serialized.subTopic } : {}),
     title: serialized.defaultTitle,
     provider: adapter.name,
     model: result.model || adapter.model,
@@ -317,6 +326,8 @@ async function generateStructuredReading({
  */
 async function streamStructuredReading({
   feature,
+  subTopic = null,
+  pageSummary = "",
   contextInput = {},
   question,
   history = [],
@@ -326,12 +337,16 @@ async function streamStructuredReading({
 } = {}) {
   const serialized = await serializeConsultationContext({
     feature,
+    subTopic,
+    pageSummary,
     contextInput,
     authUserId,
   });
 
   const prompt = buildConsultationPrompt({
     feature: serialized.feature,
+    subTopic: serialized.subTopic,
+    pageSummary: serialized.pageSummary,
     canonicalContext: serialized.canonicalContext,
     question,
     history,
@@ -341,6 +356,7 @@ async function streamStructuredReading({
 
   return {
     feature: serialized.feature,
+    ...(serialized.subTopic ? { subTopic: serialized.subTopic } : {}),
     title: serialized.defaultTitle,
     provider: adapter.name,
     model: adapter.model,
@@ -448,9 +464,18 @@ async function prepareConsultSession(payload, authUserId = null) {
       Object.keys(payload.contextInput).length > 0;
 
     let canonicalContext = existing.contextSnapshot;
+    const resolvedSubTopic = normalizeSubTopic(
+      payload.subTopic || payload.contextInput?.subTopic || canonicalContext?.subTopic
+    );
+    const resolvedPageSummary = sanitizePageSummary(
+      payload.pageSummary || payload.contextInput?.pageSummary || canonicalContext?.pageSummary
+    );
+
     if (hasFreshContext) {
       const reSerialized = await serializeConsultationContext({
         feature: existing.feature,
+        subTopic: resolvedSubTopic,
+        pageSummary: resolvedPageSummary,
         contextInput: payload.contextInput,
         authUserId,
       });
@@ -461,6 +486,8 @@ async function prepareConsultSession(payload, authUserId = null) {
 
     const prompt = buildConsultationPrompt({
       feature: existing.feature,
+      subTopic: resolvedSubTopic,
+      pageSummary: resolvedPageSummary,
       canonicalContext,
       question: cleanedQuestion,
       history,
@@ -491,6 +518,8 @@ async function prepareConsultSession(payload, authUserId = null) {
   // Trường hợp 2: Mở phiên hội thoại mới
   const serialized = await serializeConsultationContext({
     feature: payload.feature,
+    subTopic: payload.subTopic,
+    pageSummary: payload.pageSummary,
     contextInput: payload.contextInput || {},
     authUserId,
   });
@@ -499,6 +528,7 @@ async function prepareConsultSession(payload, authUserId = null) {
   const cacheInputHash = computeDeterministicHash({
     v: 2,
     feature: serialized.feature,
+    ...(serialized.subTopic ? { subTopic: serialized.subTopic } : {}),
     model: adapter.model,
     contextHash: serialized.contextHash,
     question: normalizedQuestionKey,
@@ -526,6 +556,8 @@ async function prepareConsultSession(payload, authUserId = null) {
 
   const prompt = buildConsultationPrompt({
     feature: serialized.feature,
+    subTopic: serialized.subTopic,
+    pageSummary: serialized.pageSummary,
     canonicalContext: serialized.canonicalContext,
     question: cleanedQuestion,
     history: [],
@@ -568,6 +600,7 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
   emitEvent("session", {
     sessionId: session.id,
     feature: session.feature,
+    ...(prompt?.subTopic ? { subTopic: prompt.subTopic } : {}),
     title: session.title,
     provider: adapter.name,
     model: adapter.model,

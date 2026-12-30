@@ -411,6 +411,30 @@ export function XongDatView() {
     [tetInfo, hostMeta, topCandidates]
   );
 
+  const aiPageSummary = useMemo(() => {
+    const topStr = topCandidates
+      .slice(0, 5)
+      .map(
+        (c) =>
+          `${c.guest.year} ${c.guest.canChi} (${c.guest.napAm}, ${c.score}đ - ${c.gradeLabel})`
+      )
+      .join("; ");
+    const hoursStr =
+      Array.isArray(tetInfo.goodMorningHours) && tetInfo.goodMorningHours.length
+        ? tetInfo.goodMorningHours.join(", ")
+        : "Đang cập nhật";
+    return [
+      `Chọn Tuổi Xông Đất năm ${tetInfo.year} (${tetInfo.canChi}), Mùng 1 Tết DL ${tetInfo.solarStr}.`,
+      `Gia chủ: ${hostMeta.year} ${hostMeta.canChi} (${hostMeta.napAm}, hành ${hostMeta.elementVn}).`,
+      topStr ? `Top tuổi xông đất đẹp: ${topStr}.` : "",
+      `Giờ Hoàng Đạo sáng Mùng 1: ${hoursStr}.`,
+      `Hướng xuất hành: Hỷ Thần ${tetInfo.hyThan || "—"}, Tài Thần ${tetInfo.taiThan || "—"}.`,
+    ]
+      .filter(Boolean)
+      .join("\n")
+      .slice(0, 1850);
+  }, [tetInfo, hostMeta, topCandidates]);
+
   return (
     <div className="xd-page" id="xd-page-root">
       <div className="container">
@@ -997,8 +1021,10 @@ export function XongDatView() {
         open={aiOpen}
         onClose={() => setAiOpen(false)}
         feature="bazi"
+        subTopic="xongdat"
         contextTitle={shareTitle}
         contextSummary={shareText}
+        pageSummary={aiPageSummary}
         contextInput={aiContextInput}
       />
     </div>

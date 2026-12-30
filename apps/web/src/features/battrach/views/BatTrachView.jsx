@@ -316,6 +316,25 @@ export function BatTrachView() {
     [referenceYear, kua, compass, facingResult, sittingResult, goodSectors, badSectors, rooms]
   );
 
+  const aiPageSummary = useMemo(() => {
+    const goodStr = goodSectors.map((s) => `${s.dirName} (${s.starName})`).join(", ");
+    const badStr = badSectors.map((s) => `${s.dirName} (${s.starName})`).join(", ");
+    const roomsStr = rooms
+      .slice(0, 5)
+      .map((r) => `${r.title}: ${r.best}`)
+      .join("; ");
+    return [
+      `Bát Trạch Minh Cảnh (năm ${referenceYear}): Gia chủ ${kua.lunarYear} ${kua.canChi} (${kua.genderLabel}), Cung Phi ${kua.name} (${kua.elementVn}) — ${kua.groupLabel}.`,
+      `La bàn 24 Sơn: Hướng ${compass.facingDir.name} ${compass.deg}° (${compass.label24}) gặp ${facingResult.starName} (${facingResult.isGood ? "Cát" : "Hung"}); Tọa ${compass.sittingDir.name} gặp ${sittingResult.starName}.`,
+      `4 Hướng Cát: ${goodStr}.`,
+      `4 Hướng Hung: ${badStr}.`,
+      roomsStr ? `Bố trí chính: ${roomsStr}.` : "",
+    ]
+      .filter(Boolean)
+      .join("\n")
+      .slice(0, 1850);
+  }, [referenceYear, kua, compass, facingResult, sittingResult, goodSectors, badSectors, rooms]);
+
   return (
     <div className="bt-page" id="bt-page-root">
       <div className="container">
@@ -718,8 +737,10 @@ export function BatTrachView() {
         open={aiOpen}
         onClose={() => setAiOpen(false)}
         feature="phitinh"
+        subTopic="battrach"
         contextTitle={shareTitle}
         contextSummary={shareText}
+        pageSummary={aiPageSummary}
         contextInput={aiContextInput}
       />
     </div>

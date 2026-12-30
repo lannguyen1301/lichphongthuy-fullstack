@@ -577,6 +577,40 @@ export function XemTuoiView() {
     };
   }, [activeMode, dadMeta, momMeta, babyStartYear, babyList, pairResult]);
 
+  const aiPageSummary = useMemo(() => {
+    if (activeMode === "baby") {
+      const topStr = babyList
+        .slice(0, 5)
+        .map(
+          (item) =>
+            `${item.baby.year} ${item.baby.canChi} (${item.baby.napAm}, ${item.score}/100đ - ${item.gradeLabel}${item.bridgeNote ? `, ${item.bridgeNote}` : ""})`
+        )
+        .join("; ");
+      return [
+        `Chế độ: Chọn Năm Sinh Con (${babyStartYear}–${babyStartYear + 9}).`,
+        `Cha: ${dadMeta.year} ${dadMeta.canChi} (${dadMeta.napAm}, hành ${dadMeta.elementVn}); Mẹ: ${momMeta.year} ${momMeta.canChi} (${momMeta.napAm}, hành ${momMeta.elementVn}).`,
+        topStr ? `Top năm sinh con đẹp: ${topStr}.` : "",
+      ]
+        .filter(Boolean)
+        .join("\n")
+        .slice(0, 1850);
+    }
+
+    if (!pairResult) return "";
+    const modeLabel = activeMode === "business" ? "Làm Ăn" : "Vợ Chồng";
+    const criteriaStr = pairResult.criteria
+      .map((c) => `${c.title}: ${c.score}/${c.max} (${c.label})`)
+      .join("; ");
+    return [
+      `Chế độ: Xem Tuổi ${modeLabel} — Tổng điểm ${pairResult.score}/100 (${pairResult.gradeLabel}).`,
+      `Người A (${pairResult.pA.displayName}): ${pairResult.pA.year} ${pairResult.pA.canChi}, ${pairResult.pA.genderLabel}, ${pairResult.pA.napAm}, Cung ${pairResult.pA.kua.name} (${pairResult.pA.kua.groupLabel}).`,
+      `Người B (${pairResult.pB.displayName}): ${pairResult.pB.year} ${pairResult.pB.canChi}, ${pairResult.pB.genderLabel}, ${pairResult.pB.napAm}, Cung ${pairResult.pB.kua.name} (${pairResult.pB.kua.groupLabel}).`,
+      `Chi tiết 4 trụ cột: ${criteriaStr}.`,
+    ]
+      .join("\n")
+      .slice(0, 1850);
+  }, [activeMode, dadMeta, momMeta, babyStartYear, babyList, pairResult]);
+
   return (
     <div className="xt-page" id="xt-page-root">
       <div className="container">
@@ -705,8 +739,10 @@ export function XemTuoiView() {
         open={aiOpen}
         onClose={() => setAiOpen(false)}
         feature="bazi"
+        subTopic="xemtuoi"
         contextTitle={shareTitle}
         contextSummary={shareText}
+        pageSummary={aiPageSummary}
         contextInput={aiContextInput}
       />
     </div>

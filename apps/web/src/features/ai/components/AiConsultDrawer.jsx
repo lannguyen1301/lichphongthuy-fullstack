@@ -6,7 +6,7 @@ import { AppLink as Link, useAppPathname } from "@/lib/navigation.jsx";
 import AiFormattedText from "@/features/ai/components/AiFormattedText.jsx";
 import TtsReaderDock from "@/features/ai/components/TtsReaderDock.jsx";
 import {
-  AI_FEATURE_LABELS,
+  getAiDomainLabel,
   getPromptChipsForContext,
 } from "@/features/ai/constants/aiPromptChips.js";
 import useAiConsult from "@/features/ai/hooks/useAiConsult.js";
@@ -23,9 +23,11 @@ export function AiConsultDrawer({
   open = false,
   onClose,
   feature = "sim",
+  subTopic = "",
   contextMode = "",
   contextTitle = "",
   contextSummary = "",
+  pageSummary = "",
   contextInput = {},
   initialMessages = [],
   disablePortal = false,
@@ -42,6 +44,8 @@ export function AiConsultDrawer({
   const [draft, setDraft] = useState("");
   const [copiedId, setCopiedId] = useState(null);
 
+  const resolvedPageSummary = pageSummary || (subTopic ? contextSummary : "");
+
   const {
     messages,
     isStreaming,
@@ -52,6 +56,8 @@ export function AiConsultDrawer({
     resetSession,
   } = useAiConsult({
     feature,
+    subTopic,
+    pageSummary: resolvedPageSummary,
     contextInput,
     initialMessages,
   });
@@ -130,8 +136,8 @@ export function AiConsultDrawer({
     ) : null;
   }
 
-  const featureLabel = AI_FEATURE_LABELS[feature] || "Trợ lý Phong Thủy";
-  const chips = getPromptChipsForContext(feature, contextMode);
+  const featureLabel = getAiDomainLabel(feature, subTopic);
+  const chips = getPromptChipsForContext(feature, contextMode, subTopic);
   const loginUrl = `/dang-nhap?from=${encodeURIComponent(pathname || "/")}`;
 
   const handleSubmit = (event) => {

@@ -5,6 +5,15 @@ export const AI_FEATURE_LABELS = {
   bazi: "Bát Tự & Thời Vận",
 };
 
+export const AI_SUBTOPIC_LABELS = {
+  tuvi: "Tử Vi Đẩu Số Nam Phái",
+  xemtuoi: "Xem Tuổi Hợp – Xung",
+  battrach: "Phong Thủy Bát Trạch",
+  saohan: "Cửu Diệu Sao Hạn",
+  xongdat: "Tuổi Xông Đất Đầu Năm",
+  dungsu: "Trạch Nhật Dụng Sự",
+};
+
 const PROMPT_CHIPS = {
   sim_analyze: [
     {
@@ -126,9 +135,177 @@ const PROMPT_CHIPS = {
         "Gợi ý thói quen sinh hoạt, quản trị năng lượng cá nhân và cách bài trí góc làm việc thực tế giúp bổ trợ Dụng Thần.",
     },
   ],
+  tuvi: [
+    {
+      id: "tuvi_menh_than",
+      label: "Luận Cung Mệnh – Thân & Cục thế",
+      prompt:
+        "Phân tích trọng tâm Cung Mệnh, Cung Thân, chính tinh thủ mệnh và tương quan Cục – Mệnh trên lá số Tử Vi đang xem.",
+    },
+    {
+      id: "tuvi_tuhoa",
+      label: "Cách cục & Tứ Hóa nổi bật",
+      prompt:
+        "Giải thích ý nghĩa thực tế của các bộ Tứ Hóa (Khoa, Quyền, Lộc, Kỵ) và cách cục chính tinh trong Tam Phương Tứ Chính của lá số này.",
+    },
+    {
+      id: "tuvi_van_han",
+      label: "Đại Vận & Tiểu Vận năm nay",
+      prompt:
+        "Luận giải nhịp vận trình của Đại Vận và Tiểu Vận trong năm đang xem, đâu là cơ hội cần nắm và điểm cần tiết chế?",
+    },
+    {
+      id: "tuvi_career_balance",
+      label: "Định hướng sự nghiệp & cân bằng thực tế",
+      prompt:
+        "Dựa trên cấu trúc lá số này, hãy gợi ý hướng phát huy thế mạnh công việc, quản trị tài chính và giữ cân bằng đời sống thực tế.",
+    },
+  ],
+  xemtuoi: [
+    {
+      id: "xt_four_pillars",
+      label: "Phân tích điểm Hợp – Xung 4 trụ cột",
+      prompt:
+        "Phân tích chi tiết điểm mạnh và điểm xung theo Thiên Can, Địa Chi, Ngũ Hành Nạp Âm và Cung Phi Bát Trạch từ kết quả đang xem.",
+    },
+    {
+      id: "xt_challenges",
+      label: "Thách thức dễ gặp & cách dung hòa",
+      prompt:
+        "Nếu có tiêu chí bị xung hoặc điểm trung bình, hãy gợi ý cách dung hòa thực tế trong giao tiếp, phân công vai trò và sinh hoạt chung.",
+    },
+    {
+      id: "xt_strategy",
+      label: "Lời khuyên đúng mục đích đang xem",
+      prompt:
+        "Dựa trên chế độ đang chọn (Vợ Chồng, Làm Ăn hoặc Sinh Con), hãy tóm tắt khuyến nghị thực dụng và khả thi nhất cho chúng tôi.",
+    },
+    {
+      id: "xt_balance",
+      label: "Yếu tố trung gian cân bằng Ngũ Hành",
+      prompt:
+        "Gợi ý các yếu tố trung gian về không gian sống, thời điểm triển khai hoặc màu sắc hài hòa giúp hai bản mệnh hỗ trợ nhau tốt hơn.",
+    },
+  ],
+  battrach: [
+    {
+      id: "bt_direction",
+      label: "Đánh giá hướng nhà theo Cung Phi",
+      prompt:
+        "Phân tích chi tiết độ số 24 Sơn, Mệnh Quái Đông/Tây Tứ Trạch và sao Du Niên tại hướng nhà, tọa nhà đang hiển thị trên la bàn.",
+    },
+    {
+      id: "bt_rooms",
+      label: "Bố trí Bếp, Bàn thờ & Giường ngủ",
+      prompt:
+        "Hướng dẫn cách bố trí Cổng chính, Bếp nấu, Bàn thờ và Giường ngủ theo đúng nguyên tắc tọa hung hướng cát của Mệnh Quái này.",
+    },
+    {
+      id: "bt_remedy",
+      label: "Cách hóa giải thực tế nếu gặp cung hung",
+      prompt:
+        "Nếu hướng nhà hoặc vị trí sinh hoạt chạm cung hung (Tuyệt Mệnh, Ngũ Quỷ, Lục Sát, Họa Hại), hãy gợi ý giải pháp điều chỉnh kiến trúc, ánh sáng và thông gió thực dụng.",
+    },
+    {
+      id: "bt_workspace",
+      label: "Chọn hướng bàn làm việc hợp Mệnh Quái",
+      prompt:
+        "Với Mệnh Quái hiện tại, tôi nên xoay hướng bàn làm việc và bài trí góc học tập/làm việc như thế nào để tập trung và bền sức?",
+    },
+  ],
+  saohan: [
+    {
+      id: "sh_stars",
+      label: "Phân tích Sao chiếu mệnh & Niên hạn",
+      prompt:
+        "Tóm tắt các thành viên có Sao chiếu mệnh Cửu Diệu và Niên Hạn 8 năm đáng chú ý nhất trong bảng Sao Hạn gia đình năm đang xem.",
+    },
+    {
+      id: "sh_five_cycles",
+      label: "Đánh giá Tam Tai, Kim Lâu, Hoang Ốc, Thái Tuế",
+      prompt:
+        "Phân tích rõ ai đang phạm Tam Tai, Kim Lâu, Hoang Ốc hay Thái Tuế trong năm nay và mức độ ảnh hưởng thực tế của từng hạn.",
+    },
+    {
+      id: "sh_big_plans",
+      label: "Năm nay có nên làm việc lớn không?",
+      prompt:
+        "Dựa trên bảng Sao Hạn và 5 Đại Hạn của cả nhà, năm nay có thuận lợi để làm nhà, cưới hỏi hay đầu tư lớn không? Nếu cần thì mượn tuổi/sắp xếp ra sao?",
+    },
+    {
+      id: "sh_practical",
+      label: "Cách ứng xử & hóa giải nhẹ nhàng, thực tế",
+      prompt:
+        "Gợi ý kế hoạch phòng tránh thực tế về sức khỏe, đi lại, tài chính và tinh thần cho các thành viên gặp hạn nặng mà không mê tín cực đoan.",
+    },
+  ],
+  xongdat: [
+    {
+      id: "xd_top_pick",
+      label: "So sánh Top tuổi xông đất đẹp nhất",
+      prompt:
+        "Phân tích lý do các tuổi đứng đầu bảng xếp hạng xông đất hợp với Gia chủ và Năm mới, đồng thời so sánh ưu điểm của Top 3.",
+    },
+    {
+      id: "xd_real_criteria",
+      label: "Tiêu chí chọn người thực tế trong nhóm tuổi hợp",
+      prompt:
+        "Ngoài điểm tuổi hợp trên bảng, gia đình nên ưu tiên phẩm chất và hoàn cảnh thực tế nào khi mời người thân hoặc bạn bè xông đất?",
+    },
+    {
+      id: "xd_hours",
+      label: "Giờ Hoàng Đạo & nghi thức xông nhà Mùng 1",
+      prompt:
+        "Gợi ý khung giờ Hoàng Đạo đẹp buổi sáng Mùng 1 Tết và trình tự xông đất gọn gàng, ấm cúng, giữ trọn không khí vui vẻ đầu xuân.",
+    },
+    {
+      id: "xd_direction",
+      label: "Hướng xuất hành Hỷ Thần & Tài Thần",
+      prompt:
+        "Hướng dẫn cách kết hợp giờ đẹp và hướng xuất hành đón Hỷ Thần / Tài Thần Mùng 1 Tết cho thuận tiện lịch chúc Tết gia đình.",
+    },
+  ],
+  dungsu: [
+    {
+      id: "ds_top_days",
+      label: "Phân tích Top ngày Đại Cát phù hợp nhất",
+      prompt:
+        "So sánh các ngày điểm cao nhất trong danh sách đang xem (về Trực, Hoàng Đạo, Nạp Âm và hợp tuổi) để giúp tôi chọn 1–2 ngày tối ưu nhất.",
+    },
+    {
+      id: "ds_host_check",
+      label: "Lưu ý Trực, Nhị Thập Bát Tú & kỵ tuổi",
+      prompt:
+        "Giải thích rõ ý nghĩa Kiến Trừ 12 Trực, Hoàng Đạo và mức độ hợp/kỵ tuổi gia chủ của những ngày tốt nổi bật cho mục đích đang chọn.",
+    },
+    {
+      id: "ds_hours",
+      label: "Chọn khung giờ Hoàng Đạo thực tế",
+      prompt:
+        "Trong các ngày tốt vừa lọc, nên chọn khung giờ Hoàng Đạo nào vừa hợp lịch pháp vừa thuận tiện cho công việc/nghi lễ thực tế?",
+    },
+    {
+      id: "ds_fallback",
+      label: "Cách xử lý điềm tĩnh khi kẹt lịch / xem Trùng Tang",
+      prompt:
+        "Nếu lịch thực tế khó khớp ngày Đại Cát hoặc đang tra cứu Trùng Tang hiếu sự, hãy tư vấn cách ứng xử điềm tĩnh, nhân văn và thực tế nhất.",
+    },
+  ],
 };
 
-export function getPromptChipsForContext(feature = "sim", mode = "") {
+export function getAiDomainLabel(feature = "sim", subTopic = "") {
+  const cleanSub = typeof subTopic === "string" ? subTopic.trim().toLowerCase() : "";
+  if (cleanSub && AI_SUBTOPIC_LABELS[cleanSub]) {
+    return AI_SUBTOPIC_LABELS[cleanSub];
+  }
+  return AI_FEATURE_LABELS[feature] || "Trợ lý Phong Thủy";
+}
+
+export function getPromptChipsForContext(feature = "sim", mode = "", subTopic = "") {
+  const cleanSub = typeof subTopic === "string" ? subTopic.trim().toLowerCase() : "";
+  if (cleanSub && PROMPT_CHIPS[cleanSub]) {
+    return PROMPT_CHIPS[cleanSub];
+  }
   if (feature === "sim") {
     return mode === "compare" ? PROMPT_CHIPS.sim_compare : PROMPT_CHIPS.sim_analyze;
   }

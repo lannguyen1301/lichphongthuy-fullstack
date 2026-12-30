@@ -501,6 +501,16 @@ export function SaoHanView() {
     [viewYear, canChiYear, kpiCounts, evaluatedRows]
   );
 
+  const aiPageSummary = useMemo(() => {
+    const header = `Bảng Sao Hạn Gia Đình năm ${viewYear} (${canChiYear}): ${evaluatedRows.length} thành viên (${kpiCounts.good} Cát tinh, ${kpiCounts.neutral} Trung tinh, ${kpiCounts.bad} sao cần lưu ý).`;
+    const memberLines = evaluatedRows.slice(0, 8).map((r) => {
+      const starText = r.star ? `${r.star.name} (${r.star.levelLabel})` : "Dưới 10 tuổi";
+      const hanText = r.han ? `${r.han.name} (${r.han.levelLabel})` : "Chưa tính";
+      return `- ${r.name} (${r.genderLabel}, ${r.birth.lunarYear}, ${r.tuoiMu} tuổi mụ): Sao ${starText}, Hạn ${hanText}, Tam Tai: ${r.tamTai.label}, Kim Lâu: ${r.kimLau.label}, Hoang Ốc: ${r.hoangOc.label}, Thái Tuế: ${r.thaiTue?.label || "Không phạm"}.`;
+    });
+    return [header, ...memberLines].join("\n").slice(0, 1850);
+  }, [viewYear, canChiYear, kpiCounts, evaluatedRows]);
+
   return (
     <div className="sh-page" id="sh-page-root">
       <div className="container">
@@ -1090,8 +1100,10 @@ export function SaoHanView() {
         open={aiOpen}
         onClose={() => setAiOpen(false)}
         feature="bazi"
+        subTopic="saohan"
         contextTitle={shareTitle}
         contextSummary={shareText}
+        pageSummary={aiPageSummary}
         contextInput={aiContextInput}
       />
     </div>

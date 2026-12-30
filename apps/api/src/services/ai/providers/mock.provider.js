@@ -1,15 +1,68 @@
 const ApiError = require("#utils/ApiError.js");
 
-function extractXmlJsonBlock(text, tagName) {
-  if (!text) return null;
+function extractXmlTextBlock(text, tagName) {
+  if (!text) return "";
   const regex = new RegExp(`(?:^|\\n)<${tagName}>\\s*([\\s\\S]*?)\\s*</${tagName}>`, "i");
   const match = String(text).match(regex);
-  if (!match || !match[1]) return null;
+  return match && match[1] ? match[1].trim() : "";
+}
+
+function extractXmlJsonBlock(text, tagName) {
+  const raw = extractXmlTextBlock(text, tagName);
+  if (!raw) return null;
   try {
-    return JSON.parse(match[1].trim());
+    return JSON.parse(raw);
   } catch (_err) {
     return null;
   }
+}
+
+function buildSubTopicMockText(subTopic, pageSummary = "") {
+  const summaryLine = pageSummary
+    ? pageSummary.split("\n")[0].trim().slice(0, 220)
+    : "";
+  const summaryBullet = summaryLine ? `- **Dữ liệu màn hình:** ${summaryLine}` : null;
+
+  const templates = {
+    tuvi: [
+      `### Luận giải Lá số Tử Vi Đẩu Số Nam Phái`,
+      ...(summaryBullet ? [summaryBullet] : []),
+      `- **Trục Mệnh – Thân & Tam Phương Tứ Chính:** Các chính tinh thủ mệnh, Tứ Hóa và tương quan Cục–Mệnh phản ánh rõ xu hướng tính cách và nhịp phát triển theo từng Đại Vận.`,
+      `- **Gợi ý thực dụng:** Tận dụng giai đoạn vận thuận để bồi đắp chuyên môn lõi, giữ kỷ luật tài chính và cân bằng nghỉ ngơi ở những năm Tiểu Vận nhiều biến động.`,
+    ],
+    xemtuoi: [
+      `### Luận giải Xem Tuổi Hợp – Xung`,
+      ...(summaryBullet ? [summaryBullet] : []),
+      `- **Đối chiếu 4 trụ cột:** Đã tổng hợp khách quan Thiên Can, Địa Chi, Ngũ Hành Nạp Âm và Cung Phi Bát Trạch theo đúng chế độ đang xem.`,
+      `- **Gợi ý dung hòa thực tế:** Điểm số hợp tuổi là cơ sở tham khảo; nền tảng bền vững vẫn đến từ phân công rõ vai trò, tôn trọng giao tiếp và thống nhất mục tiêu chung.`,
+    ],
+    battrach: [
+      `### Luận giải Phong Thủy Bát Trạch Minh Cảnh`,
+      ...(summaryBullet ? [summaryBullet] : []),
+      `- **Cung Phi & 8 Du Niên 24 Sơn:** Đã đối chiếu Đông/Tây Tứ Trạch giữa Mệnh Quái gia chủ với độ số hướng nhà và các cung tọa – hướng.`,
+      `- **Gợi ý bố trí thực dụng:** Áp dụng nguyên tắc tọa hung hướng cát cho Cổng, Bếp, Bàn thờ và Giường ngủ; ưu tiên thông gió, ánh sáng tự nhiên và lối đi gọn thoáng thay vì mua vật phẩm cầu kỳ.`,
+    ],
+    saohan: [
+      `### Luận giải Cửu Diệu Sao Hạn & 5 Đại Hạn`,
+      ...(summaryBullet ? [summaryBullet] : []),
+      `- **Tổng hợp Sao chiếu mệnh & Đại Hạn:** Đã ghi nhận Cửu Diệu, Niên Hạn 8 năm cùng các mốc Tam Tai, Kim Lâu, Hoang Ốc, Thái Tuế của các thành viên trong năm xem.`,
+      `- **Gợi ý ứng xử thực tế:** Không lo âu mê tín; với thành viên gặp sao/hạn cần lưu ý, nên ưu tiên kiểm tra sức khỏe định kỳ, quản trị rủi ro tài chính và giữ lời ăn tiếng nói ôn hòa.`,
+    ],
+    xongdat: [
+      `### Luận giải Chọn Tuổi Xông Đất Đầu Năm`,
+      ...(summaryBullet ? [summaryBullet] : []),
+      `- **Tương hợp 3 chiều Gia chủ – Khách – Năm mới:** Top tuổi xông đất được xếp hạng theo Thiên Can, Địa Chi và Ngũ Hành Nạp Âm, tránh xung khắc lưu niên.`,
+      `- **Gợi ý Mùng 1 Tết:** Ưu tiên người thân/bạn bè tính tình cởi mở, sức khỏe tốt trong nhóm tuổi hợp; kết hợp khung giờ Hoàng Đạo và hướng Hỷ Thần / Tài Thần để khởi đầu năm mới nhẹ nhàng, vui vẻ.`,
+    ],
+    dungsu: [
+      `### Luận giải Trạch Nhật Dụng Sự`,
+      ...(summaryBullet ? [summaryBullet] : []),
+      `- **Đánh giá ngày & giờ cát:** Đã đối chiếu Kiến Trừ 12 Trực, Nhị Thập Bát Tú, Hoàng Đạo/Hắc Đạo và mức độ hợp tuổi gia chủ cho đúng mục đích đang tra cứu.`,
+      `- **Gợi ý triển khai thực tế:** Ưu tiên các ngày có điểm cao, trùng khung giờ Hoàng Đạo và thuận lịch sinh hoạt của gia đình/đối tác; giữ tâm thế điềm tĩnh, chu đáo trong mọi nghi lễ.`,
+    ],
+  };
+
+  return templates[subTopic] ? templates[subTopic].join("\n") : null;
 }
 
 function buildDeterministicMockText(systemPrompt, messages = []) {
@@ -34,10 +87,21 @@ function buildDeterministicMockText(systemPrompt, messages = []) {
     );
   }
 
-  // 2. Nếu là luận giải Huyền học từ <DETERMINISTIC_ENGINE_JSON>
+  // 2. Nếu là luận giải Huyền học từ <DETERMINISTIC_ENGINE_JSON> và/hoặc <PAGE_SUMMARY_CONTEXT>
   const engineCtx = extractXmlJsonBlock(systemPrompt, "DETERMINISTIC_ENGINE_JSON");
+  const pageSummary = extractXmlTextBlock(systemPrompt, "PAGE_SUMMARY_CONTEXT");
   const lastUserMsg =
     [...messages].reverse().find((m) => m?.role === "user")?.content || "";
+
+  const detectedSubTopic =
+    engineCtx?.subTopic ||
+    (String(systemPrompt || "").match(/TRỌNG TÂM CHUYÊN MÔN \((TUVI|XEMTUOI|BATTRACH|SAOHAN|XONGDAT|DUNGSU)\)/i)?.[1]?.toLowerCase() ??
+      null);
+
+  if (detectedSubTopic) {
+    const subTopicMock = buildSubTopicMockText(detectedSubTopic, pageSummary);
+    if (subTopicMock) return subTopicMock;
+  }
 
   if (engineCtx) {
     if (engineCtx.digits || engineCtx.mode === "compare") {

@@ -425,6 +425,58 @@ export function DungSuView() {
     visibleResults,
   ]);
 
+  const aiPageSummary = useMemo(() => {
+    if (activeMode === "trungtang") {
+      const stepsStr = trungTangPreview.steps
+        .map((s) => `${s.stepLabel}: ${s.branch} (${s.palaceLabel})`)
+        .join("; ");
+      return [
+        `Chế độ: Tính Trùng Tang Hiếu Sự (${ttGender === "female" ? "Nữ" : "Nam"}, ${Number(ttAge) || 75} tuổi mụ, mất tháng ${Number(ttMonth) || 1} ngày ${Number(ttDay) || 1} ÂL, giờ ${BRANCHES[ttHourIdx]} ${HOUR_RANGES[ttHourIdx]}).`,
+        `Kết luận: ${trungTangPreview.verdictTitle}. ${trungTangPreview.verdictDesc}`,
+        stepsStr ? `Bấm cung: ${stepsStr}.` : "",
+      ]
+        .filter(Boolean)
+        .join("\n")
+        .slice(0, 1850);
+    }
+
+    const hostStr = hostMeta
+      ? `${hostMeta.canChi} (${hostMeta.year}, mệnh ${hostMeta.napAm})`
+      : "Xem chung (chưa lọc tuổi)";
+    const topDaysStr = visibleResults
+      .slice(0, 5)
+      .map(
+        (r) =>
+          `${r.solarStr} (ÂL ${r.lunarStr}, ${r.dayCanChi}, Trực ${r.trucName}, ${r.isHoangDao ? "Hoàng Đạo" : "Hắc Đạo"}, ${r.score}đ - ${r.gradeLabel}, ${r.hostMatchLabel}, giờ đẹp: ${r.goodHours
+            .slice(0, 3)
+            .map((h) => h.label)
+            .join("/")})`
+      )
+      .join("; ");
+    return [
+      `Chế độ: Lịch Dụng Sự — Mục đích ${purposeObj.name} (${purposeObj.group}), quét ${rangeDays} ngày từ ${startIsoStr}.`,
+      `Gia chủ: ${hostStr} — Có ${stats.great} ngày Đại Cát, ${stats.good} ngày Cát.`,
+      topDaysStr ? `Top ngày tốt: ${topDaysStr}.` : "",
+    ]
+      .filter(Boolean)
+      .join("\n")
+      .slice(0, 1850);
+  }, [
+    activeMode,
+    ttGender,
+    ttAge,
+    ttMonth,
+    ttDay,
+    ttHourIdx,
+    trungTangPreview,
+    purposeObj,
+    startIsoStr,
+    rangeDays,
+    hostMeta,
+    stats,
+    visibleResults,
+  ]);
+
   const hostSuffix = hostMeta
     ? ` • Đã lọc xung tuổi ${hostMeta.canChi} (${hostMeta.year})`
     : "";
@@ -835,8 +887,10 @@ export function DungSuView() {
         open={aiOpen}
         onClose={() => setAiOpen(false)}
         feature="bazi"
+        subTopic="dungsu"
         contextTitle={shareTitle}
         contextSummary={shareText}
+        pageSummary={aiPageSummary}
         contextInput={aiContextInput}
       />
     </div>
