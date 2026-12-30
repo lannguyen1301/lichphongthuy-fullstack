@@ -60,15 +60,15 @@ export const DEFAULT_SIDEBAR_ITEMS = [
   {
     key: "phongthuy",
     to: "/phi-tinh",
-    matchPrefixes: ["/phi-tinh", "/ky-mon", "/phong-thuy-sim"],
+    matchPrefixes: ["/phi-tinh", "/ky-mon", "/phong-thuy-sim", "/bat-trach"],
     label: "Phong thủy",
-    title: "Phong Thủy (Phi Tinh Vận 9, Kỳ Môn & Phong Thủy SIM)",
+    title: "Phong Thủy (Phi Tinh Vận 9, Kỳ Môn, Phong Thủy SIM & Hướng Nhà Bát Trạch)",
     iconMod: "phongthuy",
     subItems: [
       { key: "pt-phitinh", to: "/phi-tinh", label: "Huyền Không Phi Tinh" },
       { key: "pt-kymon", to: "/ky-mon", label: "Kỳ Môn Độn Giáp" },
       { key: "pt-sim", to: "/phong-thuy-sim", label: "Phong Thủy SIM" },
-      { key: "pt-battrach", label: "Hướng Nhà & Bát Trạch", comingSoon: true },
+      { key: "pt-battrach", to: "/bat-trach", label: "Hướng Nhà & Bát Trạch" },
     ],
   },
   {

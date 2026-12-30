@@ -47,6 +47,7 @@ export default async function sitemap() {
     { path: "/phong-thuy-sim", changeFrequency: "weekly", priority: 0.95 },
     { path: "/ky-mon", changeFrequency: "daily", priority: 0.95 },
     { path: "/phi-tinh", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/bat-trach", changeFrequency: "weekly", priority: 0.92 },
     { path: "/tien-ich", changeFrequency: "weekly", priority: 0.92 },
     { path: "/kinh-dich", changeFrequency: "monthly", priority: 0.88 },
     { path: "/van-khan", changeFrequency: "monthly", priority: 0.88 },

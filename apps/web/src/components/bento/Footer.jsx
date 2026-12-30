@@ -36,7 +36,7 @@ const SITEMAP_COLUMNS = [
       { to: "/bat-tu", label: "Lập Lá Số Bát Tự Tử Bình" },
       { to: "/tu-vi", label: "Lập Lá Số Tử Vi Nam Phái" },
       { to: "/hop-tuoi", label: "Xem Tuổi Hợp – Xung & Sinh Con" },
-      { to: "/", label: "Xem Hướng Nhà & Bát Trạch", comingSoon: true },
+      { to: "/bat-trach", label: "Xem Hướng Nhà & Bát Trạch" },
     ],
   },
   {

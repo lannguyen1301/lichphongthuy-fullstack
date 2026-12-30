@@ -416,6 +416,20 @@ test("6. Header, ConverterModal, Sidebar 6 trụ cột, Footer 3 tầng & MainLa
     menhLyItem?.matchPrefixes?.includes("/hop-tuoi"),
     "Trụ cột Mệnh lý phải bao gồm /hop-tuoi trong matchPrefixes"
   );
+  const phongThuyItem = DEFAULT_SIDEBAR_ITEMS.find((it) => it.key === "phongthuy");
+  assert.ok(
+    phongThuyItem?.matchPrefixes?.includes("/bat-trach"),
+    "Trụ cột Phong thủy phải bao gồm /bat-trach trong matchPrefixes"
+  );
+  assert.deepEqual(
+    phongThuyItem?.subItems?.map((sub) => [sub.label, sub.to || null, Boolean(sub.comingSoon)]),
+    [
+      ["Huyền Không Phi Tinh", "/phi-tinh", false],
+      ["Kỳ Môn Độn Giáp", "/ky-mon", false],
+      ["Phong Thủy SIM", "/phong-thuy-sim", false],
+      ["Hướng Nhà & Bát Trạch", "/bat-trach", false],
+    ]
+  );
 
   const { todaySnap, notifications } = buildDeterministicLunarNotifications(
     new Date(2026, 11, 26, 9, 0, 0)
@@ -1051,4 +1065,96 @@ test("13. Gói 3D-3: Ngày Này Năm Xưa, 12 Cung Hoàng Đạo, Nhịp Sinh H�
   assert.ok(fsHtml.includes("Quẻ Càn"));
   assert.ok(fsHtml.includes("Nạp từ Hồ sơ"), "User đăng nhập phải thấy nút Nạp từ Hồ sơ ở Từ điển Cổ học");
   assert.equal(fsHtml.includes("bazi.html"), false, "Không được có link chết bazi.html");
+});
+
+test("14. Gói 3E-1: BatTrachEngine & BatTrachView (/bat-trach) tính chuẩn Cung Phi, 8 Du Niên, 24 Sơn, 6 không gian & SSR an toàn (0 link chết .html)", async () => {
+  const btEngineMod = await vite.ssrLoadModule(
+    "/src/features/battrach/utils/battrach-engine.js"
+  );
+  const btViewMod = await vite.ssrLoadModule(
+    "/src/features/battrach/views/BatTrachView.jsx"
+  );
+  const reduxMod = await vite.ssrLoadModule("react-redux");
+  const storeMod = await vite.ssrLoadModule("/src/store/index.js");
+  const store = storeMod.createAppStore({ persist: false, syncTheme: false });
+
+  // 1. Kiểm chứng thuật toán Cung Phi (kể cả Nam 5 -> Khôn, Nữ 5 -> Cấn & sinh trước Tết)
+  const beforeTet = btEngineMod.parseBirthInput("13/01/1987");
+  assert.ok(beforeTet, "parseBirthInput phải nhận diện ngày Dương dd/mm/yyyy");
+  assert.equal(beforeTet.lunarYear, 1986);
+  assert.equal(beforeTet.beforeTet, true);
+  assert.equal(beforeTet.canChi, "Bính Dần");
+
+  const kuaMale1986 = btEngineMod.getKuaInfo(1986, "male");
+  assert.equal(kuaMale1986.kua, 2, "Nam sinh 1986 quy số 5 phải chuyển về Cung Khôn (2)");
+  assert.equal(kuaMale1986.name, "Khôn");
+  assert.equal(kuaMale1986.groupLabel, "Tây Tứ Mệnh");
+
+  const kuaFemale1990 = btEngineMod.getKuaInfo(1990, "female");
+  assert.equal(kuaFemale1990.kua, 8, "Nữ sinh 1990 quy số 5 phải chuyển về Cung Cấn (8)");
+  assert.equal(kuaFemale1990.name, "Cấn");
+
+  // 2. Kiểm chứng 24 Sơn & ma trận 8 Du Niên + 6 không gian
+  const deg180 = btEngineMod.getDirectionByDegree(180);
+  assert.equal(deg180.facingDir.code, "S");
+  assert.equal(deg180.facingMtn, "Ngọ");
+  assert.equal(deg180.sittingMtn, "Tý");
+
+  const analysisNE = btEngineMod.analyzeBatTrach(1986, "male", 45);
+  assert.equal(analysisNE.sectors.length, 8, "Phải có đủ 8 phương vị Bát Trạch");
+  assert.equal(analysisNE.goodSectors.length, 4, "Phải có đủ 4 hướng Cát");
+  assert.equal(analysisNE.badSectors.length, 4, "Phải có đủ 4 hướng Hung");
+  assert.equal(analysisNE.rooms.length, 6, "Phải phối đủ 6 không gian thực tế");
+  assert.equal(analysisNE.facingResult.starName, "Sinh Khí");
+  assert.equal(analysisNE.facingResult.isGood, true);
+
+  // 3. Kiểm chứng SSR cho khách chưa đăng nhập (tự do 100%, 0 link chết .html)
+  const guestHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(btViewMod.BatTrachView)
+    ),
+    { route: "/bat-trach?year=1986&gender=male&deg=45" }
+  );
+
+  assert.ok(guestHtml.includes("bt-page"));
+  assert.ok(guestHtml.includes("Xem Hướng Nhà"));
+  assert.ok(guestHtml.includes("La Bàn Bát Trạch"));
+  assert.ok(guestHtml.includes('id="bt-wheel-svg"'));
+  assert.ok(guestHtml.includes("Cung Khôn (Thổ)"));
+  assert.ok(guestHtml.includes("Tây Tứ Mệnh"));
+  assert.ok(guestHtml.includes("Sinh Khí"));
+  assert.ok(guestHtml.includes("/phi-tinh?mode=house&amp;deg=45"));
+  assert.ok(guestHtml.includes("Phối Bố Cục 6 Không Gian Chuẩn Bát Trạch Minh Cảnh"));
+  assert.ok(guestHtml.includes("Bếp Nấu (Táo)"));
+  assert.ok(guestHtml.includes("/dang-nhap"));
+  assert.equal(guestHtml.includes("phitinh.html"), false, "Không được có link chết phitinh.html");
+  assert.equal(guestHtml.includes("sign-in.html"), false, "Không được có link chết sign-in.html");
+  assert.equal(guestHtml.includes("profile.html"), false, "Không được có link chết profile.html");
+
+  // 4. Kiểm chứng SSR cho thành viên đã đăng nhập (nút nạp nhanh Hồ sơ)
+  const authedHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(btViewMod.BatTrachView)
+    ),
+    {
+      route: "/bat-trach",
+      initialSession: {
+        user: {
+          id: "u-bt",
+          fullName: "Nguyễn Văn An",
+          birthDate: "1987-01-13",
+          gender: "male",
+          email: "an@lichphongthuy.vn",
+        },
+        accessToken: "jwt-demo",
+      },
+    }
+  );
+
+  assert.ok(authedHtml.includes("Lấy từ Hồ sơ"), "User đăng nhập phải thấy nút Lấy từ Hồ sơ");
+  assert.ok(authedHtml.includes("Nạp nhanh từ Hồ sơ"), "User đăng nhập phải thấy thanh nạp nhanh Hồ sơ");
 });

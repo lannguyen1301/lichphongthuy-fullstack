@@ -526,6 +526,15 @@ const QUICK_SEARCH_NAV_ITEMS = [
     keywords: "huyen khong phi tinh cuu tinh van 9 nha o 24 son",
   },
   {
+    id: "nav-battrach",
+    group: "Mệnh Lý & Phong Thủy",
+    title: "Xem Hướng Nhà & La Bàn Bát Trạch",
+    sub: "Tính Cung Phi Đông/Tây Tứ Mệnh, la bàn 8 hướng 24 Sơn & bố trí 6 không gian chuẩn thực tế",
+    badge: "Bát Trạch",
+    to: "/bat-trach",
+    keywords: "bat trach huong nha la ban 24 son cung phi menh quai dong tu menh tay tu menh sinh khi thien y dien nien phuc vi bep ban tho",
+  },
+  {
     id: "nav-tien-ich",
     group: "Tiện Ích Cổ Học & Nghi Lễ",
     title: "Trung Tâm Tiện Ích Vạn Niên Đa Năng",
