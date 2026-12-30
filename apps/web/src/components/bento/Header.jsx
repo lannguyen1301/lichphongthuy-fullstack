@@ -490,6 +490,15 @@ const QUICK_SEARCH_NAV_ITEMS = [
     keywords: "bat tu tu tru tu binh dung than hy than ky than nhat chu dai van luu nien menh ly",
   },
   {
+    id: "nav-tuvi",
+    group: "Mệnh Lý & Phong Thủy",
+    title: "Lập Lá Số Tử Vi Nam Phái (110 Sao)",
+    sub: "12 cung địa bàn, Thiên Bàn, Tam Phương Tứ Chính, Tứ Hóa, Đại/Tiểu Vận & 6 trụ cột luận giải",
+    badge: "Tử Vi",
+    to: "/tu-vi",
+    keywords: "tu vi nam phai la so 12 cung 110 sao chinh tinh tu hoa tam phuong tu chinh dai van tieu van luu nien",
+  },
+  {
     id: "nav-kymon",
     group: "Mệnh Lý & Phong Thủy",
     title: "Kỳ Môn Độn Giáp",

@@ -402,7 +402,7 @@ test("6. Header, ConverterModal, Sidebar 6 trụ cột, Footer 3 tầng & MainLa
     [
       ["Lá Số Bát Tự", "/bat-tu", false],
       ["Hồ Sơ Bản Mệnh", "/ho-so", false],
-      ["Tử Vi Nam Phái", null, true],
+      ["Tử Vi Nam Phái", "/tu-vi", false],
       ["Hợp Tuổi", null, true],
     ]
   );
@@ -545,4 +545,52 @@ test("8. BaziView (/bat-tu) tính chuẩn Tứ Trụ, Dụng Thần, 8 Đại V�
   assert.ok(baziHtml.includes("bazi-yongshin-card"));
   assert.ok(baziHtml.includes("bazi-luck-grid"));
   assert.ok(baziHtml.includes("Đại Vận 8"));
+});
+
+test("9. TuViView (/tu-vi) lập chuẩn lá số 12 cung 110 sao, Tam Phương Tứ Chính, Tứ Hóa & render SSR an toàn không cần đăng nhập", async () => {
+  const tuviEngineMod = await vite.ssrLoadModule("/src/features/tuvi/utils/tuvi-engine.js");
+  const tuviNarratorMod = await vite.ssrLoadModule("/src/features/tuvi/utils/tuvi-narrator.js");
+  const tuviViewMod = await vite.ssrLoadModule("/src/features/tuvi/views/TuViView.jsx");
+  const reduxMod = await vite.ssrLoadModule("react-redux");
+  const storeMod = await vite.ssrLoadModule("/src/store/index.js");
+  const store = storeMod.createAppStore({ persist: false, syncTheme: false });
+
+  const chart = tuviEngineMod.TuViEngine.buildChart({
+    name: "Nguyễn Văn An",
+    gender: "male",
+    calendarMode: "solar",
+    day: 13,
+    month: 1,
+    year: 1987,
+    hourChiIdx: 9,
+    viewYear: 2026,
+  });
+
+  assert.ok(chart, "TuViEngine.buildChart phải trả về lá số hợp lệ");
+  assert.equal(chart.palaces.length, 12, "Lá số Tử Vi phải có đủ 12 cung địa bàn");
+  assert.equal(chart.tuHoa.length, 4, "Lá số Tử Vi phải có đủ 4 sao Tứ Hóa");
+  assert.equal(chart.meta.luuNienStarCount, 9, "Phải an đủ 9 sao Lưu Niên");
+
+  const plain = tuviNarratorMod.TuViNarrator.buildPlainReading(chart);
+  assert.equal(plain.pillars.length, 6, "Trình đọc luận giải phải có đủ 6 trụ cột cuộc đời");
+  assert.equal(plain.chapters.length, 5, "Trình đọc luận giải phải có đủ 5 chương luận giải");
+
+  const tuviHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(tuviViewMod.TuViView)
+    ),
+    { route: "/tu-vi?name=Nguyen%20Van%20An&date=1987-01-13&hour=dau&gender=male&view=2026" }
+  );
+
+  assert.ok(tuviHtml.includes("tuvi-page"));
+  assert.ok(tuviHtml.includes("Lập Lá Số Tử Vi"));
+  assert.ok(tuviHtml.includes("tuvi-plain-container"));
+  assert.ok(tuviHtml.includes("tuvi-board-grid"));
+  assert.ok(tuviHtml.includes("tuvi-tamhop-svg"));
+  assert.ok(tuviHtml.includes("tuvi-daivan-timeline"));
+  assert.ok(tuviHtml.includes("BẢN ĐỒ TỬ VI NAM PHÁI"));
+  assert.ok(tuviHtml.includes("Tổng Quan Dễ Hiểu"));
+  assert.ok(tuviHtml.includes("Bàn Lá Số 12 Cung (110 Sao)"));
 });

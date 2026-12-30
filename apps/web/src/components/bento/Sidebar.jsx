@@ -45,7 +45,7 @@ export const DEFAULT_SIDEBAR_ITEMS = [
   {
     key: "menhly",
     to: "/bat-tu",
-    matchPrefixes: ["/bat-tu", "/ho-so"],
+    matchPrefixes: ["/bat-tu", "/tu-vi", "/ho-so"],
     label: "Mệnh lý",
     title: "Mệnh Lý (Lá Số Bát Tự, Hồ Sơ Bản Mệnh, Tử Vi & Hợp Tuổi)",
     iconMod: "menhly",
@@ -53,7 +53,7 @@ export const DEFAULT_SIDEBAR_ITEMS = [
     subItems: [
       { key: "ml-bazi", to: "/bat-tu", label: "Lá Số Bát Tự" },
       { key: "ml-profile", to: "/ho-so", label: "Hồ Sơ Bản Mệnh" },
-      { key: "ml-tuvi", label: "Tử Vi Nam Phái", comingSoon: true },
+      { key: "ml-tuvi", to: "/tu-vi", label: "Tử Vi Nam Phái" },
       { key: "ml-xemtuoi", label: "Hợp Tuổi", comingSoon: true },
     ],
   },

@@ -34,7 +34,7 @@ const SITEMAP_COLUMNS = [
       { to: "/phi-tinh", label: "Huyền Không Phi Tinh Vận 9" },
       { to: "/ho-so", label: "Hồ Sơ Bản Mệnh & Người Thân" },
       { to: "/bat-tu", label: "Lập Lá Số Bát Tự Tử Bình" },
-      { to: "/", label: "Lập Lá Số Tử Vi Nam Phái", comingSoon: true },
+      { to: "/tu-vi", label: "Lập Lá Số Tử Vi Nam Phái" },
       { to: "/", label: "Xem Tuổi Hợp – Xung & Sinh Con", comingSoon: true },
       { to: "/", label: "Xem Hướng Nhà & Bát Trạch", comingSoon: true },
     ],
