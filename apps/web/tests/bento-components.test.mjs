@@ -792,3 +792,111 @@ test("11. UtilitiesView (/tien-ich) port chuẩn 1:1 Khung 10 Tiện ích, Đồ
   assert.ok(divinationSlotHtml.includes("Rút Quẻ Kinh Dịch"));
   assert.ok(divinationSlotHtml.includes('href="/kinh-dich"'));
 });
+
+test("12. Gói 3D-2: Kinh Dịch 64 Quẻ, Tarot 78 Lá & Thần Số Học Pythagoras chạy chuẩn thuật toán & SSR an toàn (0 link chết .html)", async () => {
+  const divUtilsMod = await vite.ssrLoadModule(
+    "/src/features/utilities/utils/divinationUtils.js"
+  );
+  const utilitiesViewMod = await vite.ssrLoadModule(
+    "/src/features/utilities/views/UtilitiesView.jsx"
+  );
+
+  // 1. Thuật toán Kinh Dịch 64 quẻ: Quẻ Chủ – Quẻ Hỗ – Quẻ Biến + bộ lọc không dấu
+  assert.equal(divUtilsMod.ICHING_HEXAGRAMS.length, 64, "Phải nạp đủ 64 quẻ Kinh Dịch");
+  const mockThrows = [
+    { hao: 1, bit: 1, score: 9, moving: true, coins: ["yang", "yang", "yang"] },
+    { hao: 2, bit: 1, score: 7, moving: false, coins: ["yang", "yin", "yin"] },
+    { hao: 3, bit: 1, score: 7, moving: false, coins: ["yang", "yin", "yin"] },
+    { hao: 4, bit: 1, score: 7, moving: false, coins: ["yang", "yin", "yin"] },
+    { hao: 5, bit: 0, score: 8, moving: false, coins: ["yang", "yang", "yin"] },
+    { hao: 6, bit: 1, score: 7, moving: false, coins: ["yang", "yin", "yin"] },
+  ];
+  const session = divUtilsMod.resolveIchingCastSession(mockThrows);
+  assert.equal(session.primaryHex.id, 14, "Mã hào 111101 phải ứng Quẻ #14 Hỏa Thiên Đại Hữu");
+  assert.ok(session.nuclearHex, "Phải tính được Quẻ Hỗ từ Hào 2-3-4 & 3-4-5");
+  assert.equal(session.changedHex.lineCode, "011101", "Hào 1 Lão Dương (9) phải đổi 1 -> 0 ở Quẻ Biến");
+  assert.ok(
+    divUtilsMod.filterIchingHexagrams(divUtilsMod.ICHING_HEXAGRAMS, { query: "dai huu" }).some(
+      (h) => h.id === 14
+    ),
+    "Tìm kiếm không dấu phải tìm thấy Quẻ Đại Hữu"
+  );
+
+  // 2. Thuật toán Tarot 78 lá
+  assert.equal(divUtilsMod.TAROT_DECK.length, 78, "Phải nạp đủ 78 lá bài Tarot");
+  const fan9 = divUtilsMod.dealTarotFanSpread(divUtilsMod.TAROT_DECK, 9);
+  assert.equal(fan9.length, 9, "Quạt Tarot phải chia đủ 9 lá");
+  assert.equal(new Set(fan9.map((f) => f.card.id)).size, 9, "9 lá trên quạt phải không trùng nhau");
+  assert.equal(
+    divUtilsMod.filterTarotDeck(divUtilsMod.TAROT_DECK, { suit: "major" }).length,
+    22,
+    "Bộ Ẩn Chính phải có đúng 22 lá"
+  );
+
+  // 3. Thuật toán Thần Số Học Pythagoras (Ngày sinh + Họ tên tiếng Việt + 4 Đỉnh cao + 60 lá)
+  assert.equal(divUtilsMod.NUMEROLOGY_CARDS.length, 60, "Phải nạp đủ 60 lá Thần Số Học");
+  assert.equal(divUtilsMod.reduceNumerologyNumber(29, true), 11, "Phải bảo toàn Master Number 11");
+  const numProfile = divUtilsMod.computeNumerologyProfile({
+    day: 13,
+    month: 1,
+    year: 1987,
+    fullName: "Nguyễn Đặng Mỹ Linh",
+    anchorParts: { year: 2026, month: 12, day: 30 },
+  });
+  assert.equal(numProfile.lifePath, 3, "13/01/1987 (tổng 30) phải ra Số Chủ Đạo 3");
+  assert.equal(numProfile.pinnacles.length, 4, "Phải tính đủ 4 Đỉnh cao cuộc đời");
+  assert.ok(numProfile.nameIndices, "Phải tính được chỉ số Họ tên tiếng Việt");
+  assert.equal(numProfile.nameIndices.normalizedName, "NGUYEN DANG MY LINH");
+  assert.ok(numProfile.nameIndices.destiny >= 1 && numProfile.nameIndices.destiny <= 33);
+
+  // 4. Kiểm chứng SSR cho Kinh Dịch, Tarot, Thần Số Học (cá nhân + lịch tháng) và 0 link chết .html
+  const ichingHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    { route: "/tien-ich?tab=divination&tool=iching" }
+  );
+  assert.ok(ichingHtml.includes("Gieo Quẻ Kinh Dịch (3 Đồng Xu Lục Hào)"));
+  assert.ok(ichingHtml.includes("util-iching-bento"));
+  assert.ok(ichingHtml.includes("/assets/icons/iching/coin-yang.svg"));
+  assert.ok(ichingHtml.includes("/assets/images/iching/14-hoa-thien-dai-huu.webp"));
+  assert.equal(ichingHtml.includes("iching-detail.html"), false, "Không được có link chết iching-detail.html");
+
+  const tarotHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    { route: "/tien-ich?tab=divination&tool=tarot" }
+  );
+  assert.ok(tarotHtml.includes("Rút Bài Tarot Nhận Thông Điệp"));
+  assert.ok(tarotHtml.includes("util-tarot-fan"));
+  assert.ok(tarotHtml.includes("/assets/images/tarot/back.png"));
+  assert.ok(tarotHtml.includes("Trải 3 lá"));
+  assert.equal(tarotHtml.includes("tarot-detail.html"), false, "Không được có link chết tarot-detail.html");
+
+  const numPersonalHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    {
+      route: "/tien-ich?tab=numerology&tool=num-personal",
+      initialSession: {
+        user: {
+          id: "u-num",
+          fullName: "Trần Bảo Ngọc",
+          birthDate: "1992-08-15",
+          email: "ngoc@lichphongthuy.vn",
+        },
+        accessToken: "jwt-demo",
+      },
+    }
+  );
+  assert.ok(numPersonalHtml.includes("Con Số Chủ Đạo (Đường Đời)"));
+  assert.ok(numPersonalHtml.includes("util-pythagoras-grid"));
+  assert.ok(numPersonalHtml.includes("4 Đỉnh Cao Cuộc Đời"));
+  assert.ok(numPersonalHtml.includes("Nạp từ Hồ sơ"), "User đăng nhập phải thấy nút nạp nhanh từ Hồ sơ");
+  assert.equal(numPersonalHtml.includes("numerology-detail.html"), false, "Không được có link chết numerology-detail.html");
+
+  const numCalHtml = renderWithProviders(
+    React.createElement(utilitiesViewMod.UtilitiesView),
+    { route: "/tien-ich?tab=numerology&tool=num-calendar" }
+  );
+  assert.ok(numCalHtml.includes("Tính Con Số Năng Lượng Của Ngày"));
+  assert.ok(numCalHtml.includes("util-num-month-grid"));
+  assert.ok(numCalHtml.includes("/lich-ngay/"));
+  assert.equal(numCalHtml.includes("day.html"), false, "Không được có link chết day.html");
+});

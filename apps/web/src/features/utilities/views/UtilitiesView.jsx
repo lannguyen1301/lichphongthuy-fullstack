@@ -27,6 +27,10 @@ import ClockPanel from "../components/ClockPanel.jsx";
 import ConverterPanel from "../components/ConverterPanel.jsx";
 import SolarTermsPanel from "../components/SolarTermsPanel.jsx";
 import DateDiffPanel from "../components/DateDiffPanel.jsx";
+import IChingPanel from "../components/IChingPanel.jsx";
+import TarotPanel from "../components/TarotPanel.jsx";
+import NumerologyPanel from "../components/NumerologyPanel.jsx";
+import CardLightbox from "../components/CardLightbox.jsx";
 import UpcomingUtilitySlot from "../components/UpcomingUtilitySlot.jsx";
 
 const useIsomorphicLayoutEffect =
@@ -112,6 +116,7 @@ export function UtilitiesView() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isConverterOpen, setIsConverterOpen] = useState(false);
   const [detailModal, setDetailModal] = useState(null);
+  const [lightboxPayload, setLightboxPayload] = useState(null);
   const [sharePayload, setSharePayload] = useState(null);
 
   const navListRef = useRef(null);
@@ -470,6 +475,25 @@ export function UtilitiesView() {
             />
           ) : activeCat === "datediff" ? (
             <DateDiffPanel activeSub={activeSub} anchorParts={anchorParts} />
+          ) : activeCat === "divination" ? (
+            activeSub === "tarot" ? (
+              <TarotPanel
+                onOpenDetailModal={setDetailModal}
+                onOpenLightbox={setLightboxPayload}
+              />
+            ) : (
+              <IChingPanel
+                onOpenDetailModal={setDetailModal}
+                onOpenLightbox={setLightboxPayload}
+              />
+            )
+          ) : activeCat === "numerology" ? (
+            <NumerologyPanel
+              activeSub={activeSub}
+              anchorParts={anchorParts}
+              onOpenDetailModal={setDetailModal}
+              onOpenLightbox={setLightboxPayload}
+            />
           ) : (
             <UpcomingUtilitySlot categoryId={activeCat} activeSub={activeSub} />
           )}
@@ -552,6 +576,16 @@ export function UtilitiesView() {
         url={sharePayload?.url}
         title={sharePayload?.title}
         text={sharePayload?.text}
+      />
+
+      {/* LIGHTBOX PHÓNG TO LÁ BÀI DÙNG CHUNG (KINH DỊCH / TAROT / THẦN SỐ HỌC) */}
+      <CardLightbox
+        open={Boolean(lightboxPayload)}
+        src={lightboxPayload?.src}
+        alt={lightboxPayload?.alt}
+        caption={lightboxPayload?.caption}
+        reversed={Boolean(lightboxPayload?.reversed)}
+        onClose={() => setLightboxPayload(null)}
       />
     </div>
   );

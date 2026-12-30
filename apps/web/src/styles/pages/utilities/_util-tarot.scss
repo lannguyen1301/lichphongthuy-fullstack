@@ -536,3 +536,108 @@
         transform: translateY(0);
     }
 }
+
+// Bổ sung Gói 3D-2: Khay trải bài 3 lá (Quá khứ – Hiện tại – Tương lai)
+.util-tr-spread-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+    width: 100%;
+    margin-top: 0.4rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.util-tr-spread-slot {
+    @extend %flexColumn;
+    gap: 0.8rem;
+    padding: 1.2rem 1.4rem;
+    background-color: var(--body-bg);
+    border: 1.5px dashed var(--border-color);
+    border-radius: 1.6rem;
+    text-align: left;
+    cursor: default;
+    @extend %transInteractive;
+
+    &.is-filled {
+        border-style: solid;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+    }
+
+    &.is-active {
+        border-color: var(--primary-color);
+        background-color: var(--primary-soft-bg, var(--body-bg));
+    }
+
+    &__head {
+        @extend %flexBetween;
+        align-items: center;
+        gap: 0.6rem;
+
+        strong {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+    }
+
+    &__step {
+        @extend %pillBadge;
+        padding: 0.2rem 0.8rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.1rem;
+        color: var(--primary-color);
+    }
+
+    &__card {
+        @extend %flexItemCenter;
+        gap: 1rem;
+
+        img {
+            width: 4.4rem;
+            aspect-ratio: 2 / 3;
+            object-fit: cover;
+            border-radius: 0.6rem;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+
+            &.is-reversed {
+                transform: rotate(180deg);
+            }
+        }
+    }
+
+    &__info {
+        @extend %flexColumn;
+        gap: 0.2rem;
+        min-width: 0;
+
+        strong {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-color);
+            @extend %textEllipsis;
+        }
+
+        span {
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+    }
+
+    &__empty {
+        font-size: 1.25rem;
+        color: var(--text-muted);
+        line-height: 1.45;
+    }
+}

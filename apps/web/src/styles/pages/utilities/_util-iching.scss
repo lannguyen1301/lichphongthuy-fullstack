@@ -893,3 +893,26 @@
         transform: translateY(0);
     }
 }
+
+// Bổ sung Gói 3D-2: Chế độ gieo nhanh / gieo từng hào & nhóm nút Quẻ Chủ – Quẻ Hỗ – Quẻ Biến
+.util-ic-mode-row {
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.util-ic-role-pills {
+    @extend %flexWrapGap;
+    gap: 0.5rem;
+}
+
+.util-ic-hao-row.is-pending {
+    opacity: 0.55;
+}
+
+.util-ic-hao-placeholder {
+    width: 100%;
+    height: 0.95rem;
+    border-radius: 99.9rem;
+    border: 1.5px dashed var(--border-color);
+}

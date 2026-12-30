@@ -151,7 +151,21 @@ export function BentoModal({
                   src={visual.iconSrc}
                   alt={visual.alt || ""}
                   aria-hidden={visual.alt ? undefined : "true"}
-                  className={visual.isElementIcon ? "el-icon" : undefined}
+                  className={
+                    visual.imgClassName || (visual.isElementIcon ? "el-icon" : undefined)
+                  }
+                  onError={
+                    visual.fallbackSrc
+                      ? (e) => {
+                          if (e.currentTarget.dataset.fbApplied) return;
+                          e.currentTarget.dataset.fbApplied = "1";
+                          e.currentTarget.src = visual.fallbackSrc;
+                          if (visual.fallbackClassName) {
+                            e.currentTarget.classList.add(visual.fallbackClassName);
+                          }
+                        }
+                      : undefined
+                  }
                 />
               ) : null}
               {visual.label ? <strong>{visual.label}</strong> : null}

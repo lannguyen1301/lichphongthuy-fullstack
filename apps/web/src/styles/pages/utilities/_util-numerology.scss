@@ -557,3 +557,71 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+// Bổ sung Gói 3D-2: Nhập Họ tên tiếng Việt, nút nạp Hồ sơ, Chỉ số cốt lõi & 4 Đỉnh cao cuộc đời
+.util-num-head-controls {
+    @extend %flexItemCenter;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.util-num-name-bar {
+    @extend %bentoSubCard;
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    padding: 1.4rem 1.8rem;
+    border-width: 1.5px;
+    border-radius: 1.8rem;
+
+    &__field {
+        @extend %flexColumn;
+        flex: 1 1 28rem;
+        gap: 0.5rem;
+        min-width: 0;
+    }
+
+    &__hint {
+        font-size: 1.2rem;
+        color: var(--text-muted);
+        line-height: 1.45;
+    }
+}
+
+.util-num-extras-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.util-num-extra-card {
+    @extend %bentoSubCard;
+    @extend %flexColumn;
+    gap: 1.2rem;
+    padding: 2rem;
+    border-width: 1.5px;
+    border-radius: 2.2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.5rem;
+    }
+}
+
+.util-num-indices-grid,
+.util-num-pinnacles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+
+    .util-num-cycle-box {
+        text-align: left;
+    }
+}
