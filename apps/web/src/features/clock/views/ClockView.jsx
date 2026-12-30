@@ -559,7 +559,7 @@ export function ClockView({ initialCities = [] }) {
     .join(" ");
 
   return (
-    <main id="main" className="main clock-page">
+    <div id="main" className="main clock-page">
       <div className="container">
         <section
           className={wrapperClassName}
@@ -1888,7 +1888,7 @@ export function ClockView({ initialCities = [] }) {
             document.body
           )
         : null}
-    </main>
+    </div>
   );
 }
 

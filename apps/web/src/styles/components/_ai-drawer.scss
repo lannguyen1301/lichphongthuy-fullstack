@@ -61,7 +61,7 @@
         color-mix(in srgb, var(--primary-soft-bg) 82%, var(--bg-surface)) 0%,
         var(--bg-surface) 100%
     );
-    color: var(--primary-color);
+    color: var(--primary-text, var(--primary-color));
     font-size: 1.32rem;
     font-weight: 800;
     line-height: 1;

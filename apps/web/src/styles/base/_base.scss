@@ -56,8 +56,8 @@ body {
     }
 }
 
-@include abs.screen(sm) {
-    input:not([type="checkbox"]):not([type="radio"]),
+@include abs.screen(md) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
     select,
     textarea {
         font-size: 1.6rem;

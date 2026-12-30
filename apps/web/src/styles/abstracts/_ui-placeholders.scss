@@ -69,7 +69,7 @@
     @extend %pillBadge;
     background-color: var(--primary-soft-bg, var(--bg-surface));
     border: 1px solid var(--primary-color);
-    color: var(--primary-color);
+    color: var(--primary-text, var(--primary-color));
 }
 
 // Nút Chip lọc chuẩn (Dùng cho Hoàng/Hắc Đạo, 4 mùa, 64 quẻ, 78 lá, Từ điển, Profile)
@@ -114,6 +114,10 @@
     font-weight: 700;
     color: var(--text-color);
     @extend %transTheme;
+
+    @media (max-width: 767.98px) {
+        font-size: 1.6rem;
+    }
 
     &:focus {
         border-color: var(--primary-color);

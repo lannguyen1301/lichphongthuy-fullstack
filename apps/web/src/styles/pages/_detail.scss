@@ -1145,6 +1145,7 @@
                 padding: 0;
                 aspect-ratio: 9 / 16;
                 max-height: 76vh;
+                max-height: 76dvh;
 
                 .detail-video__player,
                 .detail-video__poster,
@@ -1791,6 +1792,7 @@ body.is-detail-lightbox-open {
 
     &__img {
         max-height: 78vh;
+        max-height: 78dvh;
         width: auto;
         border-radius: 2rem;
         border: 2px solid var(--primary-color);

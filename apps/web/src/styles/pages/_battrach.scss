@@ -1030,6 +1030,11 @@
     background-color: var(--body-bg);
     border: 1px solid var(--border-color);
     font-size: 1.12rem;
+
+    @include abs.screen(md) {
+        min-height: 3.2rem;
+        padding: 0.45rem 0.9rem;
+    }
     font-weight: 800;
     color: var(--primary-color);
     cursor: pointer;

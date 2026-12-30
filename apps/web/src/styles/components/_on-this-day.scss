@@ -49,7 +49,7 @@
         font-weight: 800;
         letter-spacing: 0.03em;
         text-transform: uppercase;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
     }
 
     &__date-badge {
@@ -156,7 +156,7 @@
         border-radius: 99.9rem;
         background-color: color-mix(in srgb, var(--primary-color) 12%, var(--bg-surface));
         border: 1px solid color-mix(in srgb, var(--primary-color) 38%, var(--border-color));
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         font-size: 1.34rem;
         font-weight: 800;
         text-decoration: none;
@@ -247,7 +247,7 @@
         border: 1px solid color-mix(in srgb, var(--primary-color) 34%, var(--border-color));
         font-size: 1.16rem;
         font-weight: 800;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
     }
 
     &__lifespan,
@@ -271,7 +271,7 @@
         margin: 0;
         font-size: 1.3rem;
         font-weight: 700;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
     }
 
     &__figure-desc,
@@ -306,7 +306,7 @@
         border-radius: 99.9rem;
         background-color: color-mix(in srgb, var(--primary-color) 11%, var(--body-bg));
         border: 1px solid color-mix(in srgb, var(--primary-color) 34%, var(--border-color));
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         font-size: 1.22rem;
         font-weight: 700;
         line-height: 1.35;

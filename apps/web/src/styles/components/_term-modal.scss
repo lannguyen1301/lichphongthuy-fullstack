@@ -164,7 +164,7 @@
         strong {
             font-size: 1.4rem;
             font-weight: 800;
-            color: var(--primary-color);
+            color: var(--primary-text, var(--primary-color));
         }
 
         &[data-dir-code="hy"] img {
@@ -285,7 +285,7 @@
         font-size: 1.3rem;
         font-weight: 800;
         text-transform: uppercase;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
     }
 
     &__desc,
@@ -306,7 +306,7 @@
         flex-shrink: 0;
 
         @include abs.screen(sm) {
-          padding: 1.3rem 1.8rem;
+          padding: 1.3rem 1.8rem calc(1.3rem + env(safe-area-inset-bottom, 0px));
           gap: 0.8rem;
 
           .day-term-modal__btn-close,

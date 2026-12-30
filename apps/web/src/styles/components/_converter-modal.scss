@@ -50,7 +50,7 @@
         }
 
         @include abs.screen(sm) {
-            padding: 1.6rem;
+            padding: 1.6rem 1.6rem calc(1.6rem + env(safe-area-inset-bottom, 0px));
             border-radius: 2rem;
             gap: 1.6rem;
             max-height: calc(100vh - 2rem);
@@ -88,7 +88,7 @@
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
         font-weight: 700;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         text-transform: uppercase;
         letter-spacing: 0.05em;
 
@@ -360,7 +360,7 @@
         font-size: 3.8rem;
         font-weight: 800;
         line-height: 1.05;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         font-variant-numeric: tabular-nums;
 
         @include abs.screen(sm) {
@@ -497,7 +497,7 @@
     &__stat-sub {
         font-size: 1.3rem;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
     }
 
     &__stat-bg-zodiac {
@@ -647,7 +647,7 @@
         padding-top: 0.8rem;
         font-size: 1.35rem;
         font-weight: 700;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         font-variant-numeric: tabular-nums;
     }
 

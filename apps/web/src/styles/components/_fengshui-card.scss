@@ -169,10 +169,15 @@
         border: 1.5px solid var(--primary-color);
         font-size: 1.2rem;
         font-weight: 800;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         cursor: help;
         box-shadow: 0 0.2rem 0.6rem var(--shadow-color);
         @extend %transInteractive;
+
+        @include abs.screen(md) {
+            width: 3.2rem;
+            height: 3.2rem;
+        }
 
         &::before {
             content: "";
@@ -357,7 +362,7 @@
     }
 
     &__val {
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
     }
 
     &__badge {
@@ -433,7 +438,7 @@
         gap: 0.5rem;
         font-size: 1.28rem;
         font-weight: 700;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         @extend %transInteractive;
 
         &:hover,

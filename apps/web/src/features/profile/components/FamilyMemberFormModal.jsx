@@ -152,6 +152,7 @@ export function FamilyMemberFormModal({
       category="Hồ sơ Gia đình & Đối tác"
       title={isEditMode ? `Chỉnh sửa: ${editingMember.fullName}` : "Thêm hồ sơ Người thân"}
       maxWidth="62rem"
+      footer={null}
       closeOnBackdrop={!isSaving}
       closeOnEsc={!isSaving}
     >

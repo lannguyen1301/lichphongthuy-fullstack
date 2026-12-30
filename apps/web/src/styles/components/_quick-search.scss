@@ -74,6 +74,7 @@
     @extend %flexCenterSafe;
     align-items: flex-start;
     padding: 10vh 1.6rem 2rem;
+    padding: 10dvh 1.6rem calc(2rem + env(safe-area-inset-bottom, 0px));
     z-index: 130;
 
     &[hidden] {
@@ -126,6 +127,11 @@
         font-weight: 600;
         color: var(--text-color);
 
+        @include abs.screen(md) {
+            min-height: 3.6rem;
+            font-size: 1.6rem;
+        }
+
         &:focus {
             outline: none;
         }
@@ -149,17 +155,27 @@
         cursor: pointer;
         @extend %transTheme;
 
+        @include abs.screen(md) {
+            min-width: 4.4rem;
+            min-height: 3.4rem;
+        }
+
         &:hover {
             border-color: var(--primary-color);
-            color: var(--primary-color);
+            color: var(--primary-text, var(--primary-color));
         }
     }
 
     &__body {
         max-height: 54vh;
+        max-height: 54dvh;
         overflow-y: auto;
         padding: 1rem;
         background-color: var(--body-bg);
+
+        @include abs.screen(sm) {
+            padding-bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+        }
     }
 
     &__list {
@@ -233,7 +249,7 @@
         border: 1px solid var(--border-color);
         font-size: 1.1rem;
         font-weight: 700;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
     }
 
     &__item-arrow {

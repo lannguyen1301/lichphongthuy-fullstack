@@ -147,7 +147,7 @@ export function FamilyMembersPanel() {
             />
           </div>
 
-          <div style={{ flex: "0 0 21rem", minWidth: "19rem" }}>
+          <div className="profile-family-sort">
             <BentoPicker
               value={sortBy}
               options={FAMILY_SORT_OPTIONS}

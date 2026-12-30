@@ -559,7 +559,7 @@
     border: 1px solid var(--border-color);
     font-size: 1.15rem;
     font-weight: 700;
-    color: var(--primary-color);
+    color: var(--primary-text, var(--primary-color));
     cursor: pointer;
     @extend %transInteractive;
 
@@ -736,6 +736,11 @@
     color: var(--text-color);
     @extend %transTheme;
 
+    @include abs.screen(md) {
+        height: 4.2rem;
+        font-size: 1.6rem;
+    }
+
     &::placeholder {
         color: var(--text-muted);
         font-weight: 500;
@@ -860,7 +865,7 @@
 .header__weather-refresh {
     font-size: 1.18rem;
     font-weight: 800;
-    color: var(--primary-color);
+    color: var(--primary-text, var(--primary-color));
     cursor: pointer;
 
     &:hover {

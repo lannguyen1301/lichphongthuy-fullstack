@@ -476,6 +476,11 @@
         color: #ffffff;
         font-size: 1.2rem;
         font-weight: 800;
+
+        @include abs.screen(md) {
+            width: 3.2rem;
+            height: 3.2rem;
+        }
         cursor: pointer;
         @extend %flexItemFixed;
         @extend %transInteractive;

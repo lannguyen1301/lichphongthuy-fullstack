@@ -130,6 +130,10 @@
         --seg-radius-inner: 0.85rem;
         height: 3.8rem;
 
+        @include abs.screen(md) {
+            min-height: 4rem;
+        }
+
         .segmented-control__item {
             padding: 0 1.3rem;
             font-size: 1.25rem;

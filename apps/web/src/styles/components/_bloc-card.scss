@@ -53,7 +53,7 @@
     &__month-vn {
         font-size: 2rem;
         font-weight: 800;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         text-transform: uppercase;
         margin-top: 0.4rem;
         line-height: 1.2;
@@ -144,7 +144,7 @@
         font-size: 8.8rem;
         font-weight: 800;
         line-height: 0.95;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         font-variant-numeric: tabular-nums;
         @extend %transTheme;
 
@@ -356,7 +356,7 @@
         border-radius: 99.9rem;
         background-color: color-mix(in srgb, var(--body-bg) 92%, transparent);
         border: 1px solid color-mix(in srgb, var(--primary-color) 55%, var(--border-color));
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         font-size: 1.12rem;
         font-weight: 800;
         line-height: 1.25;
@@ -475,7 +475,7 @@
     }
 
     &__ribbon-year {
-        background-color: var(--secondary-color);
+        background-color: var(--secondary-solid, var(--primary-active));
     }
 
     &__ribbon-weekday {
@@ -515,7 +515,7 @@
         font-size: 4.2rem;
         font-weight: 800;
         line-height: 1.05;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         @extend %transTheme;
     }
 
@@ -536,7 +536,7 @@
     &__lunar-month {
         font-size: 1.35rem;
         font-weight: 800;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         @extend %transTheme;
     }
 

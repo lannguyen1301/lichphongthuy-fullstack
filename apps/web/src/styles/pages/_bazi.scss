@@ -110,7 +110,7 @@ body.is-bazi-modal-open {
     &__tag {
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
     }
 
     &__badge {
@@ -154,7 +154,7 @@ body.is-bazi-modal-open {
         padding: 0.4rem 1.2rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         text-transform: uppercase;
         letter-spacing: 0.04em;
 
@@ -191,7 +191,7 @@ body.is-bazi-modal-open {
         border: 1.5px solid var(--primary-color);
         font-size: 1.4rem;
         font-weight: 800;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
 
         &:hover {
@@ -563,7 +563,7 @@ body.is-bazi-modal-open {
         padding: 0.25rem 1.1rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
 
         &--master {
             background-color: var(--primary-color);
@@ -674,7 +674,7 @@ body.is-bazi-modal-open {
 
         em {
             font-style: normal;
-            color: var(--primary-color);
+            color: var(--primary-text, var(--primary-color));
             font-weight: 800;
         }
     }
@@ -706,7 +706,7 @@ body.is-bazi-modal-open {
         border: 1px solid var(--border-color);
         font-size: 1.1rem;
         font-weight: 700;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         @extend %textEllipsis;
     }
 }
@@ -772,7 +772,7 @@ body.is-bazi-modal-open {
         border-top: 1px dashed var(--border-color);
         font-size: 1.3rem;
         font-weight: 700;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
     }
 }
 
@@ -831,7 +831,7 @@ body.is-bazi-modal-open {
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
         font-size: 1.15rem;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
     }
 
     &__track {
@@ -892,7 +892,7 @@ body.is-bazi-modal-open {
     &__hint {
         font-size: 1.15rem;
         font-weight: 700;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
     }
 
     &__grid {
@@ -958,7 +958,7 @@ body.is-bazi-modal-open {
         min-width: 3.4rem;
         text-align: right;
         font-weight: 800;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         font-variant-numeric: tabular-nums;
     }
 }
@@ -1197,7 +1197,7 @@ body.is-bazi-modal-open {
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
         font-size: 1.1rem;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
     }
 
     &__val {
@@ -1379,7 +1379,7 @@ body.is-bazi-modal-open {
         padding: 0.3rem 1rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         font-variant-numeric: tabular-nums;
     }
 
@@ -1427,7 +1427,7 @@ body.is-bazi-modal-open {
     &__tengod {
         font-size: 1.25rem;
         font-weight: 800;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
     }
 
     &__foot {
@@ -1481,7 +1481,7 @@ body.is-bazi-modal-open {
         strong {
             font-size: 1.45rem;
             font-weight: 800;
-            color: var(--primary-color);
+            color: var(--primary-text, var(--primary-color));
         }
 
         p {
@@ -1530,7 +1530,7 @@ body.is-bazi-modal-open {
         color: var(--text-color);
 
         strong {
-            color: var(--primary-color);
+            color: var(--primary-text, var(--primary-color));
             font-variant-numeric: tabular-nums;
         }
     }
@@ -1548,14 +1548,14 @@ body.is-bazi-modal-open {
 
         &:hover {
             border-color: var(--primary-color);
-            color: var(--primary-color);
+            color: var(--primary-text, var(--primary-color));
             transform: translateY(-2px);
         }
 
         &.is-filled {
             background-color: var(--primary-soft-bg, var(--body-bg));
             border-color: var(--primary-color);
-            color: var(--primary-color);
+            color: var(--primary-text, var(--primary-color));
         }
     }
 }
@@ -1578,7 +1578,7 @@ body.is-bazi-modal-open {
         color: var(--text-color);
 
         strong {
-            color: var(--primary-color);
+            color: var(--primary-text, var(--primary-color));
         }
     }
 
@@ -1651,7 +1651,7 @@ body.is-bazi-modal-open {
     &__saved-label {
         font-size: 1.2rem;
         font-weight: 800;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         text-transform: uppercase;
         letter-spacing: 0.03em;
     }
@@ -1718,6 +1718,11 @@ body.is-bazi-modal-open {
         font-size: 1.28rem;
         font-weight: 600;
 
+        @include abs.screen(md) {
+            height: 4.2rem;
+            font-size: 1.6rem;
+        }
+
         &::placeholder {
             color: var(--text-muted);
             font-weight: 500;
@@ -1749,11 +1754,11 @@ body.is-bazi-modal-open {
     align-items: center;
     padding: 0.16rem 0.65rem;
     border-radius: 99.9rem;
-    background-color: var(--primary-soft-bg, var(--bg-surface));
+    background-color: var(--body-bg);
     border: 1px solid color-mix(in srgb, var(--primary-color) 28%, var(--border-color));
     font-size: 1.04rem;
     font-weight: 700;
-    color: var(--primary-color);
+    color: var(--primary-text, var(--primary-color));
 }
 
 @include abs.screen(sm) {

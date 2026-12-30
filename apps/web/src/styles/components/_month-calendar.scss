@@ -225,7 +225,7 @@
     &__year-range {
         font-size: 1.35rem;
         font-weight: 800;
-        color: var(--primary-color);
+        color: var(--primary-text, var(--primary-color));
         font-variant-numeric: tabular-nums;
     }
 
@@ -351,7 +351,7 @@
         }
 
         &--sat {
-            color: var(--primary-color);
+            color: var(--primary-text, var(--primary-color));
         }
 
         &--sun {
@@ -424,7 +424,7 @@
             background-color: var(--body-bg);
 
             .month-cal__solar {
-                color: var(--primary-color);
+                color: var(--primary-text, var(--primary-color));
             }
         }
 
