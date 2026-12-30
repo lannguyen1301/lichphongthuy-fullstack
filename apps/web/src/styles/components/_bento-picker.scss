@@ -14,6 +14,17 @@
     }
 }
 
+@keyframes bentoPickerCenterIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -48%) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
 .bento-picker {
     position: relative;
     min-width: 0;
@@ -63,13 +74,15 @@
         @extend %transBurgerBar;
     }
 
-    &[open] &__summary {
+    &[open] &__summary,
+    &.is-open &__summary {
         border-color: var(--primary-color);
         background-color: var(--body-bg);
         box-shadow: 0 0 0 3px var(--primary-soft-bg);
     }
 
-    &[open] &__arrow {
+    &[open] &__arrow,
+    &.is-open &__arrow {
         transform: rotate(180deg);
     }
 
@@ -85,7 +98,7 @@
         width: max-content;
         min-width: 28rem;
         max-width: calc(100vw - 2.4rem);
-        max-height: min(32rem, calc(100dvh - 2.4rem));
+        max-height: min(40rem, calc(100dvh - 2.4rem));
         padding: 1.4rem;
         box-sizing: border-box;
         background-color: var(--body-bg);
@@ -224,12 +237,13 @@
         position: relative;
         flex: 1 1 auto;
         min-height: 0;
-        max-height: 26rem;
+        max-height: 28rem;
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
-        padding-right: 0.2rem;
+        padding: 0.4rem 0.2rem 0.4rem 0;
         display: grid;
+        align-content: start;
         gap: 0.45rem;
 
         &--days {
@@ -340,57 +354,56 @@
     }
 }
 
-// ==================== MOBILE / TABLET DỌC (< 768PX): BOTTOM SHEET ====================
+// ==================== MOBILE / TABLET DỌC (< 768PX): CĂN GIỮA VIEWPORT ====================
 @include abs.screen(md) {
     .bento-picker[open] > .bento-picker__popover,
+    .bento-picker.is-open > .bento-picker__popover,
     .bento-picker[open] > .bento-picker__popover--days,
+    .bento-picker.is-open > .bento-picker__popover--days,
     .bento-picker[open] > .bento-picker__popover--months,
+    .bento-picker.is-open > .bento-picker__popover--months,
     .bento-picker[open] > .bento-picker__popover--years,
+    .bento-picker.is-open > .bento-picker__popover--years,
     .bento-picker[open] > .bento-picker__popover--hours,
+    .bento-picker.is-open > .bento-picker__popover--hours,
     .bento-picker[open] > .bento-picker__popover--align-right,
+    .bento-picker.is-open > .bento-picker__popover--align-right,
     .bento-picker[open] > .bento-picker__popover--top,
+    .bento-picker.is-open > .bento-picker__popover--top,
     .bento-picker__popover:popover-open {
         display: flex;
         flex-direction: column;
         position: fixed;
-        inset: auto 0 0 0;
-        top: auto;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        inset: auto;
+        top: 50%;
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        transform: translate(-50%, -50%);
         margin: 0;
         z-index: 1000;
-        width: 100%;
+        width: min(340px, calc(100vw - 24px));
         height: auto;
         min-width: 0;
-        max-width: 100vw;
-        max-height: min(75dvh, 54rem) !important;
-        padding: 1.2rem 1.6rem calc(1.6rem + env(safe-area-inset-bottom, 0px));
+        max-width: calc(100vw - 24px);
+        max-height: min(76dvh, 52rem) !important;
+        padding: 1.4rem 1.4rem 1.6rem;
         box-sizing: border-box;
-        border-radius: 2.2rem 2.2rem 0 0;
-        border-bottom: none;
+        border-radius: 2rem;
+        border: 1px solid var(--border-color);
         overflow: hidden;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
         touch-action: pan-y;
-        box-shadow: 0 -1.2rem 3.6rem rgba(15, 23, 42, 0.22);
-        animation: bentoSheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-
-        &::before {
-            content: "";
-            display: block;
-            width: 4.2rem;
-            height: 0.45rem;
-            margin: 0 auto 1.2rem;
-            border-radius: 99.9rem;
-            background-color: var(--border-color);
-            flex-shrink: 0;
-        }
+        box-shadow: 0 1.8rem 4.2rem rgba(15, 23, 42, 0.28);
+        animation: bentoPickerCenterIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 
         .bento-picker__list,
         .bento-picker__grid {
             max-height: none;
+            padding-top: 0.4rem;
             padding-bottom: 0.4rem;
+            align-content: start;
         }
     }
 
@@ -449,6 +462,7 @@ body.is-picker-sheet-open {
 
 @media (prefers-reduced-motion: reduce) {
     .bento-picker[open] > .bento-picker__popover,
+    .bento-picker.is-open > .bento-picker__popover,
     .bento-picker__popover:popover-open {
         animation: none !important;
     }

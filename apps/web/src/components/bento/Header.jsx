@@ -626,6 +626,38 @@ const QUICK_SEARCH_NAV_ITEMS = [
   },
 ];
 
+function HeaderUserSvg({ solid = false }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      className={`header__user-svg${solid ? " header__user-svg--solid" : ""}`}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5">
+        <path
+          strokeLinejoin="round"
+          d="M22 12C22 17.52 17.52 22 12 22C6.48 22 2 17.52 2 12C2 6.48 6.48 2 12 2C17.52 2 22 6.48 22 12Z"
+        />
+        <path
+          strokeLinejoin="round"
+          d="M2 12C2 6.48 6.48 2 12 2C17.52 2 22 6.48 22 12C22 14.83 20.83 17.38 18.94 19.2C17.14 20.93 14.69 22 12 22C9.31 22 6.86 20.93 5.06 19.2C3.17 17.38 2 14.83 2 12Z"
+        />
+        <path
+          className="header__user-svg-body"
+          d="M18.94 19.2C18.56 16.82 16.49 15 14 15H10C7.51 15 5.44 16.82 5.06 19.2C6.86 20.93 9.31 22 12 22C14.69 22 17.14 20.93 18.94 19.2Z"
+        />
+        <path
+          className="header__user-svg-body"
+          strokeLinejoin="round"
+          d="M12.11 12C12.04 11.99 11.96 11.99 11.89 12C10.28 11.95 9 10.63 9 9C9 7.35 10.34 6 12 6C13.66 6 15 7.35 15 9C14.99 10.63 13.72 11.95 12.11 12Z"
+        />
+      </g>
+    </svg>
+  );
+}
+
 /**
  * Header — Khung Đảo Bento Sticky khớp 1:1 với bản gốc `E:\lichphongthuy2\templates\header.html`:
  * - Trái: Logo + Nút `#widget-trigger-btn` ("Đổi Âm/Dương" mở `ConverterModal`).
@@ -1100,7 +1132,11 @@ export function Header({
 
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, [isSidebarOpen, isQuickSearchOpen, openPopover]);
 
   // Phím tắt toàn cục Ctrl + K / Cmd + K mở QuickSearch
@@ -1339,9 +1375,24 @@ export function Header({
     ? liveClock.dateText
     : `${pad2(lunarAnchor.day)}/${pad2(lunarAnchor.month)}/${lunarAnchor.year}`;
   const displayIsoDate = liveClock ? liveClock.isoDate : lunarAnchor.isoDate;
-  const displayTimeText = liveClock
-    ? liveClock.timeText
-    : `${pad2(lunarAnchor.hour)}:00:00`;
+  const displayHourMinText = liveClock
+    ? `${pad2(liveClock.hour)}:${pad2(liveClock.minute)}`
+    : `${pad2(lunarAnchor.hour)}:00`;
+  const displaySecondText = liveClock ? pad2(liveClock.second) : "00";
+  const displayTimeText = `${displayHourMinText}:${displaySecondText}`;
+
+  // Tự động đảo nút CTA khách theo pathname (/dang-nhap, /login -> Đăng ký; ngược lại -> Đăng nhập)
+  const isLoginRoute =
+    pathname === "/dang-nhap" || pathname === "/login" || pathname === "/sign-in";
+  const isRegisterRoute =
+    pathname === "/dang-ky" || pathname === "/register" || pathname === "/sign-up";
+  const guestPrimaryAuthHref = isLoginRoute ? "/dang-ky" : "/dang-nhap";
+  const guestPrimaryAuthLabel = isLoginRoute ? "Đăng ký" : "Đăng nhập";
+  const guestPrimaryAuthLinkKey = isLoginRoute ? "signup" : "signin";
+  const guestPrimaryAuthTitle = isLoginRoute
+    ? "Tạo tài khoản Lịch Phong Thủy miễn phí"
+    : "Đăng nhập vào tài khoản Lịch Phong Thủy";
+  const showGuestSecondaryRegister = !isLoginRoute && !isRegisterRoute;
 
   // Dữ liệu hiển thị Thời tiết
   const weatherWmo = weatherData
@@ -1546,7 +1597,8 @@ export function Header({
       />
 
       <header id="header" className={headerClasses}>
-        <div className="header__container container">
+        <div className="container header__outer">
+          <div className="header__container">
           <div className="header__left">
             <div className="header__logo logo">
               <Link
@@ -1629,7 +1681,8 @@ export function Header({
                   className="header__time-text"
                   id="current-time"
                 >
-                  {displayTimeText}
+                  <span>{displayHourMinText}</span>
+                  <span className="header__time-seconds">:{displaySecondText}</span>
                 </time>
               </div>
 
@@ -1640,9 +1693,11 @@ export function Header({
                 data-wx-kind={weatherWmo.kind || undefined}
               >
                 <div
-                  className="header__weather-details js-header-dropdown"
+                  className={`header__weather-details js-header-dropdown${
+                    isWeatherOpen ? " is-open" : ""
+                  }`}
                   id="header-weather-dropdown"
-                  {...(isWeatherOpen ? { open: "" } : {})}
+                  {...(isWeatherOpen ? { open: true } : {})}
                 >
                   <button
                     type="button"
@@ -2060,9 +2115,11 @@ export function Header({
             {/* 1. Dropdown Ngôn ngữ (VN / EN / JP) */}
             <div className="header__lang-group">
               <div
-                className="header__lang-details js-header-dropdown"
+                className={`header__lang-details js-header-dropdown${
+                  isLangOpen ? " is-open" : ""
+                }`}
                 id="header-lang-dropdown"
-                {...(isLangOpen ? { open: "" } : {})}
+                {...(isLangOpen ? { open: true } : {})}
               >
                 <button
                   type="button"
@@ -2122,9 +2179,11 @@ export function Header({
             {/* 2. Dropdown Theme Ngũ Hành dạng icon gọn + chọn Sáng/Tối bên trong */}
             <div className="header__theme-group">
               <div
-                className="header__theme-details js-header-dropdown"
+                className={`header__theme-details js-header-dropdown${
+                  isThemeOpen ? " is-open" : ""
+                }`}
                 id="header-theme-dropdown"
-                {...(isThemeOpen ? { open: "" } : {})}
+                {...(isThemeOpen ? { open: true } : {})}
               >
                 <button
                   type="button"
@@ -2244,9 +2303,11 @@ export function Header({
               data-has-unread={unreadCount > 0 ? "true" : "false"}
             >
               <div
-                className="header__notif-details js-header-dropdown"
+                className={`header__notif-details js-header-dropdown${
+                  isNotifOpen ? " is-open" : ""
+                }`}
                 id="header-notif-dropdown"
-                {...(isNotifOpen ? { open: "" } : {})}
+                {...(isNotifOpen ? { open: true } : {})}
               >
                 <button
                   type="button"
@@ -2383,28 +2444,36 @@ export function Header({
             >
               {!isAuthenticated ? (
                 <div className="header__auth-guest" id="header-auth-guest">
+                  {showGuestSecondaryRegister ? (
+                    <Link
+                      to="/dang-ky"
+                      className="btn header__auth-register"
+                      data-auth-link="signup"
+                      title="Tạo tài khoản mới miễn phí"
+                    >
+                      Đăng ký
+                    </Link>
+                  ) : null}
                   <Link
-                    to="/dang-ky"
-                    className="btn header__auth-register"
-                    data-auth-link="signup"
-                    title="Tạo tài khoản mới miễn phí"
-                  >
-                    Đăng ký
-                  </Link>
-                  <Link
-                    to="/dang-nhap"
+                    to={guestPrimaryAuthHref}
                     className="btn btn--login header__auth-btn"
-                    data-auth-link="signin"
-                    title="Đăng nhập vào tài khoản Lịch Phong Thủy"
+                    data-auth-link={guestPrimaryAuthLinkKey}
+                    aria-label={guestPrimaryAuthLabel}
+                    title={guestPrimaryAuthTitle}
                   >
-                    Đăng nhập
+                    <span className="header__auth-icon-wrap" aria-hidden="true">
+                      <HeaderUserSvg solid={false} />
+                    </span>
+                    <span className="header__auth-label">{guestPrimaryAuthLabel}</span>
                   </Link>
                 </div>
               ) : (
                 <div
-                  className="header__profile-details js-header-dropdown"
+                  className={`header__profile-details js-header-dropdown${
+                    isProfileOpen ? " is-open" : ""
+                  }`}
                   id="header-auth-profile"
-                  {...(isProfileOpen ? { open: "" } : {})}
+                  {...(isProfileOpen ? { open: true } : {})}
                 >
                   <button
                     type="button"
@@ -2417,6 +2486,10 @@ export function Header({
                     title="Tài khoản cá nhân & Cài đặt bản mệnh"
                     onClick={() => togglePopover("profile")}
                   >
+                    <span className="header__profile-mobile-icon" aria-hidden="true">
+                      <HeaderUserSvg solid={true} />
+                      <span className="header__auth-online-dot" />
+                    </span>
                     <UserAvatar
                       user={user}
                       initials={userInitials}
@@ -2619,6 +2692,7 @@ export function Header({
               <span className="header__burger-bar" aria-hidden="true" />
             </button>
           </div>
+        </div>
         </div>
       </header>
 

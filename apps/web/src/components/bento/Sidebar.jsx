@@ -232,6 +232,14 @@ const SIDEBAR_SUBMENU_STYLES = `
     text-decoration: none;
     transition: background-color 0.14s ease, color 0.14s ease;
   }
+  :where([data-color-mode="dark"], [data-theme="dark"]) .sidebar__sublink {
+    color: var(--text-color, #f1f5f9);
+  }
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-color-mode="light"])) .sidebar__sublink {
+      color: var(--text-color, #f1f5f9);
+    }
+  }
   a.sidebar__sublink:hover,
   a.sidebar__sublink:focus-visible {
     background: var(--bg-surface, rgba(120, 120, 128, 0.1));

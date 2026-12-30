@@ -17,6 +17,11 @@
         @extend %flexBetween;
         align-items: flex-start;
         gap: 1.2rem;
+
+        @include abs.screen(md) {
+            align-items: center;
+            gap: 1rem;
+        }
     }
 
     &__month-box {
@@ -25,6 +30,10 @@
         flex: 1 1 0;
         min-width: 0;
         gap: 0.4rem;
+
+        @include abs.screen(md) {
+            gap: 0.25rem;
+        }
     }
 
     &__year-badge {
@@ -34,6 +43,11 @@
         color: #ffffff;
         font-size: 1.8rem;
         letter-spacing: 0.05em;
+
+        @include abs.screen(sm) {
+            padding: 0.28rem 1.1rem;
+            font-size: 1.45rem;
+        }
     }
 
     &__month-vn {
@@ -42,9 +56,11 @@
         color: var(--primary-color);
         text-transform: uppercase;
         margin-top: 0.4rem;
+        line-height: 1.2;
         @extend %transTheme;
 
         @include abs.screen(sm) {
+            margin-top: 0.2rem;
             font-size: 1.7rem;
         }
     }
@@ -54,28 +70,41 @@
         font-style: italic;
         font-weight: 600;
         color: var(--text-muted);
+
+        @include abs.screen(sm) {
+            font-size: 1.35rem;
+        }
+    }
+
+    &__status-row {
+        width: 100%;
     }
 
     &__day-status {
         @extend %pillBadge;
-        display: inline-flex;
+        display: flex;
         align-items: center;
         justify-content: flex-start;
-        width: fit-content;
+        width: 100%;
         max-width: 100%;
         height: auto;
-        margin-top: 0.4rem;
-        padding: 0.5rem 1.2rem;
+        margin-top: 0;
+        padding: 0.6rem 1.25rem;
         border-radius: 1.2rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        font-size: 1.25rem;
+        font-size: 1.28rem;
         font-weight: 600;
-        line-height: 1.4;
+        line-height: 1.45;
         text-align: left;
         white-space: normal;
         overflow-wrap: break-word;
         color: var(--text-color);
+
+        @include abs.screen(sm) {
+            padding: 0.55rem 1.1rem;
+            font-size: 1.22rem;
+        }
     }
 
     &__date-hero {
@@ -83,6 +112,12 @@
         @extend %flexColumn;
         @extend %flexItemFixed;
         align-items: flex-end;
+
+        @include abs.screen(md) {
+            flex-direction: row-reverse;
+            align-items: flex-start;
+            gap: 0.7rem;
+        }
     }
 
     &__share-btn {
@@ -98,6 +133,11 @@
             color: var(--primary-color);
             transform: translateY(-1px);
         }
+
+        @include abs.screen(sm) {
+            width: 3.4rem;
+            height: 3.4rem;
+        }
     }
 
     &__solar-num {
@@ -108,8 +148,14 @@
         font-variant-numeric: tabular-nums;
         @extend %transTheme;
 
+        @include abs.screen(md) {
+            font-size: 7rem;
+            line-height: 0.9;
+        }
+
         @include abs.screen(sm) {
-            font-size: 6.8rem;
+            font-size: 6.4rem;
+            line-height: 0.88;
         }
     }
 

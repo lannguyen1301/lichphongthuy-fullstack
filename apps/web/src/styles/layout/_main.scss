@@ -1,0 +1,12 @@
+// scss/layout/_main.scss
+// Bù khoảng trống phía trên <main> khi Header chuyển sang position: fixed trên Mobile (< 768px)
+@use "../abstracts" as abs;
+
+.app-shell__main {
+    @include abs.screen(md) {
+        padding-top: calc(
+            #{abs.$header-top-offset-mobile} + env(safe-area-inset-top, 0px) + #{abs.$header-height-mobile} +
+                #{abs.$gap-header-main-mobile}
+        );
+    }
+}

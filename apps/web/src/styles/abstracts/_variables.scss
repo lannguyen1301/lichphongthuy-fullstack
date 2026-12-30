@@ -74,9 +74,11 @@ $theme-transition:
 $display-values: block, flex, grid, none !default;
 
 $header-top-offset: 30px !default;
+$header-top-offset-mobile: 10px !default;
 $header-height-mobile: 60px !default;
 $header-height-pc: 100px !default;
 
 $gap-header-main: 30px !default;
+$gap-header-main-mobile: 14px !default;
 $gap-section-default: 30px !default;
 // $gap-section-default: 60px !default;

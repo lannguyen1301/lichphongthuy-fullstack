@@ -15,7 +15,7 @@ const VALID_VARIANTS = ["list", "days", "months", "years", "hours"];
 const DESKTOP_MIN_WIDTH = 768;
 const VIEWPORT_MARGIN = 12;
 const POPOVER_GAP = 8;
-const MAX_POPOVER_HEIGHT = 320;
+const MAX_POPOVER_HEIGHT = 400;
 const MIN_POPOVER_HEIGHT = 180;
 
 const useIsomorphicLayoutEffect =
@@ -243,10 +243,14 @@ export function BentoPicker({
     const scrollSelectedIntoView = () => {
       const listboxEl = listboxRef.current;
       const activeOptBtn = popoverRef.current?.querySelector(".bento-picker__option.is-selected");
-      if (listboxEl instanceof HTMLElement && activeOptBtn instanceof HTMLElement) {
-        const nextScrollTop =
-          activeOptBtn.offsetTop - Math.max(0, (listboxEl.clientHeight - activeOptBtn.offsetHeight) / 2);
-        listboxEl.scrollTop = Math.max(0, nextScrollTop);
+      if (listboxEl instanceof HTMLElement) {
+        if (listboxEl.scrollHeight <= listboxEl.clientHeight + 2) {
+          listboxEl.scrollTop = 0;
+        } else if (activeOptBtn instanceof HTMLElement) {
+          const nextScrollTop =
+            activeOptBtn.offsetTop - Math.max(0, (listboxEl.clientHeight - activeOptBtn.offsetHeight) / 2);
+          listboxEl.scrollTop = Math.max(0, nextScrollTop);
+        }
       }
 
       if (isSearchEnabled && searchInputRef.current) {
@@ -323,7 +327,7 @@ export function BentoPicker({
   const rootClasses = [
     "bento-picker",
     size === "sm" ? "bento-picker--sm" : "",
-    isOpen ? "has-open-picker-sheet has-open-picker-sheet--rel" : "",
+    isOpen ? "is-open has-open-picker-sheet has-open-picker-sheet--rel" : "",
     className,
   ]
     .filter(Boolean)
@@ -374,7 +378,7 @@ export function BentoPicker({
       : null;
 
   return (
-    <div ref={rootRef} className={rootClasses} {...(isOpen ? { open: "" } : {})}>
+    <div ref={rootRef} className={rootClasses} {...(isOpen ? { open: true } : {})}>
       <button
         ref={triggerRef}
         id={summaryId}

@@ -48,13 +48,6 @@ export function HomeBlocCard({
           <span className="bloc-card__month-en" id="detail-solar-month-en">
             {dayInfo.solarMonthEnLabel}
           </span>
-          <span
-            className="bloc-card__day-status"
-            id="detail-day-status"
-            title={dayStatus.title}
-          >
-            {dayStatus.text}
-          </span>
         </div>
 
         <div className="bloc-card__date-hero">
@@ -73,6 +66,16 @@ export function HomeBlocCard({
             {dayInfo.sDay}
           </span>
         </div>
+      </div>
+
+      <div className="bloc-card__status-row">
+        <span
+          className="bloc-card__day-status"
+          id="detail-day-status"
+          title={dayStatus.title}
+        >
+          {dayStatus.text}
+        </span>
       </div>
 
       <figure

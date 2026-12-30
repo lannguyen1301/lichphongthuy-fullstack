@@ -25,9 +25,9 @@
         padding: 0;
     }
 
-    @include abs.screen(sm) {
-        width: 3.8rem;
-        height: 3.8rem;
+    @include abs.screen(md) {
+        width: 3.6rem;
+        height: 3.6rem;
     }
 }
 

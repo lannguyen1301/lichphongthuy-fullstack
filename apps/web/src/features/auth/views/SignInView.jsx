@@ -86,6 +86,23 @@ export function SignInView() {
         </p>
       </header>
 
+      <aside
+        id="auth-guidance-note"
+        className="auth-guidance"
+        aria-label="Lưu ý bảo mật và độ chính xác hồ sơ Bản mệnh"
+      >
+        <span className="auth-guidance__badge">
+          Bảo mật &amp; Độ chính xác Bản mệnh
+        </span>
+        <p className="auth-guidance__text">
+          Đăng nhập nhanh qua đối tác bảo mật — hệ thống không lưu mật khẩu của
+          bạn. Để các luận giải chính xác nhất, hãy đảm bảo đã cập nhật đủ{" "}
+          <strong>Họ tên</strong>, <strong>Ngày/Giờ sinh</strong> (ước lượng
+          hoặc bỏ qua) và <strong>Email / SĐT</strong> nhận lịch nhắc trong
+          trang Hồ sơ.
+        </p>
+      </aside>
+
       {resetSuccessMessage && !formAlert.message ? (
         <FormAlert type="success" message={resetSuccessMessage} />
       ) : null}

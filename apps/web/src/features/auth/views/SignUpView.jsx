@@ -91,6 +91,23 @@ export function SignUpView() {
         </p>
       </header>
 
+      <aside
+        id="auth-guidance-note"
+        className="auth-guidance"
+        aria-label="Lưu ý bảo mật và độ chính xác hồ sơ Bản mệnh"
+      >
+        <span className="auth-guidance__badge">
+          Bảo mật &amp; Độ chính xác Bản mệnh
+        </span>
+        <p className="auth-guidance__text">
+          Mật khẩu và phiên xác thực được bảo vệ độc lập khi kết nối qua đối tác
+          đăng nhập. Ngay sau khi vào Hồ sơ, vui lòng nhập đầy đủ{" "}
+          <strong>Họ tên</strong>, <strong>Ngày tháng năm sinh</strong> và{" "}
+          <strong>Giờ sinh</strong> (có thể ước lượng hoặc bỏ qua) để dự đoán
+          Bát Tự, Tử Vi và Thần Số Học chính xác nhất.
+        </p>
+      </aside>
+
       <FormAlert type={formAlert.type} message={formAlert.message} />
 
       <form

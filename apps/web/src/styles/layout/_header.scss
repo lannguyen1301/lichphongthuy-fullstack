@@ -12,22 +12,34 @@
     border-bottom: none;
 
     @include abs.screen(md) {
+        position: fixed;
+        top: calc(#{abs.$header-top-offset-mobile} + env(safe-area-inset-top, 0px));
+        left: 0;
+        right: 0;
+        width: 100%;
+        margin-top: 0;
+        margin-bottom: 0;
         height: abs.$header-height-mobile;
         transition:
             transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
             opacity 0.25s ease;
 
         &.header--hidden {
-            transform: translateY(calc(-100% - #{abs.$header-top-offset} - 2rem));
+            transform: translateY(calc(-100% - 20px - env(safe-area-inset-top, 0px)));
             opacity: 0;
             pointer-events: none;
         }
+    }
+
+    &__outer {
+        height: 100%;
     }
 
     &__container {
         @extend %flexBetween;
         position: relative;
         isolation: isolate;
+        width: 100%;
         height: 100%;
         padding-left: 2.4rem;
         padding-right: 2.4rem;
@@ -150,8 +162,10 @@
 
     &__lang-summary:hover &__lang-icon,
     &__lang-details[open] &__lang-icon,
+    &__lang-details.is-open &__lang-icon,
     &__theme-summary:hover &__theme-icon,
-    &__theme-details[open] &__theme-icon {
+    &__theme-details[open] &__theme-icon,
+    &__theme-details.is-open &__theme-icon {
         filter: var(--zodiac-filter);
     }
 
@@ -161,7 +175,8 @@
         @extend %transBurgerBar;
     }
 
-    &__lang-details[open] &__lang-arrow {
+    &__lang-details[open] &__lang-arrow,
+    &__lang-details.is-open &__lang-arrow {
         transform: rotate(180deg);
     }
 
@@ -219,7 +234,10 @@
         box-shadow: 0 1.6rem 3.8rem var(--shadow-color);
 
         @include abs.screen(md) {
-            max-height: calc(100dvh - #{abs.$header-top-offset} - #{abs.$header-height-mobile} - 2.4rem);
+            max-height: calc(
+                100dvh - #{abs.$header-top-offset-mobile} - env(safe-area-inset-top, 0px) -
+                    #{abs.$header-height-mobile} - 2.4rem
+            );
             overflow-y: auto;
             overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
@@ -253,9 +271,9 @@
             color: var(--primary-color);
         }
 
-        @include abs.screen(sm) {
-            width: 3.5rem;
-            height: 3.5rem;
+        @include abs.screen(md) {
+            width: 3.6rem;
+            height: 3.6rem;
         }
     }
 
@@ -264,7 +282,8 @@
         @extend %animFestivalBell;
     }
 
-    &__notif-details[open] &__notif-summary {
+    &__notif-details[open] &__notif-summary,
+    &__notif-details.is-open &__notif-summary {
         border-color: var(--primary-color);
         background-color: var(--body-bg);
         color: var(--primary-color);
@@ -309,9 +328,11 @@
 
         @include abs.screen(sm) {
             position: fixed;
-            top: calc(#{abs.$header-top-offset} + #{abs.$header-height-mobile} + 1rem);
-            left: 1.2rem;
-            right: 1.2rem;
+            top: calc(
+                #{abs.$header-top-offset-mobile} + env(safe-area-inset-top, 0px) + #{abs.$header-height-mobile} + 1rem
+            );
+            left: 1.6rem;
+            right: 1.6rem;
             width: auto;
             max-width: none;
         }
@@ -512,11 +533,91 @@
             display: none;
         }
 
-        @include abs.screen(sm) {
-            height: 3.5rem;
-            padding: 0 1.1rem;
-            font-size: 1.25rem;
+        @include abs.screen(md) {
+            display: none !important;
         }
+    }
+
+    &__auth-btn,
+    &__auth-btn.btn--login {
+        @include abs.screen(md) {
+            width: 3.6rem;
+            height: 3.6rem;
+            padding: 0;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            border: 1.5px solid var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.4rem 1.2rem color-mix(in srgb, var(--primary-color) 30%, transparent);
+
+            &:hover,
+            &:focus-visible {
+                background-color: var(--primary-hover);
+                border-color: var(--primary-hover);
+                color: #ffffff;
+            }
+        }
+    }
+
+    &__auth-label {
+        @include abs.screen(md) {
+            display: none;
+        }
+    }
+
+    &__auth-icon-wrap {
+        display: none;
+
+        @include abs.screen(md) {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+
+    &__user-svg {
+        width: 2rem;
+        height: 2rem;
+        display: block;
+        flex-shrink: 0;
+
+        path {
+            fill: none;
+            stroke: currentColor;
+        }
+
+        &--solid {
+            .header__user-svg-body {
+                fill: currentColor;
+                stroke: currentColor;
+            }
+        }
+    }
+
+    &__profile-mobile-icon {
+        display: none;
+
+        @include abs.screen(md) {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    &__auth-online-dot {
+        position: absolute;
+        right: -0.15rem;
+        bottom: -0.15rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background-color: #22c55e;
+        border: 2px solid var(--body-bg);
+        box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.28);
+        pointer-events: none;
     }
 
     &__profile-summary {
@@ -536,14 +637,21 @@
             background-color: var(--body-bg);
         }
 
-        @include abs.screen(sm) {
-            height: 3.5rem;
-            padding: 0.25rem;
+        @include abs.screen(md) {
+            position: relative;
+            width: 3.6rem;
+            height: 3.6rem;
+            padding: 0;
             gap: 0;
+            border-radius: 50%;
+            background-color: var(--primary-soft-bg, var(--bg-surface));
+            border-color: var(--primary-color);
+            color: var(--primary-color);
         }
     }
 
-    &__profile-details[open] &__profile-summary {
+    &__profile-details[open] &__profile-summary,
+    &__profile-details.is-open &__profile-summary {
         border-color: var(--primary-color);
         background-color: var(--body-bg);
         box-shadow: 0 0 0 3px var(--primary-soft-bg);
@@ -566,10 +674,8 @@
             border: 1.5px solid color-mix(in srgb, var(--primary-color) 38%, var(--border-color));
         }
 
-        @include abs.screen(sm) {
-            width: 2.9rem;
-            height: 2.9rem;
-            font-size: 1.1rem;
+        @include abs.screen(md) {
+            display: none;
         }
     }
 
@@ -578,6 +684,10 @@
         align-items: flex-start;
         max-width: 12.5rem;
         line-height: 1.2;
+
+        @include abs.screen(md) {
+            display: none;
+        }
     }
 
     &__profile-name {
@@ -600,12 +710,13 @@
         @extend %flexItemFixed;
         @extend %transBurgerBar;
 
-        @include abs.screen(sm) {
+        @include abs.screen(md) {
             display: none;
         }
     }
 
-    &__profile-details[open] &__profile-arrow {
+    &__profile-details[open] &__profile-arrow,
+    &__profile-details.is-open &__profile-arrow {
         transform: rotate(180deg);
     }
 
@@ -617,9 +728,11 @@
 
         @include abs.screen(sm) {
             position: fixed;
-            top: calc(#{abs.$header-top-offset} + #{abs.$header-height-mobile} + 1rem);
-            left: 1.2rem;
-            right: 1.2rem;
+            top: calc(
+                #{abs.$header-top-offset-mobile} + env(safe-area-inset-top, 0px) + #{abs.$header-height-mobile} + 1rem
+            );
+            left: 1.6rem;
+            right: 1.6rem;
             width: auto;
             max-width: none;
         }
@@ -756,11 +869,8 @@
 
         @include abs.screen(md) {
             display: inline-flex;
-        }
-
-        @include abs.screen(sm) {
-            width: 3.5rem;
-            height: 3.5rem;
+            width: 3.6rem;
+            height: 3.6rem;
         }
 
         &-bar {
