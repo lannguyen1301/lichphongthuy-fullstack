@@ -249,23 +249,31 @@ describe("Gói 5C — Đồ thị Liên kết chéo 2 chiều Nhiều-Nhiều (D
       );
     }
 
-    // Các trường hợp chuẩn xác phải khớp đúng
+    // Các trường hợp chuẩn xác phải khớp đúng trên kho dữ liệu 246 nhân vật thật (cả tên đầy đủ, alias trong ngoặc và khóa ngoại tường minh)
     const validMatches = [
       {
         ev: { id: "ok-1", title: "Hội thảo khoa học về Đại tướng Nguyễn Chí Thanh, nhân dịp kỷ niệm" },
         expected: "nguyen-chi-thanh",
       },
       {
-        ev: { id: "ok-2", title: "Tọa đàm văn học về “Bùi Kỷ” và di sản Hán Nôm" },
-        expected: "bui-ky",
+        ev: { id: "ok-2", title: "Tọa đàm văn học về kiệt tác Truyện Kiều của “Nguyễn Du”" },
+        expected: "nguyen-du",
       },
       {
-        ev: { id: "ok-3", title: "Tái bản tác phẩm phê bình của Lê Sĩ Quý (1933)" },
-        expected: "thieu-son",
+        ev: { id: "ok-3", title: "Kỷ niệm cuộc đời và sự nghiệp của Nguyễn Vịnh (1914–1967)" },
+        expected: "nguyen-chi-thanh",
       },
       {
-        ev: { id: "ok-4", title: "HỌC GIẢ BÙI KỶ VÀ CÔNG TRÌNH HIỆU ĐÍNH TRUYỆN KIỀU" },
-        expected: "bui-ky",
+        ev: { id: "ok-4", title: "ĐẠI TƯỚNG VÕ NGUYÊN GIÁP VÀ CHIẾN THẮNG ĐIỆN BIÊN PHỦ" },
+        expected: "vo-nguyen-giap",
+      },
+      {
+        ev: {
+          id: "ok-5",
+          title: "Sự kiện gắn khóa ngoại figure_ids tường minh",
+          figure_ids: ["nguyen-thi-dinh"],
+        },
+        expected: "nguyen-thi-dinh",
       },
     ];
 
@@ -276,6 +284,18 @@ describe("Gói 5C — Đồ thị Liên kết chéo 2 chiều Nhiều-Nhiều (D
         `Phải khớp đúng danh nhân ${expected} cho sự kiện "${ev.title}"`
       );
     }
+
+    // Kiểm chứng đồ thị nạp trọn bộ 12 tháng: sự kiện từ các tháng khác nhau đều nối 2 chiều về trang danh nhân
+    const ntdEvents = getRelatedEventsForFigure("nguyen-thi-dinh", { referenceYear: 2026 });
+    assert.ok(
+      ntdEvents.some((ev) => ev.id === "phong-trao-dong-khoi-ben-tre-1960"),
+      "Nguyễn Thị Định phải liên kết với sự kiện Đồng Khởi Bến Tre từ month-01.json qua figure_ids"
+    );
+    const vngEvents = getRelatedEventsForFigure("vo-nguyen-giap", { referenceYear: 2026 });
+    assert.ok(
+      vngEvents.some((ev) => ev.source === "month_event" && ev.month !== 1),
+      "Võ Nguyên Giáp phải có sự kiện liên kết từ các tệp tháng 02..12 ngoài tháng 01"
+    );
   });
 
   it("buildAnchoredDayHref và buildHistoryUtilityHref sinh đường dẫn hợp lệ kể cả năm thường với 29/02", () => {

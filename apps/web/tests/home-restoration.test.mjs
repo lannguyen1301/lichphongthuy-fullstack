@@ -197,27 +197,32 @@ test("HOME-1. Cấu trúc HomeView khớp 1:1 bản gốc v1 (bỏ .bento-worksp
   }
 });
 
-test("HOME-2. Nguồn dữ liệu lịch sử thật (historicalDay.js + world-events.json), Route Handler /api/history-day & cấm fetch tĩnh public/api", async () => {
-  // Kiểm tra 01/01 có đủ Danh nhân VN (/danh-nhan/nguyen-chi-thanh), Sự kiện VN (/lich-ngay/2026-01-01) & Sự kiện Quốc tế (TCP/IP 1983)
+test("HOME-2. Nguồn dữ liệu lịch sử thật (historicalDay.js 12 tháng + world-events.json), Route Handler /api/history-day & cấm fetch tĩnh public/api", async () => {
+  // Kiểm tra 01/01 có Danh nhân VN (/danh-nhan/nguyen-chi-thanh kèm ảnh thật) & Sự kiện Quốc tế (TCP/IP 1983)
   const jan01 = getHomeBlocHistoryPayload("2026-01-01");
   assert.equal(jan01.iso, "2026-01-01");
-  assert.ok(jan01.vnEvents.length >= 3);
+  assert.ok(jan01.vnEvents.length >= 1);
   assert.equal(jan01.vnEvents[0].detailHref, "/danh-nhan/nguyen-chi-thanh");
-  assert.equal(jan01.vnEvents[0].cover, FALLBACK_HISTORY_COVER);
-  assert.ok(jan01.vnEvents.some((ev) => ev.detailHref === "/lich-ngay/2026-01-01"));
+  assert.equal(jan01.vnEvents[0].cover, "/images/history/figures/nguyen-chi-thanh.webp");
   assert.ok(jan01.intlEvents.length >= 1);
   assert.match(jan01.intlEvents[0].title, /Internet|TCP\/IP/i);
   assert.equal(jan01.intlEvents[0].detailHref, "/lich-ngay/2026-01-01");
   assert.equal(jan01.intlEvents[0].cover, FALLBACK_HISTORY_COVER);
 
-  // Kiểm tra ngày sinh/mất chéo tháng từ figures.json (06/07 — ngày mất Đại tướng Nguyễn Chí Thanh)
+  // Kiểm tra ngày có sự kiện VN kèm khóa ngoại figure_ids (17/01 — Đồng Khởi Bến Tre)
+  const jan17 = getHomeBlocHistoryPayload("2026-01-17");
+  assert.ok(jan17.vnEvents.some((ev) => ev.kind === "event" && ev.detailHref === "/lich-ngay/2026-01-17"));
+
+  // Kiểm tra ngày sinh/mất & sự kiện chéo tháng từ đủ 12 tháng (06/07 — ngày mất Nguyễn Chí Thanh; 02/09 — Quốc khánh)
   const jul06 = getHomeBlocHistoryPayload("2026-07-06");
   assert.ok(
     jul06.vnEvents.some((it) => it.detailHref === "/danh-nhan/nguyen-chi-thanh"),
-    "Phải tự động khớp ngày mất 06/07 của Đại tướng Nguyễn Chí Thanh từ figures.json"
+    "Phải tự động khớp ngày mất 06/07 của Nguyễn Chí Thanh từ kho 12 tháng"
   );
+  const sep02 = getHomeBlocHistoryPayload("2026-09-02");
+  assert.ok(sep02.vnEvents.length >= 1, "Ngày 02/09 phải có dữ liệu lịch sử từ month-09.json");
 
-  // Kiểm tra ngày chưa có sự kiện riêng -> rơi về fallback thủy mặc an toàn (0 lỗi 404)
+  // Kiểm tra fallbackItem luôn an toàn (0 lỗi 404)
   const dec29 = getHomeBlocHistoryPayload("2026-12-29");
   assert.equal(dec29.fallbackItem.cover, FALLBACK_HISTORY_COVER);
   assert.equal(dec29.fallbackItem.detailHref, "/lich-ngay/2026-12-29");

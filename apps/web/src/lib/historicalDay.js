@@ -628,6 +628,27 @@ function normalizeFigureRecord(rawFigure, parsedDate, options = {}) {
   const moTa = cleanHistoryText(
     rawFigure.mo_ta ?? rawFigure.tom_tat ?? rawFigure.summary ?? rawFigure.description
   );
+  const quote = cleanHistoryText(rawFigure.quote ?? rawFigure.danh_ngon);
+  const quoteAuthor = cleanHistoryText(rawFigure.quote_author ?? rawFigure.quoteAuthor);
+  const scope = cleanHistoryText(rawFigure.scope) || "vn";
+  const tags = Array.isArray(rawFigure.tags)
+    ? rawFigure.tags.map((t) => cleanHistoryText(t)).filter(Boolean)
+    : [];
+  const occasions =
+    rawFigure.occasions && typeof rawFigure.occasions === "object"
+      ? {
+          birthText: cleanHistoryText(rawFigure.occasions.birth_text ?? rawFigure.occasions.birthText),
+          deathText: cleanHistoryText(rawFigure.occasions.death_text ?? rawFigure.occasions.deathText),
+        }
+      : { birthText: "", deathText: "" };
+  const pinnedDate =
+    rawFigure.pinned_date && typeof rawFigure.pinned_date === "object"
+      ? {
+          day: Number(rawFigure.pinned_date.day) || null,
+          month: Number(rawFigure.pinned_date.month) || null,
+          ...(rawFigure.pinned_date.year ? { year: Number(rawFigure.pinned_date.year) } : {}),
+        }
+      : null;
   const nguonList = normalizeHistorySources(rawFigure.nguon ?? rawFigure.source ?? rawFigure.sources);
   const nguonText = nguonList.join(" • ");
 
@@ -671,6 +692,12 @@ function normalizeFigureRecord(rawFigure, parsedDate, options = {}) {
     slides,
     slideUrls,
     moTa,
+    quote,
+    quoteAuthor,
+    scope,
+    tags,
+    occasions,
+    pinnedDate,
     nguon: nguonText,
     nguonList,
     nguonText,
@@ -689,9 +716,26 @@ function normalizeEventRecord(rawEvent, index, options) {
   const summary = cleanHistoryText(
     rawEvent.summary ?? rawEvent.mo_ta ?? rawEvent.noi_dung ?? rawEvent.description
   );
+  const caption = cleanHistoryText(rawEvent.caption);
+  const quote = cleanHistoryText(rawEvent.quote ?? rawEvent.danh_ngon);
   const category = cleanHistoryText(
     rawEvent.category ?? rawEvent.loai ?? rawEvent.phan_loai
   );
+  const scope = cleanHistoryText(rawEvent.scope) || "vn";
+  const tags = Array.isArray(rawEvent.tags)
+    ? rawEvent.tags.map((t) => cleanHistoryText(t)).filter(Boolean)
+    : [];
+  const rawFigureIds = [];
+  for (const field of ["figureIds", "figure_ids", "figureSlugs"]) {
+    if (Array.isArray(rawEvent[field])) {
+      for (const fk of rawEvent[field]) {
+        const cleanedFk = cleanHistoryText(fk);
+        if (cleanedFk && !rawFigureIds.includes(cleanedFk)) {
+          rawFigureIds.push(cleanedFk);
+        }
+      }
+    }
+  }
   const coverInfo = inspectHistoryImagePath(
     rawEvent.cover ?? rawEvent.anh_bia ?? rawEvent.image,
     options
@@ -705,7 +749,13 @@ function normalizeEventRecord(rawEvent, index, options) {
     yearLabel,
     title,
     summary,
+    caption,
+    quote,
     category,
+    scope,
+    tags,
+    figureIds: rawFigureIds,
+    figure_ids: rawFigureIds,
     cover: coverInfo.src,
     isFallbackCover: coverInfo.isFallback,
     slides,

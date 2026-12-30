@@ -1,10 +1,22 @@
 import webFiguresRaw from "../data/history/figures.json" with { type: "json" };
 import month01Raw from "../data/history/months/month-01.json" with { type: "json" };
+import month02Raw from "../data/history/months/month-02.json" with { type: "json" };
+import month03Raw from "../data/history/months/month-03.json" with { type: "json" };
+import month04Raw from "../data/history/months/month-04.json" with { type: "json" };
+import month05Raw from "../data/history/months/month-05.json" with { type: "json" };
+import month06Raw from "../data/history/months/month-06.json" with { type: "json" };
+import month07Raw from "../data/history/months/month-07.json" with { type: "json" };
+import month08Raw from "../data/history/months/month-08.json" with { type: "json" };
+import month09Raw from "../data/history/months/month-09.json" with { type: "json" };
+import month10Raw from "../data/history/months/month-10.json" with { type: "json" };
+import month11Raw from "../data/history/months/month-11.json" with { type: "json" };
+import month12Raw from "../data/history/months/month-12.json" with { type: "json" };
 import worldEventsRaw from "@lichphongthuy/shared-engines/data/world-events.json" with { type: "json" };
 import { readSsrAnchoredVietnamParts } from "../utils/lunarHarmony.js";
 
 export const HISTORY_SLUG_RE = /^[a-z0-9-]+$/;
 export const FALLBACK_FIGURE_AVATAR = "/images/history/fallback-thuy-mac.svg";
+const DEFAULT_MAX_RELATED_FIGURES = 4;
 
 const EMPTY_VALUE_TOKENS = new Set([
   "",
@@ -33,6 +45,12 @@ const EMPTY_VALUE_TOKENS = new Set([
  */
 const HONORIFIC_PREFIXES = [
   "hưng đạo đại vương",
+  "tây định vương",
+  "phật hoàng",
+  "nghệ sĩ nhân dân",
+  "nhà giáo nhân dân",
+  "phó thủ tướng",
+  "đại thi hào",
   "chủ tịch nước",
   "chủ tịch",
   "thủ tướng",
@@ -57,6 +75,7 @@ const HONORIFIC_PREFIXES = [
   "nhà thơ",
   "thi sĩ",
   "văn sĩ",
+  "triết gia",
   "học giả",
   "chí sĩ",
   "tiến sĩ",
@@ -67,6 +86,7 @@ const HONORIFIC_PREFIXES = [
   "họa sĩ",
   "nghệ sĩ",
   "đạo diễn",
+  "phò mã",
   "hoàng đế",
   "thái tổ",
   "thái tông",
@@ -80,6 +100,17 @@ const HONORIFIC_PREFIXES = [
 
 const BUNDLED_MONTH_DATA = {
   "01": month01Raw,
+  "02": month02Raw,
+  "03": month03Raw,
+  "04": month04Raw,
+  "05": month05Raw,
+  "06": month06Raw,
+  "07": month07Raw,
+  "08": month08Raw,
+  "09": month09Raw,
+  "10": month10Raw,
+  "11": month11Raw,
+  "12": month12Raw,
 };
 
 const graphCache = new Map();
@@ -496,7 +527,14 @@ function collectExplicitFigureKeys(eventItem) {
     }
   };
 
-  for (const field of ["figureIds", "figure_ids", "figures", "nhan_vat", "relatedFigureSlugs"]) {
+  for (const field of [
+    "figureIds",
+    "figure_ids",
+    "figureSlugs",
+    "figures",
+    "nhan_vat",
+    "relatedFigureSlugs",
+  ]) {
     if (Array.isArray(eventItem[field])) {
       for (const ref of eventItem[field]) pushRef(ref);
     }
@@ -605,8 +643,8 @@ function matchFiguresAgainstIndex(eventItem, figureIndex, maxFigures = 4) {
   });
 
   // Ưu tiên 2: Đối chiếu tên đầy đủ / danh hiệu đặc thù với ranh giới từ chuẩn Unicode tiếng Việt
-  // (Riêng mốc ngày sinh/ngày mất cá nhân chỉ gắn đúng danh nhân chủ sở hữu để tránh nhiễu chéo)
-  if (eventItem.source !== "figure_milestone") {
+  // (Riêng mốc ngày sinh/ngày mất/pinned_date cá nhân chỉ gắn đúng danh nhân chủ sở hữu để tránh nhiễu chéo)
+  if (eventItem.source !== "figure_milestone" && eventItem.source !== "month_day") {
     const segments = collectSearchableTextSegments(eventItem);
     if (segments.length > 0) {
       for (let fIdx = 0; fIdx < figureIndex.list.length; fIdx += 1) {
@@ -625,7 +663,12 @@ function matchFiguresAgainstIndex(eventItem, figureIndex, maxFigures = 4) {
     }
   }
 
-  const limit = Number.isInteger(maxFigures) ? Math.max(0, maxFigures) : 4;
+  const explicitCount = Array.from(matchedMap.values()).filter(
+    (entry) => entry.matchSource === "explicit"
+  ).length;
+  const limit = Number.isInteger(maxFigures)
+    ? Math.max(0, Math.max(maxFigures, explicitCount))
+    : Math.max(DEFAULT_MAX_RELATED_FIGURES, explicitCount);
   return Array.from(matchedMap.values())
     .sort((a, b) => b.score - a.score || a.position - b.position || a.figure.slug.localeCompare(b.figure.slug))
     .slice(0, limit)
@@ -756,6 +799,8 @@ function buildRelationGraph(options = {}) {
         const rawEvFigs = [];
         if (Array.isArray(rawEv.figureIds)) rawEvFigs.push(...rawEv.figureIds);
         if (Array.isArray(rawEv.figure_ids)) rawEvFigs.push(...rawEv.figure_ids);
+        if (Array.isArray(rawEv.figureSlugs)) rawEvFigs.push(...rawEv.figureSlugs);
+        if (Array.isArray(rawEv.relatedFigureSlugs)) rawEvFigs.push(...rawEv.relatedFigureSlugs);
         if (Array.isArray(rawEv.figures)) rawEvFigs.push(...rawEv.figures);
 
         pushCatalogEvent({
@@ -907,7 +952,7 @@ function buildRelationGraph(options = {}) {
   }
 
   for (const evNode of catalogEvents) {
-    const matchedFigures = matchFiguresAgainstIndex(evNode, figureIndex, 12);
+    const matchedFigures = matchFiguresAgainstIndex(evNode, figureIndex, DEFAULT_MAX_RELATED_FIGURES);
     const matchedSlugs = matchedFigures.map((f) => f.slug);
     eventToFigures.set(evNode.eventKey, matchedFigures);
 
@@ -958,11 +1003,16 @@ export function getRelatedFiguresForEvent(eventItem, options = {}) {
   const graph = buildRelationGraph(options);
   const maxFigures = Number.isInteger(options.maxFigures)
     ? Math.max(0, Math.min(8, options.maxFigures))
-    : 4;
+    : DEFAULT_MAX_RELATED_FIGURES;
 
   // Nếu eventItem mang sẵn eventKey thuộc đồ thị đã tính -> tái sử dụng kết quả đã memoize (bảo đảm đối xứng tuyệt đối)
   if (eventItem.eventKey && graph.eventToFigures.has(eventItem.eventKey)) {
-    return graph.eventToFigures.get(eventItem.eventKey).slice(0, maxFigures);
+    const cached = graph.eventToFigures.get(eventItem.eventKey);
+    const effectiveLimit =
+      options.maxFigures !== undefined
+        ? maxFigures
+        : Math.max(DEFAULT_MAX_RELATED_FIGURES, cached.length);
+    return cached.slice(0, effectiveLimit);
   }
 
   return matchFiguresAgainstIndex(eventItem, graph.figureIndex, maxFigures);

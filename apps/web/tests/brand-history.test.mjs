@@ -120,7 +120,7 @@ test("opengraph-image.jsx & twitter-image.jsx xuất ảnh PNG 1200x630 qua next
   assert.equal(buf.readUInt32BE(20), 630, "Chiều cao PNG IHDR phải đúng 630px");
 });
 
-test("historicalDay.js đọc an toàn ngày có dữ liệu, lọc giá trị 'Không có', chịu lỗi thiếu tháng 02..12 và chặn 404 ảnh Linux", () => {
+test("historicalDay.js đọc an toàn ngày có dữ liệu đủ 12 tháng, lọc giá trị 'Không có', chịu lỗi thiếu tệp tháng và chặn 404 ảnh Linux", () => {
   clearHistoricalDayCache();
 
   const jan01 = getHistoricalDayData("2026-01-01");
@@ -128,21 +128,49 @@ test("historicalDay.js đọc an toàn ngày có dữ liệu, lọc giá trị '
   assert.equal(jan01.monthExists, true);
   assert.equal(jan01.mmdd, "01-01");
   assert.equal(jan01.ddmm, "01/01");
-  assert.equal(jan01.cover, FALLBACK_HISTORY_COVER);
-  assert.equal(jan01.figures.length, 1);
-  assert.equal(jan01.figures[0].slug, "nguyen-chi-thanh");
-  assert.equal(jan01.figures[0].milestoneTag, "Kỷ niệm ngày sinh");
-  assert.match(jan01.figures[0].lifespanLabel, /01\/01\/1914/);
-  assert.ok(jan01.events.length >= 2);
-  assert.ok(jan01.sources.length >= 2);
+  assert.equal(jan01.cover, "/images/history/figures/nguyen-chi-thanh.webp");
+  assert.ok(jan01.figures.length >= 1);
+  assert.ok(jan01.figures.some((f) => f.slug === "nguyen-chi-thanh"));
+  const nct = jan01.figures.find((f) => f.slug === "nguyen-chi-thanh");
+  assert.equal(nct.milestoneTag, "Kỷ niệm ngày sinh");
+  assert.match(nct.lifespanLabel, /01\/01\/1914/);
+  assert.ok(jan01.sources.length >= 1);
 
-  const jan05 = getHistoricalDayData("2026-01-05");
-  assert.equal(jan05.hasData, true);
-  assert.equal(jan05.figures.length, 2);
-  const thieuSon = jan05.figures.find((f) => f.slug === "thieu-son");
-  assert.ok(thieuSon, "Phải liên kết đúng khóa ngoại nhân vật thieu-son");
-  assert.equal(thieuSon.lifespanLabel, "Sinh: 1908 • Mất: 05/01/1978");
-  assert.doesNotMatch(thieuSon.lifespanLabel, /không có/i);
+  // Kiểm tra ngày có sự kiện lịch sử kèm khóa ngoại tường minh (17/01 — Đồng Khởi Bến Tre)
+  const jan17 = getHistoricalDayData("2026-01-17");
+  assert.equal(jan17.hasData, true);
+  assert.ok(jan17.events.length >= 1);
+  assert.ok(
+    jan17.events.some(
+      (ev) =>
+        ev.id === "phong-trao-dong-khoi-ben-tre-1960" &&
+        ev.figure_ids.includes("nguyen-thi-dinh")
+    )
+  );
+
+  // Kiểm tra dữ liệu các tháng 02..12 đã đồng bộ đầy đủ (ví dụ 19/08, 02/09)
+  const aug19 = getHistoricalDayData("2026-08-19");
+  assert.equal(aug19.hasData, true);
+  assert.equal(aug19.monthExists, true);
+  assert.equal(aug19.ddmm, "19/08");
+  assert.ok(aug19.events.length >= 1 || aug19.figures.length >= 1);
+
+  // Kiểm tra khả năng chịu lỗi khi thiếu tệp tháng trên một thư mục dữ liệu tạm -> KHÔNG bao giờ throw
+  const tmpEmptyDir = fs.mkdtempSync(path.join(os.tmpdir(), "lpt-missing-month-"));
+  try {
+    fs.mkdirSync(path.join(tmpEmptyDir, "months"), { recursive: true });
+    fs.writeFileSync(path.join(tmpEmptyDir, "figures.json"), JSON.stringify({ figures: [] }));
+    const missingMonthDay = getHistoricalDayData("2026-08-19", {
+      dataDir: tmpEmptyDir,
+      bypassCache: true,
+    });
+    assert.equal(missingMonthDay.hasData, false);
+    assert.equal(missingMonthDay.monthExists, false);
+    assert.equal(missingMonthDay.ddmm, "19/08");
+    assert.equal(missingMonthDay.cover, FALLBACK_HISTORY_COVER);
+  } finally {
+    fs.rmSync(tmpEmptyDir, { recursive: true, force: true });
+  }
 
   const emptyLifespan = formatFigureLifespan({
     ngay_sinh: "Không có",
@@ -152,18 +180,14 @@ test("historicalDay.js đọc an toàn ngày có dữ liệu, lọc giá trị '
   });
   assert.equal(emptyLifespan.label, "");
 
-  // Ngày thuộc tháng 01 nhưng chưa biên tập
-  const jan20 = getHistoricalDayData("2026-01-20");
-  assert.equal(jan20.hasData, false);
-  assert.equal(jan20.monthExists, true);
-  assert.equal(jan20.cover, FALLBACK_HISTORY_COVER);
-
-  // Tháng chưa có tệp JSON (month-08.json, month-12.json) -> KHÔNG bao giờ throw
-  const aug19 = getHistoricalDayData("2026-08-19");
-  assert.equal(aug19.hasData, false);
-  assert.equal(aug19.monthExists, false);
-  assert.equal(aug19.ddmm, "19/08");
-  assert.equal(aug19.cover, FALLBACK_HISTORY_COVER);
+  const partialLifespan = formatFigureLifespan({
+    ngay_sinh: "Không có",
+    nam_sinh: 1908,
+    ngay_mat: "05/01",
+    nam_mat: 1978,
+  });
+  assert.equal(partialLifespan.label, "Sinh: 1908 • Mất: 05/01/1978");
+  assert.doesNotMatch(partialLifespan.label, /không có/i);
 
   // Ảnh chưa chép sang hoặc sai hoa–thường -> tự động rơi về fallback-thuy-mac.svg
   assert.equal(
@@ -180,14 +204,33 @@ test("historicalDay.js đọc an toàn ngày có dữ liệu, lọc giá trị '
 });
 
 test("OnThisDaySection, SCSS 7-1 BEM (CLS = 0) và tích hợp lên Lịch Ngày + Trang chủ đúng chuẩn", () => {
-  const fullVm = buildOnThisDayViewModel("2026-01-05", { compact: false });
+  const fullVm = buildOnThisDayViewModel("2026-01-17", { compact: false });
   assert.equal(fullVm.compact, false);
   assert.equal(fullVm.hasData, true);
-  assert.equal(fullVm.detailHref, "/lich-ngay/2026-01-05");
-  assert.equal(fullVm.visibleFigures.length, 2);
-  assert.equal(fullVm.visibleEvents.length, 2);
+  assert.equal(fullVm.detailHref, "/lich-ngay/2026-01-17");
+  assert.ok(fullVm.visibleEvents.length >= 1);
 
-  const emptyCompactVm = buildOnThisDayViewModel("2026-12-29", { compact: true });
+  const emptyCompactVm = buildOnThisDayViewModel("2026-12-29", {
+    compact: true,
+    data: {
+      hasData: false,
+      monthExists: true,
+      iso: "2026-12-29",
+      year: 2026,
+      month: 12,
+      day: 29,
+      mmdd: "12-29",
+      ddmm: "29/12",
+      solarBadge: "Ngày 29 tháng 12 Dương lịch",
+      title: "Ngày này năm xưa — Ngày 29/12",
+      summary: "",
+      cover: FALLBACK_HISTORY_COVER,
+      isFallbackCover: true,
+      figures: [],
+      events: [],
+      sources: [],
+    },
+  });
   assert.equal(emptyCompactVm.compact, true);
   assert.equal(emptyCompactVm.hasData, false);
   assert.equal(emptyCompactVm.cover, FALLBACK_HISTORY_COVER);

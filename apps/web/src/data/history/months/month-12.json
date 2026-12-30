@@ -1,0 +1,690 @@
+{
+  "month": "12",
+  "days": {
+    "12-01": {
+      "dateKey": "12-01",
+      "title": "Dấu mốc lịch sử ngày 01/12 — Nguyễn Thái Học",
+      "summary": "Kỷ niệm ngày sinh của lãnh tụ Nguyễn Thái Học (01/12/1902).",
+      "cover": "figures/nguyen-thai-hoc.jpg",
+      "figureIds": [
+        "nguyen-thai-hoc"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Câu nói bất hủ của các chiến sĩ Khởi nghĩa Yên Bái"
+    },
+    "12-02": {
+      "dateKey": "12-02",
+      "title": "Dấu mốc lịch sử ngày 02/12 — Trần Trọng Kim (Lệ Thần)",
+      "summary": "Tưởng nhớ ngày mất của học giả, sử gia Trần Trọng Kim – Lệ Thần (02/12/1953).",
+      "cover": "figures/tran-trong-kim.jpg",
+      "figureIds": [
+        "tran-trong-kim"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng biên soạn trong Lời tựa bộ 'Việt Nam sử lược' của Trần Trọng Kim"
+    },
+    "12-03": {
+      "dateKey": "12-03",
+      "title": "Dấu mốc lịch sử ngày 03/12 — Ngô Gia Tự",
+      "summary": "Kỷ niệm ngày sinh của nhà lãnh đạo tiền bối Ngô Gia Tự (03/12/1908).",
+      "cover": "figures/ngo-gia-tu.jpg",
+      "figureIds": [
+        "ngo-gia-tu",
+        "truong-thi-sau"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tinh thần đấu tranh cách mạng của Bí thư Xứ ủy Ngô Gia Tự • Tấm gương hy sinh và cống hiến cho cách mạng của bà Trương Thị Sáu"
+    },
+    "12-04": {
+      "dateKey": "12-04",
+      "title": "Dấu mốc lịch sử ngày 04/12 — Lê Ngọc Hân (Công chúa Ngọc Hân)",
+      "summary": "Tưởng nhớ ngày mất của Bắc Cung Hoàng hậu Lê Ngọc Hân (04/12/1799).",
+      "cover": "figures/le-ngoc-han.jpg",
+      "figureIds": [
+        "le-ngoc-han",
+        "pham-tien-duat"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích tuyệt tác 'Ai tư vãn' khóc vua Quang Trung • Trích 'Bài thơ về tiểu đội xe không kính'"
+    },
+    "12-05": {
+      "dateKey": "12-05",
+      "title": "Dấu mốc lịch sử ngày 05/12 — Đài Phương Trang (Phạm Văn Tứ)",
+      "summary": "Kỷ niệm ngày sinh của nhạc sĩ Đài Phương Trang (05/12/1940).",
+      "cover": "figures/dai-phuong-trang.jpg",
+      "figureIds": [
+        "dai-phuong-trang",
+        "le-trong-tan",
+        "nguyen-van-thuong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích lời ca khúc bất hủ 'Người yêu cô đơn' (sáng tác: Đài Phương Trang) • Triết lý cầm quân (Trích Hịch tướng sĩ, áp dụng trong quân đội nhân dân) • Wikipedia tiếng Việt (Trang Nhạc sĩ Nguyễn Văn Thương) • Trích trường ca 'Bình Trị Thiên khói lửa' (1948) của nhạc sĩ Nguyễn Văn Thương"
+    },
+    "12-06": {
+      "dateKey": "12-06",
+      "title": "Dấu mốc lịch sử ngày 06/12 — Trương Vĩnh Ký (Pétrus Ký)",
+      "summary": "Kỷ niệm ngày sinh của học giả Trương Vĩnh Ký – Pétrus Ký (06/12/1837).",
+      "cover": "figures/truong-vinh-ky.jpg",
+      "figureIds": [
+        "truong-vinh-ky"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Ghi chép về tinh thần học thuật của Pétrus Ký"
+    },
+    "12-07": {
+      "dateKey": "12-07",
+      "title": "Dấu mốc lịch sử ngày 07/12 — Nguyễn Công Trứ",
+      "summary": "Tưởng nhớ ngày mất của Nguyễn Công Trứ (07/12/1858).",
+      "cover": "figures/nguyen-cong-tru.jpg",
+      "figureIds": [
+        "nguyen-cong-tru",
+        "phat-hoang-tran-nhan-tong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích bài thơ 'Đi thi tự vịnh' • Hai câu thơ bất hủ vua Trần Nhân Tông đọc trước lăng Thái Tổ sau đại thắng Bạch Đằng (1288)"
+    },
+    "12-08": {
+      "dateKey": "12-08",
+      "title": "Dấu mốc lịch sử ngày 08/12 — Phú Quang (Nguyễn Phú Quang)",
+      "summary": "Tưởng nhớ ngày mất của cố nhạc sĩ Phú Quang (08/12/2021).",
+      "cover": "figures/phu-quang.jpg",
+      "figureIds": [
+        "phu-quang"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích ca khúc bất hủ 'Em ơi Hà Nội phố' (Nhạc: Phú Quang - Thơ: Phan Vũ)"
+    },
+    "12-09": {
+      "dateKey": "12-09",
+      "title": "Chiến thắng Bình Giã trên Lộ 2 – Đập tan chiến thuật 'Thiết xa vận' (1964)",
+      "summary": "Kỷ niệm trận thắng tiêu diệt thiết giáp địch trên Lộ 2 trong Chiến dịch Bình Giã (09/12/1964).",
+      "cover": "events/chien-thang-binh-gia-tren-lo-2-dap-tan-chien-thuat-thiet-xa-1964.jpg",
+      "figureIds": [
+        "to-huu"
+      ],
+      "events": [
+        {
+          "id": "chien-thang-binh-gia-tren-lo-2-dap-tan-chien-thuat-thiet-xa-1964",
+          "year": 1964,
+          "date": {
+            "day": 9,
+            "month": 12,
+            "year": 1964,
+            "display": "09/12/1964"
+          },
+          "title": "Chiến thắng Bình Giã trên Lộ 2 – Đập tan chiến thuật 'Thiết xa vận'",
+          "summary": "Trận đánh then chốt làm rúng động chiến trường miền Nam trong Chiến dịch Bình Giã (Bà Rịa). Ngày 09/12/1964, trên tuyến Lộ 2, Trung đoàn 1 bộ đội chủ lực Miền đã vận dụng lối đánh hiệp đồng xuất sắc, tiêu diệt hoàn toàn Chi đoàn 3 xe thiết giáp M113 của địch chỉ sau hơn một giờ giao chiến, đánh bại chiến thuật 'Thiết xa vận' tối tân và đẩy chiến lược 'Chiến tranh đặc biệt' của Mỹ đến bờ vực phá sản.",
+          "caption": "Kỷ niệm trận thắng tiêu diệt thiết giáp địch trên Lộ 2 trong Chiến dịch Bình Giã (09/12/1964).",
+          "quote": "Bằng ý chí quyết thắng và lối đánh gần thần tốc, bộ đội chủ lực Miền đã biến đoàn xe thiết giáp M113 thành đống sắt vụn trên Lộ 2 Bình Giã.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/chien-thang-binh-gia-tren-lo-2-dap-tan-chien-thuat-thiet-xa-1964.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Ý nghĩa lịch sử của Chiến dịch Bình Giã (Đông Xuân 1964 - 1965)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://danviet.vn/kham-pha-nghe-thuat-chien-tranh-trong-tran-binh-gia-77771004995-d742071.html"
+            },
+            {
+              "type": "quote",
+              "name": "Ý nghĩa lịch sử của Chiến dịch Bình Giã (Đông Xuân 1964 - 1965)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Ý nghĩa lịch sử của Chiến dịch Bình Giã (Đông Xuân 1964 - 1965) • Trích bài thơ 'Từ ấy' (1938)"
+    },
+    "12-10": {
+      "dateKey": "12-10",
+      "title": "Dấu mốc lịch sử ngày 10/12 — Đỗ Nhuận",
+      "summary": "Kỷ niệm ngày sinh của nhạc sĩ Đỗ Nhuận (10/12/1922).",
+      "cover": "figures/do-nhuan.jpg",
+      "figureIds": [
+        "do-nhuan",
+        "ta-uyen"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích ca từ bài hát 'Việt Nam quê hương tôi' • Khí tiết cách mạng bất khuất của đồng chí Tạ Uyên trong ngục tù thực dân (Tương truyền)"
+    },
+    "12-11": {
+      "dateKey": "12-11",
+      "title": "Dấu mốc lịch sử ngày 11/12 — Dương Bá Trạc (Tuyết Huy)",
+      "summary": "Tưởng nhớ ngày mất của Dương Bá Trạc (Tuyết Huy) (11/12/1944).",
+      "cover": "figures/duong-ba-trac.webp",
+      "figureIds": [
+        "duong-ba-trac",
+        "son-nam"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng khai dân trí trong phong trào Đông Kinh Nghĩa Thục (1907) • Trích thơ tựa truyện 'Hương rừng Cà Mau'"
+    },
+    "12-12": {
+      "dateKey": "12-12",
+      "title": "Dấu mốc lịch sử ngày 12/12 — Bế Văn Đàn",
+      "summary": "Tưởng nhớ ngày hy sinh của Anh hùng LLVTND Bế Văn Đàn (12/12/1953).",
+      "cover": "figures/be-van-dan.jpg",
+      "figureIds": [
+        "be-van-dan"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Khẩu lệnh cho đồng đội (Chu Văn Pù) xả súng vào giặc"
+    },
+    "12-13": {
+      "dateKey": "12-13",
+      "title": "Khởi nghĩa Hòn Khoai (1940)",
+      "summary": "Kỷ niệm Ngày bùng nổ cuộc Khởi nghĩa Hòn Khoai do liệt sĩ Phan Ngọc Hiển lãnh đạo (13/12/1940).",
+      "cover": "events/khoi-nghia-hon-khoai-1940.jpg",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "khoi-nghia-hon-khoai-1940",
+          "year": 1940,
+          "date": {
+            "day": 13,
+            "month": 12,
+            "year": 1940,
+            "display": "13/12/1940"
+          },
+          "title": "Khởi nghĩa Hòn Khoai",
+          "summary": "Đỉnh cao chói lọi của cuộc Khởi nghĩa Nam Kỳ tại vùng cực Nam Tổ quốc. Đêm ngày 13/12/1940, dưới sự chỉ huy trực tiếp của nhà giáo, chiến sĩ cộng sản Phan Ngọc Hiển, lực lượng nghĩa quân đã mưu trí nổi dậy tiêu diệt tên chúa đảo người Pháp, thu toàn bộ vũ khí và làm chủ hoàn toàn đảo Hòn Khoai (Cà Mau), viết nên trang sử bất khuất nơi đầu sóng ngọn gió.",
+          "caption": "Kỷ niệm Ngày bùng nổ cuộc Khởi nghĩa Hòn Khoai do liệt sĩ Phan Ngọc Hiển lãnh đạo (13/12/1940).",
+          "quote": "Chúng tôi là những người cộng sản, chúng tôi coi cái chết nhẹ tựa lông hồng vì sự nghiệp giải phóng dân tộc!",
+          "category": "Cách mạng & Độc lập",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "revolutionary"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/khoi-nghia-hon-khoai-1940.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Khí phách của liệt sĩ Phan Ngọc Hiển và các chiến sĩ Khởi nghĩa Hòn Khoai",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Phan_Ng%E1%BB%8Dc_Hi%E1%BB%83n"
+            },
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://nhandan.vn/tu-hao-khoi-nghia-hon-khoai-post849944.html"
+            },
+            {
+              "type": "quote",
+              "name": "Khí phách của liệt sĩ Phan Ngọc Hiển và các chiến sĩ Khởi nghĩa Hòn Khoai",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Khí phách của liệt sĩ Phan Ngọc Hiển và các chiến sĩ Khởi nghĩa Hòn Khoai"
+    },
+    "12-14": {
+      "dateKey": "12-14",
+      "title": "Mở màn Chiến dịch Đường 14 – Phước Long (1974)",
+      "summary": "Kỷ niệm ngày mở màn Chiến dịch Đường 14 – Phước Long lịch sử (14/12/1974).",
+      "cover": "events/mo-man-chien-dich-duong-14-phuoc-long-1974.jpg",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "mo-man-chien-dich-duong-14-phuoc-long-1974",
+          "year": 1974,
+          "date": {
+            "day": 14,
+            "month": 12,
+            "year": 1974,
+            "display": "14/12/1974"
+          },
+          "title": "Mở màn Chiến dịch Đường 14 – Phước Long",
+          "summary": "Đòn 'trinh sát chiến lược' mang tính bước ngoặt trước thềm Đại thắng mùa Xuân năm 1975. Ngày 14/12/1974, Quân Giải phóng miền Nam chính thức nổ súng mở màn Chiến dịch Đường 14 – Phước Long, đập tan hệ thống cứ điểm Bù Đăng, Bù Đốp và giải phóng hoàn toàn tỉnh Phước Long – tỉnh đầu tiên ở miền Nam được giải phóng hoàn toàn, củng cố cơ sở thực tiễn để Bộ Chính trị hạ quyết tâm giải phóng miền Nam ngay trong năm 1975.",
+          "caption": "Kỷ niệm ngày mở màn Chiến dịch Đường 14 – Phước Long lịch sử (14/12/1974).",
+          "quote": "Chiến thắng Đường 14 – Phước Long là đòn trinh sát chiến lược vô giá, khẳng định thế chủ động hoàn toàn của ta trên chiến trường miền Nam.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/mo-man-chien-dich-duong-14-phuoc-long-1974.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Đánh giá tầm vóc chiến lược của Chiến dịch Đường 14 – Phước Long (12/1974 - 01/1975)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_%C4%90%C6%B0%E1%BB%9Dng_14_%E2%80%93_Ph%C6%B0%E1%BB%9Bc_Long"
+            },
+            {
+              "type": "quote",
+              "name": "Đánh giá tầm vóc chiến lược của Chiến dịch Đường 14 – Phước Long (12/1974 - 01/1975)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Đánh giá tầm vóc chiến lược của Chiến dịch Đường 14 – Phước Long (12/1974 - 01/1975)"
+    },
+    "12-15": {
+      "dateKey": "12-15",
+      "title": "Dấu mốc lịch sử ngày 15/12 — Cẩm Xuyên Quận vương (Nguyễn Phúc Miên Ký)",
+      "summary": "Tưởng nhớ ngày mất của Cẩm Xuyên Quận vương (Nguyễn Phúc Miên Ký) (15/12/1881).",
+      "cover": "figures/cam-xuyen-quan-vuong.jpg",
+      "figureIds": [
+        "cam-xuyen-quan-vuong",
+        "to-ngoc-van"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Ghi chép về Cẩm Xuyên Quận vương trong Đại Nam thực lục và Đồng Khánh Khải Định chính yếu • Quan điểm nghệ thuật phục vụ kháng chiến"
+    },
+    "12-16": {
+      "dateKey": "12-16",
+      "title": "Dấu mốc lịch sử ngày 16/12 — Nguyễn Sáng",
+      "summary": "Tưởng nhớ ngày mất của danh họa Nguyễn Sáng (16/12/1988).",
+      "cover": "figures/nguyen-sang.jpg",
+      "figureIds": [
+        "nguyen-sang",
+        "phat-hoang-tran-nhan-tong",
+        "tran-van-giau"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng sáng tạo hội họa cách mạng của danh họa Nguyễn Sáng • Hai câu thơ bất hủ vua Trần Nhân Tông đọc trước lăng Thái Tổ sau đại thắng Bạch Đằng (1288) • Trích Lời kêu gọi Nam Bộ kháng chiến do Chủ tịch Ủy ban Kháng chiến Trần Văn Giàu khởi thảo (23/09/1945)"
+    },
+    "12-17": {
+      "dateKey": "12-17",
+      "title": "Dấu mốc lịch sử ngày 17/12 — Nguyễn Từ Chi (Trần Từ)",
+      "summary": "Kỷ niệm ngày sinh của nhà dân tộc học Nguyễn Từ Chi – Trần Từ (17/12/1925).",
+      "cover": "figures/nguyen-tu-chi.jpg",
+      "figureIds": [
+        "nguyen-tu-chi",
+        "sakurai-yumio"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Phương pháp điền dã dân tộc học tận hiến của học giả Nguyễn Từ Chi • Trích tự truyện 'Mãi mãi một mặt trời' của cố GS. Sakurai Yumio • Báo Thanh Niên"
+    },
+    "12-18": {
+      "dateKey": "12-18",
+      "title": "Bế mạc Đại hội VI – Khởi xướng công cuộc Đổi mới đất nước (1986)",
+      "summary": "Kỷ niệm ngày Đại hội VI chính thức thông qua Nghị quyết Đổi mới đất nước (18/12/1986).",
+      "cover": "events/be-mac-dai-hoi-vi-khoi-xuong-cong-cuoc-doi-moi-dat-nuoc-1986.jpg",
+      "figureIds": [
+        "xuan-dieu"
+      ],
+      "events": [
+        {
+          "id": "be-mac-dai-hoi-vi-khoi-xuong-cong-cuoc-doi-moi-dat-nuoc-1986",
+          "year": 1986,
+          "date": {
+            "day": 18,
+            "month": 12,
+            "year": 1986,
+            "display": "18/12/1986"
+          },
+          "title": "Bế mạc Đại hội VI – Khởi xướng công cuộc Đổi mới đất nước",
+          "summary": "Cột mốc lịch sử trọng đại mở ra kỷ nguyên Đổi mới và phát triển của Việt Nam hiện đại. Ngày 18/12/1986, Đại hội đại biểu toàn quốc lần thứ VI của Đảng chính thức bế mạc và thông qua Nghị quyết Đại hội với phương châm 'Nhìn thẳng vào sự thật, đánh giá đúng sự thật, nói rõ sự thật', xóa bỏ cơ chế tập trung quan liêu bao cấp và chuyển sang nền kinh tế hàng hóa nhiều thành phần.",
+          "caption": "Kỷ niệm ngày Đại hội VI chính thức thông qua Nghị quyết Đổi mới đất nước (18/12/1986).",
+          "quote": "Nhìn thẳng vào sự thật, đánh giá đúng sự thật, nói rõ sự thật, quyết tâm đổi mới toàn diện để đưa đất nước vượt qua khủng hoảng.",
+          "category": "Chính trị & Nhà nước",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "politics"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/be-mac-dai-hoi-vi-khoi-xuong-cong-cuoc-doi-moi-dat-nuoc-1986.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Phương châm lịch sử tại Văn kiện Đại hội đại biểu toàn quốc lần thứ VI (12/1986)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/%C4%90%E1%BA%A1i_h%E1%BB%99i_%C4%90%E1%BA%A3ng_C%E1%BB%99ng_s%E1%BA%A3n_Vi%E1%BB%87t_Nam_l%E1%BA%A7n_th%E1%BB%A9_VI"
+            },
+            {
+              "type": "quote",
+              "name": "Phương châm lịch sử tại Văn kiện Đại hội đại biểu toàn quốc lần thứ VI (12/1986)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Phương châm lịch sử tại Văn kiện Đại hội đại biểu toàn quốc lần thứ VI (12/1986) • Trích thi phẩm 'Giục giã'"
+    },
+    "12-19": {
+      "dateKey": "12-19",
+      "title": "Dấu mốc lịch sử ngày 19/12 — Nguyễn Công Trứ",
+      "summary": "Kỷ niệm ngày sinh của Uy Viễn Tướng công Nguyễn Công Trứ (19/12/1778).",
+      "cover": "figures/nguyen-cong-tru.jpg",
+      "figureIds": [
+        "nguyen-cong-tru"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích bài thơ 'Đi thi tự vịnh'"
+    },
+    "12-20": {
+      "dateKey": "12-20",
+      "title": "Dấu mốc lịch sử ngày 20/12 — Nguyễn Đình Thi",
+      "summary": "Kỷ niệm ngày sinh của nhà văn, nhà thơ, nhạc sĩ Nguyễn Đình Thi (20/12/1924).",
+      "cover": "figures/nguyen-dinh-thi.jpg",
+      "figureIds": [
+        "nguyen-dinh-thi",
+        "nguyen-tri-phuong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích thi phẩm kiệt tác 'Đất nước' • Khí tiết lẫm liệt cự tuyệt quân Pháp lúc lâm chung"
+    },
+    "12-21": {
+      "dateKey": "12-21",
+      "title": "Chiến thắng Cầu Giấy lần thứ nhất (1873)",
+      "summary": "Kỷ niệm Chiến thắng Cầu Giấy lần thứ nhất tiêu diệt tướng Pháp Francis Garnier (21/12/1873).",
+      "cover": "events/chien-thang-cau-giay-lan-thu-nhat-1873.jpg",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "chien-thang-cau-giay-lan-thu-nhat-1873",
+          "year": 1873,
+          "date": {
+            "day": 21,
+            "month": 12,
+            "year": 1873,
+            "display": "21/12/1873"
+          },
+          "title": "Chiến thắng Cầu Giấy lần thứ nhất",
+          "summary": "Trận phục kích vang dội làm nức lòng quân dân cả nước trong buổi đầu chống thực dân Pháp xâm lược Bắc Kỳ. Ngày 21/12/1873, dưới sự chỉ huy của Thống đốc quân vụ Hoàng Tá Viêm cùng đội quân Cờ Đen của Lưu Vĩnh Phúc, quân ta đã dụ địch ra khỏi thành Hà Nội và tiêu diệt gọn toán quân Pháp cùng tên chỉ huy hiếu chiến Francis Garnier tại Cầu Giấy, làm phá sản âm mưu đánh chiếm Bắc Kỳ lần thứ nhất của Pháp.",
+          "caption": "Kỷ niệm Chiến thắng Cầu Giấy lần thứ nhất tiêu diệt tướng Pháp Francis Garnier (21/12/1873).",
+          "quote": "Trận Cầu Giấy chém đầu tướng giặc Garnier đã giáng đòn sấm sét vào tham vọng bành trướng của thực dân Pháp tại Bắc Kỳ.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/chien-thang-cau-giay-lan-thu-nhat-1873.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Ý nghĩa lịch sử của Chiến thắng Cầu Giấy năm 1873",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_C%E1%BA%A7u_Gi%E1%BA%A5y_(1873)"
+            },
+            {
+              "type": "quote",
+              "name": "Ý nghĩa lịch sử của Chiến thắng Cầu Giấy năm 1873",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Ý nghĩa lịch sử của Chiến thắng Cầu Giấy năm 1873"
+    },
+    "12-22": {
+      "dateKey": "12-22",
+      "title": "Thành lập Quân đội Nhân dân Việt Nam (1944)",
+      "summary": "Kỷ niệm Ngày thành lập Quân đội Nhân dân Việt Nam (22/12/1944) — tiền thân là Đội Việt Nam Tuyên truyền Giải phóng quân.",
+      "cover": "events/thanh-lap-quan-doi-nhan-dan-viet-nam-1944.webp",
+      "figureIds": [
+        "lam-phuong",
+        "mac-dang-dung",
+        "nguyen-hien-le"
+      ],
+      "events": [
+        {
+          "id": "thanh-lap-quan-doi-nhan-dan-viet-nam-1944",
+          "year": 1944,
+          "date": {
+            "day": 22,
+            "month": 12,
+            "year": 1944,
+            "display": "22/12/1944"
+          },
+          "title": "Thành lập Quân đội Nhân dân Việt Nam",
+          "summary": "Thực hiện Chỉ thị của Lãnh tụ Hồ Chí Minh, ngày 22/12/1944, tại khu rừng Trần Hưng Đạo (châu Nguyên Bình, tỉnh Cao Bằng), Đội Việt Nam Tuyên truyền Giải phóng quân — tiền thân của Quân đội Nhân dân Việt Nam — chính thức được thành lập dưới sự chỉ huy trực tiếp của đồng chí Võ Nguyên Giáp. Ban đầu đội gồm 34 chiến sĩ biên chế thành 3 tiểu đội với vũ khí thô sơ, nhưng chỉ vài ngày sau đã lập ngay hai chiến công vang dội tại Phay Khắt (25/12/1944) và Nà Ngần (26/12/1944), mở đầu truyền thống quyết chiến, quyết thắng của Quân đội ta.",
+          "caption": "Kỷ niệm Ngày thành lập Quân đội Nhân dân Việt Nam (22/12/1944) — tiền thân là Đội Việt Nam Tuyên truyền Giải phóng quân.",
+          "quote": "Quân đội ta trung với Đảng, hiếu với dân, sẵn sàng chiến đấu hy sinh vì độc lập, tự do của Tổ quốc, vì chủ nghĩa xã hội. Nhiệm vụ nào cũng hoàn thành, khó khăn nào cũng vượt qua, kẻ thù nào cũng đánh thắng. — Chủ tịch Hồ Chí Minh",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [
+            "ho-chi-minh",
+            "vo-nguyen-giap"
+          ],
+          "figureIds": [
+            "ho-chi-minh",
+            "vo-nguyen-giap"
+          ],
+          "cover": "events/thanh-lap-quan-doi-nhan-dan-viet-nam-1944.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt - Quân đội nhân dân Việt Nam • Trường Chính trị Tô Hiệu Hải Phòng - Lịch sử và ý nghĩa Ngày thành lập QĐND Việt Nam (22/12/1944) • Báo Quân đội Nhân dân - Ngày 22-12-1944: Quân đội nhân dân Việt Nam ra đời như thế nào?",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt - Quân đội nhân dân Việt Nam",
+              "url": "https://vi.wikipedia.org/wiki/Qu%C3%A2n_%C4%91%E1%BB%99i_nh%C3%A2n_d%C3%A2n_Vi%E1%BB%87t_Nam"
+            },
+            {
+              "type": "history",
+              "name": "Trường Chính trị Tô Hiệu Hải Phòng - Lịch sử và ý nghĩa Ngày thành lập QĐND Việt Nam (22/12/1944)",
+              "url": "https://truongchinhtritohieu.haiphong.gov.vn/Bai-viet-chuyen-de/Lich-su-va-y-nghia-Ngay-thanh-lap-Quan-doi-Nhan-dan-Viet-Nam-22121944-86131.html"
+            },
+            {
+              "type": "history",
+              "name": "Báo Quân đội Nhân dân - Ngày 22-12-1944: Quân đội nhân dân Việt Nam ra đời như thế nào?",
+              "url": "https://www.qdnd.vn/tu-lieu-ho-so/ngay-nay-nam-xua/ngay-22-12-1944-quan-doi-nhan-dan-viet-nam-ra-doi-nhu-the-nao-680900"
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt - Quân đội nhân dân Việt Nam • Trường Chính trị Tô Hiệu Hải Phòng - Lịch sử và ý nghĩa Ngày thành lập QĐND Việt Nam (22/12/1944) • Báo Quân đội Nhân dân - Ngày 22-12-1944: Quân đội nhân dân Việt Nam ra đời như thế nào? • Wikipedia tiếng Việt • Trích ca khúc 'Đoàn người lữ thứ' của nhạc sĩ Lam Phương • Tư tưởng thay triều hoán đại lập ra triều Mạc • Tiểu sử Nguyễn Hiến Lê • Trích tác phẩm 'Học làm người'"
+    },
+    "12-23": {
+      "dateKey": "12-23",
+      "title": "Dấu mốc lịch sử ngày 23/12 — Đại tướng Nguyễn Quyết (Nguyễn Tiến Văn)",
+      "summary": "Tưởng nhớ ngày mất của Đại tướng Nguyễn Quyết (23/12/2024).",
+      "cover": "figures/nguyen-quyet.jpg",
+      "figureIds": [
+        "nguyen-quyet"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Hồi ức về những ngày sục sôi Tổng khởi nghĩa tháng Tám năm 1945 tại Hà Nội"
+    },
+    "12-24": {
+      "dateKey": "12-24",
+      "title": "Biệt động Sài Gòn đánh sập Cư xá sĩ quan Mỹ Brinks (1964)",
+      "summary": "Kỷ niệm chiến công Biệt động Sài Gòn đánh sập Cư xá sĩ quan Mỹ Brinks (24/12/1964).",
+      "cover": "events/biet-dong-sai-gon-danh-sap-cu-xa-si-quan-my-brinks-1964.jpg",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "biet-dong-sai-gon-danh-sap-cu-xa-si-quan-my-brinks-1964",
+          "year": 1964,
+          "date": {
+            "day": 24,
+            "month": 12,
+            "year": 1964,
+            "display": "24/12/1964"
+          },
+          "title": "Biệt động Sài Gòn đánh sập Cư xá sĩ quan Mỹ Brinks",
+          "summary": "Một trong những trận đánh táo bạo và chấn động nhất của lực lượng Biệt động Sài Gòn. Chiều tối ngày 24/12/1964, đúng vào đêm Giáng sinh, các chiến sĩ biệt động do Nguyễn Thanh Xuân (Bảy Bê) chỉ huy đã hóa trang thành sĩ quan ngụy, điều khiển ô tô chứa 200kg thuốc nổ TNT vào thẳng tầng hầm Cư xá Brinks ngay giữa trung tâm Sài Gòn. Tiếng nổ long trời đã làm sập một phần tòa nhà 6 tầng, tiêu diệt và làm bị thương hàng trăm sĩ quan Mỹ.",
+          "caption": "Kỷ niệm chiến công Biệt động Sài Gòn đánh sập Cư xá sĩ quan Mỹ Brinks (24/12/1964).",
+          "quote": "Đánh ngay giữa trung tâm sào huyệt kẻ thù, làm rúng động từ Sài Gòn tới tận Lầu Năm Góc.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/biet-dong-sai-gon-danh-sap-cu-xa-si-quan-my-brinks-1964.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Chiến công huyền thoại của Đội 5 Biệt động Sài Gòn - Gia Định",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/V%E1%BB%A5_%C4%91%C3%A1nh_bom_c%C6%B0_x%C3%A1_Brinks"
+            },
+            {
+              "type": "quote",
+              "name": "Chiến công huyền thoại của Đội 5 Biệt động Sài Gòn - Gia Định",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Chiến công huyền thoại của Đội 5 Biệt động Sài Gòn - Gia Định"
+    },
+    "12-25": {
+      "dateKey": "12-25",
+      "title": "Dấu mốc lịch sử ngày 25/12 — Giáo sư, Học giả Đặng Thai Mai",
+      "summary": "Kỷ niệm ngày sinh của Giáo sư, Học giả Đặng Thai Mai (25/12/1902).",
+      "cover": "figures/dang-thai-mai.jpg",
+      "figureIds": [
+        "dang-thai-mai"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Quan điểm lý luận văn nghệ trong tác phẩm 'Văn học khái luận' của GS. Đặng Thai Mai"
+    },
+    "12-26": {
+      "dateKey": "12-26",
+      "title": "Dấu mốc lịch sử ngày 26/12 — Duy Tân (Nguyễn Phúc Vĩnh San)",
+      "summary": "Tưởng nhớ ngày mất của Duy Tân (Nguyễn Phúc Vĩnh San) (26/12/1945).",
+      "cover": "figures/duy-tan.jpg",
+      "figureIds": [
+        "duy-tan",
+        "nguyen-van-ty",
+        "phan-boi-chau"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Câu nói nổi tiếng của vua Duy Tân khi bàn về vận nước cùng các cận thần • Trích ca khúc bất hủ 'Mẹ yêu con' (1956) của nhạc sĩ Nguyễn Văn Tý • Tư tưởng tự cường trong các tác phẩm kêu gọi cứu nước"
+    },
+    "12-27": {
+      "dateKey": "12-27",
+      "title": "Dấu mốc lịch sử ngày 27/12 — Nhạc sĩ Trần Hoàn (Nguyễn Tăng Hích)",
+      "summary": "Kỷ niệm ngày sinh của cố nhạc sĩ, Bộ trưởng Trần Hoàn (27/12/1928).",
+      "cover": "figures/tran-hoan.jpg",
+      "figureIds": [
+        "tran-hoan"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích ca khúc 'Một mùa xuân nho nhỏ' (Nhạc: Trần Hoàn - Thơ: Thanh Hải)"
+    },
+    "12-28": {
+      "dateKey": "12-28",
+      "title": "Dấu mốc lịch sử ngày 28/12 — Lương Định Của",
+      "summary": "Tưởng nhớ ngày mất của nhà bác học nông nghiệp, Giáo sư Lương Định Của (28/12/1975).",
+      "cover": "figures/luong-dinh-cua.jpg",
+      "figureIds": [
+        "luong-dinh-cua",
+        "phan-dinh-phung",
+        "vu-xuan-thieu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tâm huyết cống hiến cho đồng ruộng Việt Nam của Giáo sư Lương Định Của • Khí tiết sắt đá của cụ Phan Đình Phùng khi khước từ thư dụ hàng của thực dân Pháp • Khẩu lệnh đáp trả Sở chỉ huy trước giây phút quyết tử lao máy bay vào B-52 địch"
+    },
+    "12-29": {
+      "dateKey": "12-29",
+      "title": "Dấu mốc lịch sử ngày 29/12 — Cù Chính Lan",
+      "summary": "Tưởng nhớ ngày hy sinh của Anh hùng LLVTND Cù Chính Lan (29/12/1951).",
+      "cover": "figures/cu-chinh-lan.jpg",
+      "figureIds": [
+        "cu-chinh-lan"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tấm gương chiến đấu quả cảm của Anh hùng Cù Chính Lan trong Chiến dịch Hòa Bình"
+    },
+    "12-30": {
+      "dateKey": "12-30",
+      "title": "Thắng lợi hoàn toàn Chiến dịch 'Điện Biên Phủ trên không' (1972)",
+      "summary": "Kỷ niệm Ngày thắng lợi hoàn toàn Chiến dịch 'Điện Biên Phủ trên không' (30/12/1972).",
+      "cover": "events/thang-loi-hoan-toan-chien-dich-dien-bien-phu-tren-khong-1972.jpg",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "thang-loi-hoan-toan-chien-dich-dien-bien-phu-tren-khong-1972",
+          "year": 1972,
+          "date": {
+            "day": 30,
+            "month": 12,
+            "year": 1972,
+            "display": "30/12/1972"
+          },
+          "title": "Thắng lợi hoàn toàn Chiến dịch 'Điện Biên Phủ trên không'",
+          "summary": "Đỉnh cao chói lọi của cuộc chiến tranh nhân dân bảo vệ miền Bắc xã hội chủ nghĩa. Sau 12 ngày đêm chiến đấu kiên cường đập tan cuộc tập kích đường không chiến lược Linebacker II của Mỹ, bắn rơi 81 máy bay (trong đó có 34 siêu pháo đài bay B-52), đúng 7 giờ sáng ngày 30/12/1972, Tổng thống Mỹ Nixon buộc phải tuyên bố chấm dứt hoàn toàn việc ném bom từ vĩ tuyến 20 trở ra và đề nghị nối lại đàm phán ký kết Hiệp định Paris.",
+          "caption": "Kỷ niệm Ngày thắng lợi hoàn toàn Chiến dịch 'Điện Biên Phủ trên không' (30/12/1972).",
+          "quote": "Bầu trời Hà Nội rực lửa tên lửa Rồng Thăng Long đã bẻ gãy uy thế không lực Hoa Kỳ, buộc đối phương phải đặt bút ký Hiệp định Paris.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/thang-loi-hoan-toan-chien-dich-dien-bien-phu-tren-khong-1972.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Ý nghĩa lịch sử của kỳ tích 12 ngày đêm 'Hà Nội - Điện Biên Phủ trên không' (12/1972)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Linebacker_II"
+            },
+            {
+              "type": "quote",
+              "name": "Ý nghĩa lịch sử của kỳ tích 12 ngày đêm 'Hà Nội - Điện Biên Phủ trên không' (12/1972)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Ý nghĩa lịch sử của kỳ tích 12 ngày đêm 'Hà Nội - Điện Biên Phủ trên không' (12/1972)"
+    },
+    "12-31": {
+      "dateKey": "12-31",
+      "title": "Dấu mốc lịch sử ngày 31/12 — Hoàng Việt (Lê Chí Trực)",
+      "summary": "Tưởng nhớ ngày hy sinh của nhạc sĩ Hoàng Việt – Lê Chí Trực (31/12/1967).",
+      "cover": "figures/hoang-viet.jpg",
+      "figureIds": [
+        "hoang-viet"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích ca từ bài hát 'Tình ca'"
+    }
+  }
+}

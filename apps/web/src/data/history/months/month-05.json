@@ -1,0 +1,654 @@
+{
+  "month": "05",
+  "days": {
+    "05-01": {
+      "dateKey": "05-01",
+      "title": "Dấu mốc lịch sử ngày 01/05 — Chu Cẩm Phong (Trần Tiến)",
+      "summary": "Tưởng nhớ ngày mất của Chu Cẩm Phong (Trần Tiến) (01/05/1971).",
+      "cover": "figures/chu-cam-phong.jpg",
+      "figureIds": [
+        "chu-cam-phong",
+        "tran-phu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Lý tưởng cống hiến của thế hệ nhà văn xếp bút nghiên ra trận • Lời nhắn nhủ cuối cùng gửi các đồng chí tại nhà thương Chợ Quán"
+    },
+    "05-02": {
+      "dateKey": "05-02",
+      "title": "Dấu mốc lịch sử ngày 02/05 — Nguyên Hồng (Nguyễn Nguyên Hồng)",
+      "summary": "Tưởng nhớ ngày mất của Nguyên Hồng (Nguyễn Nguyên Hồng) (02/05/1982).",
+      "cover": "figures/nguyen-hong.jpg",
+      "figureIds": [
+        "nguyen-hong",
+        "van-tien-dung"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Quan điểm sáng tác văn chương nhân đạo của Nguyên Hồng • Lời chỉ đạo trước thềm Chiến dịch Hồ Chí Minh (Đại thắng Mùa Xuân)"
+    },
+    "05-03": {
+      "dateKey": "05-03",
+      "title": "Cuộc khởi nghĩa chống Pháp của Vua Duy Tân (1916)",
+      "summary": "Kỷ niệm đêm Vua Duy Tân rời Hoàng thành Huế phát lệnh khởi nghĩa chống Pháp (03/05/1916).",
+      "cover": "events/cuoc-khoi-nghia-chong-phap-cua-vua-duy-tan-1916.jpg",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "cuoc-khoi-nghia-chong-phap-cua-vua-duy-tan-1916",
+          "year": 1916,
+          "date": {
+            "day": 3,
+            "month": 5,
+            "year": 1916,
+            "display": "03/05/1916"
+          },
+          "title": "Cuộc khởi nghĩa chống Pháp của Vua Duy Tân",
+          "summary": "Cuộc mưu khởi yêu nước đầy khí phách của vị hoàng đế trẻ tuổi Duy Tân cùng hai chí sĩ Thái Phiên và Trần Cao Vân thuộc Việt Nam Quang phục Hội. Đêm ngày 03/05/1916, Vua Duy Tân đã bí mật cải trang rời khỏi Tử Cấm Thành Huế, ra bến Thương Bạc xuống thuyền hội quân để phát lệnh nổi dậy tại các tỉnh Trung Kỳ.",
+          "caption": "Kỷ niệm đêm Vua Duy Tân rời Hoàng thành Huế phát lệnh khởi nghĩa chống Pháp (03/05/1916).",
+          "quote": "Muốn làm việc lớn cứu nước, nhà vua không thể cứ ngồi yên trong chốn thâm cung mà phải bước ra cùng đồng bào chịu mũi tên hòn đạn.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [
+            "duy-tan"
+          ],
+          "figureIds": [
+            "duy-tan"
+          ],
+          "cover": "events/cuoc-khoi-nghia-chong-phap-cua-vua-duy-tan-1916.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Khí phách yêu nước của Vua Duy Tân trong cuộc mưu khởi tháng 5/1916",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Duy_T%C3%A2n"
+            },
+            {
+              "type": "quote",
+              "name": "Khí phách yêu nước của Vua Duy Tân trong cuộc mưu khởi tháng 5/1916",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Khí phách yêu nước của Vua Duy Tân trong cuộc mưu khởi tháng 5/1916"
+    },
+    "05-04": {
+      "dateKey": "05-04",
+      "title": "Hành quân từ Pác Bó về Tân Trào chuẩn bị Tổng khởi nghĩa (1945)",
+      "summary": "Kỷ niệm ngày Chủ tịch Hồ Chí Minh rời Pác Bó về Tân Trào chỉ đạo Tổng khởi nghĩa (04/05/1945).",
+      "cover": "events/hanh-quan-tu-pac-bo-ve-tan-trao-chuan-bi-tong-khoi-nghia-1945.jpg",
+      "figureIds": [
+        "chau-van-liem"
+      ],
+      "events": [
+        {
+          "id": "hanh-quan-tu-pac-bo-ve-tan-trao-chuan-bi-tong-khoi-nghia-1945",
+          "year": 1945,
+          "date": {
+            "day": 4,
+            "month": 5,
+            "year": 1945,
+            "display": "04/05/1945"
+          },
+          "title": "Hành quân từ Pác Bó về Tân Trào chuẩn bị Tổng khởi nghĩa",
+          "summary": "Bước chuyển chiến lược mở đường cho thắng lợi của Cách mạng Tháng Tám năm 1945. Ngày 04/05/1945, Chủ tịch Hồ Chí Minh rời căn cứ Pác Bó (Cao Bằng) lên đường về Tân Trào (Sơn Dương, Tuyên Quang), quyết định chọn Tân Trào làm Thủ đô Khu giải phóng để trực tiếp chỉ đạo cao trào kháng Nhật cứu nước và Tổng khởi nghĩa giành chính quyền trên toàn quốc.",
+          "caption": "Kỷ niệm ngày Chủ tịch Hồ Chí Minh rời Pác Bó về Tân Trào chỉ đạo Tổng khởi nghĩa (04/05/1945).",
+          "quote": "Lúc này thời cơ thuận lợi đã tới, dù hy sinh tới đâu, dù phải đốt cháy cả dãy Trường Sơn cũng phải kiên quyết giành cho được độc lập!",
+          "category": "Cách mạng & Độc lập",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "revolutionary"
+          ],
+          "figure_ids": [
+            "ho-chi-minh"
+          ],
+          "figureIds": [
+            "ho-chi-minh"
+          ],
+          "cover": "events/hanh-quan-tu-pac-bo-ve-tan-trao-chuan-bi-tong-khoi-nghia-1945.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Lời căn dặn lịch sử của Chủ tịch Hồ Chí Minh tại Chiến khu Tân Trào (1945)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_khu_T%C3%A2n_Tr%C3%A0o"
+            },
+            {
+              "type": "quote",
+              "name": "Lời căn dặn lịch sử của Chủ tịch Hồ Chí Minh tại Chiến khu Tân Trào (1945)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Lời căn dặn lịch sử của Chủ tịch Hồ Chí Minh tại Chiến khu Tân Trào (1945) • Dấu ấn hoạt động thành lập Đảng của đồng chí Châu Văn Liêm tại Nam Bộ"
+    },
+    "05-05": {
+      "dateKey": "05-05",
+      "title": "Dấu mốc lịch sử ngày 05/05 — Phan Đăng Lưu",
+      "summary": "Kỷ niệm ngày sinh của Phan Đăng Lưu.",
+      "cover": "figures/phan-dang-luu.jpg",
+      "figureIds": [
+        "phan-dang-luu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tinh thần bất khuất tại pháp trường Hóc Môn (1941)"
+    },
+    "05-06": {
+      "dateKey": "05-06",
+      "title": "Thành lập Ngân hàng Quốc gia Việt Nam (1951)",
+      "summary": "Kỷ niệm Ngày thành lập Ngân hàng Quốc gia Việt Nam (06/05/1951).",
+      "cover": "events/thanh-lap-ngan-hang-quoc-gia-viet-nam-1951.jpg",
+      "figureIds": [
+        "hoang-cam"
+      ],
+      "events": [
+        {
+          "id": "thanh-lap-ngan-hang-quoc-gia-viet-nam-1951",
+          "year": 1951,
+          "date": {
+            "day": 6,
+            "month": 5,
+            "year": 1951,
+            "display": "06/05/1951"
+          },
+          "title": "Thành lập Ngân hàng Quốc gia Việt Nam",
+          "summary": "Ngày truyền thống của ngành Ngân hàng Việt Nam. Ngày 06/05/1951, tại hang Bòng (chiến khu Việt Bắc, Tuyên Quang), Chủ tịch Hồ Chí Minh đã ký Sắc lệnh số 15/SL thiết lập Ngân hàng Quốc gia Việt Nam (nay là Ngân hàng Nhà nước Việt Nam) nhằm phát hành giấy bạc ngân hàng, quản lý kho bạc và xây dựng hệ thống tiền tệ độc lập, tự chủ phục vụ kháng chiến và kiến quốc.",
+          "caption": "Kỷ niệm Ngày thành lập Ngân hàng Quốc gia Việt Nam (06/05/1951).",
+          "quote": "Cán bộ ngân hàng phải luôn luôn trau dồi đạo đức cách mạng, cần, kiệm, liêm, chính, chí công vô tư, giữ gìn từng đồng vốn của Nhà nước và nhân dân.",
+          "category": "Kinh tế & Phát triển",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "economy"
+          ],
+          "figure_ids": [
+            "ho-chi-minh"
+          ],
+          "figureIds": [
+            "ho-chi-minh"
+          ],
+          "cover": "events/thanh-lap-ngan-hang-quoc-gia-viet-nam-1951.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Lời căn dặn của Chủ tịch Hồ Chí Minh đối với cán bộ ngành Ngân hàng",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Ng%C3%A2n_h%C3%A0ng_Nh%C3%A0_n%C6%B0%E1%BB%9Bc_Vi%E1%BB%87t_Nam"
+            },
+            {
+              "type": "quote",
+              "name": "Lời căn dặn của Chủ tịch Hồ Chí Minh đối với cán bộ ngành Ngân hàng",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Lời căn dặn của Chủ tịch Hồ Chí Minh đối với cán bộ ngành Ngân hàng • Trích thi phẩm bất hủ 'Bên kia sông Đuống' (1948)"
+    },
+    "05-07": {
+      "dateKey": "05-07",
+      "title": "Dấu mốc lịch sử ngày 07/05 — Phạm Ngọc Thạch",
+      "summary": "Kỷ niệm ngày sinh của Phạm Ngọc Thạch.",
+      "cover": "figures/pham-ngoc-thach.jpg",
+      "figureIds": [
+        "pham-ngoc-thach",
+        "ton-that-tung"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Quan điểm về y tế chiến trường của Bác sĩ Phạm Ngọc Thạch • Ghi chép về y đức của Giáo sư Tôn Thất Tùng"
+    },
+    "05-08": {
+      "dateKey": "05-08",
+      "title": "Khai mạc Hội nghị Genève về Đông Dương (1954)",
+      "summary": "Kỷ niệm ngày khai mạc Hội nghị Genève về lập lại hòa bình ở Đông Dương (08/05/1954).",
+      "cover": "events/khai-mac-hoi-nghi-geneve-ve-dong-duong-1954.jpg",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "khai-mac-hoi-nghi-geneve-ve-dong-duong-1954",
+          "year": 1954,
+          "date": {
+            "day": 8,
+            "month": 5,
+            "year": 1954,
+            "display": "08/05/1954"
+          },
+          "title": "Khai mạc Hội nghị Genève về Đông Dương",
+          "summary": "Sự kiện ngoại giao lịch sử diễn ra chỉ một ngày sau khi lá cờ 'Quyết chiến Quyết thắng' tung bay trên nóc hầm tướng De Castries tại Điện Biên Phủ. Ngày 08/05/1954, tại Cung Quốc Liên (Thụy Sĩ), Hội nghị Genève chính thức bước vào phiên họp toàn thể đầu tiên bàn về việc chấm dứt chiến tranh, lập lại hòa bình và công nhận các quyền dân tộc cơ bản tại Đông Dương.",
+          "caption": "Kỷ niệm ngày khai mạc Hội nghị Genève về lập lại hòa bình ở Đông Dương (08/05/1954).",
+          "quote": "Tiếng sấm Điện Biên Phủ ngày 7 tháng 5 đã vang vọng trực tiếp vào phòng họp Genève ngày 8 tháng 5.",
+          "category": "Ngoại giao & Hội nhập",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "diplomacy"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/khai-mac-hoi-nghi-geneve-ve-dong-duong-1954.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Đánh giá lịch sử về mối quan hệ giữa Chiến thắng Điện Biên Phủ và phiên khai mạc Hội nghị Genève",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/H%E1%BB%99i_ngh%E1%BB%8B_Gen%C3%A8ve,_1954"
+            },
+            {
+              "type": "quote",
+              "name": "Đánh giá lịch sử về mối quan hệ giữa Chiến thắng Điện Biên Phủ và phiên khai mạc Hội nghị Genève",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Đánh giá lịch sử về mối quan hệ giữa Chiến thắng Điện Biên Phủ và phiên khai mạc Hội nghị Genève"
+    },
+    "05-09": {
+      "dateKey": "05-09",
+      "title": "Chủ tịch Hồ Chí Minh ra thăm đảo tiền tiêu Cô Tô (1961)",
+      "summary": "Kỷ niệm ngày Chủ tịch Hồ Chí Minh ra thăm quân và dân đảo tiền tiêu Cô Tô (09/05/1961).",
+      "cover": "events/chu-tich-ho-chi-minh-ra-tham-dao-tien-tieu-co-to-1961.jpg",
+      "figureIds": [
+        "nguyen-thi"
+      ],
+      "events": [
+        {
+          "id": "chu-tich-ho-chi-minh-ra-tham-dao-tien-tieu-co-to-1961",
+          "year": 1961,
+          "date": {
+            "day": 9,
+            "month": 5,
+            "year": 1961,
+            "display": "09/05/1961"
+          },
+          "title": "Chủ tịch Hồ Chí Minh ra thăm đảo tiền tiêu Cô Tô",
+          "summary": "Sự kiện lịch sử thiêng liêng đối với chủ quyền vùng biển đảo Đông Bắc của Tổ quốc. Ngày 09/05/1961, Chủ tịch Hồ Chí Minh đã vượt sóng ra thăm hỏi, động viên quân và dân huyện đảo tiền tiêu Cô Tô (Quảng Ninh). Thể theo nguyện vọng tha thiết của đồng bào nơi đảo xa, Cô Tô đã trở thành nơi duy nhất trên đất nước Việt Nam được Bác Hồ đồng ý cho dựng tượng của Người khi còn sống.",
+          "caption": "Kỷ niệm ngày Chủ tịch Hồ Chí Minh ra thăm quân và dân đảo tiền tiêu Cô Tô (09/05/1961).",
+          "quote": "Thủ đô Hà Nội tuy cách xa các đảo, nhưng Đảng và Chính phủ luôn luôn quan tâm đến đồng bào các đảo và mong đồng bào đoàn kết, cố gắng và tiến bộ.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [
+            "ho-chi-minh"
+          ],
+          "figureIds": [
+            "ho-chi-minh"
+          ],
+          "cover": "events/chu-tich-ho-chi-minh-ra-tham-dao-tien-tieu-co-to-1961.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Lời căn dặn của Chủ tịch Hồ Chí Minh với quân và dân đảo Cô Tô ngày 09/05/1961",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/C%C3%B4_T%C3%B4"
+            },
+            {
+              "type": "quote",
+              "name": "Lời căn dặn của Chủ tịch Hồ Chí Minh với quân và dân đảo Cô Tô ngày 09/05/1961",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Lời căn dặn của Chủ tịch Hồ Chí Minh với quân và dân đảo Cô Tô ngày 09/05/1961 • Tâm nguyện của tác giả 'Người mẹ cầm súng' trước lúc hy sinh"
+    },
+    "05-10": {
+      "dateKey": "05-10",
+      "title": "Dấu mốc lịch sử ngày 10/05 — Nguyễn Hải Thần (Võ Hải Thu)",
+      "summary": "Tưởng nhớ ngày mất của Nguyễn Hải Thần (Võ Hải Thu) (10/05/1959).",
+      "cover": "figures/nguyen-hai-than.jpg",
+      "figureIds": [
+        "nguyen-hai-than",
+        "nguyen-khac-vien",
+        "ton-that-tung",
+        "tran-nam-trung"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Bối cảnh thành lập Chính phủ Liên hiệp Kháng chiến đầu năm 1946 • Trích Bài vè 12 câu về phương pháp tập thở dưỡng sinh của Bác sĩ Nguyễn Khắc Viện • Ghi chép về y đức của Giáo sư Tôn Thất Tùng • Câu chuyện lịch sử - Ký ức sống mãi • Trích hồi ký Trần Nam Trung - Người tù trở về và ngọn lửa Ba Tơ"
+    },
+    "05-11": {
+      "dateKey": "05-11",
+      "title": "Dấu mốc lịch sử ngày 11/05 — Hồ Đắc Di",
+      "summary": "Kỷ niệm ngày sinh của Hồ Đắc Di.",
+      "cover": "figures/ho-dac-di.jpg",
+      "figureIds": [
+        "ho-dac-di"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng y đức của Giáo sư Hồ Đắc Di"
+    },
+    "05-12": {
+      "dateKey": "05-12",
+      "title": "Dấu mốc lịch sử ngày 12/05 — Tôn Thất Thuyết",
+      "summary": "Kỷ niệm ngày sinh của Tôn Thất Thuyết.",
+      "cover": "figures/ton-that-thuyet.jpg",
+      "figureIds": [
+        "ton-that-thuyet"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích 'Chiếu Cần Vương' kêu gọi nhân dân chống Pháp"
+    },
+    "05-13": {
+      "dateKey": "05-13",
+      "title": "Giải phóng hoàn toàn thành phố Hải Phòng (1955)",
+      "summary": "Kỷ niệm Ngày giải phóng hoàn toàn thành phố Hải Phòng (13/05/1955).",
+      "cover": "events/giai-phong-hoan-toan-thanh-pho-hai-phong-1955.jpg",
+      "figureIds": [
+        "le-khac"
+      ],
+      "events": [
+        {
+          "id": "giai-phong-hoan-toan-thanh-pho-hai-phong-1955",
+          "year": 1955,
+          "date": {
+            "day": 13,
+            "month": 5,
+            "year": 1955,
+            "display": "13/05/1955"
+          },
+          "title": "Giải phóng hoàn toàn thành phố Hải Phòng",
+          "summary": "Mốc son lịch sử khép lại 300 ngày đấu tranh kiên cường thi hành Hiệp định Genève tại khu tập kết cuối cùng của quân đội viễn chinh Pháp ở miền Bắc. Ngày 13/05/1955, những toán lính Pháp cuối cùng rút khỏi bến Nghiêng (Đồ Sơn), các đại đoàn bộ đội chủ lực của ta tiến vào tiếp quản thành phố Cảng trong rừng cờ hoa, đánh dấu miền Bắc hoàn toàn giải phóng.",
+          "caption": "Kỷ niệm Ngày giải phóng hoàn toàn thành phố Hải Phòng (13/05/1955).",
+          "quote": "Hải Phòng trung dũng, kiên cường, đi đầu trong kháng chiến và đi đầu trong khôi phục, kiến thiết đất nước.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/giai-phong-hoan-toan-thanh-pho-hai-phong-1955.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Ý nghĩa lịch sử của sự kiện tiếp quản thành phố Hải Phòng ngày 13/05/1955",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/L%E1%BB%8Bch_s%E1%BB%AD_H%E1%BA%A3i_Ph%C3%B2ng"
+            },
+            {
+              "type": "quote",
+              "name": "Ý nghĩa lịch sử của sự kiện tiếp quản thành phố Hải Phòng ngày 13/05/1955",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Ý nghĩa lịch sử của sự kiện tiếp quản thành phố Hải Phòng ngày 13/05/1955 • Tư tưởng định hướng phát triển khoa học kỹ thuật của đồng chí Lê Khắc (Tương truyền)"
+    },
+    "05-14": {
+      "dateKey": "05-14",
+      "title": "Dấu mốc lịch sử ngày 14/05 — Phạm Hồng Thái (Phạm Thành Tích)",
+      "summary": "Kỷ niệm ngày sinh của người anh hùng liệt sĩ Phạm Hồng Thái (14/05/1895).",
+      "cover": "figures/pham-hong-thai.jpg",
+      "figureIds": [
+        "pham-hong-thai"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Câu thơ cảm khái của học giả Trần Huy Liệu trước khí phách Phạm Hồng Thái (1924)"
+    },
+    "05-15": {
+      "dateKey": "05-15",
+      "title": "Dấu mốc lịch sử ngày 15/05 — Nguyễn Thi (Nguyễn Ngọc Tấn)",
+      "summary": "Kỷ niệm ngày sinh của Nguyễn Thi (Nguyễn Ngọc Tấn).",
+      "cover": "figures/nguyen-thi.jpg",
+      "figureIds": [
+        "nguyen-thi"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tâm nguyện của tác giả 'Người mẹ cầm súng' trước lúc hy sinh"
+    },
+    "05-16": {
+      "dateKey": "05-16",
+      "title": "Dấu mốc lịch sử ngày 16/05 — Đặng Huy Trứ",
+      "summary": "Kỷ niệm ngày sinh của Đặng Huy Trứ.",
+      "cover": "figures/dang-huy-tru.jpg",
+      "figureIds": [
+        "dang-huy-tru",
+        "nguyen-my",
+        "nhat-chi-mai"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng tự cường kinh tế và quốc phòng • Trích kiệt tác thi ca 'Cuộc chia ly màu đỏ' (1964) • Trích từ những bức thư tâm huyết để lại trước lúc tự thiêu"
+    },
+    "05-17": {
+      "dateKey": "05-17",
+      "title": "Dấu mốc lịch sử ngày 17/05 — Trần Cao Vân",
+      "summary": "Tưởng nhớ ngày hy sinh của hai chí sĩ yêu nước Trần Cao Vân và Thái Phiên (17/05/1916).",
+      "cover": "figures/tran-cao-van.jpg",
+      "figureIds": [
+        "tran-cao-van"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Lời khẳng khái bảo vệ Vua Duy Tân trước khi chịu án tử tại An Hòa"
+    },
+    "05-18": {
+      "dateKey": "05-18",
+      "title": "Dấu mốc lịch sử ngày 18/05 — Đỗ Nhuận",
+      "summary": "Tưởng nhớ ngày mất của Đỗ Nhuận (18/05/1991).",
+      "cover": "figures/do-nhuan.jpg",
+      "figureIds": [
+        "do-nhuan",
+        "phung-chi-kien"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích ca từ bài hát 'Việt Nam quê hương tôi' • Tư tưởng đấu tranh giải phóng dân tộc của các chiến sĩ tiền bối"
+    },
+    "05-19": {
+      "dateKey": "05-19",
+      "title": "Dấu mốc lịch sử ngày 19/05 — Hồ Chí Minh",
+      "summary": "Kỷ niệm ngày sinh của Hồ Chí Minh.",
+      "cover": "figures/ho-chi-minh.jpg",
+      "figureIds": [
+        "ho-chi-minh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Lời kêu gọi đồng bào chiến sĩ cả nước (17/07/1966)"
+    },
+    "05-20": {
+      "dateKey": "05-20",
+      "title": "Dấu mốc lịch sử ngày 20/05 — Lê Hiển Tông (Lê Duy Diêu)",
+      "summary": "Kỷ niệm ngày sinh của Hoàng đế Lê Hiển Tông – niên hiệu Cảnh Hưng (20/05/1717).",
+      "cover": "figures/le-hien-tong.jpg",
+      "figureIds": [
+        "le-hien-tong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Ghi chép về cuộc đời và niên hiệu Cảnh Hưng trong Khâm định Việt sử Thông giám cương mục"
+    },
+    "05-21": {
+      "dateKey": "05-21",
+      "title": "Dấu mốc lịch sử ngày 21/05 — Bùi Trang Chước (Nguyễn Văn Chước)",
+      "summary": "Kỷ niệm ngày sinh của danh họa Bùi Trang Chước – tác giả mẫu Quốc huy Việt Nam (21/05/1915).",
+      "cover": "figures/bui-trang-chuoc.jpg",
+      "figureIds": [
+        "bui-trang-chuoc",
+        "le-anh-xuan"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích Hồi ký sáng tác mẫu Quốc huy Việt Nam của họa sĩ Bùi Trang Chước • Trích bài thơ 'Dáng đứng Việt Nam'"
+    },
+    "05-22": {
+      "dateKey": "05-22",
+      "title": "Dấu mốc lịch sử ngày 22/05 — Nguyễn Văn Thương",
+      "summary": "Kỷ niệm ngày sinh của cố nhạc sĩ, Nghệ sĩ Nhân dân Nguyễn Văn Thương (22/05/1919).",
+      "cover": "figures/nguyen-van-thuong.jpg",
+      "figureIds": [
+        "nguyen-van-thuong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt (Trang Nhạc sĩ Nguyễn Văn Thương) • Trích trường ca 'Bình Trị Thiên khói lửa' (1948) của nhạc sĩ Nguyễn Văn Thương"
+    },
+    "05-23": {
+      "dateKey": "05-23",
+      "title": "Dấu mốc lịch sử ngày 23/05 — Thanh Bình (Nguyễn Ngọc Minh)",
+      "summary": "Tưởng nhớ ngày mất của cố nhạc sĩ Thanh Bình – tác giả 'Tình lỡ' (23/05/2014).",
+      "cover": "figures/thanh-binh.jpg",
+      "figureIds": [
+        "thanh-binh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích ca khúc bất hủ 'Tình lỡ' (1956) của nhạc sĩ Thanh Bình"
+    },
+    "05-24": {
+      "dateKey": "05-24",
+      "title": "Dấu mốc lịch sử ngày 24/05 — Hoàng Văn Thụ",
+      "summary": "Tưởng nhớ ngày mất của Hoàng Văn Thụ (24/05/1944).",
+      "cover": "figures/hoang-van-thu.jpg",
+      "figureIds": [
+        "hoang-van-thu",
+        "nguyen-loc"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích bài thơ 'Nhắn bạn' viết trước khi ra pháp trường • Triết lý nhân sinh 'Cách mạng tâm thân' của Sáng Tổ Nguyễn Lộc trong Vovinam – Việt Võ Đạo"
+    },
+    "05-25": {
+      "dateKey": "05-25",
+      "title": "Dấu mốc lịch sử ngày 25/05 — Minh Mạng (Nguyễn Phúc Đảm)",
+      "summary": "Kỷ niệm ngày sinh của Minh Mạng (Nguyễn Phúc Đảm).",
+      "cover": "figures/minh-mang.jpg",
+      "figureIds": [
+        "minh-mang",
+        "nguyen-thien-thuat"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng lo nước thương dân (Đại Nam thực lục) • Ý chí kháng Pháp của nghĩa quân Bãi Sậy dưới cờ Tán Thuật"
+    },
+    "05-26": {
+      "dateKey": "05-26",
+      "title": "Bác Hồ trao cờ 'Trung với nước, hiếu với dân' tại Lễ khai giảng Trường Võ bị Trần Quốc Tuấn (1946)",
+      "summary": "Kỷ niệm ngày Bác Hồ trao cờ 'Trung với nước, hiếu với dân' tại Lễ khai giảng Trường Võ bị Trần Quốc Tuấn (26/05/1946).",
+      "cover": "events/bac-ho-trao-co-trung-voi-nuoc-hieu-voi-dan-tai-le-khai-giang-1946.webp",
+      "figureIds": [
+        "nguyen-thi-binh"
+      ],
+      "events": [
+        {
+          "id": "bac-ho-trao-co-trung-voi-nuoc-hieu-voi-dan-tai-le-khai-giang-1946",
+          "year": 1946,
+          "date": {
+            "day": 26,
+            "month": 5,
+            "year": 1946,
+            "display": "26/05/1946"
+          },
+          "title": "Bác Hồ trao cờ 'Trung với nước, hiếu với dân' tại Lễ khai giảng Trường Võ bị Trần Quốc Tuấn",
+          "summary": "Sự kiện lịch sử trọng đại mở đầu truyền thống vẻ vang của Quân đội nhân dân Việt Nam. Ngày 26/05/1946, tại thị xã Sơn Tây, Chủ tịch Hồ Chí Minh đã trực tiếp đến dự Lễ khai giảng khóa 1 Trường Võ bị Trần Quốc Tuấn (nay là Trường Sĩ quan Lục quân 1) và trao tặng nhà trường lá cờ thêu 6 chữ vàng 'Trung với nước, hiếu với dân' – lời huấn thị đã trở thành bản chất và lẽ sống của Bộ đội Cụ Hồ.",
+          "caption": "Kỷ niệm ngày Bác Hồ trao cờ 'Trung với nước, hiếu với dân' tại Lễ khai giảng Trường Võ bị Trần Quốc Tuấn (26/05/1946).",
+          "quote": "Trung với nước, hiếu với dân, nhiệm vụ nào cũng hoàn thành, khó khăn nào cũng vượt qua, kẻ thù nào cũng đánh thắng.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [
+            "ho-chi-minh"
+          ],
+          "figureIds": [
+            "ho-chi-minh"
+          ],
+          "cover": "events/bac-ho-trao-co-trung-voi-nuoc-hieu-voi-dan-tai-le-khai-giang-1946.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Sáu chữ vàng Chủ tịch Hồ Chí Minh trao tặng Trường Võ bị Trần Quốc Tuấn ngày 26/05/1946",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Tr%C6%B0%E1%BB%9Dng_S%C4%A9_quan_L%E1%BB%A5c_qu%C3%A2n_1"
+            },
+            {
+              "type": "quote",
+              "name": "Sáu chữ vàng Chủ tịch Hồ Chí Minh trao tặng Trường Võ bị Trần Quốc Tuấn ngày 26/05/1946",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Sáu chữ vàng Chủ tịch Hồ Chí Minh trao tặng Trường Võ bị Trần Quốc Tuấn ngày 26/05/1946 • Wikipedia tiếng Việt — Nguyễn Thị Bình • Thông tấn xã Việt Nam (VNA) — “Madame Bình” - Bản lĩnh Việt Nam trên vũ đài quốc tế"
+    },
+    "05-27": {
+      "dateKey": "05-27",
+      "title": "Dấu mốc lịch sử ngày 27/05 — Nguyễn Hải Thần (Võ Hải Thu)",
+      "summary": "Kỷ niệm ngày sinh của chí sĩ Nguyễn Hải Thần (27/05/1869).",
+      "cover": "figures/nguyen-hai-than.jpg",
+      "figureIds": [
+        "nguyen-hai-than"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Bối cảnh thành lập Chính phủ Liên hiệp Kháng chiến đầu năm 1946"
+    },
+    "05-28": {
+      "dateKey": "05-28",
+      "title": "Dấu mốc lịch sử ngày 28/05 — Phan Huy Chú",
+      "summary": "Tưởng nhớ ngày mất của nhà bác học Phan Huy Chú (28/05/1840).",
+      "cover": "figures/phan-huy-chu.jpg",
+      "figureIds": [
+        "phan-huy-chu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng biên soạn bộ bách khoa toàn thư Lịch triều hiến chương loại chí"
+    },
+    "05-29": {
+      "dateKey": "05-29",
+      "title": "Dấu mốc lịch sử ngày 29/05 — Hoàng sinh mẫu Nguyễn Thị Định",
+      "summary": "Tưởng nhớ ngày mất của Hoàng sinh mẫu Nguyễn Thị Định – thân mẫu Vua Duy Tân (29/05/1971).",
+      "cover": "figures/hoang-sinh-mau-nguyen-thi-dinh.webp",
+      "figureIds": [
+        "hoang-sinh-mau-nguyen-thi-dinh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Cuộc đời thăng trầm của Hoàng sinh mẫu Nguyễn Thị Định bên lăng Vua Dục Đức (Huế)"
+    },
+    "05-30": {
+      "dateKey": "05-30",
+      "title": "Dấu mốc lịch sử ngày 30/05 — Phan Kế Bính (Liên Hồ Tử)",
+      "summary": "Tưởng nhớ ngày mất của học giả Phan Kế Bính – tác giả 'Việt Nam phong tục' (30/05/1921).",
+      "cover": "figures/phan-ke-binh.jpg",
+      "figureIds": [
+        "phan-ke-binh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng cải lương phong tục trong kiệt tác 'Việt Nam phong tục' (1915) của Phan Kế Bính"
+    },
+    "05-31": {
+      "dateKey": "05-31",
+      "title": "Dấu mốc lịch sử ngày 31/05 — Huy Cận",
+      "summary": "Kỷ niệm ngày sinh của Huy Cận.",
+      "cover": "figures/huy-can.jpg",
+      "figureIds": [
+        "huy-can"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích bài thơ 'Tràng giang'"
+    }
+  }
+}

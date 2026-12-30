@@ -170,11 +170,13 @@ function buildFigureOccasionCaption(fig, monthNum, dayNum) {
     return `Kỷ niệm ngày sinh & tưởng niệm ngày mất ${fig.ten}`;
   }
   if (isBirth) {
+    if (fig.occasions?.birthText) return fig.occasions.birthText;
     return fig.birthText
       ? `Kỷ niệm ngày sinh của ${fig.ten} (${fig.birthText}).`
       : `Kỷ niệm ngày sinh của ${fig.ten}.`;
   }
   if (isDeath) {
+    if (fig.occasions?.deathText) return fig.occasions.deathText;
     return fig.deathText
       ? `Tưởng nhớ ngày mất của ${fig.ten} (${fig.deathText}).`
       : `Tưởng nhớ ngày mất của ${fig.ten}.`;
@@ -248,8 +250,8 @@ export function getHomeBlocHistoryPayload(dateInput, options = {}) {
       cover: coverSrc,
       isFallbackCover,
       detailHref,
-      quote: wrapVietnameseQuote(fig.moTa || dayData.summary, caption),
-      quoteAuthor: formatQuoteAuthor(fig.ten, "Danh nhân Việt Nam"),
+      quote: wrapVietnameseQuote(fig.quote || fig.moTa || dayData.summary, caption),
+      quoteAuthor: formatQuoteAuthor(fig.quoteAuthor || fig.ten, "Danh nhân Việt Nam"),
       relatedFigures,
     });
   };
@@ -262,7 +264,9 @@ export function getHomeBlocHistoryPayload(dateInput, options = {}) {
     if (seenFigureSlugs.has(fig.slug)) continue;
     const isBirth = matchesDayMonthText(fig.ngaySinh, safeMonth, safeDay);
     const isDeath = matchesDayMonthText(fig.ngayMat, safeMonth, safeDay);
-    if (isBirth || isDeath) {
+    const isPinned =
+      Number(fig.pinnedDate?.month) === safeMonth && Number(fig.pinnedDate?.day) === safeDay;
+    if (isBirth || isDeath || isPinned) {
       pushFigureItem(fig);
     }
   }
@@ -274,7 +278,7 @@ export function getHomeBlocHistoryPayload(dateInput, options = {}) {
         ? dayData.cover
         : FALLBACK_HISTORY_COVER;
     const isFallbackCover = Boolean(ev.isFallbackCover && dayData.isFallbackCover);
-    const caption = ev.year ? `${ev.title} (${ev.year})` : ev.title;
+    const caption = ev.caption || (ev.year ? `${ev.title} (${ev.year})` : ev.title);
 
     const relatedFigures = getRelatedFiguresForEvent(
       {
@@ -293,7 +297,7 @@ export function getHomeBlocHistoryPayload(dateInput, options = {}) {
       cover: coverSrc,
       isFallbackCover,
       detailHref: dayDetailHref,
-      quote: wrapVietnameseQuote(ev.summary || dayData.summary, caption),
+      quote: wrapVietnameseQuote(ev.quote || ev.summary || dayData.summary, caption),
       quoteAuthor: formatQuoteAuthor(ev.category || "Lịch sử Việt Nam"),
       relatedFigures,
     });

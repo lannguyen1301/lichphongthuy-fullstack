@@ -17,6 +17,7 @@
     "scheduler:api": "node apps/api/src/queues/scheduler.js",
     "reminders:run": "node apps/api/scripts/run-reminders.js",
     "ai:tribute": "node apps/api/scripts/generate-historical-tribute.js",
+    "sync:history": "node scripts/sync-history-from-v2.mjs",
     "audit:history": "node scripts/audit-history-media.mjs",
     "db:init": "npm --workspace=apps/api run db:init",
     "db:generate": "npm --workspace=apps/api run db:generate",

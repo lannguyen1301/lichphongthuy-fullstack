@@ -1,0 +1,675 @@
+{
+  "month": "02",
+  "days": {
+    "02-01": {
+      "dateKey": "02-01",
+      "title": "Dấu mốc lịch sử ngày 01/02 — Lý Thánh Tông (Lý Nhật Tôn)",
+      "summary": "Tưởng nhớ ngày mất của Lý Thánh Tông (Lý Nhật Tôn) (01/02/1072).",
+      "cover": "figures/ly-thanh-tong.webp",
+      "figureIds": [
+        "ly-thanh-tong",
+        "nguyen-van-troi"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Lời dụ về lòng nhân từ (Đại Việt sử ký toàn thư) • Hô vang trước pháp trường năm 1964"
+    },
+    "02-02": {
+      "dateKey": "02-02",
+      "title": "Dấu mốc lịch sử ngày 02/02 — Xuân Diệu (Ngô Xuân Diệu)",
+      "summary": "Kỷ niệm ngày sinh của Xuân Diệu (Ngô Xuân Diệu).",
+      "cover": "figures/xuan-dieu.webp",
+      "figureIds": [
+        "xuan-dieu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích thi phẩm 'Giục giã'"
+    },
+    "02-03": {
+      "dateKey": "02-03",
+      "title": "Thành lập Đảng Cộng sản Việt Nam (1930)",
+      "summary": "Kỷ niệm ngày thành lập Đảng Cộng sản Việt Nam (03/02/1930).",
+      "cover": "events/thanh-lap-dang-cong-san-viet-nam-1930.webp",
+      "figureIds": [
+        "gia-long"
+      ],
+      "events": [
+        {
+          "id": "thanh-lap-dang-cong-san-viet-nam-1930",
+          "year": 1930,
+          "date": {
+            "day": 3,
+            "month": 2,
+            "year": 1930,
+            "display": "03/02/1930"
+          },
+          "title": "Thành lập Đảng Cộng sản Việt Nam",
+          "summary": "Tại Cửu Long (Hương Cảng, Trung Quốc), dưới sự chủ trì của lãnh tụ Nguyễn Ái Quốc, Hội nghị hợp nhất các tổ chức cộng sản đã diễn ra thành công, chính thức thành lập Đảng Cộng sản Việt Nam. Đây là bước ngoặt lịch sử vĩ đại, chấm dứt thời kỳ khủng hoảng về đường lối, mở ra kỷ nguyên độc lập dân tộc gắn liền với chủ nghĩa xã hội ở Việt Nam.",
+          "caption": "Kỷ niệm ngày thành lập Đảng Cộng sản Việt Nam (03/02/1930).",
+          "quote": "Đảng Cộng sản Việt Nam đã được thành lập. Đó là Đảng của giai cấp vô sản. Đảng sẽ dìu dắt giai cấp vô sản lãnh đạo cách mạng An Nam đấu tranh nhằm giải phóng cho toàn thể anh chị em bị áp bức, bóc lột chúng ta.",
+          "category": "Chính trị & Nhà nước",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "politics"
+          ],
+          "figure_ids": [
+            "ho-chi-minh"
+          ],
+          "figureIds": [
+            "ho-chi-minh"
+          ],
+          "cover": "events/thanh-lap-dang-cong-san-viet-nam-1930.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Báo Điện tử Đảng Cộng sản Việt Nam • Trích Lời kêu gọi nhân dịp thành lập Đảng của đồng chí Nguyễn Ái Quốc (1930)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Báo Điện tử Đảng Cộng sản Việt Nam",
+              "url": "https://tulieuvankien.dangcongsan.vn/ho-so-su-kien-nhan-chung/su-kien-va-nhan-chung/ngay-thanh-lap-dang-cong-san-viet-nam-3-2-1930-3342"
+            },
+            {
+              "type": "quote",
+              "name": "Trích Lời kêu gọi nhân dịp thành lập Đảng của đồng chí Nguyễn Ái Quốc (1930)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Báo Điện tử Đảng Cộng sản Việt Nam • Trích Lời kêu gọi nhân dịp thành lập Đảng của đồng chí Nguyễn Ái Quốc (1930) • Wikipedia tiếng Việt • Chiếu đổi quốc hiệu thành Việt Nam năm 1804 (Đại Nam thực lục)"
+    },
+    "02-04": {
+      "dateKey": "02-04",
+      "title": "Dấu mốc lịch sử ngày 04/02 — Giáo sư Đinh Xuân Lâm",
+      "summary": "Kỷ niệm ngày sinh của Giáo sư Đinh Xuân Lâm, đại thụ của nền sử học Việt Nam.",
+      "cover": "figures/dinh-xuan-lam.webp",
+      "figureIds": [
+        "dinh-xuan-lam"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Quan điểm về vai trò của Sử học đối với sự phát triển đất nước (Tương truyền)"
+    },
+    "02-05": {
+      "dateKey": "02-05",
+      "title": "Dấu mốc lịch sử ngày 05/02 — Nguyễn Khắc Viện",
+      "summary": "Kỷ niệm ngày sinh của Bác sĩ, nhà văn hóa Nguyễn Khắc Viện.",
+      "cover": "figures/nguyen-khac-vien.webp",
+      "figureIds": [
+        "nguyen-khac-vien",
+        "nguyen-khuyen"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích Bài vè 12 câu về phương pháp tập thở dưỡng sinh của Bác sĩ Nguyễn Khắc Viện • Trích bài thơ 'Ông Phỗng đá'"
+    },
+    "02-06": {
+      "dateKey": "02-06",
+      "title": "Dấu mốc lịch sử ngày 06/02 — Lê Khắc",
+      "summary": "Kỷ niệm ngày sinh của nhà khoa học, nhà quản lý Lê Khắc.",
+      "cover": "figures/le-khac.webp",
+      "figureIds": [
+        "le-khac"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng định hướng phát triển khoa học kỹ thuật của đồng chí Lê Khắc (Tương truyền)"
+    },
+    "02-07": {
+      "dateKey": "02-07",
+      "title": "Dấu mốc lịch sử ngày 07/02 — Vũ Xuân Thiều",
+      "summary": "Kỷ niệm ngày sinh của Anh hùng liệt sĩ, phi công Vũ Xuân Thiều.",
+      "cover": "figures/vu-xuan-thieu.webp",
+      "figureIds": [
+        "vu-xuan-thieu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Khẩu lệnh đáp trả Sở chỉ huy trước giây phút quyết tử lao máy bay vào B-52 địch"
+    },
+    "02-08": {
+      "dateKey": "02-08",
+      "title": "Dấu mốc lịch sử ngày 08/02 — Gia Long (Nguyễn Ánh)",
+      "summary": "Kỷ niệm ngày sinh của Gia Long (Nguyễn Ánh).",
+      "cover": "figures/gia-long.webp",
+      "figureIds": [
+        "gia-long"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Chiếu đổi quốc hiệu thành Việt Nam năm 1804 (Đại Nam thực lục)"
+    },
+    "02-09": {
+      "dateKey": "02-09",
+      "title": "Dấu mốc lịch sử ngày 09/02 — Nguyễn Đăng Mạnh",
+      "summary": "Tưởng nhớ ngày mất của Nguyễn Đăng Mạnh (09/02/2018).",
+      "cover": "figures/nguyen-dang-manh.jpg",
+      "figureIds": [
+        "nguyen-dang-manh",
+        "truong-chinh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Quan niệm nghiên cứu phê bình trong 'Con đường đi vào thế giới nghệ thuật của nhà văn' (1994) • Tư tưởng chỉ đạo tại Đại hội Đảng lần thứ VI (1986)"
+    },
+    "02-10": {
+      "dateKey": "02-10",
+      "title": "Dấu mốc lịch sử ngày 10/02 — Hoàng Hoa Thám (Đề Thám)",
+      "summary": "Tưởng nhớ ngày mất của 'Hùm thiêng Yên Thế' Hoàng Hoa Thám (10/02/1913).",
+      "cover": "figures/hoang-hoa-tham.webp",
+      "figureIds": [
+        "hoang-hoa-tham"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tinh thần bất khuất của nghĩa quân Yên Thế (Tương truyền)"
+    },
+    "02-11": {
+      "dateKey": "02-11",
+      "title": "Dấu mốc lịch sử ngày 11/02 — Đặng Thúc Hứa",
+      "summary": "Tưởng nhớ ngày mất của chí sĩ Đặng Thúc Hứa (11/02/1931).",
+      "cover": "figures/dang-thuc-hua.webp",
+      "figureIds": [
+        "dang-thuc-hua",
+        "nguyen-khac-nhu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích thơ tuyệt mệnh (Tương truyền) • Khí tiết hy sinh vì đại nghĩa của chí sĩ yêu nước (Tương truyền)"
+    },
+    "02-12": {
+      "dateKey": "02-12",
+      "title": "Dấu mốc lịch sử ngày 12/02 — Bùi Đình Túy",
+      "summary": "Kỷ niệm ngày sinh của nhà báo, liệt sĩ Bùi Đình Túy (12/02/1914).",
+      "cover": "figures/bui-dinh-tuy.webp",
+      "figureIds": [
+        "bui-dinh-tuy"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tinh thần xả thân của người chiến sĩ cầm máy (Tương truyền)"
+    },
+    "02-13": {
+      "dateKey": "02-13",
+      "title": "Dấu mốc lịch sử ngày 13/02 — Nguyễn Bá Thanh",
+      "summary": "Tưởng nhớ ngày mất của Nguyễn Bá Thanh (13/02/2015).",
+      "cover": "figures/nguyen-ba-thanh.jpg",
+      "figureIds": [
+        "nguyen-ba-thanh",
+        "nguyen-quang-sang"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Dấu ấn điều hành quyết liệt vì dân sinh đô thị của ông Nguyễn Bá Thanh tại Đà Nẵng • Tư tưởng nhân đạo trong tác phẩm 'Chiếc lược ngà'"
+    },
+    "02-14": {
+      "dateKey": "02-14",
+      "title": "Thành lập Đội du kích Bắc Sơn (1941)",
+      "summary": "Kỷ niệm ngày thành lập Đội du kích Bắc Sơn - một trong những lực lượng vũ trang cách mạng đầu tiên (14/02/1941).",
+      "cover": "events/thanh-lap-doi-du-kich-bac-son-1941.jpg",
+      "figureIds": [
+        "nguyen-tai-thu",
+        "pham-huynh-tam-lang"
+      ],
+      "events": [
+        {
+          "id": "thanh-lap-doi-du-kich-bac-son-1941",
+          "year": 1941,
+          "date": {
+            "day": 14,
+            "month": 2,
+            "year": 1941,
+            "display": "14/02/1941"
+          },
+          "title": "Thành lập Đội du kích Bắc Sơn",
+          "summary": "Tại khu rừng Khuổi Nọi, Đội du kích Bắc Sơn chính thức được thành lập dưới sự lãnh đạo của Đảng. Cầm trên tay những vũ khí thô sơ, đội quân nhỏ bé nhưng kiên trung này chính là những viên gạch đầu tiên xây dựng nên Cứu quốc quân, tạo tiền đề vững chắc cho sự lớn mạnh của Quân đội nhân dân Việt Nam sau này.",
+          "caption": "Kỷ niệm ngày thành lập Đội du kích Bắc Sơn - một trong những lực lượng vũ trang cách mạng đầu tiên (14/02/1941).",
+          "quote": "Không phản Đảng. Tuyệt đối phục tùng mệnh lệnh cấp trên. Kiên quyết chiến đấu trả thù cho các đồng chí đã hy sinh.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/thanh-lap-doi-du-kich-bac-son-1941.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Trích nội dung 'Lời thề Khuổi Nọi' thiêng liêng trong ngày thành lập",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%99i_du_k%C3%ADch_B%E1%BA%AFc_S%C6%A1n"
+            },
+            {
+              "type": "quote",
+              "name": "Trích nội dung 'Lời thề Khuổi Nọi' thiêng liêng trong ngày thành lập",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Trích nội dung 'Lời thề Khuổi Nọi' thiêng liêng trong ngày thành lập • Tâm niệm y đức suốt đời tận tụy vì người bệnh của Giáo sư Nguyễn Tài Thu • Nhân cách thể thao cao thượng của tượng đài Phạm Huỳnh Tam Lang"
+    },
+    "02-15": {
+      "dateKey": "02-15",
+      "title": "Dấu mốc lịch sử ngày 15/02 — Nguyễn Khuyến (Tam Nguyên Yên Đổ)",
+      "summary": "Kỷ niệm ngày sinh của Nguyễn Khuyến (Tam Nguyên Yên Đổ).",
+      "cover": "figures/nguyen-khuyen.webp",
+      "figureIds": [
+        "nguyen-khuyen"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích bài thơ 'Ông Phỗng đá'"
+    },
+    "02-16": {
+      "dateKey": "02-16",
+      "title": "Đại hội lần thứ I Mặt trận Dân tộc Giải phóng miền Nam Việt Nam (1962)",
+      "summary": "Kỷ niệm ngày khai mạc Đại hội lần thứ I Mặt trận Dân tộc Giải phóng miền Nam Việt Nam (16/02/1962).",
+      "cover": "events/dai-hoi-lan-thu-i-mat-tran-dan-toc-giai-phong-mien-nam-viet-1962.jpg",
+      "figureIds": [
+        "tran-vu"
+      ],
+      "events": [
+        {
+          "id": "dai-hoi-lan-thu-i-mat-tran-dan-toc-giai-phong-mien-nam-viet-1962",
+          "year": 1962,
+          "date": {
+            "day": 16,
+            "month": 2,
+            "year": 1962,
+            "display": "16/02/1962"
+          },
+          "title": "Đại hội lần thứ I Mặt trận Dân tộc Giải phóng miền Nam Việt Nam",
+          "summary": "Tại chiến khu Tân Biên (Tây Ninh), Đại hội Mặt trận Dân tộc Giải phóng miền Nam Việt Nam lần thứ I chính thức khai mạc. Đại hội đã thông qua Tuyên ngôn, Chương trình hành động và bầu ra Ủy ban Trung ương do Luật sư Nguyễn Hữu Thọ làm Chủ tịch. Đây là mốc son đánh dấu bước phát triển nhảy vọt về tổ chức, củng cố ngọn cờ tập hợp toàn dân đấu tranh giải phóng miền Nam.",
+          "caption": "Kỷ niệm ngày khai mạc Đại hội lần thứ I Mặt trận Dân tộc Giải phóng miền Nam Việt Nam (16/02/1962).",
+          "quote": "Đoàn kết toàn dân, kiên quyết đấu tranh chống đế quốc Mỹ xâm lược và tập đoàn thống trị tay sai, thành lập một chính quyền liên minh dân tộc dân chủ rộng rãi ở miền Nam...",
+          "category": "Chính trị & Nhà nước",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "politics"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/dai-hoi-lan-thu-i-mat-tran-dan-toc-giai-phong-mien-nam-viet-1962.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Trích Tuyên ngôn của Mặt trận Dân tộc Giải phóng miền Nam Việt Nam",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/M%E1%BA%B7t_tr%E1%BA%ADn_D%C3%A2n_t%E1%BB%99c_Gi%E1%BA%A3i_ph%C3%B3ng_mi%E1%BB%81n_Nam_Vi%E1%BB%87t_Nam"
+            },
+            {
+              "type": "quote",
+              "name": "Trích Tuyên ngôn của Mặt trận Dân tộc Giải phóng miền Nam Việt Nam",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Trích Tuyên ngôn của Mặt trận Dân tộc Giải phóng miền Nam Việt Nam • Dấu ấn hiện thực tâm lý và nhân văn trong sự nghiệp điện ảnh của NSND Trần Vũ"
+    },
+    "02-17": {
+      "dateKey": "02-17",
+      "title": "Trung đoàn Thủ đô rút khỏi Hà Nội an toàn sau 60 ngày đêm khói lửa (1947)",
+      "summary": "Kỷ niệm ngày Trung đoàn Thủ đô hoàn thành nhiệm vụ 60 ngày đêm bảo vệ Hà Nội và lui quân an toàn (17/02/1947).",
+      "cover": "events/trung-doan-thu-do-rut-khoi-ha-noi-an-toan-sau-60-ngay-dem-kh-1947.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "trung-doan-thu-do-rut-khoi-ha-noi-an-toan-sau-60-ngay-dem-kh-1947",
+          "year": 1947,
+          "date": {
+            "day": 17,
+            "month": 2,
+            "year": 1947,
+            "display": "17/02/1947"
+          },
+          "title": "Trung đoàn Thủ đô rút khỏi Hà Nội an toàn sau 60 ngày đêm khói lửa",
+          "summary": "Sau 60 ngày đêm chiến đấu ngoan cường giữa lòng Hà Nội với tinh thần 'Quyết tử để Tổ quốc quyết sinh', kìm chân quân Pháp thành công, Trung đoàn Thủ đô đã thực hiện cuộc lui quân thần kỳ trong đêm. Dưới sự chỉ đạo của Đại tướng Võ Nguyên Giáp, toàn bộ lực lượng đã bí mật vượt qua sông Hồng ngay dưới mũi súng địch, rút lên chiến khu an toàn để bảo toàn lực lượng kháng chiến lâu dài.",
+          "caption": "Kỷ niệm ngày Trung đoàn Thủ đô hoàn thành nhiệm vụ 60 ngày đêm bảo vệ Hà Nội và lui quân an toàn (17/02/1947).",
+          "quote": "Quyết tử để Tổ quốc quyết sinh!",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [
+            "vo-nguyen-giap"
+          ],
+          "figureIds": [
+            "vo-nguyen-giap"
+          ],
+          "cover": "events/trung-doan-thu-do-rut-khoi-ha-noi-an-toan-sau-60-ngay-dem-kh-1947.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Lời thề bất tử của các chiến sĩ Trung đoàn Thủ đô",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_H%C3%A0_N%E1%BB%99i_1946"
+            },
+            {
+              "type": "quote",
+              "name": "Lời thề bất tử của các chiến sĩ Trung đoàn Thủ đô",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Lời thề bất tử của các chiến sĩ Trung đoàn Thủ đô"
+    },
+    "02-18": {
+      "dateKey": "02-18",
+      "title": "Phan Châu Trinh viết thư gửi Nguyễn Ái Quốc (1922)",
+      "summary": "Kỷ niệm ngày chí sĩ Phan Châu Trinh viết bức thư lịch sử gửi Nguyễn Ái Quốc (18/02/1922).",
+      "cover": "events/phan-chau-trinh-viet-thu-gui-nguyen-ai-quoc-1922.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "phan-chau-trinh-viet-thu-gui-nguyen-ai-quoc-1922",
+          "year": 1922,
+          "date": {
+            "day": 18,
+            "month": 2,
+            "year": 1922,
+            "display": "18/02/1922"
+          },
+          "title": "Phan Châu Trinh viết thư gửi Nguyễn Ái Quốc",
+          "summary": "Từ Marseille (Pháp), chí sĩ Phan Châu Trinh đã viết một bức thư lịch sử gửi cho Nguyễn Ái Quốc tại Paris. Bức thư không chỉ là lời tâm sự sâu sắc của một nhà ái quốc tiền bối tự nhận phương pháp đấu tranh cũ đã bế tắc, mà còn là sự chuyển giao ngọn cờ cứu nước khi ông đặt trọn vẹn niềm tin vào người thanh niên Nguyễn Ái Quốc.",
+          "caption": "Kỷ niệm ngày chí sĩ Phan Châu Trinh viết bức thư lịch sử gửi Nguyễn Ái Quốc (18/02/1922).",
+          "quote": "Bởi vậy tôi thành tâm khuyên anh, mong mỏi anh thay đổi cái phương pháp cũ kỹ đi, để mà mưu đồ đại sự. Tôi cầu chúc anh thành công và hy vọng thấy mặt nhau ở quê hương xứ sở.",
+          "category": "Chính trị & Nhà nước",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "politics"
+          ],
+          "figure_ids": [
+            "ho-chi-minh",
+            "phan-chau-trinh"
+          ],
+          "figureIds": [
+            "ho-chi-minh",
+            "phan-chau-trinh"
+          ],
+          "cover": "events/phan-chau-trinh-viet-thu-gui-nguyen-ai-quoc-1922.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Nghiên Cứu Lịch Sử (Toàn văn bức thư) • Báo Quân đội nhân dân (Cùng đặt niềm tin vào Nguyễn Ái Quốc) • Trích nguyên văn phần cuối bức thư lịch sử (18/02/1922)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Nghiên Cứu Lịch Sử (Toàn văn bức thư)",
+              "url": "https://nghiencuulichsu.com/2016/05/16/thu-gui-nguyen-ai-quoc-cua-phan-chau-trinh/"
+            },
+            {
+              "type": "news",
+              "name": "Báo Quân đội nhân dân (Cùng đặt niềm tin vào Nguyễn Ái Quốc)",
+              "url": "https://ct.qdnd.vn/ho-so-tu-lieu/cung-dat-niem-tin-vao-nguyen-ai-quoc-522707"
+            },
+            {
+              "type": "quote",
+              "name": "Trích nguyên văn phần cuối bức thư lịch sử (18/02/1922)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Nghiên Cứu Lịch Sử (Toàn văn bức thư) • Báo Quân đội nhân dân (Cùng đặt niềm tin vào Nguyễn Ái Quốc) • Trích nguyên văn phần cuối bức thư lịch sử (18/02/1922)"
+    },
+    "02-19": {
+      "dateKey": "02-19",
+      "title": "Dấu mốc lịch sử ngày 19/02 — Huy Cận",
+      "summary": "Tưởng nhớ ngày mất của Huy Cận (19/02/2005).",
+      "cover": "figures/huy-can.jpg",
+      "figureIds": [
+        "huy-can",
+        "nguyen-hao-vinh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích bài thơ 'Tràng giang' • HTV - Doanh nhân Nguyễn Háo Vĩnh: Người có công trong ngành xuất bản và khai mở dân trí • Lời đề tựa trong bản in Truyện Lục Vân Tiên (nhà in Xưa Nay xuất bản)"
+    },
+    "02-20": {
+      "dateKey": "02-20",
+      "title": "Dấu mốc lịch sử ngày 20/02 — Nhất Chi Mai (Phan Thị Mai)",
+      "summary": "Kỷ niệm ngày sinh của 'ngọn đuốc hòa bình' Nhất Chi Mai (20/02/1934).",
+      "cover": "figures/nhat-chi-mai.webp",
+      "figureIds": [
+        "nhat-chi-mai"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích từ những bức thư tâm huyết để lại trước lúc tự thiêu"
+    },
+    "02-21": {
+      "dateKey": "02-21",
+      "title": "Dấu mốc lịch sử ngày 21/02 — Nguyễn Mỹ",
+      "summary": "Kỷ niệm ngày sinh của nhà thơ, nhà báo, liệt sĩ Nguyễn Mỹ (21/02/1935).",
+      "cover": "figures/nguyen-my.webp",
+      "figureIds": [
+        "nguyen-my"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích kiệt tác thi ca 'Cuộc chia ly màu đỏ' (1964)"
+    },
+    "02-22": {
+      "dateKey": "02-22",
+      "title": "Dấu mốc lịch sử ngày 22/02 — Hoàng Cầm (Bùi Tằng Việt)",
+      "summary": "Kỷ niệm ngày sinh của nhà thơ tài hoa Hoàng Cầm (22/02/1922).",
+      "cover": "figures/hoang-cam.webp",
+      "figureIds": [
+        "hoang-cam"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích thi phẩm bất hủ 'Bên kia sông Đuống' (1948)"
+    },
+    "02-23": {
+      "dateKey": "02-23",
+      "title": "Dấu mốc lịch sử ngày 23/02 — Vua Dục Đức (Nguyễn Phúc Ưng Chân)",
+      "summary": "Kỷ niệm ngày sinh của Vua Dục Đức (23/02/1852).",
+      "cover": "figures/duc-duc.webp",
+      "figureIds": [
+        "duc-duc"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Ca dao dân gian về thời kỳ 'Tứ nguyệt tam vương' đầy biến động"
+    },
+    "02-24": {
+      "dateKey": "02-24",
+      "title": "Trận Đại đồn Chí Hòa (Kỳ Hòa) (1861)",
+      "summary": "Kỷ niệm ngày nổ ra Trận Đại đồn Chí Hòa - bản hùng ca bi tráng của quân dân Nam Kỳ (24/02/1861).",
+      "cover": "events/tran-dai-don-chi-hoa-ky-hoa-1861.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "tran-dai-don-chi-hoa-ky-hoa-1861",
+          "year": 1861,
+          "date": {
+            "day": 24,
+            "month": 2,
+            "year": 1861,
+            "display": "24/02/1861"
+          },
+          "title": "Trận Đại đồn Chí Hòa (Kỳ Hòa)",
+          "summary": "Trận đánh quy mô và khốc liệt bậc nhất trong lịch sử chống Pháp tại Nam Kỳ. Rạng sáng ngày 24/02/1861, liên quân Pháp - Tây Ban Nha nã pháo tấn công phòng tuyến Chí Hòa do Tướng Nguyễn Tri Phương trấn giữ. Dù vũ khí thô sơ, quân dân ta đã chiến đấu cực kỳ ngoan cường, bám trụ từng tấc đất trước hỏa lực vượt trội của kẻ thù. Trận chiến là một khúc tráng ca bi hùng về tinh thần xả thân cứu nước.",
+          "caption": "Kỷ niệm ngày nổ ra Trận Đại đồn Chí Hòa - bản hùng ca bi tráng của quân dân Nam Kỳ (24/02/1861).",
+          "quote": "Công trình mấy vạn quân dân / Hơn ngày giữ được, vạn phần bi thương.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [
+            "nguyen-tri-phuong"
+          ],
+          "figureIds": [
+            "nguyen-tri-phuong"
+          ],
+          "cover": "events/tran-dai-don-chi-hoa-ky-hoa-1861.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Cảm thán về sự thất thủ của công trình Đại đồn Chí Hòa",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_%C4%90%E1%BA%A1i_%C4%91%E1%BB%93n_Ch%C3%AD_H%C3%B2a"
+            },
+            {
+              "type": "quote",
+              "name": "Cảm thán về sự thất thủ của công trình Đại đồn Chí Hòa",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Cảm thán về sự thất thủ của công trình Đại đồn Chí Hòa"
+    },
+    "02-25": {
+      "dateKey": "02-25",
+      "title": "Dấu mốc lịch sử ngày 25/02 — Phạm Duy Tốn",
+      "summary": "Tưởng nhớ ngày mất của nhà văn, nhà báo Phạm Duy Tốn (25/02/1924).",
+      "cover": "figures/pham-duy-ton.webp",
+      "figureIds": [
+        "pham-duy-ton"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích tác phẩm hiện thực phê phán 'Sống chết mặc bay' (1918)"
+    },
+    "02-26": {
+      "dateKey": "02-26",
+      "title": "Dấu mốc lịch sử ngày 26/02 — Trần Bình Trọng",
+      "summary": "Tưởng nhớ ngày mất của Trần Bình Trọng.",
+      "cover": "figures/tran-binh-trong.webp",
+      "figureIds": [
+        "tran-binh-trong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Câu nói bất hủ đáp lời tướng giặc Thoát Hoan (Đại Việt sử ký toàn thư)"
+    },
+    "02-27": {
+      "dateKey": "02-27",
+      "title": "Ngày Thầy thuốc Việt Nam (1955)",
+      "summary": "Kỷ niệm Ngày Thầy thuốc Việt Nam (27/02).",
+      "cover": "events/ngay-thay-thuoc-viet-nam-1955.webp",
+      "figureIds": [
+        "bui-trang-chuoc"
+      ],
+      "events": [
+        {
+          "id": "ngay-thay-thuoc-viet-nam-1955",
+          "year": 1955,
+          "date": {
+            "day": 27,
+            "month": 2,
+            "year": 1955,
+            "display": "27/02/1955"
+          },
+          "title": "Ngày Thầy thuốc Việt Nam",
+          "summary": "Ngày truyền thống của ngành y tế Việt Nam, được chính thức xác định theo bức thư lịch sử của Chủ tịch Hồ Chí Minh gửi Hội nghị cán bộ y tế. Đây là dịp tôn vinh những người làm công tác y khoa – những 'lương y như từ mẫu' đã tận tụy cống hiến trí tuệ, mồ hôi và cả sự hy sinh thầm lặng để chăm sóc, bảo vệ sức khỏe cho nhân dân.",
+          "caption": "Kỷ niệm Ngày Thầy thuốc Việt Nam (27/02).",
+          "quote": "Lương y phải như từ mẫu. Người thầy thuốc chẳng những có nhiệm vụ cứu chữa bệnh tật mà là người nâng đỡ tinh thần cho người bệnh.",
+          "category": "Xã hội & Đời sống",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "medicine",
+            "society"
+          ],
+          "figure_ids": [
+            "ho-chi-minh"
+          ],
+          "figureIds": [
+            "ho-chi-minh"
+          ],
+          "cover": "events/ngay-thay-thuoc-viet-nam-1955.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Báo Điện tử Chính phủ - Ý nghĩa Ngày Thầy thuốc Việt Nam 27/2 • Thư Chủ tịch Hồ Chí Minh gửi Hội nghị cán bộ y tế (27/02/1955) • Trích lời dạy của Chủ tịch Hồ Chí Minh đối với người thầy thuốc",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Báo Điện tử Chính phủ - Ý nghĩa Ngày Thầy thuốc Việt Nam 27/2",
+              "url": "https://baochinhphu.vn/y-nghia-ngay-thay-thuoc-viet-nam-27-2-102230226162357777.htm"
+            },
+            {
+              "type": "biography",
+              "name": "Thư Chủ tịch Hồ Chí Minh gửi Hội nghị cán bộ y tế (27/02/1955)",
+              "url": "https://dieuduong.donga.edu.vn/thong-tin-bai-viet/lich-su-ra-doi-va-y-nghia-ngay-thay-thuoc-viet-nam-2702-42890"
+            },
+            {
+              "type": "quote",
+              "name": "Trích lời dạy của Chủ tịch Hồ Chí Minh đối với người thầy thuốc",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Báo Điện tử Chính phủ - Ý nghĩa Ngày Thầy thuốc Việt Nam 27/2 • Thư Chủ tịch Hồ Chí Minh gửi Hội nghị cán bộ y tế (27/02/1955) • Trích lời dạy của Chủ tịch Hồ Chí Minh đối với người thầy thuốc • Wikipedia tiếng Việt • Trích Hồi ký sáng tác mẫu Quốc huy Việt Nam của họa sĩ Bùi Trang Chước"
+    },
+    "02-28": {
+      "dateKey": "02-28",
+      "title": "Dấu mốc lịch sử ngày 28/02 — Hoàng Việt (Lê Chí Trực)",
+      "summary": "Kỷ niệm ngày sinh của Hoàng Việt (Lê Chí Trực) (28/02/1928).",
+      "cover": "figures/hoang-viet.jpg",
+      "figureIds": [
+        "hoang-viet",
+        "trinh-cong-son"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích ca từ bài hát 'Tình ca' • Trích lời ca khúc 'Để gió cuốn đi'"
+    },
+    "02-29": {
+      "dateKey": "02-29",
+      "title": "Gặp mặt đại biểu trí thức, nhà khoa học, văn nghệ sĩ (2024)",
+      "summary": "Kỷ niệm ngày diễn ra Hội nghị gặp mặt đại biểu trí thức, nhà khoa học, văn nghệ sĩ nhân dịp xuân Giáp Thìn (29/02/2024).",
+      "cover": "events/gap-mat-dai-bieu-tri-thuc-nha-khoa-hoc-van-nghe-si-2024.jpg",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "gap-mat-dai-bieu-tri-thuc-nha-khoa-hoc-van-nghe-si-2024",
+          "year": 2024,
+          "date": {
+            "day": 29,
+            "month": 2,
+            "year": 2024,
+            "display": "29/02/2024"
+          },
+          "title": "Gặp mặt đại biểu trí thức, nhà khoa học, văn nghệ sĩ",
+          "summary": "Sự kiện cựu Chủ tịch nước Võ Văn Thưởng dự hội nghị gặp mặt đại biểu trí thức, nhà khoa học, văn nghệ sĩ nhân dịp xuân Giáp Thìn 2024. Đây là dịp để lãnh đạo Đảng và Nhà nước tôn vinh, ghi nhận đóng góp và khơi dậy khát vọng cống hiến của đội ngũ trí thức, văn nghệ sĩ đối với sự nghiệp xây dựng và bảo vệ Tổ quốc.",
+          "caption": "Kỷ niệm ngày diễn ra Hội nghị gặp mặt đại biểu trí thức, nhà khoa học, văn nghệ sĩ nhân dịp xuân Giáp Thìn (29/02/2024).",
+          "quote": "",
+          "category": "Chính trị & Nhà nước",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "politics"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/gap-mat-dai-bieu-tri-thuc-nha-khoa-hoc-van-nghe-si-2024.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Báo Hải Phòng - Sự kiện nổi bật ngày 29/2 • Trích thơ kháng Pháp của Nguyễn Thượng Hiền",
+          "sources": [
+            {
+              "type": "news",
+              "name": "Báo Hải Phòng - Sự kiện nổi bật ngày 29/2",
+              "url": "https://baohaiphong.vn/su-kien-noi-bat-ngay-29-2-374193.html"
+            },
+            {
+              "type": "quote",
+              "name": "Trích thơ kháng Pháp của Nguyễn Thượng Hiền",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Báo Hải Phòng - Sự kiện nổi bật ngày 29/2 • Trích thơ kháng Pháp của Nguyễn Thượng Hiền"
+    }
+  }
+}

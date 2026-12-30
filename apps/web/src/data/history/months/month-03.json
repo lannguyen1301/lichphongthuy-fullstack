@@ -1,0 +1,716 @@
+{
+  "month": "03",
+  "days": {
+    "03-01": {
+      "dateKey": "03-01",
+      "title": "Dấu mốc lịch sử ngày 01/03 — Phạm Văn Đồng",
+      "summary": "Kỷ niệm ngày sinh của cố Thủ Tướng Phạm Văn Đồng.",
+      "cover": "figures/pham-van-dong.webp",
+      "figureIds": [
+        "pham-van-dong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng văn hóa và lịch sử của Thủ tướng Phạm Văn Đồng"
+    },
+    "03-02": {
+      "dateKey": "03-02",
+      "title": "Kỳ họp thứ nhất Quốc hội khóa I (1946)",
+      "summary": "Kỷ niệm ngày khai mạc Kỳ họp thứ nhất Quốc hội khóa I nước Việt Nam Dân chủ Cộng hòa (02/03/1946).",
+      "cover": "events/ky-hop-thu-nhat-quoc-hoi-khoa-i-1946.jpg",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "ky-hop-thu-nhat-quoc-hoi-khoa-i-1946",
+          "year": 1946,
+          "date": {
+            "day": 2,
+            "month": 3,
+            "year": 1946,
+            "display": "02/03/1946"
+          },
+          "title": "Kỳ họp thứ nhất Quốc hội khóa I",
+          "summary": "Tại Nhà hát Lớn Hà Nội, Quốc hội khóa I nước Việt Nam Dân chủ Cộng hòa tiến hành Kỳ họp thứ nhất lịch sử trong bối cảnh vận mệnh dân tộc ngàn cân treo sợi tóc. Kỳ họp đã nhất trí bầu Chủ tịch Hồ Chí Minh đứng đầu Chính phủ liên hiệp kháng chiến, đặt nền móng pháp lý và khối đại đoàn kết vững chắc cho chính quyền cách mạng non trẻ.",
+          "caption": "Kỷ niệm ngày khai mạc Kỳ họp thứ nhất Quốc hội khóa I nước Việt Nam Dân chủ Cộng hòa (02/03/1946).",
+          "quote": "Chính phủ này là Chính phủ toàn quốc, có đủ nhân tài Bắc, Trung, Nam tham gia. Công việc của Chính phủ là phải kháng chiến và kiến quốc.",
+          "category": "Chính trị & Nhà nước",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "politics"
+          ],
+          "figure_ids": [
+            "ho-chi-minh"
+          ],
+          "figureIds": [
+            "ho-chi-minh"
+          ],
+          "cover": "events/ky-hop-thu-nhat-quoc-hoi-khoa-i-1946.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Trích lời tuyên bố của Chủ tịch Hồ Chí Minh trước Quốc hội ngày 02/03/1946",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Qu%E1%BB%91c_h%E1%BB%99i_Vi%E1%BB%87t_Nam_kh%C3%B3a_I"
+            },
+            {
+              "type": "quote",
+              "name": "Trích lời tuyên bố của Chủ tịch Hồ Chí Minh trước Quốc hội ngày 02/03/1946",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Trích lời tuyên bố của Chủ tịch Hồ Chí Minh trước Quốc hội ngày 02/03/1946"
+    },
+    "03-03": {
+      "dateKey": "03-03",
+      "title": "Thành lập lực lượng Bộ đội Biên phòng Việt Nam (1959)",
+      "summary": "Kỷ niệm Ngày truyền thống Bộ đội Biên phòng Việt Nam và Ngày Biên phòng toàn dân (03/03/1959).",
+      "cover": "events/thanh-lap-luc-luong-bo-doi-bien-phong-viet-nam-1959.jpg",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "thanh-lap-luc-luong-bo-doi-bien-phong-viet-nam-1959",
+          "year": 1959,
+          "date": {
+            "day": 3,
+            "month": 3,
+            "year": 1959,
+            "display": "03/03/1959"
+          },
+          "title": "Thành lập lực lượng Bộ đội Biên phòng Việt Nam",
+          "summary": "Ngày truyền thống của lực lượng Bộ đội Biên phòng Việt Nam. Ngày 03/03/1959, Thủ tướng Chính phủ ban hành Nghị định số 100/TTg thống nhất các đơn vị bộ đội quốc phòng làm công tác bảo vệ biên giới, công an biên phòng và cảnh sát vũ trang thành Công an nhân dân vũ trang (nay là Bộ đội Biên phòng), làm lá chắn thép bảo vệ chủ quyền biên cương và hải đảo Tổ quốc.",
+          "caption": "Kỷ niệm Ngày truyền thống Bộ đội Biên phòng Việt Nam và Ngày Biên phòng toàn dân (03/03/1959).",
+          "quote": "Đoàn kết, cảnh giác; liêm chính, kiệm cần; hoàn thành nhiệm vụ; khắc phục khó khăn; dũng cảm trước địch; vì nước quên thân; trung thành với Đảng; tận tụy với dân.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/thanh-lap-luc-luong-bo-doi-bien-phong-viet-nam-1959.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Lời huấn thị của Chủ tịch Hồ Chí Minh tại Lễ thành lập Công an nhân dân vũ trang (Tháng 3/1959)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/B%E1%BB%99_%C4%91%E1%BB%99i_Bi%C3%AAn_ph%C3%B2ng_Vi%E1%BB%87t_Nam"
+            },
+            {
+              "type": "quote",
+              "name": "Lời huấn thị của Chủ tịch Hồ Chí Minh tại Lễ thành lập Công an nhân dân vũ trang (Tháng 3/1959)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Lời huấn thị của Chủ tịch Hồ Chí Minh tại Lễ thành lập Công an nhân dân vũ trang (Tháng 3/1959)"
+    },
+    "03-04": {
+      "dateKey": "03-04",
+      "title": "Dấu mốc lịch sử ngày 04/03 — Phú Phong Công chúa (Nguyễn Phúc Vĩnh Thụy)",
+      "summary": "Kỷ niệm ngày sinh của Phú Phong Công chúa Nguyễn Phúc Vĩnh Thụy (04/03/1824).",
+      "cover": "figures/phu-phong-cong-chua.webp",
+      "figureIds": [
+        "phu-phong-cong-chua",
+        "tran-due-tong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Ghi chép về đức hạnh và thụy hiệu Uyển Hòa trong Đại Nam chính biên liệt truyện • Ghi chép về cuộc đời và chí hướng thân chinh của vua Trần Duệ Tông trong Đại Việt sử ký toàn thư"
+    },
+    "03-05": {
+      "dateKey": "03-05",
+      "title": "Dấu mốc lịch sử ngày 05/03 — Nguyễn Văn Tý",
+      "summary": "Kỷ niệm ngày sinh của cố nhạc sĩ Nguyễn Văn Tý (05/03/1924).",
+      "cover": "figures/nguyen-van-ty.jpg",
+      "figureIds": [
+        "nguyen-van-ty"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích ca khúc bất hủ 'Mẹ yêu con' (1956) của nhạc sĩ Nguyễn Văn Tý"
+    },
+    "03-06": {
+      "dateKey": "03-06",
+      "title": "Dấu mốc lịch sử ngày 06/03 — Nguyễn Công Hoan",
+      "summary": "Kỷ niệm ngày sinh của Nguyễn Công Hoan.",
+      "cover": "figures/nguyen-cong-hoan.webp",
+      "figureIds": [
+        "nguyen-cong-hoan"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Quan điểm về văn học trào phúng của Nguyễn Công Hoan"
+    },
+    "03-07": {
+      "dateKey": "03-07",
+      "title": "Dấu mốc lịch sử ngày 07/03 — Tô Hiệu",
+      "summary": "Tưởng nhớ ngày mất của Tô Hiệu.",
+      "cover": "figures/to-hieu.webp",
+      "figureIds": [
+        "to-hieu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Câu nói thể hiện lý tưởng sống của Tô Hiệu"
+    },
+    "03-08": {
+      "dateKey": "03-08",
+      "title": "Dấu mốc lịch sử ngày 08/03 — Dương Thị Xuân Quý",
+      "summary": "Tưởng nhớ ngày mất của Dương Thị Xuân Quý (08/03/1969).",
+      "cover": "figures/duong-thi-xuan-quy.webp",
+      "figureIds": [
+        "duong-thi-xuan-quy",
+        "hoang-xuan-han",
+        "ly-thai-to",
+        "pham-van-bach"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Nhật ký chiến trường của nhà văn - liệt sĩ Dương Thị Xuân Quý • Quan điểm xây dựng nền giáo dục và khoa học bằng tiếng Việt của GS. Hoàng Xuân Hãn • Trích 'Thiên đô chiếu' (Chiếu dời đô) • Tư tưởng xây dựng nền tư pháp nhân dân của Tiến sĩ Luật khoa Phạm Văn Bạch"
+    },
+    "03-09": {
+      "dateKey": "03-09",
+      "title": "Dấu mốc lịch sử ngày 09/03 — Đoàn Trần Nghiệp (Ký Con)",
+      "summary": "Tưởng nhớ ngày hy sinh của nhà cách mạng Đoàn Trần Nghiệp - Ký Con (09/03/1931).",
+      "cover": "figures/doan-tran-nghiep.webp",
+      "figureIds": [
+        "doan-tran-nghiep"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Di tích Nhà tù Hỏa Lò - Người chí sỹ hy sinh trước cổng Nhà lao Hỏa Lò • Câu trả lời báo chí Pháp của Đoàn Trần Nghiệp trước lúc lên máy chém"
+    },
+    "03-10": {
+      "dateKey": "03-10",
+      "title": "Trận Buôn Ma Thuột – Mở màn Chiến dịch Tây Nguyên (1975)",
+      "summary": "Kỷ niệm ngày mở màn Trận Buôn Ma Thuột lịch sử (10/03/1975).",
+      "cover": "events/tran-buon-ma-thuot-mo-man-chien-dich-tay-nguyen-1975.webp",
+      "figureIds": [
+        "hoang-xuan-han"
+      ],
+      "events": [
+        {
+          "id": "tran-buon-ma-thuot-mo-man-chien-dich-tay-nguyen-1975",
+          "year": 1975,
+          "date": {
+            "day": 10,
+            "month": 3,
+            "year": 1975,
+            "display": "10/03/1975"
+          },
+          "title": "Trận Buôn Ma Thuột – Mở màn Chiến dịch Tây Nguyên",
+          "summary": "Trận đột phá chiến lược mở màn cho Chiến dịch Tây Nguyên và cuộc Tổng tiến công và nổi dậy mùa Xuân năm 1975. Rạng sáng ngày 10/03/1975, Quân Giải phóng bất ngờ nổ súng tiến công thị xã Buôn Ma Thuột sau chiến dịch nghi binh thiên tài, làm sụp đổ hoàn toàn hệ thống phòng ngự của địch ở Tây Nguyên và mở ra thời cơ giải phóng miền Nam.",
+          "caption": "Kỷ niệm ngày mở màn Trận Buôn Ma Thuột lịch sử (10/03/1975).",
+          "quote": "Đánh Buôn Ma Thuột là đòn điểm huyệt chiến lược, làm rung chuyển toàn bộ thế trận phòng ngự của địch ở miền Nam.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/tran-buon-ma-thuot-mo-man-chien-dich-tay-nguyen-1975.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Đánh giá tầm vóc chiến lược của Trận then chốt Buôn Ma Thuột (Lịch sử Quân sự Việt Nam)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_Bu%C3%B4n_Ma_Thu%E1%BB%99t"
+            },
+            {
+              "type": "quote",
+              "name": "Đánh giá tầm vóc chiến lược của Trận then chốt Buôn Ma Thuột (Lịch sử Quân sự Việt Nam)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Đánh giá tầm vóc chiến lược của Trận then chốt Buôn Ma Thuột (Lịch sử Quân sự Việt Nam) • Quan điểm xây dựng nền giáo dục và khoa học bằng tiếng Việt của GS. Hoàng Xuân Hãn"
+    },
+    "03-11": {
+      "dateKey": "03-11",
+      "title": "Khởi nghĩa Ba Tơ (1945)",
+      "summary": "Kỷ niệm ngày bùng nổ cuộc Khởi nghĩa Ba Tơ lịch sử (11/03/1945).",
+      "cover": "events/khoi-nghia-ba-to-1945.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "khoi-nghia-ba-to-1945",
+          "year": 1945,
+          "date": {
+            "day": 11,
+            "month": 3,
+            "year": 1945,
+            "display": "11/03/1945"
+          },
+          "title": "Khởi nghĩa Ba Tơ",
+          "summary": "Cuộc khởi nghĩa vũ trang nổ ra tại châu lỵ Ba Tơ (Quảng Ngãi) ngay sau khi Nhật đảo chính Pháp. Những chiến sĩ cộng sản từ căng an trí Ba Tơ đã lãnh đạo quần chúng đánh chiếm đồn giặc, giành chính quyền cách mạng và thành lập Đội du kích Ba Tơ – tiền thân của lực lượng vũ trang Liên khu 5 anh hùng.",
+          "caption": "Kỷ niệm ngày bùng nổ cuộc Khởi nghĩa Ba Tơ lịch sử (11/03/1945).",
+          "quote": "Hy sinh vì Tổ quốc!",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/khoi-nghia-ba-to-1945.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Lời thề của 28 chiến sĩ Đội du kích Ba Tơ tại bãi soi sông Liên",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Kh%E1%BB%9Fi_ngh%C4%A9a_Ba_T%C6%A1"
+            },
+            {
+              "type": "quote",
+              "name": "Lời thề của 28 chiến sĩ Đội du kích Ba Tơ tại bãi soi sông Liên",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Lời thề của 28 chiến sĩ Đội du kích Ba Tơ tại bãi soi sông Liên"
+    },
+    "03-12": {
+      "dateKey": "03-12",
+      "title": "Dấu mốc lịch sử ngày 12/03 — Hoàng Lê Kha",
+      "summary": "Tưởng nhớ ngày hy sinh của nhà cách mạng Hoàng Lê Kha (12/03/1960).",
+      "cover": "figures/hoang-le-kha.webp",
+      "figureIds": [
+        "hoang-le-kha"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Khí tiết bất khuất của đồng chí Hoàng Lê Kha trước pháp trường Tây Ninh"
+    },
+    "03-13": {
+      "dateKey": "03-13",
+      "title": "Dấu mốc lịch sử ngày 13/03 — Phan Đình Giót",
+      "summary": "Tưởng nhớ ngày mất của Phan Đình Giót.",
+      "cover": "figures/phan-dinh-giot.jpg",
+      "figureIds": [
+        "phan-dinh-giot",
+        "phan-huy-ich"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Khẩu hiệu hô vang trước khi lấy thân mình lấp lỗ châu mai • Tư tưởng dùng ngòi bút phục vụ ngoại giao quốc gia"
+    },
+    "03-14": {
+      "dateKey": "03-14",
+      "title": "Dấu mốc lịch sử ngày 14/03 — Hoài Thanh (Nguyễn Đức Nguyên)",
+      "summary": "Tưởng nhớ ngày mất của Hoài Thanh (Nguyễn Đức Nguyên) (14/03/1982).",
+      "cover": "figures/hoai-thanh.jpg",
+      "figureIds": [
+        "hoai-thanh",
+        "thanh-thai"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích phần Nhìn chung (Một thời đại trong thi ca) - Thi nhân Việt Nam • Khí tiết yêu nước của vua Thành Thái"
+    },
+    "03-15": {
+      "dateKey": "03-15",
+      "title": "Dấu mốc lịch sử ngày 15/03 — Nguyễn Thị Định",
+      "summary": "Kỷ niệm ngày sinh của Nguyễn Thị Định.",
+      "cover": "figures/nguyen-thi-dinh.webp",
+      "figureIds": [
+        "nguyen-thi-dinh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng chỉ đạo phong trào đấu tranh của phụ nữ Nam Bộ"
+    },
+    "03-16": {
+      "dateKey": "03-16",
+      "title": "Tưởng niệm Vụ thảm sát Sơn Mỹ (Mỹ Lai) (1968)",
+      "summary": "Tưởng niệm 504 thường dân vô tội trong vụ thảm sát Sơn Mỹ - Mỹ Lai (16/03/1968).",
+      "cover": "events/tuong-niem-vu-tham-sat-son-my-my-lai-1968.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "tuong-niem-vu-tham-sat-son-my-my-lai-1968",
+          "year": 1968,
+          "date": {
+            "day": 16,
+            "month": 3,
+            "year": 1968,
+            "display": "16/03/1968"
+          },
+          "title": "Tưởng niệm Vụ thảm sát Sơn Mỹ (Mỹ Lai)",
+          "summary": "Bi kịch đẫm máu trong lịch sử chiến tranh Việt Nam khi quân đội viễn chinh Mỹ càn quét vào xã Sơn Mỹ (Quảng Ngãi), sát hại 504 thường dân không vũ khí, phần lớn là phụ nữ, người già và trẻ em. Khi sự thật được phơi bày ra ánh sáng, thảm kịch Sơn Mỹ đã làm rúng động lương tri nhân loại và thổi bùng làn sóng phản chiến trên toàn thế giới.",
+          "caption": "Tưởng niệm 504 thường dân vô tội trong vụ thảm sát Sơn Mỹ - Mỹ Lai (16/03/1968).",
+          "quote": "Tiếng chuông Sơn Mỹ ngân vang không phải để khơi dậy hận thù, mà để nhắc nhở nhân loại về giá trị thiêng liêng của hòa bình.",
+          "category": "Lịch sử Việt Nam",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/tuong-niem-vu-tham-sat-son-my-my-lai-1968.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Thông điệp tưởng niệm hòa bình tại Khu chứng tích Sơn Mỹ (Quảng Ngãi)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Th%E1%BA%A3m_s%C3%A1t_M%E1%BB%B9_Lai"
+            },
+            {
+              "type": "quote",
+              "name": "Thông điệp tưởng niệm hòa bình tại Khu chứng tích Sơn Mỹ (Quảng Ngãi)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Thông điệp tưởng niệm hòa bình tại Khu chứng tích Sơn Mỹ (Quảng Ngãi)"
+    },
+    "03-17": {
+      "dateKey": "03-17",
+      "title": "Dấu mốc lịch sử ngày 17/03 — Chu Huy Mân (Chu Văn Điều)",
+      "summary": "Kỷ niệm ngày sinh của Đại tướng Chu Huy Mân (17/03/1913).",
+      "cover": "figures/chu-huy-man.webp",
+      "figureIds": [
+        "chu-huy-man",
+        "hoang-dinh-giong",
+        "van-tien-dung"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng 'Hai Mạnh' (vững chính trị, giỏi quân sự) gắn liền với cuộc đời Đại tướng Chu Huy Mân • Cuộc đời và sự nghiệp cách mạng của đồng chí Hoàng Đình Giong • Lời chỉ đạo trước thềm Chiến dịch Hồ Chí Minh (Đại thắng Mùa Xuân)"
+    },
+    "03-18": {
+      "dateKey": "03-18",
+      "title": "Dấu mốc lịch sử ngày 18/03 — Nguyễn Đăng Mạnh",
+      "summary": "Kỷ niệm ngày sinh của Giáo sư, Nhà giáo Nhân dân Nguyễn Đăng Mạnh (18/03/1930).",
+      "cover": "figures/nguyen-dang-manh.jpg",
+      "figureIds": [
+        "nguyen-dang-manh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Quan niệm nghiên cứu phê bình trong 'Con đường đi vào thế giới nghệ thuật của nhà văn' (1994)"
+    },
+    "03-19": {
+      "dateKey": "03-19",
+      "title": "Ngày Toàn quốc chống Mỹ (19/03/1950) (1950)",
+      "summary": "Kỷ niệm sự kiện lịch sử Ngày Toàn quốc chống Mỹ tại Sài Gòn (19/03/1950).",
+      "cover": "events/ngay-toan-quoc-chong-my-19-03-1950.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "ngay-toan-quoc-chong-my-19-03-1950",
+          "year": 1950,
+          "date": {
+            "day": 19,
+            "month": 3,
+            "year": 1950,
+            "display": "19/03/1950"
+          },
+          "title": "Ngày Toàn quốc chống Mỹ (19/03/1950)",
+          "summary": "Cuộc biểu dương lực lượng yêu nước chấn động Sài Gòn – Chợ Lớn. Ngày 19/03/1950, dưới sự dẫn đầu của Luật sư Nguyễn Hữu Thọ, hơn nửa triệu đồng bào và học sinh, sinh viên Sài Gòn đã xuống đường tuần hành phản đối hai tàu khu trục Mỹ cập cảng can thiệp vào chiến tranh Đông Dương, buộc tàu chiến Mỹ phải rút lui ngay trong đêm.",
+          "caption": "Kỷ niệm sự kiện lịch sử Ngày Toàn quốc chống Mỹ tại Sài Gòn (19/03/1950).",
+          "quote": "Không một sức mạnh vũ lực hay họng súng ngoại bang nào có thể khuất phục được ý chí độc lập của nhân dân Sài Gòn – Chợ Lớn.",
+          "category": "Chính trị & Nhà nước",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "politics"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/ngay-toan-quoc-chong-my-19-03-1950.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt - Tiểu sử Luật sư Nguyễn Hữu Thọ và sự kiện 19/03/1950 • Khí thế đấu tranh của đồng bào Sài Gòn – Chợ Lớn ngày 19/03/1950",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt - Tiểu sử Luật sư Nguyễn Hữu Thọ và sự kiện 19/03/1950",
+              "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_H%E1%BB%AFu_Th%E1%BB%8D"
+            },
+            {
+              "type": "quote",
+              "name": "Khí thế đấu tranh của đồng bào Sài Gòn – Chợ Lớn ngày 19/03/1950",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt - Tiểu sử Luật sư Nguyễn Hữu Thọ và sự kiện 19/03/1950 • Khí thế đấu tranh của đồng bào Sài Gòn – Chợ Lớn ngày 19/03/1950"
+    },
+    "03-20": {
+      "dateKey": "03-20",
+      "title": "Dấu mốc lịch sử ngày 20/03 — Lam Phương (Lâm Đình Phùng)",
+      "summary": "Kỷ niệm ngày sinh của nhạc sĩ Lam Phương (20/03/1937).",
+      "cover": "figures/lam-phuong.webp",
+      "figureIds": [
+        "lam-phuong",
+        "nguyen-huy-thiep"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích ca khúc 'Đoàn người lữ thứ' của nhạc sĩ Lam Phương • Cảm hứng nhân sinh trong truyện ngắn 'Muối của rừng' (1986)"
+    },
+    "03-21": {
+      "dateKey": "03-21",
+      "title": "Dấu mốc lịch sử ngày 21/03 — Ca Văn Thỉnh (Ngạc Xuyên)",
+      "summary": "Tưởng nhớ ngày mất của Giáo sư, học giả Ca Văn Thỉnh (21/03/1987).",
+      "cover": "figures/ca-van-thinh.webp",
+      "figureIds": [
+        "ca-van-thinh",
+        "mac-dinh-vinh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tinh thần chủ đạo trong công trình khảo cứu 'Hào khí Đồng Nai' (1985) • Tâm niệm rèn quân và đào tạo sĩ quan của Thiếu tướng Mạc Đình Vịnh"
+    },
+    "03-22": {
+      "dateKey": "03-22",
+      "title": "Dấu mốc lịch sử ngày 22/03 — Đinh Tiên Hoàng (Đinh Bộ Lĩnh)",
+      "summary": "Kỷ niệm ngày sinh của Đinh Tiên Hoàng (Đinh Bộ Lĩnh).",
+      "cover": "figures/dinh-tien-hoang.webp",
+      "figureIds": [
+        "dinh-tien-hoang",
+        "ton-that-thuyet"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Đại Việt sử ký toàn thư (Tư tưởng dẹp loạn, thống nhất đất nước) • Trích 'Chiếu Cần Vương' kêu gọi nhân dân chống Pháp"
+    },
+    "03-23": {
+      "dateKey": "03-23",
+      "title": "Dấu mốc lịch sử ngày 23/03 — Nguyễn Thiện Thuật (Tán Thuật)",
+      "summary": "Kỷ niệm ngày sinh của thủ lĩnh Khởi nghĩa Bãi Sậy Nguyễn Thiện Thuật (23/03/1844).",
+      "cover": "figures/nguyen-thien-thuat.webp",
+      "figureIds": [
+        "nguyen-thien-thuat"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Ý chí kháng Pháp của nghĩa quân Bãi Sậy dưới cờ Tán Thuật"
+    },
+    "03-24": {
+      "dateKey": "03-24",
+      "title": "Dấu mốc lịch sử ngày 24/03 — Bích Khê (Lê Quang Lương)",
+      "summary": "Kỷ niệm ngày sinh của thi sĩ Bích Khê (24/03/1916).",
+      "cover": "figures/bich-khe.webp",
+      "figureIds": [
+        "bich-khe",
+        "phan-chau-trinh",
+        "thanh-thai",
+        "the-to-minh-khang-thai-vuong-trinh-kiem"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích thi phẩm nổi tiếng 'Tỳ bà' trong tập thơ Tinh huyết (1939) • Tư tưởng cốt lõi của phong trào Duy Tân • Khí tiết yêu nước của vua Thành Thái • Ghi chép về tài dụng nhân và trị quân của Thái sư Trịnh Kiểm trong Đại Việt sử ký toàn thư"
+    },
+    "03-25": {
+      "dateKey": "03-25",
+      "title": "Dấu mốc lịch sử ngày 25/03 — Văn Hiệp (Nguyễn Văn Hiệp)",
+      "summary": "Kỷ niệm ngày sinh của cố Nghệ sĩ Ưu tú Văn Hiệp (25/03/1942).",
+      "cover": "figures/van-hiep.jpg",
+      "figureIds": [
+        "van-hiep"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tâm niệm làm nghề bình dị của cố NSƯT Văn Hiệp"
+    },
+    "03-26": {
+      "dateKey": "03-26",
+      "title": "Giải phóng cố đô Huế (1975)",
+      "summary": "Kỷ niệm Ngày giải phóng hoàn toàn cố đô Huế (26/03/1975).",
+      "cover": "events/giai-phong-co-do-hue-1975.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "giai-phong-co-do-hue-1975",
+          "year": 1975,
+          "date": {
+            "day": 26,
+            "month": 3,
+            "year": 1975,
+            "display": "26/03/1975"
+          },
+          "title": "Giải phóng cố đô Huế",
+          "summary": "Mốc son chói lọi trong Chiến dịch Huế – Đà Nẵng mùa Xuân năm 1975. Sau những đòn tiến công hợp vây thần tốc làm tan rã hoàn toàn lực lượng phòng thủ của đối phương, ngày 26/03/1975, lá cờ cách mạng đã tung bay kiêu hãnh trên đỉnh kỳ đài Phu Văn Lâu, đánh dấu tỉnh Thừa Thiên – Huế hoàn toàn được giải phóng.",
+          "caption": "Kỷ niệm Ngày giải phóng hoàn toàn cố đô Huế (26/03/1975).",
+          "quote": "Thần tốc, táo bạo, bất ngờ, chắc thắng!",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/giai-phong-co-do-hue-1975.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Phương châm tác chiến trong cuộc Tổng tiến công và nổi dậy mùa Xuân 1975",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Hu%E1%BA%BF_%E2%80%93_%C4%90%C3%A0_N%E1%BA%B5ng"
+            },
+            {
+              "type": "quote",
+              "name": "Phương châm tác chiến trong cuộc Tổng tiến công và nổi dậy mùa Xuân 1975",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Phương châm tác chiến trong cuộc Tổng tiến công và nổi dậy mùa Xuân 1975"
+    },
+    "03-27": {
+      "dateKey": "03-27",
+      "title": "Ngày Thể thao Việt Nam (1946)",
+      "summary": "Kỷ niệm Ngày Thể thao Việt Nam và Lời kêu gọi toàn dân tập thể dục của Bác Hồ (27/03/1946).",
+      "cover": "events/ngay-the-thao-viet-nam-1946.webp",
+      "figureIds": [
+        "xuan-oanh"
+      ],
+      "events": [
+        {
+          "id": "ngay-the-thao-viet-nam-1946",
+          "year": 1946,
+          "date": {
+            "day": 27,
+            "month": 3,
+            "year": 1946,
+            "display": "27/03/1946"
+          },
+          "title": "Ngày Thể thao Việt Nam",
+          "summary": "Ngày truyền thống của ngành Thể dục thể thao Việt Nam. Vào ngày 27/03/1946, Chủ tịch Hồ Chí Minh đã ký Sắc lệnh số 38 thành lập Nha Thanh niên và Thể dục, đồng thời viết bài 'Sức khỏe và thể dục' đăng trên báo Cứu Quốc, phát động phong trào toàn dân rèn luyện thân thể để kiến thiết và bảo vệ Tổ quốc.",
+          "caption": "Kỷ niệm Ngày Thể thao Việt Nam và Lời kêu gọi toàn dân tập thể dục của Bác Hồ (27/03/1946).",
+          "quote": "Mỗi một người dân yếu ớt, tức là cả nước yếu ớt, mỗi một người dân mạnh khỏe, tức là cả nước mạnh khỏe. Dân cường thì quốc thịnh.",
+          "category": "Văn hóa & Di sản",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "culture",
+            "society"
+          ],
+          "figure_ids": [
+            "ho-chi-minh"
+          ],
+          "figureIds": [
+            "ho-chi-minh"
+          ],
+          "cover": "events/ngay-the-thao-viet-nam-1946.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Trích 'Lời kêu gọi toàn dân tập thể dục' của Chủ tịch Hồ Chí Minh (27/03/1946)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/C%E1%BB%A5c_Th%E1%BB%83_d%E1%BB%A5c_th%E1%BB%83_thao_Vi%E1%BB%87t_Nam"
+            },
+            {
+              "type": "quote",
+              "name": "Trích 'Lời kêu gọi toàn dân tập thể dục' của Chủ tịch Hồ Chí Minh (27/03/1946)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Trích 'Lời kêu gọi toàn dân tập thể dục' của Chủ tịch Hồ Chí Minh (27/03/1946) • Lời ca khúc lịch sử 'Mười chín tháng Tám'"
+    },
+    "03-28": {
+      "dateKey": "03-28",
+      "title": "Dấu mốc lịch sử ngày 28/03 — Lê Văn Lương (Nguyễn Công Miều)",
+      "summary": "Kỷ niệm ngày sinh của nhà cách mạng tiền bối Lê Văn Lương (28/03/1912).",
+      "cover": "figures/le-van-luong.webp",
+      "figureIds": [
+        "le-van-luong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Khí phách của các chiến sĩ cộng sản trong Vụ án đường Barbier và lao tù Côn Đảo"
+    },
+    "03-29": {
+      "dateKey": "03-29",
+      "title": "Giải phóng thành phố Đà Nẵng (1975)",
+      "summary": "Kỷ niệm Ngày giải phóng hoàn toàn thành phố Đà Nẵng (29/03/1975).",
+      "cover": "events/giai-phong-thanh-pho-da-nang-1975.webp",
+      "figureIds": [
+        "le-hoa-binh"
+      ],
+      "events": [
+        {
+          "id": "giai-phong-thanh-pho-da-nang-1975",
+          "year": 1975,
+          "date": {
+            "day": 29,
+            "month": 3,
+            "year": 1975,
+            "display": "29/03/1975"
+          },
+          "title": "Giải phóng thành phố Đà Nẵng",
+          "summary": "Đỉnh cao thắng lợi của Chiến dịch Huế – Đà Nẵng trong mùa Xuân năm 1975. Chỉ trong vòng 32 giờ tiến công thần tốc hợp vây từ nhiều hướng, ngày 29/03/1975, quân và dân ta đã làm chủ hoàn toàn thành phố Đà Nẵng, đập tan căn cứ quân sự liên hợp lớn nhất của địch ở miền Trung, tạo thế áp đảo trực tiếp tiến về giải phóng Sài Gòn.",
+          "caption": "Kỷ niệm Ngày giải phóng hoàn toàn thành phố Đà Nẵng (29/03/1975).",
+          "quote": "Kịp thời nhất, nhanh chóng nhất, táo bạo nhất, bất ngờ nhất, chắc thắng!",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/giai-phong-thanh-pho-da-nang-1975.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Mệnh lệnh tiến công giải phóng Đà Nẵng của Bộ Tư lệnh Chiến dịch (Tháng 3/1975)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Hu%E1%BA%BF_%E2%80%93_%C4%90%C3%A0_N%E1%BA%B5ng"
+            },
+            {
+              "type": "quote",
+              "name": "Mệnh lệnh tiến công giải phóng Đà Nẵng của Bộ Tư lệnh Chiến dịch (Tháng 3/1975)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Mệnh lệnh tiến công giải phóng Đà Nẵng của Bộ Tư lệnh Chiến dịch (Tháng 3/1975) • Dấu ấn tận tụy của ông Lê Hòa Bình trong công tác chỉnh trang đô thị và chống dịch"
+    },
+    "03-30": {
+      "dateKey": "03-30",
+      "title": "Dấu mốc lịch sử ngày 30/03 — Lý Thánh Tông (Lý Nhật Tôn)",
+      "summary": "Kỷ niệm ngày sinh của Lý Thánh Tông (Lý Nhật Tôn).",
+      "cover": "figures/ly-thanh-tong.webp",
+      "figureIds": [
+        "ly-thanh-tong",
+        "ton-duc-thang"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Lời dụ về lòng nhân từ (Đại Việt sử ký toàn thư) • Tinh thần của người cộng sản tại nhà tù Côn Đảo"
+    },
+    "03-31": {
+      "dateKey": "03-31",
+      "title": "Dấu mốc lịch sử ngày 31/03 — Lý Thái Tổ (Lý Công Uẩn)",
+      "summary": "Tưởng nhớ ngày mất của Lý Thái Tổ (Lý Công Uẩn).",
+      "cover": "figures/ly-thai-to.webp",
+      "figureIds": [
+        "ly-thai-to"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích 'Thiên đô chiếu' (Chiếu dời đô)"
+    }
+  }
+}

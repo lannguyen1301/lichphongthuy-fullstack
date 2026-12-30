@@ -1,6 +1,6 @@
 import NextLink from "next/link";
 import AdSlot from "@/components/ads/AdSlot.jsx";
-import ProtectedArtwork from "@/components/media/ProtectedArtwork.jsx";
+import DanhNhanCatalogClient from "@/components/history/DanhNhanCatalogClient.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
 import { getAllHistoricalFigures } from "@/lib/historicalDay.js";
 import {
@@ -12,9 +12,42 @@ export const dynamic = "force-static";
 
 export const metadata = buildDanhNhanCatalogMetadata();
 
+function extractFigureMonths(fig) {
+  const months = new Set();
+  const parseMonth = (dm) => {
+    if (!dm) return null;
+    const m = /^(\d{1,2})[/-](\d{1,2})/.exec(String(dm).trim());
+    if (!m) return null;
+    const val = Number(m[2]);
+    return val >= 1 && val <= 12 ? val : null;
+  };
+  const bMonth = parseMonth(fig.ngaySinh);
+  const dMonth = parseMonth(fig.ngayMat);
+  const pMonth = Number(fig.pinnedDate?.month);
+  if (bMonth) months.add(bMonth);
+  if (dMonth) months.add(dMonth);
+  if (Number.isInteger(pMonth) && pMonth >= 1 && pMonth <= 12) months.add(pMonth);
+  return Array.from(months).sort((a, b) => a - b);
+}
+
 export default function DanhNhanCatalogPage() {
   const figures = getAllHistoricalFigures();
   const catalogJsonLd = buildDanhNhanCatalogJsonLd(figures);
+
+  const catalogItems = figures.map((fig) => ({
+    slug: fig.slug,
+    ten: fig.ten,
+    danhHieu: fig.danhHieu,
+    lifespanLabel: fig.lifespanLabel,
+    moTa: fig.moTa,
+    nguonText: fig.nguonText,
+    coverUrl: fig.coverUrl,
+    months: extractFigureMonths(fig),
+  }));
+
+  const sortedDirectory = [...catalogItems].sort((a, b) =>
+    a.ten.localeCompare(b.ten, "vi")
+  );
 
   return (
     <div className="seo-page seo-figure-page">
@@ -68,53 +101,22 @@ export default function DanhNhanCatalogPage() {
               </div>
             </div>
 
-            <div className="seo-figure-grid">
-              {figures.map((fig, index) => (
-                <NextLink
-                  key={fig.slug}
-                  href={`/danh-nhan/${fig.slug}`}
-                  className="seo-figure-card"
-                >
-                  <div className="seo-figure-card__media">
-                    <ProtectedArtwork
-                      mode="shield"
-                      src={fig.coverUrl}
-                      alt={`Tranh thủy mặc tư liệu ${fig.ten}`}
-                      aspectRatio="16 / 9"
-                      width={1280}
-                      height={720}
-                      priority={index < 3}
-                      className="seo-figure-card__artwork"
-                    />
-                  </div>
+            <DanhNhanCatalogClient figures={catalogItems} />
 
-                  <div className="seo-figure-card__body">
-                    {fig.lifespanLabel ? (
-                      <span className="seo-figure-card__lifespan">{fig.lifespanLabel}</span>
-                    ) : (
-                      <span className="seo-figure-card__lifespan">Nhân vật lịch sử Việt Nam</span>
-                    )}
-
-                    <h3 className="seo-figure-card__title">{fig.ten}</h3>
-
-                    {fig.danhHieu ? (
-                      <p className="seo-figure-card__role">{fig.danhHieu}</p>
-                    ) : null}
-
-                    {fig.moTa ? <p className="seo-figure-card__desc">{fig.moTa}</p> : null}
-
-                    <div className="seo-figure-card__footer">
-                      {fig.nguonText ? (
-                        <span className="seo-figure-card__source">Nguồn: {fig.nguonText}</span>
-                      ) : (
-                        <span className="seo-figure-card__source">Tư liệu lịch sử đối chiếu</span>
-                      )}
-                      <span className="seo-figure-card__cta">Xem tiểu sử →</span>
-                    </div>
-                  </div>
-                </NextLink>
-              ))}
-            </div>
+            <details className="seo-figure-directory">
+              <summary className="seo-figure-directory__summary">
+                Chỉ mục tra nhanh toàn bộ {sortedDirectory.length} Danh nhân (A–Z)
+              </summary>
+              <ul className="seo-figure-directory__list">
+                {sortedDirectory.map((item) => (
+                  <li key={item.slug} className="seo-figure-directory__item">
+                    <NextLink href={`/danh-nhan/${item.slug}`} className="seo-figure-directory__link">
+                      {item.ten}
+                    </NextLink>
+                  </li>
+                ))}
+              </ul>
+            </details>
           </section>
         </div>
       </div>

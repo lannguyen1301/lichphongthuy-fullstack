@@ -78,7 +78,7 @@ function readWebFile(relPath) {
 describe("Danh Nhân Lịch Sử SSG (/danh-nhan & /danh-nhan/[slug])", () => {
   it("getAllHistoricalFigures chuẩn hóa coverUrl, slideUrls, R2 CDN và ẩn 'Không có'", () => {
     const figures = getAllHistoricalFigures({ bypassCache: true });
-    assert.ok(figures.length >= 3, "Phải có ít nhất 3 danh nhân từ figures.json");
+    assert.ok(figures.length >= 200, `Phải có trọn bộ danh nhân từ figures.json (thực tế: ${figures.length})`);
 
     for (const fig of figures) {
       assert.match(fig.slug, /^[a-z0-9-]+$/);
@@ -86,16 +86,29 @@ describe("Danh Nhân Lịch Sử SSG (/danh-nhan & /danh-nhan/[slug])", () => {
       assert.equal(typeof fig.coverUrl, "string");
       assert.ok(fig.coverUrl.length > 0);
       assert.ok(Array.isArray(fig.slideUrls));
-      assert.ok(!JSON.stringify(fig).toLowerCase().includes("không có"));
+      for (const dateField of [
+        fig.ngaySinh,
+        fig.namSinh,
+        fig.ngayMat,
+        fig.namMat,
+        fig.birthText,
+        fig.deathText,
+        fig.lifespanLabel,
+      ]) {
+        assert.doesNotMatch(String(dateField || ""), /không có|nan|00\/00/i);
+      }
     }
 
-    const thieuSon = figures.find((item) => item.slug === "thieu-son");
-    assert.ok(thieuSon, "Phải tìm thấy hồ sơ Nhà văn Thiếu Sơn");
-    assert.equal(thieuSon.ngaySinh, "");
-    assert.equal(thieuSon.birthText, "1908");
-    assert.equal(thieuSon.birthIso, "1908");
-    assert.equal(thieuSon.deathIso, "1978-01-05");
-    assert.ok(!thieuSon.lifespanLabel.includes("Không có"));
+    const nct = figures.find((item) => item.slug === "nguyen-chi-thanh");
+    assert.ok(nct, "Phải tìm thấy hồ sơ Nguyễn Chí Thanh");
+    assert.equal(nct.birthIso, "1914-01-01");
+    assert.equal(nct.deathIso, "1967-07-06");
+
+    const yearOnlyBirthFig = figures.find((item) => !item.ngaySinh && item.namSinh);
+    assert.ok(yearOnlyBirthFig, "Phải có nhân vật chỉ có năm sinh và ẩn ngày sinh trống an toàn");
+    assert.equal(yearOnlyBirthFig.ngaySinh, "");
+    assert.equal(yearOnlyBirthFig.birthText, String(yearOnlyBirthFig.namSinh));
+    assert.doesNotMatch(yearOnlyBirthFig.lifespanLabel, /không có/i);
 
     // Kiểm tra tương thích Cloudflare R2 qua mediaBaseUrl
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "lpt-figures-r2-"));
@@ -158,20 +171,24 @@ describe("Danh Nhân Lịch Sử SSG (/danh-nhan & /danh-nhan/[slug])", () => {
   });
 
   it("getHistoricalFigureBySlug trả về ngày kỷ niệm liên quan, gợi ý tối đa 3-4 nhân vật và chặn slug sai", () => {
-    const buiKy = getHistoricalFigureBySlug("bui-ky", {
+    const nct = getHistoricalFigureBySlug("nguyen-chi-thanh", {
       referenceYear: "2026",
       bypassCache: true,
     });
-    assert.ok(buiKy);
-    assert.equal(buiKy.slug, "bui-ky");
-    assert.ok(Array.isArray(buiKy.relatedDays));
+    assert.ok(nct);
+    assert.equal(nct.slug, "nguyen-chi-thanh");
+    assert.ok(Array.isArray(nct.relatedDays));
     assert.ok(
-      buiKy.relatedDays.some((d) => d.mmdd === "01-05" && d.href === "/lich-ngay/2026-01-05"),
-      "Học giả Bùi Kỷ phải liên kết với ngày kỷ niệm 05/01 trong month-01.json"
+      nct.relatedDays.some((d) => d.mmdd === "01-01" && d.href === "/lich-ngay/2026-01-01"),
+      "Nguyễn Chí Thanh phải liên kết với ngày sinh 01/01 trong month-01.json"
     );
-    assert.ok(Array.isArray(buiKy.relatedFigures));
-    assert.ok(buiKy.relatedFigures.length >= 1 && buiKy.relatedFigures.length <= 4);
-    assert.ok(buiKy.relatedFigures.every((item) => item.slug !== "bui-ky"));
+    assert.ok(
+      nct.relatedDays.some((d) => d.mmdd === "07-06" && d.href === "/lich-ngay/2026-07-06"),
+      "Nguyễn Chí Thanh phải liên kết với ngày mất 06/07 trong month-07.json"
+    );
+    assert.ok(Array.isArray(nct.relatedFigures));
+    assert.ok(nct.relatedFigures.length >= 1 && nct.relatedFigures.length <= 4);
+    assert.ok(nct.relatedFigures.every((item) => item.slug !== "nguyen-chi-thanh"));
 
     assert.equal(getHistoricalFigureBySlug("slug-khong-ton-tai"), null);
     assert.equal(getHistoricalFigureBySlug("../etc/passwd"), null);
@@ -182,16 +199,27 @@ describe("Danh Nhân Lịch Sử SSG (/danh-nhan & /danh-nhan/[slug])", () => {
     const staticParams = buildDanhNhanStaticParams();
     const allFigures = getAllHistoricalFigures();
     assert.equal(staticParams.length, allFigures.length);
+    assert.equal(new Set(staticParams.map((p) => p.slug)).size, allFigures.length);
     assert.ok(staticParams.some((p) => p.slug === "nguyen-chi-thanh"));
 
     const catalogMeta = buildDanhNhanCatalogMetadata();
     assert.equal(catalogMeta.alternates?.canonical, "/danh-nhan");
     assert.equal(catalogMeta.openGraph?.url, "/danh-nhan");
 
-    // Khi cover đang là fallback SVG -> openGraph.images rơi về DEFAULT_OG_IMAGE (/opengraph-image)
-    const detailMetaFallback = buildDanhNhanDetailMetadata("nguyen-chi-thanh");
-    assert.equal(detailMetaFallback.alternates?.canonical, "/danh-nhan/nguyen-chi-thanh");
-    assert.equal(detailMetaFallback.openGraph?.images?.[0]?.url, DEFAULT_OG_IMAGE);
+    // Khi nhân vật có ảnh bìa raster thật trên đĩa -> openGraph.images ưu tiên ảnh bìa thật
+    const detailMetaReal = buildDanhNhanDetailMetadata("nguyen-chi-thanh");
+    assert.equal(detailMetaReal.alternates?.canonical, "/danh-nhan/nguyen-chi-thanh");
+    assert.equal(
+      detailMetaReal.openGraph?.images?.[0]?.url,
+      "/images/history/figures/nguyen-chi-thanh.webp"
+    );
+
+    // Khi cover đang là fallback SVG (chưa có ảnh riêng) -> openGraph.images rơi về DEFAULT_OG_IMAGE (/opengraph-image)
+    const fallbackFigure = allFigures.find((fig) => fig.isFallbackCover);
+    if (fallbackFigure) {
+      const detailMetaFallback = buildDanhNhanDetailMetadata(fallbackFigure.slug);
+      assert.equal(detailMetaFallback.openGraph?.images?.[0]?.url, DEFAULT_OG_IMAGE);
+    }
 
     // Khi nhân vật có ảnh cover raster hợp lệ trên R2 -> openGraph.images ưu tiên coverUrl
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "lpt-figures-meta-"));
@@ -248,7 +276,7 @@ describe("Danh Nhân Lịch Sử SSG (/danh-nhan & /danh-nhan/[slug])", () => {
     const breadcrumbSchema = detailSchemas.find((item) => item["@type"] === "BreadcrumbList");
 
     assert.ok(personSchema);
-    assert.equal(personSchema.name, "Đại tướng Nguyễn Chí Thanh");
+    assert.equal(personSchema.name, figure.ten);
     assert.equal(personSchema.birthDate, "1914-01-01");
     assert.equal(personSchema.deathDate, "1967-07-06");
     assert.ok(personSchema.url.endsWith("/danh-nhan/nguyen-chi-thanh"));
@@ -261,11 +289,18 @@ describe("Danh Nhân Lịch Sử SSG (/danh-nhan & /danh-nhan/[slug])", () => {
 
   it("Trang /danh-nhan và /danh-nhan/[slug] tuân thủ chuẩn Next.js 15, ProtectedArtwork mode='shield' & AdSlot", () => {
     const catalogPageSrc = readWebFile("src/app/(main)/danh-nhan/page.jsx");
+    const catalogClientSrc = readWebFile("src/components/history/DanhNhanCatalogClient.jsx");
     const detailPageSrc = readWebFile("src/app/(main)/danh-nhan/[slug]/page.jsx");
 
-    assert.match(catalogPageSrc, /<ProtectedArtwork[\s\S]*?mode="shield"/);
-    assert.match(catalogPageSrc, /aspectRatio="16 \/ 9"/);
+    assert.doesNotMatch(
+      catalogPageSrc,
+      /^\s*["']use client["']/m,
+      "/danh-nhan/page.jsx phải giữ nguyên Server Component SSG"
+    );
+    assert.match(catalogPageSrc, /export\s+const\s+dynamic\s*=\s*["']force-static["']/);
     assert.match(catalogPageSrc, /<AdSlot[\s\S]*?variant="leaderboard"/);
+    assert.match(catalogClientSrc, /<ProtectedArtwork[\s\S]*?mode="shield"/);
+    assert.match(catalogClientSrc, /aspectRatio="16 \/ 9"/);
 
     assert.match(detailPageSrc, /export const dynamicParams = false;/);
     assert.match(detailPageSrc, /export function generateStaticParams\(/);

@@ -3,63 +3,701 @@
   "days": {
     "01-01": {
       "dateKey": "01-01",
-      "title": "Dấu mốc đầu năm Dương lịch trong lịch sử Việt Nam hiện đại",
-      "summary": "Ngày 01 tháng 01 gắn liền với ngày sinh Đại tướng Nguyễn Chí Thanh và các sự kiện trọng đại mở đầu kỷ nguyên xây dựng Thủ đô Hà Nội cùng nền lập hiến Việt Nam.",
-      "cover": "fallback-thuy-mac.svg",
-      "figureIds": ["nguyen-chi-thanh"],
-      "events": [
-        {
-          "id": "le-duyet-binh-ba-dinh-01-01-1955",
-          "year": 1955,
-          "title": "Lễ mít tinh và duyệt binh đón Chủ tịch Hồ Chí Minh, Trung ương Đảng và Chính phủ trở về Thủ đô",
-          "summary": "Tại Quảng trường Ba Đình (Hà Nội), hàng chục vạn nhân dân Thủ đô tham dự cuộc mít tinh lịch sử chào mừng Trung ương Đảng và Chính phủ trở về sau thắng lợi Điện Biên Phủ.",
-          "category": "Lịch sử Việt Nam",
-          "cover": "fallback-thuy-mac.svg",
-          "slides": [],
-          "nguon": "Bảo tàng Lịch sử Quốc gia"
-        },
-        {
-          "id": "cong-bo-hien-phap-01-01-1960",
-          "year": 1960,
-          "title": "Chủ tịch Hồ Chí Minh ký Lệnh công bố Hiến pháp năm 1959",
-          "summary": "Bản Hiến pháp thứ hai của nước Việt Nam Dân chủ Cộng hòa chính thức được công bố ngày đầu năm 1960, đặt khuôn khổ pháp lý cho giai đoạn kiến thiết đất nước.",
-          "category": "Hiến định & Nhà nước",
-          "cover": "fallback-thuy-mac.svg",
-          "slides": [],
-          "nguon": "Cổng Thông tin điện tử Quốc hội"
-        }
+      "title": "Dấu mốc lịch sử ngày 01/01 — Nguyễn Chí Thanh (Nguyễn Vịnh)",
+      "summary": "Kỷ niệm ngày sinh của Đại tướng Nguyễn Chí Thanh (01/01/1914).",
+      "cover": "figures/nguyen-chi-thanh.webp",
+      "figureIds": [
+        "nguyen-chi-thanh"
       ],
-      "nguon": "Bảo tàng Lịch sử Quốc gia • Cổng Thông tin điện tử Quốc hội"
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích thư gửi Bộ Chính trị và Quân ủy Trung ương"
+    },
+    "01-02": {
+      "dateKey": "01-02",
+      "title": "Dấu mốc lịch sử ngày 02/01 — Đặng Thúc Hứa",
+      "summary": "Kỷ niệm ngày sinh của chí sĩ Đặng Thúc Hứa (02/01/1870).",
+      "cover": "figures/dang-thuc-hua.webp",
+      "figureIds": [
+        "dang-thuc-hua"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích thơ tuyệt mệnh (Tương truyền)"
+    },
+    "01-03": {
+      "dateKey": "01-03",
+      "title": "Dấu mốc lịch sử ngày 03/01 — Nguyễn Du (Tố Như)",
+      "summary": "Kỷ niệm ngày sinh của Đại thi hào Nguyễn Du (03/01/1766).",
+      "cover": "figures/nguyen-du.webp",
+      "figureIds": [
+        "nguyen-du"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích bài thơ chữ Hán 'Độc Tiểu Thanh kí'"
+    },
+    "01-04": {
+      "dateKey": "01-04",
+      "title": "Dấu mốc lịch sử ngày 04/01 — Xuân Oanh (Đỗ Xuân Oanh)",
+      "summary": "Kỷ niệm ngày sinh của nhạc sĩ Xuân Oanh (04/01/1923).",
+      "cover": "figures/xuan-oanh.webp",
+      "figureIds": [
+        "xuan-oanh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Lời ca khúc lịch sử 'Mười chín tháng Tám'"
     },
     "01-05": {
       "dateKey": "01-05",
-      "title": "Tinh thần dân chủ Tổng tuyển cử đầu tiên & Di sản học thuật Việt Nam",
-      "summary": "Ngày 05 tháng 01 ghi dấu Lời kêu gọi quốc dân đi bỏ phiếu năm 1946 trước thềm Tổng tuyển cử đầu tiên, đồng thời tưởng nhớ hai gương mặt tiêu biểu của học thuật và phê bình văn học Việt Nam.",
-      "cover": "fallback-thuy-mac.svg",
-      "figureIds": ["bui-ky", "thieu-son"],
+      "title": "Dấu mốc lịch sử ngày 05/01 — Lý Nhân Tông (Lý Càn Đức)",
+      "summary": "Vị minh quân lỗi lạc, trị vì lâu nhất trong lịch sử phong kiến Việt Nam (56 năm). Dưới triều đại của ông, nước Đại Việt đạt đến đỉnh cao thịnh vượng. Ông là người mở khoa thi Nho học đầu tiên (Minh kinh bác học) và lập Quốc Tử Giám - trường đại học đầu tiên của dân tộc.",
+      "cover": "figures/ly-nhan-tong.webp",
+      "figureIds": [
+        "ly-nhan-tong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng lập Quốc Tử Giám và mở khoa thi đầu tiên (Đại Việt sử ký toàn thư)"
+    },
+    "01-06": {
+      "dateKey": "01-06",
+      "title": "Dấu mốc lịch sử ngày 06/01 — Trần Nam Trung (Trần Khuy)",
+      "summary": "Kỷ niệm ngày sinh của Thượng tướng Trần Nam Trung (06/01/1912).",
+      "cover": "figures/tran-nam-trung.webp",
+      "figureIds": [
+        "tran-nam-trung"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Câu chuyện lịch sử - Ký ức sống mãi • Trích hồi ký Trần Nam Trung - Người tù trở về và ngọn lửa Ba Tơ"
+    },
+    "01-07": {
+      "dateKey": "01-07",
+      "title": "Chiến thắng chiến tranh bảo vệ biên giới Tây Nam (1979)",
+      "summary": "Kỷ niệm Ngày chiến thắng chiến tranh bảo vệ biên giới Tây Nam (07/01/1979).",
+      "cover": "events/chien-thang-bien-gioi-tay-nam-1979.webp",
+      "figureIds": [],
       "events": [
         {
-          "id": "loi-keu-goi-quoc-dan-di-bo-phieu-05-01-1946",
-          "year": 1946,
-          "title": "Chủ tịch Hồ Chí Minh ra “Lời kêu gọi quốc dân đi bỏ phiếu” trước ngày Tổng tuyển cử đầu tiên",
-          "summary": "Một ngày trước cuộc Tổng tuyển cử 06/01/1946, Chủ tịch Hồ Chí Minh kêu gọi toàn thể đồng bào thực hiện quyền công dân tự do lựa chọn đại biểu xứng đáng vào Quốc hội khóa I.",
-          "category": "Lịch sử Việt Nam",
-          "cover": "fallback-thuy-mac.svg",
+          "id": "chien-thang-bien-gioi-tay-nam-1979",
+          "year": 1979,
+          "date": {
+            "day": 7,
+            "month": 1,
+            "year": 1979,
+            "display": "07/01/1979"
+          },
+          "title": "Chiến thắng chiến tranh bảo vệ biên giới Tây Nam",
+          "summary": "Ngày chiến thắng chiến tranh bảo vệ biên giới Tây Nam của Tổ quốc và quân dân Campuchia chiến thắng chế độ diệt chủng Pol Pot. Đây là một mốc son lịch sử, thể hiện tinh thần đoàn kết quốc tế cao cả và ý chí bảo vệ độc lập, toàn vẹn lãnh thổ của dân tộc Việt Nam.",
+          "caption": "Kỷ niệm Ngày chiến thắng chiến tranh bảo vệ biên giới Tây Nam (07/01/1979).",
+          "quote": "Bảo vệ vững chắc độc lập, chủ quyền và toàn vẹn lãnh thổ của Tổ quốc.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/chien-thang-bien-gioi-tay-nam-1979.webp",
           "slides": [],
-          "nguon": "Bảo tàng Lịch sử Quốc gia"
-        },
-        {
-          "id": "thanh-lap-ban-noi-chinh-trung-uong-05-01-1966",
-          "year": 1966,
-          "title": "Ban hành Nghị quyết thành lập Ban Pháp chế Trung ương (tiền thân Ban Nội chính Trung ương)",
-          "summary": "Mốc ngày 05/01/1966 đặt nền móng cho công tác tham mưu pháp chế và nội chính, về sau được xác lập là Ngày truyền thống ngành Nội chính.",
-          "category": "Tổ chức & Pháp chế",
-          "cover": "fallback-thuy-mac.svg",
-          "slides": [],
-          "nguon": "Tư liệu Lịch sử Việt Nam"
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • báo quân đội nhân dân",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_bi%C3%AAn_gi%E1%BB%9Bi_T%C3%A2y_Nam"
+            },
+            {
+              "type": "history",
+              "name": "báo quân đội nhân dân",
+              "url": "https://www.qdnd.vn/tu-lieu-ho-so/van-kien-tu-lieu/ky-niem-45-nam-ngay-chien-thang-chien-tranh-bao-ve-bien-gioi-tay-nam-cua-to-quoc-va-cung-quan-dan-campuchia-chien-thang-che-do-diet-chung-7-1-1979-7-1-2024-trang-su-ve-vang-cua-hai-dan-toc-bai-2-viet-nam-nhan-ai-759293"
+            }
+          ]
         }
       ],
-      "nguon": "Bảo tàng Lịch sử Quốc gia • Từ điển Văn học Việt Nam"
+      "nguon": "Wikipedia tiếng Việt • báo quân đội nhân dân"
+    },
+    "01-08": {
+      "dateKey": "01-08",
+      "title": "Dấu mốc lịch sử ngày 08/01 — Nhạc sĩ Lê Thương (Ngô Đình Hộ)",
+      "summary": "Kỷ niệm ngày sinh của Nhạc sĩ Lê Thương (Ngô Đình Hộ) (08/01/1914).",
+      "cover": "figures/le-thuong.jpg",
+      "figureIds": [
+        "le-thuong",
+        "nguyen-hien-le"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích kiệt tác truyện ca 'Hòn vọng phu 1' (1945) của nhạc sĩ Lê Thương • Tiểu sử Nguyễn Hiến Lê • Trích tác phẩm 'Học làm người'"
+    },
+    "01-09": {
+      "dateKey": "01-09",
+      "title": "Dấu mốc lịch sử ngày 09/01 — Phan Huy Ích",
+      "summary": "Kỷ niệm ngày sinh của nhà ngoại giao Phan Huy Ích (09/01/1751).",
+      "cover": "figures/phan-huy-ich.webp",
+      "figureIds": [
+        "phan-huy-ich"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng dùng ngòi bút phục vụ ngoại giao quốc gia"
+    },
+    "01-10": {
+      "dateKey": "01-10",
+      "title": "Dấu mốc lịch sử ngày 10/01 — Phạm Kiệt (Phạm Quang Khanh)",
+      "summary": "Kỷ niệm ngày sinh của Trung tướng Phạm Kiệt (10/01/1910).",
+      "cover": "figures/pham-kiet.webp",
+      "figureIds": [
+        "pham-kiet"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Ghi chép về tinh thần lực lượng Công an nhân dân"
+    },
+    "01-11": {
+      "dateKey": "01-11",
+      "title": "Việt Nam chính thức gia nhập WTO (2007)",
+      "summary": "Kỷ niệm ngày Việt Nam chính thức trở thành thành viên của WTO (11/01/2007).",
+      "cover": "events/viet-nam-gia-nhap-wto-2007.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "viet-nam-gia-nhap-wto-2007",
+          "year": 2007,
+          "date": {
+            "day": 11,
+            "month": 1,
+            "year": 2007,
+            "display": "11/01/2007"
+          },
+          "title": "Việt Nam chính thức gia nhập WTO",
+          "summary": "Ngày 11/01/2007, Việt Nam chính thức trở thành thành viên thứ 150 của Tổ chức Thương mại Thế giới (WTO). Đây là một cột mốc lịch sử mang tính bước ngoặt, mở ra kỷ nguyên hội nhập kinh tế quốc tế sâu rộng, tạo đà cho sự phát triển vượt bậc của đất nước.",
+          "caption": "Kỷ niệm ngày Việt Nam chính thức trở thành thành viên của WTO (11/01/2007).",
+          "quote": "Sẵn sàng vươn ra biển lớn, hội nhập và phát triển cùng thế giới.",
+          "category": "Kinh tế & Phát triển",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "economy"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/viet-nam-gia-nhap-wto-2007.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Cổng Thông tin Điện tử Chính phủ",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Cổng Thông tin Điện tử Chính phủ",
+              "url": "https://baochinhphu.vn/dau-an-tich-cuc-tren-hanh-trinh-doi-moi-va-hoi-nhap-quoc-te-cua-viet-nam-102220110083625022.htm"
+            }
+          ]
+        }
+      ],
+      "nguon": "Cổng Thông tin Điện tử Chính phủ"
+    },
+    "01-12": {
+      "dateKey": "01-12",
+      "title": "Dấu mốc lịch sử ngày 12/01 — Nguyễn Quang Sáng",
+      "summary": "Kỷ niệm ngày sinh của Nguyễn Quang Sáng (12/01/1932).",
+      "cover": "figures/nguyen-quang-sang.webp",
+      "figureIds": [
+        "nguyen-quang-sang",
+        "pham-tuyen"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng nhân đạo trong tác phẩm 'Chiếc lược ngà' • Lời ca khúc 'Như có Bác trong ngày đại thắng'"
+    },
+    "01-13": {
+      "dateKey": "01-13",
+      "title": "Dấu mốc lịch sử ngày 13/01 — PGS.TS.BS Lâm Ngọc Ấn",
+      "summary": "Kỷ niệm ngày sinh và tưởng nhớ ngày mất của Thầy thuốc nhân dân, PGS.TS.BS Lâm Ngọc Ấn (13/01).",
+      "cover": "figures/lam-ngoc-an.webp",
+      "figureIds": [
+        "lam-ngoc-an",
+        "nguyen-thuat"
+      ],
+      "events": [],
+      "nguon": "Báo Tuổi Trẻ • Bệnh viện Răng Hàm Mặt Trung ương TP. HCM • Wikipedia tiếng Việt • Tóm tắt cốt cách danh sĩ triều Nguyễn"
+    },
+    "01-14": {
+      "dateKey": "01-14",
+      "title": "Dấu mốc lịch sử ngày 14/01 — Hàm Nghi (Nguyễn Phúc Ưng Lịch)",
+      "summary": "Tưởng nhớ ngày mất của Hàm Nghi (Nguyễn Phúc Ưng Lịch) (14/01/1944).",
+      "cover": "figures/ham-nghi.jpg",
+      "figureIds": [
+        "ham-nghi",
+        "pham-tien-duat"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Ý chí từ chối hợp tác với thực dân Pháp • Trích 'Bài thơ về tiểu đội xe không kính'"
+    },
+    "01-15": {
+      "dateKey": "01-15",
+      "title": "Dấu mốc lịch sử ngày 15/01 — Lý Nhân Tông (Lý Càn Đức)",
+      "summary": "Tưởng nhớ ngày mất của Hoàng đế Lý Nhân Tông (15/01/1128).",
+      "cover": "figures/ly-nhan-tong.webp",
+      "figureIds": [
+        "ly-nhan-tong",
+        "tran-huu-duc"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng lập Quốc Tử Giám và mở khoa thi đầu tiên (Đại Việt sử ký toàn thư) • Cổng thông tin Điện tử Hồ Chí Minh • Bản lĩnh người chiến sĩ cách mạng"
+    },
+    "01-16": {
+      "dateKey": "01-16",
+      "title": "Dấu mốc lịch sử ngày 16/01 — Bác sĩ Trần Duy Hưng",
+      "summary": "Kỷ niệm ngày sinh của Bác sĩ Trần Duy Hưng, vị Chủ tịch đầu tiên của thủ đô Hà Nội (16/01/1912).",
+      "cover": "figures/tran-duy-hung.webp",
+      "figureIds": [
+        "tran-duy-hung"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Báo Lao Động Thủ Đô"
+    },
+    "01-17": {
+      "dateKey": "01-17",
+      "title": "Phong trào Đồng Khởi Bến Tre (1960)",
+      "summary": "Kỷ niệm ngày bùng nổ phong trào Đồng Khởi lịch sử tại Bến Tre (17/01/1960).",
+      "cover": "events/phong-trao-dong-khoi-ben-tre-1960.webp",
+      "figureIds": [
+        "bich-khe"
+      ],
+      "events": [
+        {
+          "id": "phong-trao-dong-khoi-ben-tre-1960",
+          "year": 1960,
+          "date": {
+            "day": 17,
+            "month": 1,
+            "year": 1960,
+            "display": "17/01/1960"
+          },
+          "title": "Phong trào Đồng Khởi Bến Tre",
+          "summary": "Ngày 17/01/1960, phong trào Đồng Khởi bùng nổ tại ba xã Đinh Thủy, Bình Khánh, Phước Hiệp (huyện Mỏ Cày, Bến Tre). Tiếng mỏ Nam Bộ vang lên đã tạo ra bước ngoặt chiến lược, chuyển cách mạng miền Nam từ thế giữ gìn lực lượng sang thế tiến công, đồng thời khai sinh ra 'Đội quân tóc dài' huyền thoại.",
+          "caption": "Kỷ niệm ngày bùng nổ phong trào Đồng Khởi lịch sử tại Bến Tre (17/01/1960).",
+          "quote": "Bến Tre quê hương Đồng Khởi, anh dũng kiên cường, đi đầu diệt Mỹ.",
+          "category": "Cách mạng & Độc lập",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "revolutionary"
+          ],
+          "figure_ids": [
+            "nguyen-thi-dinh"
+          ],
+          "figureIds": [
+            "nguyen-thi-dinh"
+          ],
+          "cover": "events/phong-trao-dong-khoi-ben-tre-1960.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Báo QĐNDVN",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Phong_tr%C3%A0o_%C4%90%E1%BB%93ng_kh%E1%BB%9Fi"
+            },
+            {
+              "type": "history",
+              "name": "Báo QĐNDVN",
+              "url": "https://www.qdnd.vn/tu-lieu-ho-so/ngay-nay-nam-xua/ngay-17-1-1960-ngay-ben-tre-dong-khoi-682772"
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Báo QĐNDVN • Trích thi phẩm nổi tiếng 'Tỳ bà' trong tập thơ Tinh huyết (1939)"
+    },
+    "01-18": {
+      "dateKey": "01-18",
+      "title": "Phiên họp đầu tiên của Hội nghị Paris về Việt Nam (1969)",
+      "summary": "Kỷ niệm ngày khai mạc phiên họp 4 bên đầu tiên của Hội nghị Paris về Việt Nam (18/01/1969).",
+      "cover": "events/hoi-nghi-paris-ve-viet-nam-1969.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "hoi-nghi-paris-ve-viet-nam-1969",
+          "year": 1969,
+          "date": {
+            "day": 18,
+            "month": 1,
+            "year": 1969,
+            "display": "18/01/1969"
+          },
+          "title": "Phiên họp đầu tiên của Hội nghị Paris về Việt Nam",
+          "summary": "Ngày 18/01/1969, phiên họp toàn thể đầu tiên của Hội nghị bốn bên về Việt Nam đã chính thức khai mạc tại Paris (Pháp). Đây là bước khởi đầu cho cuộc đàm phán ngoại giao dài nhất trong lịch sử, mở ra mặt trận đấu trí cam go nhằm buộc đế quốc Mỹ phải chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam.",
+          "caption": "Kỷ niệm ngày khai mạc phiên họp 4 bên đầu tiên của Hội nghị Paris về Việt Nam (18/01/1969).",
+          "quote": "Thực lực là cái chiêng, ngoại giao là cái tiếng. Cái chiêng có to, tiếng mới lớn.",
+          "category": "Ngoại giao & Hội nhập",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "diplomacy"
+          ],
+          "figure_ids": [
+            "le-duc-tho",
+            "nguyen-thi-binh"
+          ],
+          "figureIds": [
+            "le-duc-tho",
+            "nguyen-thi-binh"
+          ],
+          "cover": "events/hoi-nghi-paris-ve-viet-nam-1969.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Cục Thông tin và Truyền thông Chính phủ",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Hi%E1%BB%87p_%C4%91%E1%BB%8Bnh_Paris_1973"
+            },
+            {
+              "type": "history",
+              "name": "Cục Thông tin và Truyền thông Chính phủ",
+              "url": "https://chinhphu.vn/giai-doan-1955-1975-xay-dung-cnxh-va-dau-tranh-thong-nhat-dat-nuoc/5-hoi-nghi-pari-ve-viet-nam-cuoc-dam-phan-hoa-binh-gay-go-nhat-the-ky-xx-10001595"
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Cục Thông tin và Truyền thông Chính phủ"
+    },
+    "01-20": {
+      "dateKey": "01-20",
+      "title": "Sự kiện thụ phong Đại tướng Võ Nguyên Giáp (1948)",
+      "summary": "Kỷ niệm ngày Bác Hồ phong hàm Đại tướng đầu tiên của Quân đội nhân dân Việt Nam (20/01/1948).",
+      "cover": "events/phong-ham-dai-tuong-vo-nguyen-giap-1948.webp",
+      "figureIds": [
+        "minh-mang"
+      ],
+      "events": [
+        {
+          "id": "phong-ham-dai-tuong-vo-nguyen-giap-1948",
+          "year": 1948,
+          "date": {
+            "day": 20,
+            "month": 1,
+            "year": 1948,
+            "display": "20/01/1948"
+          },
+          "title": "Sự kiện thụ phong Đại tướng Võ Nguyên Giáp",
+          "summary": "Ngày 20/01/1948, Chủ tịch Hồ Chí Minh ký Sắc lệnh số 110-SL chính thức phong quân hàm Đại tướng cho đồng chí Võ Nguyên Giáp. Sự kiện này đánh dấu bước trưởng thành vượt bậc của Quân đội nhân dân Việt Nam, đưa ông trở thành vị Đại tướng đầu tiên và là huyền thoại quân sự của dân tộc.",
+          "caption": "Kỷ niệm ngày Bác Hồ phong hàm Đại tướng đầu tiên của Quân đội nhân dân Việt Nam (20/01/1948).",
+          "quote": "Thần tốc, thần tốc hơn nữa, táo bạo, táo bạo hơn nữa, tranh thủ từng phút, từng giờ, xốc tới mặt trận, giải phóng miền Nam. Quyết chiến và toàn thắng.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [
+            "ho-chi-minh",
+            "vo-nguyen-giap"
+          ],
+          "figureIds": [
+            "ho-chi-minh",
+            "vo-nguyen-giap"
+          ],
+          "cover": "events/phong-ham-dai-tuong-vo-nguyen-giap-1948.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Sắc lệnh 110-SL (1948)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Sắc lệnh 110-SL (1948)",
+              "url": "https://vi.wikisource.org/wiki/S%E1%BA%AFc_l%E1%BB%87nh_110-SL_(1948)"
+            }
+          ]
+        }
+      ],
+      "nguon": "Sắc lệnh 110-SL (1948) • Wikipedia tiếng Việt • Tư tưởng lo nước thương dân (Đại Nam thực lục)"
+    },
+    "01-21": {
+      "dateKey": "01-21",
+      "title": "Dấu mốc lịch sử ngày 21/01 — Trương Tấn Sang",
+      "summary": "Kỷ niệm ngày sinh của nguyên Chủ tịch nước Trương Tấn Sang (21/01/1949).",
+      "cover": "figures/truong-tan-sang.webp",
+      "figureIds": [
+        "truong-tan-sang"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt"
+    },
+    "01-22": {
+      "dateKey": "01-22",
+      "title": "Chiến dịch Igloo White (1968)",
+      "summary": "22/01/1968: Hoa Kỳ triển khai Chiến dịch Igloo White với hệ thống cảm biến 'cây nhiệt đới' nhưng bị Bộ đội Trường Sơn khắc chế.",
+      "cover": "events/chien-dich-igloo-white-1968.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "chien-dich-igloo-white-1968",
+          "year": 1968,
+          "date": {
+            "day": 22,
+            "month": 1,
+            "year": 1968,
+            "display": "22/01/1968"
+          },
+          "title": "Chiến dịch Igloo White",
+          "summary": "Hoạt động chiến tranh điện tử quy mô lớn của quân đội Hoa Kỳ (1968–1973) trong Chiến tranh Việt Nam, triển khai hàng chục nghìn cảm biến địa chấn và âm thanh (thường gọi là 'cây nhiệt đới'), máy bay chuyển tiếp tín hiệu và hệ thống máy tính IBM tại trung tâm cảnh giới nhằm ngăn chặn tuyến chi viện trên đường mòn Hồ Chí Minh. Dù tiêu tốn hàng tỷ USD, hệ thống này nhanh chóng bị lực lượng khoa học kỹ thuật và Bộ đội Trường Sơn hóa giải, đánh lừa và làm phá sản về mặt chiến lược.",
+          "caption": "22/01/1968: Hoa Kỳ triển khai Chiến dịch Igloo White với hệ thống cảm biến 'cây nhiệt đới' nhưng bị Bộ đội Trường Sơn khắc chế.",
+          "quote": "Không quân Mỹ đang phải gánh chịu những tổn thất to lớn trong cuộc chiến kỳ lạ để giành lấy những thắng lợi nhỏ nhoi... Tôi chưa bao giờ thất vọng như lúc này. — John McConnell, Tham mưu trưởng Không quân Hoa Kỳ",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military",
+            "science"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/chien-dich-igloo-white-1968.webp",
+          "slides": [],
+          "editorial_note": "Bài Wikipedia tiếng Việt về Chiến dịch Igloo White chỉ ghi thời gian chung từ cuối tháng 01/1968 đến tháng 02/1973; mốc cụ thể 22/01/1968 được đối chiếu từ trang '22 tháng 1' (Wikipedia tiếng Việt) và thời điểm triển khai loạt cảm biến đầu tiên trên chiến trường.",
+          "nguon": "Wikipedia tiếng Việt - Chiến dịch Igloo White",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt - Chiến dịch Igloo White",
+              "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Igloo_White"
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt - Chiến dịch Igloo White"
+    },
+    "01-23": {
+      "dateKey": "01-23",
+      "title": "Dấu mốc lịch sử ngày 23/01 — Thượng tướng Nguyễn Khắc Nghiên",
+      "summary": "Kỷ niệm ngày sinh của Thượng tướng Nguyễn Khắc Nghiên (23/01/1951).",
+      "cover": "figures/nguyen-khac-nghien.jpg",
+      "figureIds": [
+        "nguyen-khac-nghien",
+        "pham-kiet",
+        "vo-thi-sau"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng rèn quân và tình đồng chí của Thượng tướng Nguyễn Khắc Nghiên • Ghi chép về tinh thần lực lượng Công an nhân dân • Lời khẳng khái trả lời quan tòa thực dân Pháp"
+    },
+    "01-24": {
+      "dateKey": "01-24",
+      "title": "Ngày Quốc tế Giáo dục (2018)",
+      "summary": "Kỷ niệm Ngày Quốc tế Giáo dục (International Day of Education).",
+      "cover": "events/ngay-quoc-te-giao-duc.webp",
+      "figureIds": [
+        "hoang-ngoc-hien"
+      ],
+      "events": [
+        {
+          "id": "ngay-quoc-te-giao-duc",
+          "year": 2018,
+          "date": {
+            "day": 24,
+            "month": 1,
+            "year": 2018,
+            "display": "24/01/2018"
+          },
+          "title": "Ngày Quốc tế Giáo dục",
+          "summary": "Ngày 24/01 hàng năm được Đại hội đồng Liên Hợp Quốc chọn làm Ngày Quốc tế Giáo dục. Đây là sự kiện toàn cầu nhằm tôn vinh vai trò nền tảng của giáo dục đối với hòa bình và phát triển bền vững, đồng thời khẳng định giáo dục là nhân quyền cơ bản, là lợi ích công cộng và là trách nhiệm chung của toàn nhân loại.",
+          "caption": "Kỷ niệm Ngày Quốc tế Giáo dục (International Day of Education).",
+          "quote": "Giáo dục là vũ khí mạnh nhất mà người ta có thể sử dụng để thay đổi thế giới.",
+          "category": "Lịch sử Thế giới",
+          "scope": "world",
+          "lang": "vi",
+          "tags": [
+            "culture",
+            "education"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/ngay-quoc-te-giao-duc.webp",
+          "slides": [],
+          "editorial_note": "Sự kiện toàn cầu; đặt scope 'world'.",
+          "nguon": "Liên Hợp Quốc (United Nations) • Wikipedia tiếng Việt",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Liên Hợp Quốc (United Nations)",
+              "url": "https://www.un.org/en/observances/education-day"
+            },
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Ng%C3%A0y_Qu%E1%BB%91c_t%E1%BA%BF_Gi%C3%A1o_d%E1%BB%A5c"
+            }
+          ]
+        }
+      ],
+      "nguon": "Liên Hợp Quốc (United Nations) • Wikipedia tiếng Việt • Tư tưởng đổi mới lý luận và phê bình nghệ thuật"
+    },
+    "01-25": {
+      "dateKey": "01-25",
+      "title": "Dấu mốc lịch sử ngày 25/01 — Giáo sư Đinh Xuân Lâm",
+      "summary": "Tưởng nhớ ngày mất của Giáo sư Đinh Xuân Lâm (25/01/2017).",
+      "cover": "figures/dinh-xuan-lam.webp",
+      "figureIds": [
+        "dinh-xuan-lam",
+        "ong-ich-khiem"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Quan điểm về vai trò của Sử học đối với sự phát triển đất nước (Tương truyền) • Câu nói thể hiện tấm lòng trung quân ái quốc của Ông Ích Khiêm"
+    },
+    "01-26": {
+      "dateKey": "01-26",
+      "title": "Dấu mốc lịch sử ngày 26/01 — Triệu Việt Vương (Triệu Quang Phục)",
+      "summary": "Tôn vinh cuộc đời, sự nghiệp và chiến công hiển hách của Triệu Việt Vương (Triệu Quang Phục).",
+      "cover": "figures/trieu-viet-vuong.webp",
+      "figureIds": [
+        "trieu-viet-vuong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Đại Việt sử ký toàn thư (Ghi chép về chiến thuật đánh du kích tại đầm Dạ Trạch)"
+    },
+    "01-27": {
+      "dateKey": "01-27",
+      "title": "Dấu mốc lịch sử ngày 27/01 — Phạm Phú Thứ",
+      "summary": "Đại thần triều Nguyễn, một trong những nhà canh tân kiệt xuất của Việt Nam thế kỷ 19. Trở về sau chuyến đi sứ sang Pháp, ông đã biên soạn 'Tây hành nhật ký' và dâng nhiều bản điều trần tâm huyết lên vua Tự Đức, mạnh dạn đề xuất học hỏi khoa học kỹ thuật phương Tây, mở mang công thương nghiệp để tự cường đất nước.",
+      "cover": "figures/pham-phu-thu.webp",
+      "figureIds": [
+        "pham-phu-thu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tinh thần tự cường trong các bản điều trần canh tân đất nước"
+    },
+    "01-28": {
+      "dateKey": "01-28",
+      "title": "Dấu mốc lịch sử ngày 28/01 — Nhạc sĩ Xuân Tiên",
+      "summary": "Kỷ niệm ngày sinh của nhạc sĩ Xuân Tiên (28/01/1921).",
+      "cover": "figures/xuan-tien.webp",
+      "figureIds": [
+        "xuan-tien"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích lời bài hát 'Khúc hát ân tình' (Nhạc: Xuân Tiên - Lời: Song Hương)"
+    },
+    "01-29": {
+      "dateKey": "01-29",
+      "title": "Vua Quang Trung đại phá quân Thanh (1789)",
+      "summary": "Kỷ niệm chiến dịch mùa xuân thần tốc của Hoàng đế Quang Trung đại phá quân Thanh (29/01/1789).",
+      "cover": "events/quang-trung-dai-pha-quan-thanh-1789.webp",
+      "figureIds": [
+        "tran-te-xuong"
+      ],
+      "events": [
+        {
+          "id": "quang-trung-dai-pha-quan-thanh-1789",
+          "year": 1789,
+          "date": {
+            "day": 29,
+            "month": 1,
+            "year": 1789,
+            "display": "29/01/1789"
+          },
+          "title": "Vua Quang Trung đại phá quân Thanh",
+          "summary": "Vào ngày 29/01/1789 (tức Mùng 4 Tết Kỷ Dậu), đại quân Tây Sơn dưới sự chỉ huy xuất thần của Hoàng đế Quang Trung đã thần tốc siết chặt vòng vây, phá vỡ các phòng tuyến then chốt của quân Thanh. Cuộc tiến công vũ bão này là tiền đề quyết định dẫn đến đại thắng Ngọc Hồi - Đống Đa, quét sạch 29 vạn quân xâm lược ra khỏi bờ cõi Đại Việt.",
+          "caption": "Kỷ niệm chiến dịch mùa xuân thần tốc của Hoàng đế Quang Trung đại phá quân Thanh (29/01/1789).",
+          "quote": "Bọn Thanh sang dòm ngó nước ta, định lấy làm quận huyện... Các ngươi đều là những kẻ có lương tri lương năng, hãy nên cùng ta đồng tâm hiệp lực để dựng nên công lớn.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [
+            "quang-trung"
+          ],
+          "figureIds": [
+            "quang-trung"
+          ],
+          "cover": "events/quang-trung-dai-pha-quan-thanh-1789.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Trích Lời phủ dụ quân sĩ của Vua Quang Trung tại Thọ Xuân (Thanh Hóa)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_Ng%E1%BB%8Dc_H%E1%BB%93i_%E2%80%93_%C4%90%E1%BB%91ng_%C4%90a"
+            },
+            {
+              "type": "quote",
+              "name": "Trích Lời phủ dụ quân sĩ của Vua Quang Trung tại Thọ Xuân (Thanh Hóa)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Trích Lời phủ dụ quân sĩ của Vua Quang Trung tại Thọ Xuân (Thanh Hóa) • Trích bài thơ 'Chữ Nho'"
+    },
+    "01-30": {
+      "dateKey": "01-30",
+      "title": "Tổng tiến công và nổi dậy Xuân Mậu Thân (1968)",
+      "summary": "Kỷ niệm ngày mở màn cuộc Tổng tiến công và nổi dậy Xuân Mậu Thân lịch sử (30/01/1968).",
+      "cover": "events/tong-tien-cong-mau-than-1968.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "tong-tien-cong-mau-than-1968",
+          "year": 1968,
+          "date": {
+            "day": 30,
+            "month": 1,
+            "year": 1968,
+            "display": "30/01/1968"
+          },
+          "title": "Tổng tiến công và nổi dậy Xuân Mậu Thân",
+          "summary": "Đêm 30, rạng sáng 31/01/1968 (tức mùng 1 Tết Mậu Thân), quân và dân miền Nam đồng loạt nổ súng tiến công vào hầu hết các đô thị, căn cứ quân sự của Mỹ và chính quyền Sài Gòn. Trận đánh bất ngờ và táo bạo này đã làm chấn động nước Mỹ, tạo ra bước ngoặt chiến lược buộc đế quốc Mỹ phải xuống thang chiến tranh và ngồi vào bàn đàm phán Paris.",
+          "caption": "Kỷ niệm ngày mở màn cuộc Tổng tiến công và nổi dậy Xuân Mậu Thân lịch sử (30/01/1968).",
+          "quote": "Xuân này hơn hẳn mấy xuân qua. Thắng trận tin vui khắp nước nhà. Nam Bắc thi đua đánh giặc Mỹ. Tiến lên! Toàn thắng ắt về ta!",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [
+            "ho-chi-minh"
+          ],
+          "figureIds": [
+            "ho-chi-minh"
+          ],
+          "cover": "events/tong-tien-cong-mau-than-1968.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Bài thơ chúc Tết Xuân Mậu Thân 1968 của Chủ tịch Hồ Chí Minh",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/S%E1%BB%B1_ki%E1%BB%87n_T%E1%BA%BFt_M%E1%BA%ADu_Th%C3%A2n"
+            },
+            {
+              "type": "quote",
+              "name": "Bài thơ chúc Tết Xuân Mậu Thân 1968 của Chủ tịch Hồ Chí Minh",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Bài thơ chúc Tết Xuân Mậu Thân 1968 của Chủ tịch Hồ Chí Minh"
+    },
+    "01-31": {
+      "dateKey": "01-31",
+      "title": "Dấu mốc lịch sử ngày 31/01 — Giáo sư Sakurai Yumio",
+      "summary": "Kỷ niệm ngày sinh của Giáo sư Sakurai Yumio - người bạn lớn thủy chung, tận tâm của nhân dân Việt Nam (31/01/1945).",
+      "cover": "figures/sakurai-yumio.webp",
+      "figureIds": [
+        "sakurai-yumio"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích tự truyện 'Mãi mãi một mặt trời' của cố GS. Sakurai Yumio • Báo Thanh Niên"
     }
   }
 }

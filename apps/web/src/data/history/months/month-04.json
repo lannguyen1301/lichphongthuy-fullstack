@@ -1,0 +1,675 @@
+{
+  "month": "04",
+  "days": {
+    "04-01": {
+      "dateKey": "04-01",
+      "title": "Dấu mốc lịch sử ngày 01/04 — Đặng Văn Ngữ",
+      "summary": "Tưởng nhớ ngày mất của Đặng Văn Ngữ (01/04/1967).",
+      "cover": "figures/dang-van-ngu.webp",
+      "figureIds": [
+        "dang-van-ngu",
+        "dao-duy-anh",
+        "le-hoa-binh",
+        "trinh-cong-son"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng cống hiến y học chiến trường của Giáo sư Đặng Văn Ngữ • Quan điểm nghiên cứu văn hóa sử của Giáo sư Đào Duy Anh • Dấu ấn tận tụy của ông Lê Hòa Bình trong công tác chỉnh trang đô thị và chống dịch • Trích lời ca khúc 'Để gió cuốn đi'"
+    },
+    "04-02": {
+      "dateKey": "04-02",
+      "title": "Dấu mốc lịch sử ngày 02/04 — Nguyễn Lương Bằng",
+      "summary": "Kỷ niệm ngày sinh của Nguyễn Lương Bằng.",
+      "cover": "figures/nguyen-luong-bang.jpg",
+      "figureIds": [
+        "nguyen-luong-bang"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Ghi chép về tinh thần đạo đức cách mạng của Nguyễn Lương Bằng"
+    },
+    "04-03": {
+      "dateKey": "04-03",
+      "title": "Dấu mốc lịch sử ngày 03/04 — Đào Tấn (Đào Đăng Tấn)",
+      "summary": "Kỷ niệm ngày sinh Dương lịch của Hậu tổ nghệ thuật Tuồng Đào Tấn (03/04/1845).",
+      "cover": "figures/dao-tan.webp",
+      "figureIds": [
+        "dao-tan"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng nhân văn và tấm lòng vì dân trong thơ văn Đào Tấn"
+    },
+    "04-04": {
+      "dateKey": "04-04",
+      "title": "Dấu mốc lịch sử ngày 04/04 — Đặng Văn Ngữ",
+      "summary": "Kỷ niệm ngày sinh của Đặng Văn Ngữ.",
+      "cover": "figures/dang-van-ngu.webp",
+      "figureIds": [
+        "dang-van-ngu",
+        "nguyen-loc"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng cống hiến y học chiến trường của Giáo sư Đặng Văn Ngữ • Triết lý nhân sinh 'Cách mạng tâm thân' của Sáng Tổ Nguyễn Lộc trong Vovinam – Việt Võ Đạo"
+    },
+    "04-05": {
+      "dateKey": "04-05",
+      "title": "Dấu mốc lịch sử ngày 05/04 — Cẩm Xuyên Quận vương (Nguyễn Phúc Miên Ký)",
+      "summary": "Kỷ niệm ngày sinh của Cẩm Xuyên Quận vương Nguyễn Phúc Miên Ký (05/04/1838).",
+      "cover": "figures/cam-xuyen-quan-vuong.jpg",
+      "figureIds": [
+        "cam-xuyen-quan-vuong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Ghi chép về Cẩm Xuyên Quận vương trong Đại Nam thực lục và Đồng Khánh Khải Định chính yếu"
+    },
+    "04-06": {
+      "dateKey": "04-06",
+      "title": "Dấu mốc lịch sử ngày 06/04 — Nguyễn Tài Thu",
+      "summary": "Kỷ niệm ngày sinh của Giáo sư, Thầy thuốc Nhân dân Nguyễn Tài Thu (06/04/1931).",
+      "cover": "figures/nguyen-tai-thu.jpg",
+      "figureIds": [
+        "nguyen-tai-thu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tâm niệm y đức suốt đời tận tụy vì người bệnh của Giáo sư Nguyễn Tài Thu"
+    },
+    "04-07": {
+      "dateKey": "04-07",
+      "title": "Dấu mốc lịch sử ngày 07/04 — Lê Duẩn",
+      "summary": "Kỷ niệm ngày sinh của Lê Duẩn.",
+      "cover": "figures/le-duan.webp",
+      "figureIds": [
+        "le-duan",
+        "vu-bang"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Quan điểm về phương pháp tư duy lý luận và thực tiễn • Trích tùy bút 'Thương nhớ mười hai' của nhà văn Vũ Bằng"
+    },
+    "04-08": {
+      "dateKey": "04-08",
+      "title": "Dấu mốc lịch sử ngày 08/04 — Nguyễn Bá Thanh",
+      "summary": "Kỷ niệm ngày sinh của nguyên Trưởng ban Nội chính Trung ương, Bí thư Thành ủy Đà Nẵng Nguyễn Bá Thanh (08/04/1953).",
+      "cover": "figures/nguyen-ba-thanh.jpg",
+      "figureIds": [
+        "nguyen-ba-thanh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Dấu ấn điều hành quyết liệt vì dân sinh đô thị của ông Nguyễn Bá Thanh tại Đà Nẵng"
+    },
+    "04-09": {
+      "dateKey": "04-09",
+      "title": "Dấu mốc lịch sử ngày 09/04 — Lê Văn Hưu",
+      "summary": "Tưởng nhớ ngày mất của Lê Văn Hưu.",
+      "cover": "figures/le-van-huu.webp",
+      "figureIds": [
+        "le-van-huu",
+        "van-hiep"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng biên soạn sử của Lê Văn Hưu • Tâm niệm làm nghề bình dị của cố NSƯT Văn Hiệp"
+    },
+    "04-10": {
+      "dateKey": "04-10",
+      "title": "Dấu mốc lịch sử ngày 10/04 — Mạc Đình Vịnh",
+      "summary": "Kỷ niệm ngày sinh của Thiếu tướng Mạc Đình Vịnh (10/04/1926).",
+      "cover": "figures/mac-dinh-vinh.webp",
+      "figureIds": [
+        "mac-dinh-vinh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tâm niệm rèn quân và đào tạo sĩ quan của Thiếu tướng Mạc Đình Vịnh"
+    },
+    "04-11": {
+      "dateKey": "04-11",
+      "title": "Dấu mốc lịch sử ngày 11/04 — Tây Định Vương Trịnh Tạc",
+      "summary": "Kỷ niệm ngày sinh của Chúa Tây Định Vương Trịnh Tạc (11/04/1606).",
+      "cover": "figures/tay-dinh-vuong-trinh-tac.jpg",
+      "figureIds": [
+        "tay-dinh-vuong-trinh-tac"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Đường lối chấn hưng nội trị thời Tây Định Vương Trịnh Tạc (Đại Việt sử ký toàn thư)"
+    },
+    "04-12": {
+      "dateKey": "04-12",
+      "title": "Dấu mốc lịch sử ngày 12/04 — Dương Văn Nội",
+      "summary": "Tưởng nhớ ngày hy sinh của Anh hùng LLVTND thiếu niên Dương Văn Nội (12/04/1947).",
+      "cover": "figures/duong-van-noi.webp",
+      "figureIds": [
+        "duong-van-noi"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Khí phách chiến đấu của các chiến sĩ nhỏ tuổi Trung đoàn Thủ đô năm 1947"
+    },
+    "04-13": {
+      "dateKey": "04-13",
+      "title": "Dấu mốc lịch sử ngày 13/04 — Lê Thước (Tĩnh Lạc)",
+      "summary": "Kỷ niệm ngày sinh của Giáo sư, học giả Lê Thước (13/04/1891).",
+      "cover": "figures/le-thuoc.webp",
+      "figureIds": [
+        "le-thuoc",
+        "ly-bi"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Bài thơ của Giáo sư Lê Thước khóc người con trai liệt sĩ – thần đồng Lê Thiệu Huy (1946) • Khẩu khí dấy binh khởi nghĩa (Tương truyền trong sử cũ)"
+    },
+    "04-14": {
+      "dateKey": "04-14",
+      "title": "Dấu mốc lịch sử ngày 14/04 — Nguyễn Phú Trọng",
+      "summary": "Kỷ niệm ngày sinh cố Tổng Bí thư Nguyễn Phú Trọng (14/04/1944).",
+      "cover": "figures/nguyen-phu-trong.webp",
+      "figureIds": [
+        "nguyen-phu-trong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt"
+    },
+    "04-15": {
+      "dateKey": "04-15",
+      "title": "Dấu mốc lịch sử ngày 15/04 — Hoàng Lương",
+      "summary": "Kỷ niệm ngày sinh của cố nhạc sĩ, Nghệ sĩ Ưu tú Hoàng Lương (15/04/1959).",
+      "cover": "figures/hoang-luong.webp",
+      "figureIds": [
+        "hoang-luong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tâm huyết cống hiến trọn đời cho âm nhạc của NSƯT Hoàng Lương (Đài Tiếng nói Việt Nam)"
+    },
+    "04-16": {
+      "dateKey": "04-16",
+      "title": "Chiến thắng Phan Rang – Giải phóng tỉnh Ninh Thuận (1975)",
+      "summary": "Kỷ niệm Chiến thắng Phan Rang và Ngày giải phóng hoàn toàn tỉnh Ninh Thuận (16/04/1975).",
+      "cover": "events/chien-thang-phan-rang-giai-phong-tinh-ninh-thuan-1975.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "chien-thang-phan-rang-giai-phong-tinh-ninh-thuan-1975",
+          "year": 1975,
+          "date": {
+            "day": 16,
+            "month": 4,
+            "year": 1975,
+            "display": "16/04/1975"
+          },
+          "title": "Chiến thắng Phan Rang – Giải phóng tỉnh Ninh Thuận",
+          "summary": "Thắng lợi chiến lược mở toang cánh cửa tiến vào Nam Bộ của Cánh quân Duyên Hải trong cuộc Tổng tiến công và nổi dậy mùa Xuân năm 1975. Ngày 16/04/1975, Quân Giải phóng đã tiến công thần tốc đập tan 'lá chắn thép' Phan Rang, làm chủ sân bay Thành Sơn và giải phóng hoàn toàn tỉnh Ninh Thuận, làm sụp đổ tuyến phòng thủ từ xa của đối phương.",
+          "caption": "Kỷ niệm Chiến thắng Phan Rang và Ngày giải phóng hoàn toàn tỉnh Ninh Thuận (16/04/1975).",
+          "quote": "Nắm vững thời cơ chiến lược, tiến công thần tốc trong hành tiến, mở đường thẳng tiến về Sài Gòn!",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/chien-thang-phan-rang-giai-phong-tinh-ninh-thuan-1975.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Mệnh lệnh tác chiến thần tốc của Cánh quân Duyên Hải tháng 4/1975",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Phan_Rang_%E2%80%93_Xu%C3%A2n_L%E1%BB%99c"
+            },
+            {
+              "type": "quote",
+              "name": "Mệnh lệnh tác chiến thần tốc của Cánh quân Duyên Hải tháng 4/1975",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Mệnh lệnh tác chiến thần tốc của Cánh quân Duyên Hải tháng 4/1975"
+    },
+    "04-17": {
+      "dateKey": "04-17",
+      "title": "Dấu mốc lịch sử ngày 17/04 — Lưu Quang Vũ - Xuân Quỳnh",
+      "summary": "Kỷ niệm ngày sinh của Lưu Quang Vũ - Xuân Quỳnh (17/04/1948).",
+      "cover": "figures/luu-quang-vu-xuan-quynh.jpg",
+      "figureIds": [
+        "luu-quang-vu-xuan-quynh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích thi phẩm 'Thơ tình cuối mùa thu' của thi sĩ Xuân Quỳnh"
+    },
+    "04-18": {
+      "dateKey": "04-18",
+      "title": "Ngày Người khuyết tật Việt Nam (1998)",
+      "summary": "Kỷ niệm Ngày Người khuyết tật Việt Nam (18/04).",
+      "cover": "events/ngay-nguoi-khuyet-tat-viet-nam-1998.jpg",
+      "figureIds": [
+        "le-hoan",
+        "nguyen-dinh-thi"
+      ],
+      "events": [
+        {
+          "id": "ngay-nguoi-khuyet-tat-viet-nam-1998",
+          "year": 1998,
+          "date": {
+            "day": 18,
+            "month": 4,
+            "year": 1998,
+            "display": "18/04/1998"
+          },
+          "title": "Ngày Người khuyết tật Việt Nam",
+          "summary": "Ngày kỷ niệm mang ý nghĩa nhân văn sâu sắc của dân tộc Việt Nam, bắt nguồn từ việc ban hành Pháp lệnh về Người tàn tật năm 1998 và được luật hóa chính thức tại Điều 11 Luật Người khuyết tật năm 2010. Đây là dịp tôn vinh nghị lực phi thường của hàng triệu người khuyết tật Việt Nam 'tàn nhưng không phế', đồng thời thúc đẩy sự bình đẳng, hòa nhập cộng đồng.",
+          "caption": "Kỷ niệm Ngày Người khuyết tật Việt Nam (18/04).",
+          "quote": "Thương binh tàn nhưng không phế.",
+          "category": "Văn hóa & Di sản",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "culture",
+            "society"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/ngay-nguoi-khuyet-tat-viet-nam-1998.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Cổng Thông tin điện tử Chính phủ - Luật Người khuyết tật Việt Nam (Điều 11) • Lời động viên bất hủ của Chủ tịch Hồ Chí Minh về nghị lực vượt lên nghịch cảnh",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Cổng Thông tin điện tử Chính phủ - Luật Người khuyết tật Việt Nam (Điều 11)",
+              "url": "https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=95621"
+            },
+            {
+              "type": "quote",
+              "name": "Lời động viên bất hủ của Chủ tịch Hồ Chí Minh về nghị lực vượt lên nghịch cảnh",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Cổng Thông tin điện tử Chính phủ - Luật Người khuyết tật Việt Nam (Điều 11) • Lời động viên bất hủ của Chủ tịch Hồ Chí Minh về nghị lực vượt lên nghịch cảnh • Wikipedia tiếng Việt • Trích lời nói của Hoàng đế trước khi thân chinh • Trích thi phẩm kiệt tác 'Đất nước'"
+    },
+    "04-19": {
+      "dateKey": "04-19",
+      "title": "Dấu mốc lịch sử ngày 19/04 — Dương Thị Xuân Quý",
+      "summary": "Kỷ niệm ngày sinh của nhà văn, nhà báo - liệt sĩ Dương Thị Xuân Quý (19/04/1941).",
+      "cover": "figures/duong-thi-xuan-quy.webp",
+      "figureIds": [
+        "duong-thi-xuan-quy"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Nhật ký chiến trường của nhà văn - liệt sĩ Dương Thị Xuân Quý"
+    },
+    "04-20": {
+      "dateKey": "04-20",
+      "title": "Dấu mốc lịch sử ngày 20/04 — Ngô Tất Tố",
+      "summary": "Tưởng nhớ ngày mất của Ngô Tất Tố.",
+      "cover": "figures/ngo-tat-to.jpg",
+      "figureIds": [
+        "ngo-tat-to"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Quan điểm văn học hiện thực của tác giả 'Tắt đèn'"
+    },
+    "04-21": {
+      "dateKey": "04-21",
+      "title": "Chiến thắng Xuân Lộc (1975)",
+      "summary": "Kỷ niệm Chiến thắng Xuân Lộc và giải phóng tỉnh Long Khánh (21/04/1975).",
+      "cover": "events/chien-thang-xuan-loc-1975.webp",
+      "figureIds": [
+        "tran-anh-tong"
+      ],
+      "events": [
+        {
+          "id": "chien-thang-xuan-loc-1975",
+          "year": 1975,
+          "date": {
+            "day": 21,
+            "month": 4,
+            "year": 1975,
+            "display": "21/04/1975"
+          },
+          "title": "Chiến thắng Xuân Lộc",
+          "summary": "Trận quyết chiến chiến lược đập tan 'Cánh cửa thép' bảo vệ cửa ngõ phía Đông Sài Gòn trong mùa Xuân năm 1975. Sau 12 ngày đêm chiến đấu vô cùng ác liệt với lối đánh vây lấn, chia cắt cô lập làm tan rã hoàn toàn lực lượng phòng thủ trọng yếu của địch, rạng sáng ngày 21/04/1975, thị xã Xuân Lộc và toàn tỉnh Long Khánh được giải phóng, mở toang đường tiến vào Chiến dịch Hồ Chí Minh lịch sử.",
+          "caption": "Kỷ niệm Chiến thắng Xuân Lộc và giải phóng tỉnh Long Khánh (21/04/1975).",
+          "quote": "Cánh cửa thép Xuân Lộc đã mở, đại quân ta sẵn sàng tiến thẳng vào sào huyệt cuối cùng!",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [
+            "ho-chi-minh"
+          ],
+          "figureIds": [
+            "ho-chi-minh"
+          ],
+          "cover": "events/chien-thang-xuan-loc-1975.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Ý nghĩa chiến lược của Chiến dịch Xuân Lộc (09/04 – 21/04/1975)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_Xu%C3%A2n_L%E1%BB%99c"
+            },
+            {
+              "type": "quote",
+              "name": "Ý nghĩa chiến lược của Chiến dịch Xuân Lộc (09/04 – 21/04/1975)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Ý nghĩa chiến lược của Chiến dịch Xuân Lộc (09/04 – 21/04/1975) • Tư tưởng cầu hiền và trị quốc thời vua Trần Anh Tông (Đại Việt sử ký toàn thư)"
+    },
+    "04-22": {
+      "dateKey": "04-22",
+      "title": "Dấu mốc lịch sử ngày 22/04 — Dương Bá Trạc (Tuyết Huy)",
+      "summary": "Kỷ niệm ngày sinh của chí sĩ yêu nước, học giả Dương Bá Trạc (22/04/1884).",
+      "cover": "figures/duong-ba-trac.webp",
+      "figureIds": [
+        "duong-ba-trac"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng khai dân trí trong phong trào Đông Kinh Nghĩa Thục (1907)"
+    },
+    "04-23": {
+      "dateKey": "04-23",
+      "title": "Giải phóng thị xã Hàm Tân và tỉnh Bình Tuy (1975)",
+      "summary": "Kỷ niệm Ngày giải phóng thị xã Hàm Tân và tỉnh Bình Tuy (23/04/1975).",
+      "cover": "events/giai-phong-thi-xa-ham-tan-va-tinh-binh-tuy-1975.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "giai-phong-thi-xa-ham-tan-va-tinh-binh-tuy-1975",
+          "year": 1975,
+          "date": {
+            "day": 23,
+            "month": 4,
+            "year": 1975,
+            "display": "23/04/1975"
+          },
+          "title": "Giải phóng thị xã Hàm Tân và tỉnh Bình Tuy",
+          "summary": "Thắng lợi quan trọng trên hướng tiến công ven biển của Cánh quân Duyên Hải ngay sau khi đập tan phòng tuyến Xuân Lộc. Rạng sáng ngày 23/04/1975, Quân Giải phóng phối hợp cùng lực lượng vũ trang địa phương làm chủ hoàn toàn thị xã Hàm Tân và giải phóng toàn tỉnh Bình Tuy (nay thuộc tỉnh Bình Thuận), nối thông hành lang chiến lược áp sát phía Đông Sài Gòn.",
+          "caption": "Kỷ niệm Ngày giải phóng thị xã Hàm Tân và tỉnh Bình Tuy (23/04/1975).",
+          "quote": "Phối hợp chặt chẽ giữa bộ đội chủ lực và lực lượng vũ trang địa phương, giải phóng đến đâu giữ vững vùng giải phóng đến đó.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/giai-phong-thi-xa-ham-tan-va-tinh-binh-tuy-1975.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Diễn biến tiến công của Cánh quân Duyên Hải trên hướng Đông Nam Bộ tháng 4/1975",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/B%C3%ACnh_Tuy"
+            },
+            {
+              "type": "quote",
+              "name": "Diễn biến tiến công của Cánh quân Duyên Hải trên hướng Đông Nam Bộ tháng 4/1975",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Diễn biến tiến công của Cánh quân Duyên Hải trên hướng Đông Nam Bộ tháng 4/1975"
+    },
+    "04-24": {
+      "dateKey": "04-24",
+      "title": "Dấu mốc lịch sử ngày 24/04 — Hà Huy Tập",
+      "summary": "Kỷ niệm ngày sinh của Hà Huy Tập.",
+      "cover": "figures/ha-huy-tap.webp",
+      "figureIds": [
+        "ha-huy-tap",
+        "tran-duc-thao"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Lời tuyên bố đanh thép trước tòa án của thực dân Pháp • Tư tưởng cốt lõi trong công trình 'Tìm cội nguồn của ngôn ngữ và ý thức' của GS. Trần Đức Thảo"
+    },
+    "04-25": {
+      "dateKey": "04-25",
+      "title": "Dấu mốc lịch sử ngày 25/04 — Đào Duy Anh",
+      "summary": "Kỷ niệm ngày sinh của Đào Duy Anh.",
+      "cover": "figures/dao-duy-anh.webp",
+      "figureIds": [
+        "dao-duy-anh",
+        "le-van-luong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Quan điểm nghiên cứu văn hóa sử của Giáo sư Đào Duy Anh • Khí phách của các chiến sĩ cộng sản trong Vụ án đường Barbier và lao tù Côn Đảo"
+    },
+    "04-26": {
+      "dateKey": "04-26",
+      "title": "Mở màn Chiến dịch Hồ Chí Minh lịch sử (1975)",
+      "summary": "Kỷ niệm ngày mở màn Chiến dịch Hồ Chí Minh lịch sử (26/04/1975).",
+      "cover": "events/mo-man-chien-dich-ho-chi-minh-lich-su-1975.webp",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "mo-man-chien-dich-ho-chi-minh-lich-su-1975",
+          "year": 1975,
+          "date": {
+            "day": 26,
+            "month": 4,
+            "year": 1975,
+            "display": "26/04/1975"
+          },
+          "title": "Mở màn Chiến dịch Hồ Chí Minh lịch sử",
+          "summary": "Trận quyết chiến chiến lược cuối cùng kết thúc thắng lợi cuộc kháng chiến chống Mỹ cứu nước của dân tộc Việt Nam. Đúng 17 giờ ngày 26/04/1975, năm cánh quân hùng hậu của Quân Giải phóng đồng loạt nổ súng mở màn Chiến dịch Hồ Chí Minh, vượt qua các tuyến phòng thủ vòng ngoài của địch để tiến thẳng vào trung tâm Sài Gòn – Gia Định.",
+          "caption": "Kỷ niệm ngày mở màn Chiến dịch Hồ Chí Minh lịch sử (26/04/1975).",
+          "quote": "Thần tốc, thần tốc hơn nữa; táo bạo, táo bạo hơn nữa; tranh thủ từng giờ, từng phút, xốc tới mặt trận, giải phóng miền Nam. Quyết chiến và toàn thắng!",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [
+            "ho-chi-minh"
+          ],
+          "figureIds": [
+            "ho-chi-minh"
+          ],
+          "cover": "events/mo-man-chien-dich-ho-chi-minh-lich-su-1975.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Mệnh lệnh lịch sử của Đại tướng, Tổng Tư lệnh Võ Nguyên Giáp tháng 4/1975",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_H%E1%BB%93_Ch%C3%AD_Minh"
+            },
+            {
+              "type": "quote",
+              "name": "Mệnh lệnh lịch sử của Đại tướng, Tổng Tư lệnh Võ Nguyên Giáp tháng 4/1975",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Mệnh lệnh lịch sử của Đại tướng, Tổng Tư lệnh Võ Nguyên Giáp tháng 4/1975"
+    },
+    "04-27": {
+      "dateKey": "04-27",
+      "title": "Ngày Kiến trúc Việt Nam (1948)",
+      "summary": "Kỷ niệm Ngày Kiến trúc Việt Nam và ngày thành lập Hội Kiến trúc sư Việt Nam (27/04/1948).",
+      "cover": "events/ngay-kien-truc-viet-nam-1948.jpg",
+      "figureIds": [
+        "le-ngoc-han",
+        "phu-phong-cong-chua"
+      ],
+      "events": [
+        {
+          "id": "ngay-kien-truc-viet-nam-1948",
+          "year": 1948,
+          "date": {
+            "day": 27,
+            "month": 4,
+            "year": 1948,
+            "display": "27/04/1948"
+          },
+          "title": "Ngày Kiến trúc Việt Nam",
+          "summary": "Ngày truyền thống của giới kiến trúc sư và ngành Kiến trúc Việt Nam. Ngày 27/04/1948, tại chiến khu Việt Bắc, Chủ tịch Hồ Chí Minh đã gửi bức thư lịch sử cho Hội nghị Kiến trúc sư đầu tiên, đặt nền móng cho sự ra đời của Đoàn Kiến trúc sư Việt Nam (nay là Hội Kiến trúc sư Việt Nam) với sứ mệnh kiến thiết không gian sống giàu bản sắc dân tộc.",
+          "caption": "Kỷ niệm Ngày Kiến trúc Việt Nam và ngày thành lập Hội Kiến trúc sư Việt Nam (27/04/1948).",
+          "quote": "Trong bốn điều cần thiết cho dân sống là: ở và đi đứng, cũng quan trọng như ăn và mặc. Vì vậy việc kiến trúc là một việc rất quan hệ.",
+          "category": "Văn hóa & Di sản",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "culture",
+            "architecture"
+          ],
+          "figure_ids": [
+            "ho-chi-minh"
+          ],
+          "figureIds": [
+            "ho-chi-minh"
+          ],
+          "cover": "events/ngay-kien-truc-viet-nam-1948.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Trích Thư của Chủ tịch Hồ Chí Minh gửi Hội nghị Kiến trúc sư Việt Nam (Tháng 4/1948)",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/H%E1%BB%99i_Ki%E1%BA%BFn_tr%C3%BAc_s%C6%B0_Vi%E1%BB%87t_Nam"
+            },
+            {
+              "type": "quote",
+              "name": "Trích Thư của Chủ tịch Hồ Chí Minh gửi Hội nghị Kiến trúc sư Việt Nam (Tháng 4/1948)",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Trích Thư của Chủ tịch Hồ Chí Minh gửi Hội nghị Kiến trúc sư Việt Nam (Tháng 4/1948) • Trích tuyệt tác 'Ai tư vãn' khóc vua Quang Trung • Ghi chép về đức hạnh và thụy hiệu Uyển Hòa trong Đại Nam chính biên liệt truyện"
+    },
+    "04-28": {
+      "dateKey": "04-28",
+      "title": "Phi đội Quyết Thắng tập kích sân bay Tân Sơn Nhất (1975)",
+      "summary": "Kỷ niệm chiến công của Phi đội Quyết Thắng tập kích sân bay Tân Sơn Nhất (28/04/1975).",
+      "cover": "events/phi-doi-quyet-thang-tap-kich-san-bay-tan-son-nhat-1975.jpg",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "phi-doi-quyet-thang-tap-kich-san-bay-tan-son-nhat-1975",
+          "year": 1975,
+          "date": {
+            "day": 28,
+            "month": 4,
+            "year": 1975,
+            "display": "28/04/1975"
+          },
+          "title": "Phi đội Quyết Thắng tập kích sân bay Tân Sơn Nhất",
+          "summary": "Trận đánh trên không táo bạo và độc đáo bậc nhất trong Chiến dịch Hồ Chí Minh lịch sử. Chiều ngày 28/04/1975, 'Phi đội Quyết Thắng' của Không quân nhân dân Việt Nam do Nguyễn Thành Trung dẫn đầu đã điều khiển 5 máy bay cường kích A-37 thu được của đối phương bất ngờ ném bom vào khu quân sự sân bay Tân Sơn Nhất, phá hủy hàng chục máy bay và làm tê liệt hoàn toàn cầu hàng không của địch.",
+          "caption": "Kỷ niệm chiến công của Phi đội Quyết Thắng tập kích sân bay Tân Sơn Nhất (28/04/1975).",
+          "quote": "Dùng chính máy bay thu được của địch giáng đòn sấm sét ngay giữa sào huyệt Tân Sơn Nhất!",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [
+            "ho-chi-minh"
+          ],
+          "figureIds": [
+            "ho-chi-minh"
+          ],
+          "cover": "events/phi-doi-quyet-thang-tap-kich-san-bay-tan-son-nhat-1975.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Ý nghĩa chiến dịch của trận không kích chiều 28/04/1975 trong Chiến dịch Hồ Chí Minh",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_t%E1%BA%ADp_k%C3%ADch_s%C3%A2n_bay_T%C3%A2n_S%C6%A1n_Nh%E1%BA%A5t_n%C4%83m_1975"
+            },
+            {
+              "type": "quote",
+              "name": "Ý nghĩa chiến dịch của trận không kích chiều 28/04/1975 trong Chiến dịch Hồ Chí Minh",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Ý nghĩa chiến dịch của trận không kích chiều 28/04/1975 trong Chiến dịch Hồ Chí Minh"
+    },
+    "04-29": {
+      "dateKey": "04-29",
+      "title": "Dấu mốc lịch sử ngày 29/04 — Nguyễn Huy Thiệp",
+      "summary": "Kỷ niệm ngày sinh của nhà văn Nguyễn Huy Thiệp (29/04/1950).",
+      "cover": "figures/nguyen-huy-thiep.jpg",
+      "figureIds": [
+        "nguyen-huy-thiep",
+        "pham-van-dong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Cảm hứng nhân sinh trong truyện ngắn 'Muối của rừng' (1986) • Tư tưởng văn hóa và lịch sử của Thủ tướng Phạm Văn Đồng"
+    },
+    "04-30": {
+      "dateKey": "04-30",
+      "title": "Ngày Giải phóng miền Nam, thống nhất đất nước (1975)",
+      "summary": "Kỷ niệm Ngày Giải phóng miền Nam, thống nhất đất nước (30/04/1975).",
+      "cover": "events/ngay-giai-phong-mien-nam-thong-nhat-dat-nuoc-1975.webp",
+      "figureIds": [
+        "nguyen-phuc-tan"
+      ],
+      "events": [
+        {
+          "id": "ngay-giai-phong-mien-nam-thong-nhat-dat-nuoc-1975",
+          "year": 1975,
+          "date": {
+            "day": 30,
+            "month": 4,
+            "year": 1975,
+            "display": "30/04/1975"
+          },
+          "title": "Ngày Giải phóng miền Nam, thống nhất đất nước",
+          "summary": "Đỉnh cao chói lọi của lịch sử giữ nước, mốc son vĩ đại kết thúc thắng lợi cuộc kháng chiến chống Mỹ cứu nước kéo dài 21 năm. Vào lúc 11 giờ 30 phút ngày 30/04/1975, xe tăng quân giải phóng đã húc đổ cổng Dinh Độc Lập, hiện thực hóa khát vọng hòa bình, độc lập và thống nhất non sông.",
+          "caption": "Kỷ niệm Ngày Giải phóng miền Nam, thống nhất đất nước (30/04/1975).",
+          "quote": "Như có Bác Hồ trong ngày vui đại thắng, khúc hát vui ca mừng chiến thắng hoan hô...",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/ngay-giai-phong-mien-nam-thong-nhat-dat-nuoc-1975.webp",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Ca khúc 'Như có Bác Hồ trong ngày vui đại thắng' của nhạc sĩ Phạm Tuyên",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/S%E1%BB%B1_ki%E1%BB%87n_30_th%C3%A1ng_4_n%C4%83m_1975"
+            },
+            {
+              "type": "quote",
+              "name": "Ca khúc 'Như có Bác Hồ trong ngày vui đại thắng' của nhạc sĩ Phạm Tuyên",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Ca khúc 'Như có Bác Hồ trong ngày vui đại thắng' của nhạc sĩ Phạm Tuyên • Tư tưởng an dân lập ấp của các chúa Nguyễn"
+    }
+  }
+}

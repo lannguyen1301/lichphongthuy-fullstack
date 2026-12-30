@@ -1,0 +1,545 @@
+{
+  "month": "06",
+  "days": {
+    "06-01": {
+      "dateKey": "06-01",
+      "title": "Dấu mốc lịch sử ngày 01/06 — Hoàng Đình Giong (Vũ Đức)",
+      "summary": "Kỷ niệm ngày sinh của nhà lãnh đạo tiền bối, Anh hùng LLVTND Hoàng Đình Giong (01/06/1904).",
+      "cover": "figures/hoang-dinh-giong.jpg",
+      "figureIds": [
+        "hoang-dinh-giong",
+        "nguyen-phuc-chu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Cuộc đời và sự nghiệp cách mạng của đồng chí Hoàng Đình Giong • Tư tưởng Nam tiến trong chiến lược trị quốc của chúa Nguyễn"
+    },
+    "06-02": {
+      "dateKey": "06-02",
+      "title": "Dấu mốc lịch sử ngày 02/06 — Phạm Huỳnh Tam Lang",
+      "summary": "Tưởng nhớ ngày mất của danh thủ, huấn luyện viên huyền thoại Phạm Huỳnh Tam Lang (02/06/2014).",
+      "cover": "figures/pham-huynh-tam-lang.jpg",
+      "figureIds": [
+        "pham-huynh-tam-lang",
+        "xuan-sach",
+        "xuan-tien"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Nhân cách thể thao cao thượng của tượng đài Phạm Huỳnh Tam Lang • Tư tưởng văn chương của tác giả tập thơ trào phúng 'Chân dung nhà văn' • Trích lời bài hát 'Khúc hát ân tình' (Nhạc: Xuân Tiên - Lời: Song Hương)"
+    },
+    "06-03": {
+      "dateKey": "06-03",
+      "title": "Dấu mốc lịch sử ngày 03/06 — Thế Lữ (Nguyễn Thứ Lễ)",
+      "summary": "Tưởng nhớ ngày mất của Thế Lữ (Nguyễn Thứ Lễ) (03/06/1989).",
+      "cover": "figures/the-lu.jpg",
+      "figureIds": [
+        "the-lu",
+        "vu-bang"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích kiệt tác thơ 'Nhớ rừng' (1934) • Trích tùy bút 'Thương nhớ mười hai' của nhà văn Vũ Bằng"
+    },
+    "06-04": {
+      "dateKey": "06-04",
+      "title": "Dấu mốc lịch sử ngày 04/06 — Nguyễn Lâm",
+      "summary": "Kỷ niệm ngày sinh của Phò mã, danh tướng giữ thành Hà Nội Nguyễn Lâm (04/06/1844).",
+      "cover": "figures/nguyen-lam.jpg",
+      "figureIds": [
+        "nguyen-lam"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tấm gương trung hiếu tử tiết của hai cha con Nguyễn Tri Phương và Nguyễn Lâm tại thành Hà Nội (1873)"
+    },
+    "06-05": {
+      "dateKey": "06-05",
+      "title": "Dấu mốc lịch sử ngày 05/06 — Lê Anh Xuân (Ca Lê Hiến)",
+      "summary": "Kỷ niệm ngày sinh của Lê Anh Xuân (Ca Lê Hiến).",
+      "cover": "figures/le-anh-xuan.jpg",
+      "figureIds": [
+        "le-anh-xuan"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích bài thơ 'Dáng đứng Việt Nam'"
+    },
+    "06-06": {
+      "dateKey": "06-06",
+      "title": "Dấu mốc lịch sử ngày 06/06 — Nguyễn Công Hoan",
+      "summary": "Tưởng nhớ ngày mất của Nguyễn Công Hoan (06/06/1977).",
+      "cover": "figures/nguyen-cong-hoan.webp",
+      "figureIds": [
+        "nguyen-cong-hoan",
+        "phan-dinh-phung"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Quan điểm về văn học trào phúng của Nguyễn Công Hoan • Khí tiết sắt đá của cụ Phan Đình Phùng khi khước từ thư dụ hàng của thực dân Pháp"
+    },
+    "06-07": {
+      "dateKey": "06-07",
+      "title": "Dấu mốc lịch sử ngày 07/06 — Mai Xuân Thưởng",
+      "summary": "Tưởng nhớ ngày mất của Mai Xuân Thưởng.",
+      "cover": "figures/mai-xuan-thuong.jpg",
+      "figureIds": [
+        "mai-xuan-thuong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Khí tiết hào hùng trước khi bước ra pháp trường"
+    },
+    "06-08": {
+      "dateKey": "06-08",
+      "title": "Sự kiện bức ảnh lịch sử \"Em bé Napalm\" (1972)",
+      "summary": "Kỷ niệm sự kiện bức ảnh lịch sử \"Em bé Napalm\" ra đời (08/06/1972).",
+      "cover": "events/su-kien-buc-anh-lich-su-em-be-napalm-1972.jpg",
+      "figureIds": [
+        "luu-huu-phuoc"
+      ],
+      "events": [
+        {
+          "id": "su-kien-buc-anh-lich-su-em-be-napalm-1972",
+          "year": 1972,
+          "date": {
+            "day": 8,
+            "month": 6,
+            "year": 1972,
+            "display": "08/06/1972"
+          },
+          "title": "Sự kiện bức ảnh lịch sử \"Em bé Napalm\"",
+          "summary": "Một trong những khoảnh khắc gây chấn động nhất trong lịch sử nhiếp ảnh thế giới và chiến tranh Việt Nam. Ngày 08/06/1972, tại Trảng Bàng (Tây Ninh), phóng viên Nick Út đã ghi lại hình ảnh cô bé Phan Thị Kim Phúc đang hoảng loạn chạy thoát thân khỏi trận bom napalm của quân đội Sài Gòn. Bức ảnh mang sức mạnh hơn vạn lời nói, lập tức thổi bùng lên làn sóng phản chiến dữ dội trên toàn cầu, thức tỉnh lương tri nhân loại.",
+          "caption": "Kỷ niệm sự kiện bức ảnh lịch sử \"Em bé Napalm\" ra đời (08/06/1972).",
+          "quote": "Bức ảnh phơi bày sự khốc liệt tận cùng của chiến tranh phi nghĩa, góp phần làm thay đổi cục diện dư luận thế giới về cuộc chiến tại Việt Nam.",
+          "category": "Lịch sử Việt Nam",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/su-kien-buc-anh-lich-su-em-be-napalm-1972.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Đánh giá của giới truyền thông quốc tế về sức mạnh của bức ảnh",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Em_b%C3%A9_Napalm"
+            },
+            {
+              "type": "quote",
+              "name": "Đánh giá của giới truyền thông quốc tế về sức mạnh của bức ảnh",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Đánh giá của giới truyền thông quốc tế về sức mạnh của bức ảnh • Trích lời bài hát phong trào 'Lên đàng' (1944)"
+    },
+    "06-09": {
+      "dateKey": "06-09",
+      "title": "Dấu mốc lịch sử ngày 09/06 — Quế Sơn Quận công (Nguyễn Phúc Miên Ngô)",
+      "summary": "Kỷ niệm ngày sinh của Quế Sơn Quận công Nguyễn Phúc Miên Ngô (09/06/1831).",
+      "cover": "figures/que-son-quan-cong.jpg",
+      "figureIds": [
+        "que-son-quan-cong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Ghi chép về Quế Sơn Quận công trong Đại Nam chính biên liệt truyện"
+    },
+    "06-10": {
+      "dateKey": "06-10",
+      "title": "Dấu mốc lịch sử ngày 10/06 — Thế Lữ (Nguyễn Thứ Lễ)",
+      "summary": "Kỷ niệm ngày sinh của nhà thơ, Nghệ sĩ Nhân dân Thế Lữ (10/06/1907).",
+      "cover": "figures/the-lu.jpg",
+      "figureIds": [
+        "the-lu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích kiệt tác thơ 'Nhớ rừng' (1934)"
+    },
+    "06-11": {
+      "dateKey": "06-11",
+      "title": "Dấu mốc lịch sử ngày 11/06 — Lê Quý Đôn",
+      "summary": "Tưởng nhớ ngày mất của Lê Quý Đôn (11/06/1784).",
+      "cover": "figures/le-quy-don.jpg",
+      "figureIds": [
+        "le-quy-don",
+        "nguyen-phuc-chu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng phát triển quốc gia toàn diện của Lê Quý Đôn • Tư tưởng Nam tiến trong chiến lược trị quốc của chúa Nguyễn"
+    },
+    "06-12": {
+      "dateKey": "06-12",
+      "title": "Dấu mốc lịch sử ngày 12/06 — Đỗ Quang Thắng (Đỗ Duy Tư)",
+      "summary": "Kỷ niệm ngày sinh của nguyên Ủy viên Bộ Chính trị Đỗ Quang Thắng (12/06/1927).",
+      "cover": "figures/do-quang-thang.jpg",
+      "figureIds": [
+        "do-quang-thang"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Dấu ấn cuộc đời hoạt động cách mạng của đồng chí Đỗ Quang Thắng"
+    },
+    "06-13": {
+      "dateKey": "06-13",
+      "title": "Dấu mốc lịch sử ngày 13/06 — Lương Văn Can",
+      "summary": "Tưởng nhớ ngày mất của Lương Văn Can.",
+      "cover": "figures/luong-van-can.jpg",
+      "figureIds": [
+        "luong-van-can"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Chủ trương đổi mới giáo dục của Đông Kinh Nghĩa Thục"
+    },
+    "06-14": {
+      "dateKey": "06-14",
+      "title": "Dấu mốc lịch sử ngày 14/06 — Nguyễn Lân",
+      "summary": "Kỷ niệm ngày sinh của Giáo sư, Nhà giáo Nhân dân Nguyễn Lân (14/06/1906).",
+      "cover": "figures/nguyen-lan.jpg",
+      "figureIds": [
+        "nguyen-lan"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng sư phạm và tấm gương khổ học của Nhà giáo Nhân dân Nguyễn Lân"
+    },
+    "06-15": {
+      "dateKey": "06-15",
+      "title": "Dấu mốc lịch sử ngày 15/06 — Hồ Tùng Mậu (Hồ Bá Cự)",
+      "summary": "Kỷ niệm ngày sinh của Hồ Tùng Mậu (Hồ Bá Cự).",
+      "cover": "figures/ho-tung-mau.jpg",
+      "figureIds": [
+        "ho-tung-mau"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Khí tiết cách mạng trong chốn lao tù"
+    },
+    "06-16": {
+      "dateKey": "06-16",
+      "title": "Dấu mốc lịch sử ngày 16/06 — Hoàng đế Thiệu Trị (Nguyễn Phúc Miên Tông)",
+      "summary": "Kỷ niệm ngày sinh của Hoàng đế Thiệu Trị – Nguyễn Phúc Miên Tông (16/06/1807).",
+      "cover": "figures/thieu-tri.jpg",
+      "figureIds": [
+        "thieu-tri"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng trị quốc của vua Thiệu Trị ghi trong Đại Nam thực lục"
+    },
+    "06-17": {
+      "dateKey": "06-17",
+      "title": "Ngày xử tử các chí sĩ Khởi nghĩa Yên Bái (Nguyễn Thái Học, Phó Đức Chính...) (1930)",
+      "summary": "Tưởng niệm ngày hy sinh anh dũng của các liệt sĩ Khởi nghĩa Yên Bái (17/06/1930).",
+      "cover": "events/ngay-xu-tu-cac-chi-si-khoi-nghia-yen-bai-nguyen-thai-hoc-pho-1930.jpg",
+      "figureIds": [
+        "nguyen-thai-hoc",
+        "to-ngoc-van"
+      ],
+      "events": [
+        {
+          "id": "ngay-xu-tu-cac-chi-si-khoi-nghia-yen-bai-nguyen-thai-hoc-pho-1930",
+          "year": 1930,
+          "date": {
+            "day": 17,
+            "month": 6,
+            "year": 1930,
+            "display": "17/06/1930"
+          },
+          "title": "Ngày xử tử các chí sĩ Khởi nghĩa Yên Bái (Nguyễn Thái Học, Phó Đức Chính...)",
+          "summary": "Bản anh hùng ca bi tráng bậc nhất của phong trào yêu nước đầu thế kỷ 20. Rạng sáng ngày 17/06/1930, tại pháp trường Yên Bái, lãnh tụ Nguyễn Thái Học, chí sĩ Phó Đức Chính cùng 11 đồng chí trong Việt Nam Quốc dân Đảng đã hiên ngang bước lên đoạn đầu đài, hô vang khẩu hiệu 'Việt Nam muôn năm!', minh chứng sáng ngời cho khí phách 'không thành công cũng thành nhân'.",
+          "caption": "Tưởng niệm ngày hy sinh anh dũng của các liệt sĩ Khởi nghĩa Yên Bái (17/06/1930).",
+          "quote": "Không thành công cũng thành nhân! Chết vì Tổ quốc là cái chết vinh quang nhất.",
+          "category": "Cách mạng & Độc lập",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "revolutionary"
+          ],
+          "figure_ids": [
+            "nguyen-thai-hoc"
+          ],
+          "figureIds": [
+            "nguyen-thai-hoc"
+          ],
+          "cover": "events/ngay-xu-tu-cac-chi-si-khoi-nghia-yen-bai-nguyen-thai-hoc-pho-1930.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Khí tiết bất khuất của nhà lãnh đạo Nguyễn Thái Học trước pháp trường thực dân Pháp",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Kh%E1%BB%9Fi_ngh%C4%A9a_Y%C3%AAn_B%C3%A1i"
+            },
+            {
+              "type": "quote",
+              "name": "Khí tiết bất khuất của nhà lãnh đạo Nguyễn Thái Học trước pháp trường thực dân Pháp",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Khí tiết bất khuất của nhà lãnh đạo Nguyễn Thái Học trước pháp trường thực dân Pháp • Câu nói bất hủ của các chiến sĩ Khởi nghĩa Yên Bái • Quan điểm nghệ thuật phục vụ kháng chiến"
+    },
+    "06-18": {
+      "dateKey": "06-18",
+      "title": "Dấu mốc lịch sử ngày 18/06 — Phạm Văn Bạch",
+      "summary": "Kỷ niệm ngày sinh của cố Chánh án Tòa án nhân dân tối cao Phạm Văn Bạch (18/06/1910).",
+      "cover": "figures/pham-van-bach.jpg",
+      "figureIds": [
+        "pham-van-bach"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tư tưởng xây dựng nền tư pháp nhân dân của Tiến sĩ Luật khoa Phạm Văn Bạch"
+    },
+    "06-19": {
+      "dateKey": "06-19",
+      "title": "Dấu mốc lịch sử ngày 19/06 — Lưu Trọng Lư",
+      "summary": "Kỷ niệm ngày sinh của nhà thơ, nhà soạn kịch Lưu Trọng Lư (19/06/1911).",
+      "cover": "figures/luu-trong-lu.jpg",
+      "figureIds": [
+        "luu-trong-lu",
+        "nguyen-hao-vinh",
+        "pham-hong-thai"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Quan niệm nghệ thuật của Lưu Trọng Lư trong phong trào Thơ mới Việt Nam • HTV - Doanh nhân Nguyễn Háo Vĩnh: Người có công trong ngành xuất bản và khai mở dân trí • Lời đề tựa trong bản in Truyện Lục Vân Tiên (nhà in Xưa Nay xuất bản) • Câu thơ cảm khái của học giả Trần Huy Liệu trước khí phách Phạm Hồng Thái (1924)"
+    },
+    "06-20": {
+      "dateKey": "06-20",
+      "title": "Dấu mốc lịch sử ngày 20/06 — Tế Hanh (Trần Tế Hanh)",
+      "summary": "Kỷ niệm ngày sinh của nhà thơ Tế Hanh – Trần Tế Hanh (20/06/1921).",
+      "cover": "figures/te-hanh.jpg",
+      "figureIds": [
+        "te-hanh"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Cảm hứng quê hương và đất nước xuyên suốt sự nghiệp thơ ca của Tế Hanh"
+    },
+    "06-21": {
+      "dateKey": "06-21",
+      "title": "Dấu mốc lịch sử ngày 21/06 — Nguyễn Thuật (Hà Đình)",
+      "summary": "Kỷ niệm ngày sinh của Nguyễn Thuật (Hà Đình).",
+      "cover": "figures/nguyen-thuat.jpg",
+      "figureIds": [
+        "nguyen-thuat",
+        "pham-huy-thong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tóm tắt cốt cách danh sĩ triều Nguyễn • Tâm huyết nghiên cứu thời đại Hùng Vương của Viện sĩ Phạm Huy Thông"
+    },
+    "06-22": {
+      "dateKey": "06-22",
+      "title": "Dấu mốc lịch sử ngày 22/06 — Đặng Thùy Trâm",
+      "summary": "Tưởng nhớ ngày mất của Đặng Thùy Trâm (22/06/1970).",
+      "cover": "figures/dang-thuy-tram.webp",
+      "figureIds": [
+        "dang-thuy-tram",
+        "phan-van-tri"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Trích từ 'Nhật ký Đặng Thùy Trâm' • Trích thơ kháng Pháp Nam Bộ"
+    },
+    "06-23": {
+      "dateKey": "06-23",
+      "title": "Dấu mốc lịch sử ngày 23/06 — Hùng Lân (Hoàng Văn Cường)",
+      "summary": "Kỷ niệm ngày sinh của cố nhạc sĩ, nhà giáo âm nhạc Hùng Lân (23/06/1922).",
+      "cover": "figures/hung-lan.jpg",
+      "figureIds": [
+        "hung-lan"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tinh thần âm nhạc rèn luyện thể chất vì đất nước và sự nghiệp giáo dục nhạc lý của nhạc sĩ Hùng Lân"
+    },
+    "06-24": {
+      "dateKey": "06-24",
+      "title": "Chiến thắng Đắk Pơ (1954)",
+      "summary": "Kỷ niệm Chiến thắng Đắk Pơ lịch sử trên chiến trường Tây Nguyên (24/06/1954).",
+      "cover": "events/chien-thang-dak-po-1954.jpg",
+      "figureIds": [
+        "bui-xuan-phai",
+        "tran-van-khe"
+      ],
+      "events": [
+        {
+          "id": "chien-thang-dak-po-1954",
+          "year": 1954,
+          "date": {
+            "day": 24,
+            "month": 6,
+            "year": 1954,
+            "display": "24/06/1954"
+          },
+          "title": "Chiến thắng Đắk Pơ",
+          "summary": "Trận phục kích vận động xuất sắc bậc nhất của bộ đội chủ lực Liên khu 5 vào giai đoạn cuối cuộc kháng chiến chống Pháp. Ngày 24/06/1954, trên Quốc lộ 19 đoạn qua đèo Đắk Pơ (Gia Lai), Trung đoàn 96 cùng các lực lượng vũ trang Tây Nguyên đã tiêu diệt hoàn toàn Binh đoàn cơ động số 100 (GM 100) tinh nhuệ của Pháp, thu giữ hàng trăm xe cơ giới và pháo hạng nặng.",
+          "caption": "Kỷ niệm Chiến thắng Đắk Pơ lịch sử trên chiến trường Tây Nguyên (24/06/1954).",
+          "quote": "Đánh vận động phục kích thần tốc, khóa đầu khóa đuôi, chia cắt tiêu diệt gọn binh đoàn cơ động tinh nhuệ của địch ngay giữa ban ngày.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/chien-thang-dak-po-1954.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Nghệ thuật tác chiến vận động phục kích của Trung đoàn 96 Liên khu 5 trong trận Đắk Pơ",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_%C4%90%E1%BA%AFk_P%C6%A1"
+            },
+            {
+              "type": "quote",
+              "name": "Nghệ thuật tác chiến vận động phục kích của Trung đoàn 96 Liên khu 5 trong trận Đắk Pơ",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Nghệ thuật tác chiến vận động phục kích của Trung đoàn 96 Liên khu 5 trong trận Đắk Pơ • Ghi chép về tình yêu Hà Nội của họa sĩ Bùi Xuân Phái • Tâm huyết bảo tồn hồn cốt âm nhạc dân gian Việt Nam"
+    },
+    "06-25": {
+      "dateKey": "06-25",
+      "title": "Biệt động Sài Gòn tấn công Nhà hàng nổi Mỹ Cảnh (1965)",
+      "summary": "Kỷ niệm chiến công tấn công Nhà hàng nổi Mỹ Cảnh của Biệt động Sài Gòn (25/06/1965).",
+      "cover": "events/biet-dong-sai-gon-tan-cong-nha-hang-noi-my-canh-1965.jpg",
+      "figureIds": [
+        "ho-dac-di"
+      ],
+      "events": [
+        {
+          "id": "biet-dong-sai-gon-tan-cong-nha-hang-noi-my-canh-1965",
+          "year": 1965,
+          "date": {
+            "day": 25,
+            "month": 6,
+            "year": 1965,
+            "display": "25/06/1965"
+          },
+          "title": "Biệt động Sài Gòn tấn công Nhà hàng nổi Mỹ Cảnh",
+          "summary": "Một trong những chiến công vang dội và táo bạo nhất của lực lượng Biệt động Sài Gòn ngay giữa sào huyệt đối phương. Đêm ngày 25/06/1965, các chiến sĩ biệt động đã gài mìn tấn công Nhà hàng nổi Mỹ Cảnh trên sông Sài Gòn – tụ điểm ăn chơi được bảo vệ nghiêm ngặt của giới sĩ quan Mỹ, giáng một đòn sấm sét vào ý chí xâm lược của quân đội viễn chinh.",
+          "caption": "Kỷ niệm chiến công tấn công Nhà hàng nổi Mỹ Cảnh của Biệt động Sài Gòn (25/06/1965).",
+          "quote": "Xuất quỷ nhập thần, đánh trúng đầu não địch ngay giữa lòng thành phố, đó là khí phách của lực lượng Biệt động Sài Gòn.",
+          "category": "Quân sự & Bảo vệ Tổ quốc",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "history",
+            "military"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/biet-dong-sai-gon-tan-cong-nha-hang-noi-my-canh-1965.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt & Lịch sử Biệt động Sài Gòn",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt & Lịch sử Biệt động Sài Gòn",
+              "url": "https://vi.wikipedia.org/wiki/Nh%C3%A0_h%C3%A0ng_M%E1%BB%B9_C%E1%BA%A3nh"
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt & Lịch sử Biệt động Sài Gòn • Wikipedia tiếng Việt • Tư tưởng y đức của Giáo sư Hồ Đắc Di"
+    },
+    "06-26": {
+      "dateKey": "06-26",
+      "title": "Dấu mốc lịch sử ngày 26/06 — Trương Thị Sáu (Bà Nguyễn An Ninh)",
+      "summary": "Kỷ niệm ngày sinh của nhà hoạt động cách mạng Trương Thị Sáu (26/06/1899).",
+      "cover": "figures/truong-thi-sau.jpg",
+      "figureIds": [
+        "truong-thi-sau"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tấm gương hy sinh và cống hiến cho cách mạng của bà Trương Thị Sáu"
+    },
+    "06-27": {
+      "dateKey": "06-27",
+      "title": "Dấu mốc lịch sử ngày 27/06 — Nguyễn Ngọc Thăng (Lãnh binh Thăng)",
+      "summary": "Tưởng nhớ ngày mất của Nguyễn Ngọc Thăng (Lãnh binh Thăng).",
+      "cover": "figures/nguyen-ngoc-thang.jpg",
+      "figureIds": [
+        "nguyen-ngoc-thang",
+        "thach-lam"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Tinh thần quyết chiến của nghĩa quân Nam Bộ • Trích Lời tựa tập truyện ngắn 'Gió đầu mùa' (1937) của Thạch Lam"
+    },
+    "06-28": {
+      "dateKey": "06-28",
+      "title": "Ngày Gia đình Việt Nam (2001)",
+      "summary": "Kỷ niệm Ngày Gia đình Việt Nam (28/06).",
+      "cover": "events/ngay-gia-dinh-viet-nam-2001.jpg",
+      "figureIds": [],
+      "events": [
+        {
+          "id": "ngay-gia-dinh-viet-nam-2001",
+          "year": 2001,
+          "date": {
+            "day": 28,
+            "month": 6,
+            "year": 2001,
+            "display": "28/06/2001"
+          },
+          "title": "Ngày Gia đình Việt Nam",
+          "summary": "Ngày lễ lớn tôn vinh những giá trị văn hóa truyền thống cốt lõi của mái ấm gia đình Việt Nam. Ngày 04/05/2001, Thủ tướng Chính phủ đã ban hành Quyết định số 72/2001/QĐ-TTg chính thức chọn ngày 28 tháng 6 hằng năm là Ngày Gia đình Việt Nam, nhằm đề cao trách nhiệm gìn giữ nếp nhà hiếu nghĩa, thủy chung, hòa thuận để xây dựng xã hội phồn vinh.",
+          "caption": "Kỷ niệm Ngày Gia đình Việt Nam (28/06).",
+          "quote": "Nhiều gia đình cộng lại mới thành xã hội, xã hội tốt thì gia đình càng tốt, gia đình tốt thì xã hội mới tốt. Hạt nhân của xã hội là gia đình.",
+          "category": "Văn hóa & Di sản",
+          "scope": "vn",
+          "lang": "vi",
+          "tags": [
+            "culture",
+            "society"
+          ],
+          "figure_ids": [],
+          "figureIds": [],
+          "cover": "events/ngay-gia-dinh-viet-nam-2001.jpg",
+          "slides": [],
+          "editorial_note": null,
+          "nguon": "Wikipedia tiếng Việt • Lời huấn thị của Chủ tịch Hồ Chí Minh về vai trò nền tảng của gia đình đối với xã hội",
+          "sources": [
+            {
+              "type": "history",
+              "name": "Wikipedia tiếng Việt",
+              "url": "https://vi.wikipedia.org/wiki/Ng%C3%A0y_Gia_%C4%91%C3%ACnh_Vi%E1%BB%87t_Nam"
+            },
+            {
+              "type": "quote",
+              "name": "Lời huấn thị của Chủ tịch Hồ Chí Minh về vai trò nền tảng của gia đình đối với xã hội",
+              "url": null
+            }
+          ]
+        }
+      ],
+      "nguon": "Wikipedia tiếng Việt • Lời huấn thị của Chủ tịch Hồ Chí Minh về vai trò nền tảng của gia đình đối với xã hội"
+    },
+    "06-29": {
+      "dateKey": "06-29",
+      "title": "Dấu mốc lịch sử ngày 29/06 — Châu Văn Liêm",
+      "summary": "Kỷ niệm ngày sinh của nhà cách mạng tiền bối Châu Văn Liêm (29/06/1902).",
+      "cover": "figures/chau-van-liem.jpg",
+      "figureIds": [
+        "chau-van-liem",
+        "phan-huynh-dieu"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Dấu ấn hoạt động thành lập Đảng của đồng chí Châu Văn Liêm tại Nam Bộ • Trích ca khúc 'Cuộc đời vẫn đẹp sao' (Nhạc: Phan Huỳnh Điểu, Thơ: Dương Hương Ly)"
+    },
+    "06-30": {
+      "dateKey": "06-30",
+      "title": "Dấu mốc lịch sử ngày 30/06 — Trần Duệ Tông (Trần Kính)",
+      "summary": "Kỷ niệm ngày sinh Dương lịch của Hoàng đế Trần Duệ Tông (30/06/1337).",
+      "cover": "figures/tran-due-tong.jpg",
+      "figureIds": [
+        "tran-due-tong"
+      ],
+      "events": [],
+      "nguon": "Wikipedia tiếng Việt • Ghi chép về cuộc đời và chí hướng thân chinh của vua Trần Duệ Tông trong Đại Việt sử ký toàn thư"
+    }
+  }
+}
