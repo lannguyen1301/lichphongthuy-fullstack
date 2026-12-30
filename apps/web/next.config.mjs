@@ -53,7 +53,29 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      // Redirect URL ngắn chuẩn SEO từ bản v1 (308 Permanent)
+      // Redirect toàn bộ URL .html bản tĩnh v1 (lichphongthuy2) sang route Next.js v2 (Permanent)
+      { source: "/index.html", destination: "/", permanent: true },
+      { source: "/profile.html", destination: "/ho-so", permanent: true },
+      { source: "/battrach.html", destination: "/bat-trach", permanent: true },
+      { source: "/saohan.html", destination: "/sao-han", permanent: true },
+      { source: "/xongdat.html", destination: "/xong-dat", permanent: true },
+      { source: "/dungsu.html", destination: "/dung-su", permanent: true },
+      { source: "/utilities.html", destination: "/tien-ich", permanent: true },
+      { source: "/tuvi.html", destination: "/tu-vi", permanent: true },
+      { source: "/bazi.html", destination: "/bat-tu", permanent: true },
+      { source: "/xemtuoi.html", destination: "/hop-tuoi", permanent: true },
+      { source: "/phitinh.html", destination: "/phi-tinh", permanent: true },
+      { source: "/kymon.html", destination: "/ky-mon", permanent: true },
+      { source: "/sim.html", destination: "/phong-thuy-sim", permanent: true },
+      { source: "/vankhan.html", destination: "/van-khan", permanent: true },
+      { source: "/festival.html", destination: "/ngay-le", permanent: true },
+      { source: "/day.html", destination: "/lich-ngay", permanent: true },
+      { source: "/week.html", destination: "/lich-tuan", permanent: true },
+      { source: "/month.html", destination: "/lich-thang", permanent: true },
+      { source: "/year.html", destination: "/lich-nam", permanent: true },
+      { source: "/clock.html", destination: "/dong-ho", permanent: true },
+
+      // Redirect URL ngắn chuẩn SEO từ bản v1 (Permanent)
       { source: "/sim", destination: "/phong-thuy-sim", permanent: true },
       { source: "/kymon", destination: "/ky-mon", permanent: true },
       { source: "/phitinh", destination: "/phi-tinh", permanent: true },

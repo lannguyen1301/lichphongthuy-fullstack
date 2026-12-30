@@ -1,8 +1,14 @@
 import { appConfig } from "@/config/env.js";
 
 export const SITE_NAME = appConfig.appName || "Lịch Phong Thủy";
-export const SITE_URL = (appConfig.appUrl || "https://lichphongthuy.vn").replace(/\/+$/, "");
+const rawSiteUrl = String(appConfig.appUrl || "").trim().replace(/\/+$/, "");
+export const SITE_URL =
+  rawSiteUrl && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(rawSiteUrl)
+    ? rawSiteUrl
+    : "https://lichphongthuy.vn";
 export const BRAND_ICON_PATH = "/icon.svg";
+export const FAVICON_PATH = "/favicon.ico";
+export const APPLE_TOUCH_ICON_PATH = "/apple-touch-icon.png";
 export const MANIFEST_PATH = "/manifest.webmanifest";
 export const DEFAULT_OG_IMAGE = "/opengraph-image";
 export const DEFAULT_TWITTER_IMAGE = "/twitter-image";

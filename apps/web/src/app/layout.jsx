@@ -2,11 +2,13 @@ import "@/styles/main.scss";
 import { appConfig } from "@/config/env.js";
 import JsonLd from "@/components/seo/JsonLd.jsx";
 import {
+  APPLE_TOUCH_ICON_PATH,
   BRAND_ICON_PATH,
   DEFAULT_OG_IMAGE,
   DEFAULT_OG_IMAGE_HEIGHT,
   DEFAULT_OG_IMAGE_WIDTH,
   DEFAULT_TWITTER_IMAGE,
+  FAVICON_PATH,
   MANIFEST_PATH,
   SITE_NAME,
   SITE_URL,
@@ -36,12 +38,17 @@ export const metadata = {
         type: "image/svg+xml",
         sizes: "any",
       },
+      {
+        url: FAVICON_PATH,
+        sizes: "32x32",
+      },
     ],
-    shortcut: [BRAND_ICON_PATH],
+    shortcut: [FAVICON_PATH, BRAND_ICON_PATH],
     apple: [
       {
-        url: BRAND_ICON_PATH,
-        type: "image/svg+xml",
+        url: APPLE_TOUCH_ICON_PATH,
+        sizes: "180x180",
+        type: "image/png",
       },
     ],
   },
