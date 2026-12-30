@@ -35,16 +35,18 @@ export function SimPracticalSection({
   return (
     <section
       className={`sim-card sim-practical${guide.needsStrongRemedy ? " is-remedy-focus" : ""}`}
-      aria-label="Giải pháp cân bằng thực dụng theo ngành nghề"
+      aria-labelledby="sim-practical-title"
     >
       <div className="sim-card__head">
         <div>
-          <span className="sim-card__eyebrow">Phong thủy thực dụng • Trung lập &amp; Cân bằng</span>
-          <h3 className="sim-card__title">{guide.modeHeadline}</h3>
+          <span className="sim-card__eyebrow">Ứng dụng thực tế • Chọn ngành nghề đang làm</span>
+          <h3 className="sim-card__title" id="sim-practical-title">
+            {guide.modeHeadline}
+          </h3>
         </div>
 
-        <span className="sim-card__score">
-          {guide.remedyElement?.role}: Hành {remedyElVi}
+        <span className={`sim-el-tag sim-el-tag--${remedyElKey}`}>
+          {guide.remedyElement?.role}: {remedyElVi}
         </span>
       </div>
 
@@ -55,39 +57,41 @@ export function SimPracticalSection({
         value={selectedCareer}
         onChange={(nextCareer) => onSelectCareer?.(nextCareer)}
         roleMode="tablist"
-        ariaLabel="Chọn nhóm ngành nghề sử dụng SIM"
-        className="sim-career-bar"
+        ariaLabel="Chọn nhóm ngành nghề để nhận lời khuyên phù hợp"
+        className="sim-career-bar bento-pills--full"
       />
 
-      <div className="sim-career-box">
-        <span className="sim-career-box__title">
-          Ứng dụng thực tế cho nhóm {guide.career?.label}
-        </span>
-        <ul className="sim-career-notes">
-          {(guide.career?.notes || []).map((note, idx) => (
-            <li key={idx}>{note}</li>
-          ))}
-        </ul>
-      </div>
+      <div key={selectedCareer} className="sim-practical-dynamic is-anim-in">
+        <div className="sim-career-box">
+          <strong className="sim-career-box__title">
+            Góc nhìn cho nhóm {guide.career?.label}:
+          </strong>
+          <ul className="sim-career-notes">
+            {(guide.career?.notes || []).map((note, idx) => (
+              <li key={idx}>{note}</li>
+            ))}
+          </ul>
+        </div>
 
-      <div className="sim-remedy-grid">
-        {(guide.actions || []).map((act) => {
-          const iconMod = ACTION_ICONS[act.key] || "sim-sym--shield";
-          return (
-            <article key={act.key} className="sim-remedy-tile">
-              <div className="sim-remedy-tile__head">
-                <span className="sim-remedy-tile__ico" aria-hidden="true">
-                  <span className={`sim-sym ${iconMod}`} />
-                </span>
-                <div className="sim-remedy-tile__titles">
-                  <span className="sim-remedy-tile__badge">{act.badge}</span>
-                  <h4>{act.title}</h4>
+        <div className="sim-remedy-grid">
+          {(guide.actions || []).map((act) => {
+            const iconMod = ACTION_ICONS[act.key] || "sim-sym--shield";
+            return (
+              <article key={act.key} className="sim-remedy-tile">
+                <div className="sim-remedy-tile__head">
+                  <span className="sim-remedy-tile__ico" aria-hidden="true">
+                    <span className={`sim-sym ${iconMod}`} />
+                  </span>
+                  <div className="sim-remedy-tile__titles">
+                    <h4>{act.title}</h4>
+                    <span className="sim-remedy-tile__badge">{act.badge}</span>
+                  </div>
                 </div>
-              </div>
-              <p>{act.text}</p>
-            </article>
-          );
-        })}
+                <p>{act.text}</p>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

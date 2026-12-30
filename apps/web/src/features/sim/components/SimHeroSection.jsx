@@ -2,21 +2,21 @@
 
 import { AppLink as Link } from "@/lib/navigation.jsx";
 
-const RING_RADIUS = 50;
-const RING_CIRCUMFERENCE = Number((2 * Math.PI * RING_RADIUS).toFixed(2));
+const RING_RADIUS = 52;
+const RING_CIRCUMFERENCE = Number((2 * Math.PI * RING_RADIUS).toFixed(1));
 
 function mapToneClass(tone) {
-  if (tone === "good") return "is-good";
-  if (tone === "bad") return "is-bad";
+  if (tone === "good" || tone === "dai_cat" || tone === "cat") return "is-good";
+  if (tone === "bad" || tone === "hung") return "is-bad";
   if (tone === "warn") return "is-warn";
-  return "";
+  return "is-neutral";
 }
 
 function mapMeterTone(score, maxScore) {
-  const ratio = maxScore > 0 ? score / maxScore : 0;
-  if (ratio >= 0.72) return "is-good";
-  if (ratio < 0.5) return "is-warn";
-  return "";
+  const pct = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+  if (pct >= 75) return "is-good";
+  if (pct >= 55) return "is-neutral";
+  return "is-warn";
 }
 
 export function SimHeroSection({
@@ -30,13 +30,8 @@ export function SimHeroSection({
   if (!analysis) return null;
 
   const clampedScore = Math.max(0, Math.min(100, Number(analysis.totalScore) || 0));
-  const dashOffset = Number((RING_CIRCUMFERENCE * (1 - clampedScore / 100)).toFixed(2));
-  const ringTone =
-    analysis.grade?.tone === "good"
-      ? "is-good"
-      : analysis.grade?.tone === "bad"
-        ? "is-bad"
-        : "is-warn";
+  const dashOffset = Number((RING_CIRCUMFERENCE * (1 - clampedScore / 100)).toFixed(1));
+  const ringTone = mapToneClass(analysis.grade?.tone);
 
   const { batCuc, nguHanh, iching, van9LinhDong } = analysis.layers || {};
 
@@ -49,36 +44,40 @@ export function SimHeroSection({
     },
     {
       key: "nguHanh",
-      label: "2. Ngũ Hành & Âm Dương",
+      label: nguHanh?.hasProfile ? "2. Ngũ Hành & Dụng Thần" : "2. Ngũ Hành & Âm Dương",
       score: nguHanh?.score ?? 0,
       max: nguHanh?.maxScore ?? 20,
     },
     {
       key: "iching",
-      label: "3. Quẻ Kinh Dịch Mai Hoa",
+      label: "3. Quẻ Kinh Dịch",
       score: iching?.score ?? 0,
       max: iching?.maxScore ?? 20,
     },
     {
       key: "van9",
-      label: "4. Vận 9 & 80 Linh Động",
+      label: "4. Vận 9 & 80 Số",
       score: van9LinhDong?.score ?? 0,
       max: van9LinhDong?.maxScore ?? 10,
     },
   ];
 
-  const subjectName = personalization?.subject?.fullName || "Bản mệnh đã chọn";
+  const subjectName = personalization?.subject?.fullName || "";
 
   return (
     <div className="sim-bento-hero">
-      <article className="sim-card sim-score-card" aria-label="Tổng điểm Phong Thủy SIM">
+      <section className="sim-card sim-score-card" aria-label="Điểm số tổng quan">
         <div className="sim-score-card__top">
-          <div className={`sim-ring ${ringTone}`} aria-hidden="true">
-            <svg viewBox="0 0 120 120" className="sim-ring__svg">
-              <circle cx="60" cy="60" r={RING_RADIUS} className="sim-ring__track" />
+          <div
+            className={`sim-ring ${ringTone}`}
+            role="img"
+            aria-label={`Tổng điểm phong thủy ${clampedScore} trên 100, xếp loại ${analysis.grade?.label || ""}`}
+          >
+            <svg viewBox="0 0 128 128" className="sim-ring__svg" aria-hidden="true">
+              <circle cx="64" cy="64" r={RING_RADIUS} className="sim-ring__track" />
               <circle
-                cx="60"
-                cy="60"
+                cx="64"
+                cy="64"
                 r={RING_RADIUS}
                 strokeDasharray={RING_CIRCUMFERENCE}
                 strokeDashoffset={dashOffset}
@@ -86,7 +85,7 @@ export function SimHeroSection({
               />
             </svg>
             <div className="sim-ring__center">
-              <span className="sim-ring__value">{analysis.totalScore}</span>
+              <strong className="sim-ring__value">{clampedScore}</strong>
               <span className="sim-ring__max">/ 100 điểm</span>
             </div>
           </div>
@@ -97,15 +96,12 @@ export function SimHeroSection({
                 {analysis.grade?.label}
               </span>
               <span className="sim-pill">{analysis.carrier}</span>
-              <span className="sim-pill">Hệ {nguHanh?.systemShortLabel || "Lạc Thư"}</span>
             </div>
 
             <h2 className="sim-score-card__phone">{analysis.formatted}</h2>
 
             {analysis.lacThuPalace ? (
-              <span className="sim-score-card__palace">
-                Cung Lạc Thư 4 số đuôi: {analysis.lacThuPalace.label}
-              </span>
+              <span className="sim-score-card__palace">Cung {analysis.lacThuPalace.label}</span>
             ) : null}
           </div>
         </div>
@@ -113,60 +109,63 @@ export function SimHeroSection({
         <p className="sim-score-card__note">
           {nguHanh?.hasProfile ? (
             <>
-              Đã cá nhân hóa theo <strong>{subjectName}</strong> (Dụng Thần:{" "}
-              <strong>{nguHanh.profileMatch?.dungThanVi || "Bản mệnh"}</strong>) —{" "}
-              {nguHanh.relation?.label}.
+              Đã đối chiếu Dụng Thần Bát Tự
+              {subjectName ? (
+                <>
+                  {" "}
+                  (<strong>{subjectName}</strong>)
+                </>
+              ) : null}{" "}
+              — {nguHanh.relation?.label}.
             </>
           ) : (
-            <>
-              Chấm khách quan trên thang gốc <strong>{analysis.rawMax} điểm</strong> (quy chuẩn về
-              100). Bật khai báo ngày giờ sinh ở thanh trên để đối chiếu thêm{" "}
-              <strong>Dụng Thần Bát Tự</strong> (+10đ trọng số mệnh chủ).
-            </>
+            "Chấm theo thang chuẩn hóa 90đ → 100đ (nhập ngày & giờ sinh để soi đủ Tứ Trụ)."
           )}
         </p>
 
-        <div className="sim-score-card__actions">
-          <button type="button" className="ai-trigger-btn" onClick={onAskAiClick}>
-            <span className="ai-trigger-btn__dot" aria-hidden="true" />
-            <span>Hỏi AI luận sâu</span>
-          </button>
+        <div className="sim-score-card__footer">
+          <div className="sim-score-card__actions">
+            <button type="button" className="sim-btn sim-btn--ghost" onClick={onShareClick}>
+              <span className="sim-sym sim-sym--share" aria-hidden="true" />
+              <span>Chia sẻ</span>
+            </button>
 
-          <button type="button" className="sim-btn sim-btn--primary" onClick={onSaveClick}>
-            <span className="sim-sym sim-sym--sparkle" aria-hidden="true" />
-            <span>{isSaved ? "Đã lưu • Lưu bản mới" : "Lưu kết quả SIM"}</span>
-          </button>
-
-          <button type="button" className="sim-btn sim-btn--ghost" onClick={onShareClick}>
-            <span className="sim-sym sim-sym--share" aria-hidden="true" />
-            <span>Chia sẻ</span>
-          </button>
-
-          <Link
-            to={`/ky-mon?tab=purpose&phone=${encodeURIComponent(analysis.digits)}`}
-            className="sim-btn sim-btn--ghost"
-          >
-            <span>Soi cung Kỳ Môn</span>
-            <span className="sim-sym sim-sym--arrow-right" aria-hidden="true" />
-          </Link>
-        </div>
-      </article>
-
-      <div className="sim-bento-hero__right">
-        <article className="sim-card sim-card--compact">
-          <div className="sim-card__head sim-card__head--tight">
-            <div>
-              <span className="sim-card__eyebrow">Cấu trúc 4 tầng điểm</span>
-              <h3 className="sim-card__title">Trọng số Học thuật Deterministic</h3>
-            </div>
-            <span className="sim-card__score">
-              {analysis.rawTotal} / {analysis.rawMax} đ gốc
-            </span>
+            <Link
+              to={`/ky-mon?tab=purpose&phone=${encodeURIComponent(analysis.digits)}`}
+              className="sim-btn sim-btn--ghost"
+            >
+              <span>Soi trên Kỳ Môn</span>
+              <span className="sim-sym sim-sym--arrow-right" aria-hidden="true" />
+            </Link>
           </div>
 
-          <div className="sim-meters--grid">
+          <div className="sim-score-card__fullstack">
+            <button type="button" className="ai-trigger-btn" onClick={onAskAiClick}>
+              <span className="ai-trigger-btn__dot" aria-hidden="true" />
+              <span>Hỏi AI luận sâu</span>
+            </button>
+
+            <button type="button" className="sim-btn sim-btn--primary" onClick={onSaveClick}>
+              <span className="sim-sym sim-sym--sparkle" aria-hidden="true" />
+              <span>{isSaved ? "Đã lưu • Lưu mới" : "Lưu kết quả"}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className="sim-bento-hero__right">
+        <section className="sim-card sim-card--compact" aria-label="Phân bổ điểm 4 tầng">
+          <div className="sim-card__head sim-card__head--tight">
+            <span className="sim-card__eyebrow">Phân bổ điểm 4 tầng học thuật</span>
+            <span className="sim-pill">Thang 100 điểm</span>
+          </div>
+
+          <div className="sim-meters sim-meters--grid">
             {meters.map((m) => {
-              const pct = Math.min(100, Math.max(0, Math.round((m.score / Math.max(1, m.max)) * 100)));
+              const pct = Math.min(
+                100,
+                Math.max(0, Math.round((m.score / Math.max(1, m.max)) * 100))
+              );
               const fillTone = mapMeterTone(m.score, m.max);
               return (
                 <div key={m.key} className="sim-meter">
@@ -186,28 +185,25 @@ export function SimHeroSection({
               );
             })}
           </div>
-        </article>
+        </section>
 
-        <article className="sim-card sim-card--compact">
+        <section className="sim-card sim-card--compact" aria-label="Góc nhìn 3 trường phái">
           <div className="sim-card__head sim-card__head--tight">
-            <div>
-              <span className="sim-card__eyebrow">Đối chiếu đa chiều</span>
-              <h3 className="sim-card__title">Góc nhìn 3 Trường phái Cổ học</h3>
-            </div>
+            <span className="sim-card__eyebrow">Minh bạch góc nhìn 3 trường phái</span>
           </div>
 
           <div className="sim-perspectives">
             {(analysis.perspectives || []).map((p) => (
-              <div key={p.key} className="sim-persp-item">
+              <article key={p.key} className="sim-persp-item">
                 <div className="sim-persp-item__head">
                   <span className="sim-persp-item__school">{p.school}</span>
                   <span className={`sim-pill ${mapToneClass(p.tone)}`}>{p.verdict}</span>
                 </div>
                 <p className="sim-persp-item__desc">{p.summary}</p>
-              </div>
+              </article>
             ))}
           </div>
-        </article>
+        </section>
       </div>
     </div>
   );

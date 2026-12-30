@@ -347,14 +347,14 @@ test("2. Trang Phong Thủy SIM (/phong-thuy-sim): 4 tầng + 3 trường phái 
     initialEntries: ["/phong-thuy-sim?phone=0914681913"],
   });
   assert.ok(guestAnalyzeHtml.includes('class="sim-page"'));
-  assert.ok(guestAnalyzeHtml.includes("Tra Cứu &amp; Chấm Điểm Phong Thủy SIM"));
+  assert.ok(guestAnalyzeHtml.includes("Tra Cứu Phong Thủy SIM"));
   assert.ok(guestAnalyzeHtml.includes("sim-profile-strip"));
   assert.ok(guestAnalyzeHtml.includes("Nhập nhanh ngày sinh"));
 
   const guestCompareHtml = renderTree(React.createElement(SimView), {
     initialEntries: ["/phong-thuy-sim?mode=compare&phoneA=0912345678&phoneB=0988686868"],
   });
-  assert.ok(guestCompareHtml.includes("Đối chiếu 2 SIM"));
+  assert.ok(guestCompareHtml.includes("So sánh 2 SIM"));
   assert.ok(guestCompareHtml.includes("0988686868"));
 
   // 2b. Render trực tiếp kết quả thực từ SimEngine (4 tầng + 3 trường phái + 5 ngành + 4 ô hóa giải + Compare)
@@ -373,9 +373,9 @@ test("2. Trang Phong Thủy SIM (/phong-thuy-sim): 4 tầng + 3 trường phái 
   assert.ok(heroHtml.includes("90.6"));
   assert.ok(heroHtml.includes("1. Bát Cực Linh Số"));
   assert.ok(heroHtml.includes("2. Ngũ Hành &amp; Âm Dương"));
-  assert.ok(heroHtml.includes("3. Quẻ Kinh Dịch Mai Hoa"));
-  assert.ok(heroHtml.includes("4. Vận 9 &amp; 80 Linh Động"));
-  assert.ok(heroHtml.includes("Góc nhìn 3 Trường phái Cổ học"));
+  assert.ok(heroHtml.includes("3. Quẻ Kinh Dịch"));
+  assert.ok(heroHtml.includes("4. Vận 9 &amp; 80 Số"));
+  assert.ok(heroHtml.includes("Minh bạch góc nhìn 3 trường phái"));
   assert.ok(heroHtml.includes("/ky-mon?tab=purpose&amp;phone=0914681913"));
 
   const practicalHtml = renderTree(
@@ -396,12 +396,12 @@ test("2. Trang Phong Thủy SIM (/phong-thuy-sim): 4 tầng + 3 trường phái 
       elementSystem: "lacthu",
     })
   );
-  assert.ok(academicHtml.includes("Bát Cực Linh Số &amp; Quy Tắc Chế Hóa Kẹp 0/5"));
-  assert.ok(academicHtml.includes("Quẻ Chủ • Nền tảng"));
-  assert.ok(academicHtml.includes("Quẻ Hỗ • Quá trình"));
-  assert.ok(academicHtml.includes("Quẻ Biến • Xu hướng"));
-  assert.ok(academicHtml.includes("Hậu Thiên Lạc Thư"));
-  assert.ok(academicHtml.includes("Tiên Thiên Hà Đồ"));
+  assert.ok(academicHtml.includes("Bát Cực Linh Số &amp; Quy tắc Chế Hóa"));
+  assert.ok(academicHtml.includes("Quẻ Chủ (Nền tảng)"));
+  assert.ok(academicHtml.includes("Quẻ Hỗ (Nội hàm quá trình)"));
+  assert.ok(academicHtml.includes("Quẻ Biến (Hào động"));
+  assert.ok(academicHtml.includes("Lạc Thư"));
+  assert.ok(academicHtml.includes("Hà Đồ"));
   assert.ok(academicHtml.includes("80 Linh Động Số"));
 
   const realComparison = engines.SimEngine.comparePhones("0912345678", "0988686868");
@@ -412,8 +412,8 @@ test("2. Trang Phong Thủy SIM (/phong-thuy-sim): 4 tầng + 3 trường phái 
       comparison: realComparison,
     })
   );
-  assert.ok(compareResultHtml.includes("Bàn cân 4 tầng học thuật"));
-  assert.ok(compareResultHtml.includes("Tổng điểm quy chuẩn"));
+  assert.ok(compareResultHtml.includes("Kết luận so sánh trực tiếp"));
+  assert.ok(compareResultHtml.includes("Tổng điểm chuẩn hóa"));
 
   // 2c. Hydrate bản lưu ?readingId= từ cache RTK Query ngay trên SSR
   const store = createAppStore({

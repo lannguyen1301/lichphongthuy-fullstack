@@ -26,15 +26,15 @@ import { useAnalyzeSimMutation, useCompareSimMutation } from "@/store/api/simApi
 import { resolveErrorMessage } from "@/utils/errorMessages.js";
 
 const SIM_MODE_OPTIONS = [
-  { value: "analyze", label: "Phân tích 1 SIM" },
-  { value: "compare", label: "Đối chiếu 2 SIM" },
+  { value: "analyze", label: "Chấm điểm 1 SIM" },
+  { value: "compare", label: "So sánh 2 SIM" },
 ];
 
 const SAMPLE_PHONES = [
-  { label: "0912.345.678", value: "0912345678" },
-  { label: "0988.686.868", value: "0988686868" },
-  { label: "0909.136.868", value: "0909136868" },
-  { label: "4 số đuôi: 6868", value: "6868" },
+  { label: "0914.913.187 (Quẻ Sơn Lôi Di)", value: "0914.913.187" },
+  { label: "0913.586.019 (Kẹp 5 & 0)", value: "0913.586.019" },
+  { label: "0988.886.819 (Tứ quý 8)", value: "0988.886.819" },
+  { label: "0912.181.710 (Đuôi 0 cần xét)", value: "0912.181.710" },
 ];
 
 export function SimView() {
@@ -51,9 +51,9 @@ export function SimView() {
       : "analyze";
 
   const [mode, setMode] = useState(initialMode);
-  const [phone, setPhone] = useState(() => searchParams.get("phone") || "0912345678");
-  const [phoneA, setPhoneA] = useState(() => searchParams.get("phoneA") || "0912345678");
-  const [phoneB, setPhoneB] = useState(() => searchParams.get("phoneB") || "0988686868");
+  const [phone, setPhone] = useState(() => searchParams.get("phone") || "0914.913.187");
+  const [phoneA, setPhoneA] = useState(() => searchParams.get("phoneA") || "0914.913.187");
+  const [phoneB, setPhoneB] = useState(() => searchParams.get("phoneB") || "0913.586.019");
   const [elementSystem, setElementSystem] = useState(() =>
     searchParams.get("sys") === "hado" ? "hado" : "lacthu"
   );
@@ -373,13 +373,13 @@ export function SimView() {
             <div className="sim-control__brand">
               <span className="sim-control__badge">
                 <span className="sim-sym sim-sym--sparkle" aria-hidden="true" />
-                <span>Bát Cực • Lạc Thư • Quẻ Mai Hoa • Vận 9</span>
+                <span>Bát Cực Linh Số • Kinh Dịch • Vận 9</span>
               </span>
               <div className="sim-control__headline">
-                <h1 className="sim-control__title">Tra Cứu &amp; Chấm Điểm Phong Thủy SIM</h1>
+                <h1 className="sim-control__title">Tra Cứu Phong Thủy SIM</h1>
                 <p className="sim-control__summary">
-                  Phân tích 4 tầng chuẩn xác từ lõi <code>SimEngine</code>, đối chiếu Dụng Thần Bát
-                  Tự và gợi ý 4 giải pháp cân bằng thực dụng theo 5 nhóm ngành nghề.
+                  Chấm điểm 4 tầng minh bạch 3 trường phái &amp; gợi ý cân bằng thực dụng ngay trên
+                  điện thoại.
                 </p>
               </div>
             </div>
@@ -393,24 +393,28 @@ export function SimView() {
                   setMode(nextMode);
                 }}
                 ariaLabel="Chọn chế độ tra cứu SIM"
+                className="sim-mode-tabs"
               />
 
-              <button
-                type="button"
-                className="sim-btn sim-btn--ghost"
-                onClick={() => setIsDrawerOpen(true)}
-              >
-                <span>Đã lưu</span>
-              </button>
+              <div className="sim-control__actions">
+                <button
+                  type="button"
+                  className="sim-btn sim-btn--ghost"
+                  onClick={() => setIsDrawerOpen(true)}
+                >
+                  <span>Đã lưu</span>
+                </button>
 
-              <button
-                type="button"
-                className="sim-btn sim-btn--ghost"
-                onClick={() => setIsGuideOpen(true)}
-              >
-                <span className="sim-sym sim-sym--info" aria-hidden="true" />
-                <span>Phương pháp</span>
-              </button>
+                <button
+                  type="button"
+                  className="sim-btn sim-btn--ghost"
+                  aria-haspopup="dialog"
+                  onClick={() => setIsGuideOpen(true)}
+                >
+                  <span className="sim-sym sim-sym--info" aria-hidden="true" />
+                  <span>Cách chấm điểm</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -453,7 +457,7 @@ export function SimView() {
             }}
           />
         ) : (
-          <div className="sim-panel is-anim-in">
+          <section id="sim-panel-single" className="sim-panel is-anim-in" role="tabpanel">
             <form
               className="sim-search-card"
               onSubmit={(e) => {
@@ -465,29 +469,43 @@ export function SimView() {
               <div className="sim-search-card__main">
                 <div className="sim-input-wrap">
                   <label htmlFor="sim-phone-input" className="sim-field__label">
-                    Nhập số điện thoại di động (10 số / +84) hoặc 4–6 số đuôi
+                    Nhập số điện thoại (10 số VN hoặc 4–6 số đuôi)
                   </label>
                   <div className="sim-input-box">
                     <input
                       id="sim-phone-input"
                       type="tel"
                       inputMode="tel"
+                      autoComplete="tel"
+                      maxLength={18}
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="Ví dụ: 0912.345.678 hoặc 6868"
+                      onChange={(e) => {
+                        setPhone(e.target.value);
+                        if (localError) setLocalError("");
+                      }}
+                      placeholder="Ví dụ: 0914.913.187 hoặc +84 912 345 678"
+                      aria-describedby={localError ? "sim-single-error" : undefined}
                       className="sim-input"
                     />
                     {phone ? (
                       <button
                         type="button"
                         className="sim-input-clear"
-                        aria-label="Xóa số điện thoại đang nhập"
-                        onClick={() => setPhone("")}
+                        aria-label="Xóa số vừa nhập"
+                        onClick={() => {
+                          setPhone("");
+                          setLocalError("");
+                        }}
                       >
                         <span className="sim-sym sim-sym--close" aria-hidden="true" />
                       </button>
                     ) : null}
                   </div>
+                  {localError ? (
+                    <p id="sim-single-error" role="alert" className="sim-error">
+                      {localError}
+                    </p>
+                  ) : null}
                 </div>
 
                 <button
@@ -495,19 +513,12 @@ export function SimView() {
                   className="sim-btn sim-btn--primary sim-btn--lg"
                   disabled={isAnalyzing}
                 >
-                  <span className="sim-sym sim-sym--sparkle" aria-hidden="true" />
-                  <span>{isAnalyzing ? "Đang phân tích..." : "Chấm điểm SIM"}</span>
+                  <span>{isAnalyzing ? "Đang chấm điểm..." : "Chấm điểm SIM"}</span>
                 </button>
               </div>
 
-              {localError ? (
-                <p role="alert" className="sim-error">
-                  {localError}
-                </p>
-              ) : null}
-
-              <div className="sim-samples">
-                <span className="sim-samples__label">Tra thử nhanh:</span>
+              <div className="sim-samples" aria-label="Thử nhanh một số SIM mẫu">
+                <span className="sim-samples__label">Thử nhanh:</span>
                 {SAMPLE_PHONES.map((sp) => (
                   <button
                     key={sp.value}
@@ -525,7 +536,7 @@ export function SimView() {
             </form>
 
             {effectiveSingleResult?.analysis ? (
-              <div className="sim-result">
+              <div className="sim-result" aria-live="polite">
                 <SimHeroSection
                   analysis={effectiveSingleResult.analysis}
                   personalization={effectiveSingleResult.personalization}
@@ -549,7 +560,7 @@ export function SimView() {
                 />
               </div>
             ) : null}
-          </div>
+          </section>
         )}
       </div>
 
