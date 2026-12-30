@@ -253,6 +253,8 @@ export function HistoryPanel({
                     <img
                       src={item.coverUrl}
                       alt=""
+                      width={1280}
+                      height={720}
                       loading="lazy"
                       decoding="async"
                       onError={(e) => {

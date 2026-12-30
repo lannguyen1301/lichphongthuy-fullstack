@@ -10,7 +10,7 @@ import {
 
 export const dynamic = "force-static";
 
-const PAGE_TITLE = "Điều Khoản Sử Dụng Dịch Vụ — Lịch Phong Thủy";
+const PAGE_TITLE = "Điều Khoản Sử Dụng Dịch Vụ";
 const PAGE_DESCRIPTION =
   "Điều khoản sử dụng nền tảng Lịch Phong Thủy (lichphongthuy.vn): quy định quyền và nghĩa vụ người dùng, bản quyền nội dung biên tập, chính sách sử dụng công bằng API/AI và thay đổi dịch vụ.";
 const PAGE_PATH = "/dieu-khoan-su-dung";

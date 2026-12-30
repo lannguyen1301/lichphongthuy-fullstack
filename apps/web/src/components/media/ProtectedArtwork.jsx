@@ -257,6 +257,7 @@ export default function ProtectedArtwork({
             width={width}
             height={height}
             loading={priority ? "eager" : loading}
+            fetchPriority={priority ? "high" : undefined}
             decoding="async"
             draggable={false}
             onContextMenu={handlePreventExtraction}

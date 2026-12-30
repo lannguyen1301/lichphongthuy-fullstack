@@ -10,7 +10,7 @@ import {
 
 export const dynamic = "force-static";
 
-const PAGE_TITLE = "Miễn Trừ Trách Nhiệm — Lịch Phong Thủy";
+const PAGE_TITLE = "Miễn Trừ Trách Nhiệm & Giới Hạn Tham Khảo";
 const PAGE_DESCRIPTION =
   "Tuyên bố miễn trừ trách nhiệm của Lịch Phong Thủy (lichphongthuy.vn): mọi thông tin Lịch Vạn Niên, Phong Thủy SIM, Kỳ Môn Độn Giáp, Huyền Không Phi Tinh, Kinh Dịch và luận giải AI chỉ mang tính tham khảo văn hóa – chiêm nghiệm.";
 const PAGE_PATH = "/mien-tru-trach-nhiem";

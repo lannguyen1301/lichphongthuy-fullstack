@@ -554,6 +554,10 @@ export function TarotPanel({ onOpenDetailModal, onOpenLightbox }) {
                         <img
                           src={filled.card.imgUrl}
                           alt={filled.card.name?.vi || ""}
+                          width={CARD_IMG_WIDTH}
+                          height={CARD_IMG_HEIGHT}
+                          loading="lazy"
+                          decoding="async"
                           className={filled.orient === "reversed" ? "is-reversed" : undefined}
                         />
                         <div className="util-tr-spread-slot__info">

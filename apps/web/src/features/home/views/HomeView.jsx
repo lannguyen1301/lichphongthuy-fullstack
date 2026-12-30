@@ -557,6 +557,9 @@ export function HomeView({ initialHistory = null }) {
 
   return (
     <div className="main home-page">
+      <h1 className="sr-only">
+        Lịch Vạn Niên Hôm Nay — Lịch Âm Dương, Giờ Hoàng Đạo &amp; Phong Thủy
+      </h1>
       <div className="container">
         <div className="row home-page__row">
           <div className="col-5 col-lg-12 home-page__left">

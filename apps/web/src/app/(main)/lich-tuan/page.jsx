@@ -1,71 +1,45 @@
-import { buildAbsoluteUrl } from "@/lib/seo.js";
+import JsonLd from "@/components/seo/JsonLd.jsx";
 import WeekView from "@/features/calendar/views/WeekView.jsx";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/lib/seo.js";
 
-const PAGE_TITLE = "Lịch Tuần Phong Thủy Âm Dương & Nhịp Cát Khí 7 Ngày | Lịch Phong Thủy";
+const PAGE_TITLE = "Lịch Tuần Phong Thủy Âm Dương & Nhịp Cát Khí 7 Ngày";
 const PAGE_DESC =
   "Xem Lịch Tuần Âm Dương GMT+7 từ Thứ Hai đến Chủ Nhật, Giờ Hoàng Đạo 12 canh giờ, chọn ngày vàng theo việc cần làm, biểu đồ nhịp cát khí 7 ngày và sự kiện lễ tiết trong tuần.";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: PAGE_TITLE,
   description: PAGE_DESC,
-  alternates: {
-    canonical: "/lich-tuan",
-  },
-  openGraph: {
-    title: PAGE_TITLE,
-    description: PAGE_DESC,
-    url: buildAbsoluteUrl("/lich-tuan"),
-    siteName: "Lịch Phong Thủy",
-    locale: "vi_VN",
-    type: "website",
-  },
-};
-
-function JsonLd({ data }) {
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  );
-}
+  path: "/lich-tuan",
+  keywords: [
+    "lịch tuần âm dương",
+    "lịch tuần phong thủy",
+    "ngày tốt trong tuần",
+    "giờ hoàng đạo 7 ngày",
+    "lịch vạn niên tuần này",
+  ],
+});
 
 export default function LichTuanPage() {
-  const pageUrl = buildAbsoluteUrl("/lich-tuan");
-  const homeUrl = buildAbsoluteUrl("/");
-
   const schemas = [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
+    buildWebPageJsonLd({
+      type: "WebPage",
       name: PAGE_TITLE,
       description: PAGE_DESC,
-      url: pageUrl,
-      inLanguage: "vi-VN",
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Trang chủ",
-          item: homeUrl,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Lịch Tuần Phong Thủy",
-          item: pageUrl,
-        },
-      ],
-    },
+      path: "/lich-tuan",
+    }),
+    buildBreadcrumbJsonLd([
+      { name: "Trang chủ", path: "/" },
+      { name: "Lịch Tuần Phong Thủy", path: "/lich-tuan" },
+    ]),
   ];
 
   return (
     <>
-      <JsonLd data={schemas} />
+      <JsonLd id="ld-lich-tuan" data={schemas} />
       <WeekView />
     </>
   );

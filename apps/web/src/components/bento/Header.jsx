@@ -739,6 +739,11 @@ export function Header({
   const debouncedWeatherCityQuery = useDebounce(weatherCityQuery, 320);
 
   const popoverClusterRef = useRef(null);
+  const weatherDropdownRef = useRef(null);
+  const langDropdownRef = useRef(null);
+  const themeDropdownRef = useRef(null);
+  const notifDropdownRef = useRef(null);
+  const profileDropdownRef = useRef(null);
   const quickSearchDialogRef = useRef(null);
   const quickSearchInputRef = useRef(null);
   const weatherFetchSeqRef = useRef(0);
@@ -1176,10 +1181,27 @@ export function Header({
     setInternalConverterOpen(true);
   }, [onOpenConverter, onOpenDaySummary, todaySnap]);
 
+  const activePopoverContainerRef = useMemo(() => {
+    switch (openPopover) {
+      case "weather":
+        return weatherDropdownRef;
+      case "lang":
+        return langDropdownRef;
+      case "theme":
+        return themeDropdownRef;
+      case "notif":
+        return notifDropdownRef;
+      case "profile":
+        return profileDropdownRef;
+      default:
+        return popoverClusterRef;
+    }
+  }, [openPopover]);
+
   useDismissibleLayer({
     open: Boolean(openPopover),
     onClose: closePopovers,
-    containerRef: popoverClusterRef,
+    containerRef: activePopoverContainerRef,
     closeOnEsc: true,
     closeOnOutsideClick: true,
     trapFocus: false,
@@ -1693,6 +1715,7 @@ export function Header({
                 data-wx-kind={weatherWmo.kind || undefined}
               >
                 <div
+                  ref={weatherDropdownRef}
                   className={`header__weather-details js-header-dropdown${
                     isWeatherOpen ? " is-open" : ""
                   }`}
@@ -2115,6 +2138,7 @@ export function Header({
             {/* 1. Dropdown Ngôn ngữ (VN / EN / JP) */}
             <div className="header__lang-group">
               <div
+                ref={langDropdownRef}
                 className={`header__lang-details js-header-dropdown${
                   isLangOpen ? " is-open" : ""
                 }`}
@@ -2179,6 +2203,7 @@ export function Header({
             {/* 2. Dropdown Theme Ngũ Hành dạng icon gọn + chọn Sáng/Tối bên trong */}
             <div className="header__theme-group">
               <div
+                ref={themeDropdownRef}
                 className={`header__theme-details js-header-dropdown${
                   isThemeOpen ? " is-open" : ""
                 }`}
@@ -2303,6 +2328,7 @@ export function Header({
               data-has-unread={unreadCount > 0 ? "true" : "false"}
             >
               <div
+                ref={notifDropdownRef}
                 className={`header__notif-details js-header-dropdown${
                   isNotifOpen ? " is-open" : ""
                 }`}
@@ -2469,6 +2495,7 @@ export function Header({
                 </div>
               ) : (
                 <div
+                  ref={profileDropdownRef}
                   className={`header__profile-details js-header-dropdown${
                     isProfileOpen ? " is-open" : ""
                   }`}
@@ -2482,7 +2509,7 @@ export function Header({
                     aria-haspopup="menu"
                     aria-expanded={isProfileOpen}
                     aria-controls="header-profile-popover"
-                    aria-label={`Tài khoản ${user?.fullName || user?.email}`}
+                    aria-label={`Tài khoản ${user?.fullName || user?.email || "cá nhân"}`}
                     title="Tài khoản cá nhân & Cài đặt bản mệnh"
                     onClick={() => togglePopover("profile")}
                   >
@@ -2685,7 +2712,10 @@ export function Header({
               aria-expanded={isSidebarOpen}
               aria-controls="calendar-sidebar"
               title="Mở menu điều hướng"
-              onClick={() => onToggleSidebar?.()}
+              onClick={() => {
+                setOpenPopover(null);
+                onToggleSidebar?.();
+              }}
             >
               <span className="header__burger-bar" aria-hidden="true" />
               <span className="header__burger-bar" aria-hidden="true" />

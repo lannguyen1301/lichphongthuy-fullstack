@@ -809,6 +809,11 @@ export function YearView() {
               <img
                 src={`/assets/icons/zodiac/${model.yearZodiacFile}.svg`}
                 alt=""
+                width={240}
+                height={240}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className="year-hero__watermark"
                 id="year-hero-zodiac-bg"
               />
@@ -831,6 +836,10 @@ export function YearView() {
                   <img
                     src={`/assets/icons/zodiac/${model.yearZodiacFile}.svg`}
                     alt=""
+                    width={56}
+                    height={56}
+                    loading="eager"
+                    decoding="async"
                     id="year-hero-zodiac-icon"
                   />
                 </div>

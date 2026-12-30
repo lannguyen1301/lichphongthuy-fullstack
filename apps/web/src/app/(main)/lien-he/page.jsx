@@ -13,7 +13,7 @@ import {
 
 export const dynamic = "force-static";
 
-const PAGE_TITLE = "Liên Hệ & Hỗ Trợ Người Dùng — Lịch Phong Thủy";
+const PAGE_TITLE = "Liên Hệ & Hỗ Trợ Người Dùng";
 const PAGE_DESCRIPTION =
   "Kênh liên hệ chính thức của Lịch Phong Thủy (lichphongthuy.vn): hỗ trợ kỹ thuật tài khoản, tiếp nhận góp ý hiệu đính nội dung lịch pháp và hợp tác quảng cáo minh bạch.";
 const PAGE_PATH = "/lien-he";

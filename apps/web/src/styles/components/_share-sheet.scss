@@ -228,3 +228,11 @@ body.is-share-sheet-open {
     overflow: hidden !important;
     overscroll-behavior: none;
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .bento-share-backdrop,
+    .bento-share-sheet {
+        animation: none !important;
+        transition: none !important;
+    }
+}

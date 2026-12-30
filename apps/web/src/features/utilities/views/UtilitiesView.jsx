@@ -584,6 +584,8 @@ export function UtilitiesView() {
                 <img
                   src={detailModal.mediaCover}
                   alt={detailModal.mediaAlt || detailModal.title || ""}
+                  width={1280}
+                  height={720}
                   loading="lazy"
                   decoding="async"
                   onError={(e) => {

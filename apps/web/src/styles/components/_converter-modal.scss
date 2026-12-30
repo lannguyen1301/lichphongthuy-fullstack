@@ -754,3 +754,10 @@ body.is-converter-modal-open {
     overflow: hidden !important;
     overscroll-behavior: none;
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .converter-modal__dialog {
+        animation: none !important;
+        transition: none !important;
+    }
+}

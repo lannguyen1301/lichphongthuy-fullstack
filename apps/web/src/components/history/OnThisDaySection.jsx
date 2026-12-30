@@ -31,7 +31,7 @@ export default function OnThisDaySection({ date, compact = false, data = null })
               alt={vm.coverAlt}
               width={1280}
               height={720}
-              loading={vm.compact ? "lazy" : "eager"}
+              loading="lazy"
               decoding="async"
             />
             {vm.ddmm ? (

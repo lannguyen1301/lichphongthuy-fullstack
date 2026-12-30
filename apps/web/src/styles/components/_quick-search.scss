@@ -298,3 +298,11 @@
         }
     }
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .quick-search__backdrop,
+    .quick-search__dialog {
+        animation: none !important;
+        transition: none !important;
+    }
+}

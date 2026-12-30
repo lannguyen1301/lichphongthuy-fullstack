@@ -11,7 +11,7 @@ import {
 
 export const dynamic = "force-static";
 
-const PAGE_TITLE = "Chính Sách Bảo Mật & Quyền Riêng Tư — Lịch Phong Thủy";
+const PAGE_TITLE = "Chính Sách Bảo Mật & Quyền Riêng Tư";
 const PAGE_DESCRIPTION =
   "Chính sách bảo mật của Lịch Phong Thủy (lichphongthuy.vn): minh bạch quy định thu thập dữ liệu tài khoản và ngày sinh, bộ nhớ cục bộ localStorage, Cookie, Google AdSense / Analytics và quyền xóa dữ liệu.";
 const PAGE_PATH = "/chinh-sach-bao-mat";

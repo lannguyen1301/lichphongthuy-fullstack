@@ -1,72 +1,45 @@
-import { buildAbsoluteUrl } from "@/lib/seo.js";
+import JsonLd from "@/components/seo/JsonLd.jsx";
 import FestivalView from "@/features/calendar/views/FestivalView.jsx";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/lib/seo.js";
 
-const PAGE_TITLE =
-  "Sự Kiện, Ngày Lễ Tết Việt Nam & Đồng Hồ Đếm Ngược | Lịch Phong Thủy";
+const PAGE_TITLE = "Sự Kiện, Ngày Lễ Tết Việt Nam & Đồng Hồ Đếm Ngược";
 const PAGE_DESC =
   "Tra cứu 93 ngày lễ, Tết cổ truyền Việt Nam & lễ Phật giáo trong năm (1900 – 2100), đồng hồ đếm ngược thời gian thực, lịch nghỉ lễ ghép phép, phong tục và mẫu lời chúc hay.";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: PAGE_TITLE,
   description: PAGE_DESC,
-  alternates: {
-    canonical: "/ngay-le",
-  },
-  openGraph: {
-    title: PAGE_TITLE,
-    description: PAGE_DESC,
-    url: buildAbsoluteUrl("/ngay-le"),
-    siteName: "Lịch Phong Thủy",
-    locale: "vi_VN",
-    type: "website",
-  },
-};
-
-function JsonLd({ data }) {
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  );
-}
+  path: "/ngay-le",
+  keywords: [
+    "ngày lễ tết việt nam",
+    "đếm ngược tết nguyên đán",
+    "lịch nghỉ lễ",
+    "ngày lễ phật giáo",
+    "sự kiện lịch âm dương",
+  ],
+});
 
 export default function NgayLePage() {
-  const pageUrl = buildAbsoluteUrl("/ngay-le");
-  const homeUrl = buildAbsoluteUrl("/");
-
   const schemas = [
-    {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
+    buildWebPageJsonLd({
+      type: "CollectionPage",
       name: PAGE_TITLE,
       description: PAGE_DESC,
-      url: pageUrl,
-      inLanguage: "vi-VN",
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Trang chủ",
-          item: homeUrl,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Sự Kiện & Ngày Lễ Tết",
-          item: pageUrl,
-        },
-      ],
-    },
+      path: "/ngay-le",
+    }),
+    buildBreadcrumbJsonLd([
+      { name: "Trang chủ", path: "/" },
+      { name: "Sự Kiện & Ngày Lễ Tết", path: "/ngay-le" },
+    ]),
   ];
 
   return (
     <>
-      <JsonLd data={schemas} />
+      <JsonLd id="ld-ngay-le" data={schemas} />
       <FestivalView />
     </>
   );

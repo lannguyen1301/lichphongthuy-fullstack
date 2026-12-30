@@ -34,7 +34,10 @@ export function PhiTinhStarArtwork({ star, forceFallback = false, className = ""
       <img
         src={src}
         alt={`Thẻ Cửu Tinh ${star.fullName || star.name}`}
+        width={400}
+        height={600}
         loading="lazy"
+        decoding="async"
         className={className || undefined}
         onError={() => setFailed(true)}
       />
