@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import NextLink from "next/link";
+import { SlidingPills } from "@/components/bento/index.js";
 import { getYearCanChi } from "@/features/home/utils/homeCalendarUtils.js";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import {
@@ -139,6 +140,15 @@ export function VanKhanCatalogView({
     return [{ id: "all", label: "Tất cả" }, ...categories];
   }, [categories]);
 
+  const categoryPillOptions = useMemo(
+    () =>
+      allCategories.map((cat) => ({
+        value: cat.id,
+        label: cat.label,
+      })),
+    [allCategories]
+  );
+
   const favSet = useMemo(() => new Set(favorites), [favorites]);
 
   const handleToggleFavorite = useCallback((slug) => {
@@ -242,29 +252,16 @@ export function VanKhanCatalogView({
 
           {/* Dải thông tin tự điền nhanh + bộ lọc danh mục */}
           <div className="vk-hero__foot">
-            <div
-              className="vk-cat-bar bento-pills bento-pills--sm"
-              id="vk-cat-bar"
-              role="tablist"
-              aria-label="Nhóm bài văn khấn"
-            >
-              {allCategories.map((cat) => {
-                const isActive = cat.id === activeCat;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    role="tab"
-                    className={`vk-cat-btn bento-pills__item${isActive ? " is-active" : ""}`}
-                    data-vk-cat={cat.id}
-                    aria-selected={isActive}
-                    onClick={() => setActiveCat(cat.id)}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
+            <SlidingPills
+              options={categoryPillOptions}
+              value={activeCat}
+              onChange={setActiveCat}
+              size="sm"
+              roleMode="tablist"
+              ariaLabel="Nhóm bài văn khấn"
+              idPrefix="vk-cat"
+              className="vk-cat-bar"
+            />
 
             <button
               type="button"

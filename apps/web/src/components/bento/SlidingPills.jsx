@@ -148,12 +148,21 @@ export function SlidingPills({
 
     const handleResize = () => measureIndicator(false, { skipIfUnchanged: true });
     window.addEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", handleResize);
 
     let observer = null;
     if (typeof ResizeObserver === "function" && containerRef.current) {
       observer = new ResizeObserver(handleResize);
       observer.observe(containerRef.current);
+      const activeEl = itemRefs.current.get(value);
+      if (activeEl) {
+        observer.observe(activeEl);
+      }
     }
+
+    const postHydrateRaf = window.requestAnimationFrame(() => {
+      measureIndicator(false, { skipIfUnchanged: true });
+    });
 
     let cancelled = false;
     if (typeof document !== "undefined" && document.fonts?.ready) {
@@ -166,14 +175,16 @@ export function SlidingPills({
 
     return () => {
       cancelled = true;
+      window.cancelAnimationFrame(postHydrateRaf);
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("orientationchange", handleResize);
       observer?.disconnect();
       if (enableAnimRafRef.current) {
         window.cancelAnimationFrame(enableAnimRafRef.current);
         enableAnimRafRef.current = 0;
       }
     };
-  }, [measureIndicator]);
+  }, [value, measureIndicator]);
 
   const firstEnabledValue = options.find((item) => !item.disabled)?.value;
   const hasActiveMatch = options.some((item) => item.value === value && !item.disabled);

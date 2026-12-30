@@ -102,6 +102,7 @@ body.is-tuvi-modal-open {
         display: inline-flex;
         align-items: center;
         gap: 0.55rem;
+        max-width: 100%;
         padding: 0.45rem 1.1rem;
         border-radius: 99.9rem;
         background-color: var(--bg-surface);
@@ -112,6 +113,11 @@ body.is-tuvi-modal-open {
         text-transform: uppercase;
         letter-spacing: 0.04em;
         white-space: nowrap;
+
+        @include abs.screen(sm) {
+            white-space: normal;
+            line-height: 1.35;
+        }
 
         img {
             width: 1.45rem;
@@ -249,6 +255,12 @@ body.is-tuvi-modal-open {
 
         .bento-picker {
             min-width: 0;
+            width: 100%;
+        }
+
+        .bento-picker__summary {
+            height: 4.8rem;
+            border-radius: 1.2rem;
         }
     }
 

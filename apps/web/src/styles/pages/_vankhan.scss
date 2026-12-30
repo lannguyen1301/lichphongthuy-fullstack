@@ -220,9 +220,16 @@
     }
 
     .bento-pills__indicator {
-        top: 0.32rem;
-        height: calc(100% - 0.64rem);
         border-radius: 0.95rem;
+    }
+
+    .bento-pills__item {
+        height: 3.4rem;
+        padding: 0 1.25rem;
+        border-radius: 0.95rem;
+        font-size: 1.24rem;
+        font-weight: 800;
+        white-space: nowrap;
     }
 }
 

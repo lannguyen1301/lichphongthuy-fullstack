@@ -73,6 +73,14 @@
             justify-content: space-between;
             border-radius: 1.4rem;
         }
+
+        @include abs.screen(sm) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem;
+        }
     }
 
     &__nav-btn {
@@ -89,6 +97,15 @@
         color: var(--text-color);
         @extend %transInteractive;
 
+        @include abs.screen(sm) {
+            width: 100%;
+            min-width: 0;
+            padding: 0 0.75rem;
+            gap: 0.3rem;
+            font-size: 1.2rem;
+            white-space: nowrap;
+        }
+
         &:hover,
         &:focus-visible {
             border-color: var(--primary-color);
@@ -101,6 +118,11 @@
         @extend %flexItemCenter;
         gap: 0.8rem;
         padding: 0 0.4rem;
+
+        @include abs.screen(sm) {
+            padding: 0;
+            justify-content: center;
+        }
     }
 
     &__range-label {
@@ -124,6 +146,12 @@
         font-size: 1.3rem;
         font-weight: 700;
         line-height: 1.5;
+        white-space: nowrap;
+
+        @include abs.screen(sm) {
+            padding: 0 1.1rem;
+            font-size: 1.2rem;
+        }
 
         &:hover,
         &:focus-visible {

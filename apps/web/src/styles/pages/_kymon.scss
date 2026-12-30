@@ -461,10 +461,22 @@
     }
 
     @include abs.screen(sm) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.65rem;
+
+        .bento-picker__summary {
+            padding: 0 0.85rem;
+            font-size: 1.26rem;
+            gap: 0.35rem;
+        }
 
         .km-field--hour {
             grid-column: 1 / -1;
+
+            .bento-picker__summary {
+                padding: 0 1.2rem;
+                font-size: 1.35rem;
+            }
         }
     }
 }
@@ -705,6 +717,11 @@
         align-items: center;
         justify-content: space-between;
         gap: 0.5rem;
+
+        @include abs.screen(sm) {
+            flex-wrap: wrap;
+            gap: 0.25rem;
+        }
     }
 
     &__deity {
@@ -714,6 +731,10 @@
 
         &.is-good { color: var(--status-good-text); }
         &.is-bad { color: var(--status-bad-text); }
+
+        @include abs.screen(sm) {
+            font-size: 1.06rem;
+        }
     }
 
     &__score {
@@ -725,6 +746,11 @@
         border: 1px solid var(--border-color);
         color: var(--text-color);
         font-variant-numeric: tabular-nums;
+
+        @include abs.screen(sm) {
+            font-size: 1rem;
+            padding: 0.12rem 0.42rem;
+        }
     }
 
     &__mid {
@@ -732,6 +758,10 @@
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem;
+
+        @include abs.screen(sm) {
+            gap: 0.35rem;
+        }
     }
 
     &__left {
@@ -747,6 +777,10 @@
         color: var(--text-muted);
 
         &.is-good { color: var(--status-good-text); }
+
+        @include abs.screen(sm) {
+            font-size: 1.05rem;
+        }
     }
 
     &__gate {
@@ -759,7 +793,7 @@
         &.is-bad { color: var(--status-bad-text); }
 
         @include abs.screen(sm) {
-            font-size: 1.44rem;
+            font-size: 1.32rem;
         }
     }
 

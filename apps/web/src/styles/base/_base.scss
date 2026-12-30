@@ -101,6 +101,12 @@ textarea {
     background: transparent;
 }
 
+select option,
+select optgroup {
+    background-color: var(--body-bg);
+    color: var(--text-color);
+}
+
 input::placeholder,
 textarea::placeholder {
     color: var(--text-muted);

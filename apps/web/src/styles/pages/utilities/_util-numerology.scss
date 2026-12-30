@@ -574,11 +574,20 @@
     border-width: 1.5px;
     border-radius: 1.8rem;
 
+    @include abs.screen(sm) {
+        padding: 1.3rem 1.4rem;
+        gap: 0.9rem;
+    }
+
     &__field {
         @extend %flexColumn;
         flex: 1 1 28rem;
         gap: 0.5rem;
         min-width: 0;
+
+        @include abs.screen(sm) {
+            flex: 1 1 100%;
+        }
     }
 
     &__hint {

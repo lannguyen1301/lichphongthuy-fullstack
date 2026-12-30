@@ -254,18 +254,24 @@ body.is-ds-modal-open {
         min-width: 0;
     }
 
-    .bento-picker__trigger {
+    .bento-picker__summary {
         width: 100%;
         height: 4.4rem;
         padding: 0 0.85rem;
         border-radius: 1.3rem;
+
+        @include abs.screen(sm) {
+            padding: 0 0.65rem;
+            font-size: 1.24rem;
+            gap: 0.35rem;
+        }
     }
 }
 
 .ds-range-picker {
     width: 100%;
 
-    .bento-picker__trigger {
+    .bento-picker__summary {
         width: 100%;
         height: 4.4rem;
         border-radius: 1.3rem;

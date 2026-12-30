@@ -22,12 +22,14 @@
         @extend %bentoCardElevated;
         @extend %flexColumn;
         @extend %animDropdownFadeIn;
+        animation-fill-mode: none;
         position: relative;
         z-index: 2;
         width: 100%;
         max-width: 112rem;
         max-height: calc(100vh - 4rem);
         max-height: calc(100dvh - 3.2rem);
+        overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
@@ -167,6 +169,11 @@
         @extend %bentoSubCard;
         padding: 1.8rem 2rem;
         border-radius: 2.2rem;
+
+        @include abs.screen(sm) {
+            padding: 1.35rem 1.4rem;
+            border-radius: 1.6rem;
+        }
     }
 
     &__pickers {
@@ -309,13 +316,20 @@
             border-color: var(--primary-color);
             box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
         }
+
+        @include abs.screen(sm) {
+            min-height: auto;
+            padding: 1.6rem;
+            border-radius: 1.8rem;
+        }
     }
 
     &__date-top {
         position: relative;
         z-index: 2;
         @extend %flexBetween;
-        gap: 1rem;
+        flex-wrap: wrap;
+        gap: 0.6rem 1rem;
     }
 
     &__date-tag {
