@@ -41,6 +41,7 @@ export default async function sitemap() {
     { path: "/lich-tuan", changeFrequency: "daily", priority: 0.9 },
     { path: "/lich-nam", changeFrequency: "weekly", priority: 0.9 },
     { path: "/ngay-le", changeFrequency: "daily", priority: 0.92 },
+    { path: "/dung-su", changeFrequency: "daily", priority: 0.95 },
     { path: "/bat-tu", changeFrequency: "weekly", priority: 0.95 },
     { path: "/tu-vi", changeFrequency: "weekly", priority: 0.95 },
     { path: "/hop-tuoi", changeFrequency: "weekly", priority: 0.95 },

@@ -481,6 +481,15 @@ const QUICK_SEARCH_NAV_ITEMS = [
     keywords: "ngay le su kien le tet dem nguoc tet nguyen dan phat giao nghi le ghep phep",
   },
   {
+    id: "nav-dungsu",
+    group: "Lịch & Trạch Nhật",
+    title: "Lịch Dụng Sự & Xem Ngày Tốt Hợp Tuổi",
+    sub: "Quét 30–90 ngày tốt Khai trương, Cưới hỏi, Động thổ, Nhập trạch, Xuất hành & Tính Trùng Tang",
+    badge: "Dụng Sự",
+    to: "/dung-su",
+    keywords: "dung su xem ngay tot hop tuoi khai truong cuoi hoi dong tho nhap trach xuat hanh mua xe ky ket an tang trung tang",
+  },
+  {
     id: "nav-bazi",
     group: "Mệnh Lý & Phong Thủy",
     title: "Lập Lá Số Bát Tự Tử Bình",

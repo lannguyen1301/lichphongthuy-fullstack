@@ -22,7 +22,7 @@ const SITEMAP_COLUMNS = [
       { to: "/lich-nam", label: "Lịch Năm & 24 Tiết Khí" },
       { to: "/ngay-le", label: "Sự Kiện, Lễ Tết & Đếm Ngược" },
       { to: "/dong-ho", label: "Đồng Hồ & 12 Canh Giờ" },
-      { to: "/", label: "Lịch Dụng Sự & Chọn Ngày Tốt", comingSoon: true },
+      { to: "/dung-su", label: "Lịch Dụng Sự & Chọn Ngày Tốt" },
     ],
   },
   {

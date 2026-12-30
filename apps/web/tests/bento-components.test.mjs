@@ -395,6 +395,23 @@ test("6. Header, ConverterModal, Sidebar 6 trụ cột, Footer 3 tầng & MainLa
       ["Tiện ích", "/tien-ich"],
     ]
   );
+  const calendarItem = DEFAULT_SIDEBAR_ITEMS.find((it) => it.key === "calendar");
+  assert.ok(
+    calendarItem?.matchPrefixes?.includes("/dung-su"),
+    "Trụ cột Lịch phải bao gồm /dung-su trong matchPrefixes"
+  );
+  assert.deepEqual(
+    calendarItem?.subItems?.map((sub) => [sub.label, sub.to || null, Boolean(sub.comingSoon)]),
+    [
+      ["Lịch Ngày", "/lich-ngay", false],
+      ["Đồng Hồ & Giờ", "/dong-ho", false],
+      ["Lịch Tuần", "/lich-tuan", false],
+      ["Lịch Tháng", "/lich-thang", false],
+      ["Lịch Năm", "/lich-nam", false],
+      ["Ngày Lễ", "/ngay-le", false],
+      ["Lịch Dụng Sự", "/dung-su", false],
+    ]
+  );
   const vanHanItem = DEFAULT_SIDEBAR_ITEMS.find((it) => it.key === "vanhan");
   assert.ok(
     vanHanItem?.matchPrefixes?.includes("/sao-han") &&
@@ -1332,4 +1349,130 @@ test("15. Gói 3E-2: SaoHanEngine, XongDatEngine cùng SSR cho SaoHanView (/sao-
   );
   assert.ok(xdAuthedHtml.includes("Lấy từ Hồ sơ"), "User đăng nhập phải thấy nút Lấy từ Hồ sơ ở Xông Đất");
   assert.ok(xdAuthedHtml.includes("Nạp nhanh từ Hồ sơ"), "User đăng nhập phải thấy thanh nạp nhanh Hồ sơ");
+});
+
+test("16. Gói 3E-3: DungSuEngine, SSR DungSuView (/dung-su) & mở khóa 100% điều hướng (0 mục comingSoon trên Sidebar, 0 link chết .html)", async () => {
+  const { DEFAULT_SIDEBAR_ITEMS } = bentoMod;
+  const dsEngineMod = await vite.ssrLoadModule(
+    "/src/features/dungsu/utils/dungsu-engine.js"
+  );
+  const dsViewMod = await vite.ssrLoadModule(
+    "/src/features/dungsu/views/DungSuView.jsx"
+  );
+  const reduxMod = await vite.ssrLoadModule("react-redux");
+  const storeMod = await vite.ssrLoadModule("/src/store/index.js");
+  const store = storeMod.createAppStore({ persist: false, syncTheme: false });
+
+  // 1. Xác nhận 0 mục comingSoon còn sót trên toàn bộ Sidebar
+  const comingSoonItems = [];
+  for (const item of DEFAULT_SIDEBAR_ITEMS) {
+    if (item.comingSoon) comingSoonItems.push(item.label);
+    for (const sub of item.subItems || []) {
+      if (sub.comingSoon || !sub.to) comingSoonItems.push(sub.label);
+    }
+  }
+  assert.deepEqual(
+    comingSoonItems,
+    [],
+    "Toàn bộ Sidebar phải mở khóa 100%, không còn mục comingSoon nào"
+  );
+
+  // 2. Kiểm chứng thuật toán DungSuEngine (8 mục đích, sinh trước Tết, quét 45 ngày & bấm cung Trùng Tang)
+  assert.equal(Object.keys(dsEngineMod.PURPOSES).length, 8, "Phải có đủ 8 mục đích dụng sự");
+
+  const hostBeforeTet = dsEngineMod.parseHostBirth("13/01/1987");
+  assert.ok(hostBeforeTet, "parseHostBirth phải đọc được ngày Dương dd/mm/yyyy");
+  assert.equal(hostBeforeTet.lunarYear, 1986, "13/01/1987 (trước Tết) phải quy về năm Âm 1986");
+  assert.equal(hostBeforeTet.meta.canChi, "Bính Dần");
+
+  const scanned = dsEngineMod.scanDateRange({
+    startDate: new Date(2026, 11, 30),
+    daysCount: 45,
+    purposeId: "cuoihoi",
+    hostMeta: hostBeforeTet.meta,
+  });
+  assert.equal(scanned.length, 45, "scanDateRange phải quét đủ 45 ngày liên tiếp");
+  assert.ok(scanned[0].dayCanChi && scanned[0].trucName && scanned[0].isoDate === "2026-12-30");
+  assert.ok(scanned.every((r) => r.score >= 0 && r.score <= 100));
+
+  const ttMale = dsEngineMod.calculateTrungTang({
+    gender: "male",
+    tuoiMu: 75,
+    deathMonth: 11,
+    deathDay: 15,
+    deathHourIdx: 0,
+  });
+  assert.equal(ttMale.steps.length, 4, "Tính Trùng Tang phải trả về đủ 4 cung Tuổi–Tháng–Ngày–Giờ");
+  assert.ok(ttMale.verdictTitle && ttMale.verdictDesc);
+
+  const ttFemale = dsEngineMod.calculateTrungTang({
+    gender: "female",
+    tuoiMu: 68,
+    deathMonth: 6,
+    deathDay: 12,
+    deathHourIdx: 6,
+  });
+  assert.equal(ttFemale.steps.length, 4);
+  assert.notEqual(
+    ttFemale.steps[0].branchIdx,
+    ttMale.steps[0].branchIdx,
+    "Nam thuận từ Dần và Nữ nghịch từ Thân phải cho cung Tuổi khác nhau"
+  );
+
+  // 3. Kiểm chứng SSR DungSuView (Chế độ 1: Lọc Ngày Tốt — Khách dùng tự do 100%)
+  const guestPickerHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(dsViewMod.DungSuView)
+    ),
+    { route: "/dung-su?purpose=cuoihoi&date=2026-12-30&days=45&host=1986" }
+  );
+  assert.ok(guestPickerHtml.includes("ds-page"));
+  assert.ok(guestPickerHtml.includes("Lịch Dụng Sự"));
+  assert.ok(guestPickerHtml.includes("Cưới hỏi / Ăn hỏi"));
+  assert.ok(guestPickerHtml.includes("Bính Dần"));
+  assert.ok(guestPickerHtml.includes("ds-day-card"));
+  assert.ok(guestPickerHtml.includes("Đại Cát"));
+  assert.equal(guestPickerHtml.includes("day.html"), false, "Không được có link chết day.html");
+  assert.equal(guestPickerHtml.includes("dungsu.html"), false, "Không được có link chết dungsu.html");
+
+  // 4. Kiểm chứng SSR DungSuView (Chế độ 2: Tính Trùng Tang)
+  const trungTangHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(dsViewMod.DungSuView)
+    ),
+    { route: "/dung-su?mode=trungtang" }
+  );
+  assert.ok(trungTangHtml.includes("Bấm Đốt Tính Trùng Tang"));
+  assert.ok(trungTangHtml.includes("Kết Quả Bấm Cung"));
+  assert.ok(trungTangHtml.includes("ds-tt-step-card"));
+  assert.ok(trungTangHtml.includes("Cung Tuổi mụ"));
+
+  // 5. Kiểm chứng SSR DungSuView cho thành viên đăng nhập (Nạp nhanh từ Hồ sơ)
+  const authedHtml = renderWithProviders(
+    React.createElement(
+      reduxMod.Provider,
+      { store },
+      React.createElement(dsViewMod.DungSuView)
+    ),
+    {
+      route: "/dung-su?date=2026-12-30",
+      initialSession: {
+        user: {
+          id: "u-ds",
+          fullName: "Nguyễn Văn An",
+          birthDate: "1987-01-13",
+          gender: "male",
+          email: "an@lichphongthuy.vn",
+        },
+        accessToken: "jwt-demo",
+      },
+    }
+  );
+  assert.ok(authedHtml.includes("Nạp nhanh từ Hồ sơ"), "User đăng nhập phải thấy thanh nạp nhanh Hồ sơ");
+  assert.ok(authedHtml.includes("Nguyễn Văn An"));
+  assert.ok(authedHtml.includes("Bính Dần (1986)"));
 });

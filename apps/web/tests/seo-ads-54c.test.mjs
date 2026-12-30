@@ -129,7 +129,10 @@ test("SEO5.4c-2. Metadata canonical riêng từng trang, validate ngày thực G
 
   // Ánh xạ link .html cũ trong dữ liệu Văn Khấn sang route Next.js v2
   assert.equal(resolveVanKhanRelatedHref("./day.html"), "/lich-ngay");
-  assert.equal(resolveVanKhanRelatedHref("./dungsu.html"), "/ky-mon?tab=purpose");
+  assert.equal(resolveVanKhanRelatedHref("./festival.html"), "/ngay-le");
+  assert.equal(resolveVanKhanRelatedHref("./dungsu.html"), "/dung-su");
+  assert.equal(resolveVanKhanRelatedHref("./xongdat.html"), "/xong-dat");
+  assert.equal(resolveVanKhanRelatedHref("./saohan.html"), "/sao-han");
   assert.equal(resolveVanKhanRelatedHref("./profile.html#vegan"), "/ho-so?tab=thong-bao");
 
   // JsonLd chống tuyệt đối XSS breakout </script>

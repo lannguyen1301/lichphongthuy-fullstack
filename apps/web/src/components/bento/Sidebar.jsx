@@ -28,9 +28,10 @@ export const DEFAULT_SIDEBAR_ITEMS = [
       "/lich-thang",
       "/lich-nam",
       "/ngay-le",
+      "/dung-su",
     ],
     label: "Lịch",
-    title: "Lịch Vạn Niên (Ngày, Giờ, Tuần, Tháng, Năm & Lễ Tết)",
+    title: "Lịch Vạn Niên (Ngày, Giờ, Tuần, Tháng, Năm, Lễ Tết & Dụng Sự)",
     iconMod: "calendar",
     subItems: [
       { key: "cal-day", to: "/lich-ngay", label: "Lịch Ngày" },
@@ -39,7 +40,7 @@ export const DEFAULT_SIDEBAR_ITEMS = [
       { key: "cal-month", to: "/lich-thang", label: "Lịch Tháng" },
       { key: "cal-year", to: "/lich-nam", label: "Lịch Năm" },
       { key: "cal-festival", to: "/ngay-le", label: "Ngày Lễ" },
-      { key: "cal-dungsu", label: "Lịch Dụng Sự", comingSoon: true },
+      { key: "cal-dungsu", to: "/dung-su", label: "Lịch Dụng Sự" },
     ],
   },
   {

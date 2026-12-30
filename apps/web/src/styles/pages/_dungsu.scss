@@ -207,6 +207,149 @@ body.is-ds-modal-open {
     }
 }
 
+.ds-hero__right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.9rem;
+    flex-shrink: 0;
+
+    @include abs.screen(sm) {
+        width: 100%;
+        align-items: stretch;
+    }
+}
+
+.ds-hero__tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+
+    @include abs.screen(sm) {
+        width: 100%;
+
+        .ds-btn {
+            flex: 1 1 0;
+        }
+    }
+}
+
+.ds-btn--sm {
+    height: 3.6rem;
+    padding: 0 1.25rem;
+    border-radius: 1.1rem;
+    font-size: 1.22rem;
+}
+
+.ds-start-picker-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 0.55rem;
+    width: 100%;
+
+    .bento-picker {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .bento-picker__trigger {
+        width: 100%;
+        height: 4.4rem;
+        padding: 0 0.85rem;
+        border-radius: 1.3rem;
+    }
+}
+
+.ds-range-picker {
+    width: 100%;
+
+    .bento-picker__trigger {
+        width: 100%;
+        height: 4.4rem;
+        border-radius: 1.3rem;
+    }
+}
+
+.ds-profile-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    padding: 1rem 1.25rem;
+    border-radius: 1.35rem;
+    background-color: var(--bg-surface);
+    border: 1px dashed color-mix(in srgb, var(--primary-color) 35%, var(--border-color));
+
+    &__label {
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+
+    &__chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.42rem 0.95rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-color);
+        cursor: pointer;
+        transition:
+            border-color 0.16s ease,
+            background-color 0.16s ease,
+            color 0.16s ease;
+
+        small {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        &.is-active {
+            background-color: var(--primary-soft-bg);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+
+            small {
+                color: var(--primary-color);
+            }
+        }
+    }
+}
+
+.ds-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+}
+
+.ds-tt-crosslink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-top: 0.4rem;
+    padding: 1.1rem 1.35rem;
+    border-radius: 1.4rem;
+    background-color: var(--bg-surface);
+    border: 1px dashed var(--border-color);
+    font-size: 1.24rem;
+    color: var(--text-muted);
+}
+
 // ==========================================================================
 // 3. FILTER BENTO CARD
 // ==========================================================================
@@ -403,7 +546,7 @@ body.is-ds-modal-open {
 
 .ds-filter-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr) minmax(0, 1.3fr);
     gap: 1.2rem;
     align-items: end;
 
@@ -651,13 +794,15 @@ body.is-ds-modal-open {
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 1rem;
+        flex-wrap: wrap;
+        gap: 0.85rem 1rem;
     }
 
     &__date {
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
+        min-width: 0;
 
         strong {
             font-size: 1.65rem;
