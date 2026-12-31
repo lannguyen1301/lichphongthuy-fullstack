@@ -232,6 +232,7 @@ export function DungSuView() {
     return Array.from({ length: maxDay }, (_, idx) => ({
       value: idx + 1,
       label: `Ngày ${pad2(idx + 1)}`,
+      shortLabel: pad2(idx + 1),
     }));
   }, [startYear, startMonth]);
 

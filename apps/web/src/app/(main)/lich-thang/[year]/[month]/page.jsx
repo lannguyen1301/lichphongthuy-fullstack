@@ -2,6 +2,7 @@ import NextLink from "next/link";
 import { notFound, redirect } from "next/navigation";
 import AdSlot from "@/components/ads/AdSlot.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
+import MonthlyAuspiciousSection from "@/features/calendar/components/MonthlyAuspiciousSection.jsx";
 import {
   WEEKDAY_HEADERS,
   buildMonthlyCalendarData,
@@ -80,16 +81,30 @@ export default async function LichThangDetailPage({ params }) {
               </p>
             </div>
 
-            <div className="monthly-cal__year-controls" aria-label="Chuyển năm Dương lịch">
+            <div className="monthly-cal__year-switcher" aria-label="Chuyển năm Dương lịch">
               {navigation.prevYear ? (
-                <NextLink href={navigation.prevYear.path} className="bento-surface__chip">
-                  « Năm {navigation.prevYear.year}
+                <NextLink
+                  href={navigation.prevYear.path}
+                  className="monthly-cal__year-step"
+                  title={`Chuyển sang Tháng ${monthData.monthStr}/${navigation.prevYear.year}`}
+                >
+                  <span className="monthly-cal__year-arrow" aria-hidden="true">
+                    «
+                  </span>
+                  <span>Năm {navigation.prevYear.year}</span>
                 </NextLink>
               ) : null}
               <span className="monthly-cal__year-badge">Năm {monthData.year}</span>
               {navigation.nextYear ? (
-                <NextLink href={navigation.nextYear.path} className="bento-surface__chip">
-                  Năm {navigation.nextYear.year} »
+                <NextLink
+                  href={navigation.nextYear.path}
+                  className="monthly-cal__year-step"
+                  title={`Chuyển sang Tháng ${monthData.monthStr}/${navigation.nextYear.year}`}
+                >
+                  <span>Năm {navigation.nextYear.year}</span>
+                  <span className="monthly-cal__year-arrow" aria-hidden="true">
+                    »
+                  </span>
                 </NextLink>
               ) : null}
             </div>
@@ -98,25 +113,34 @@ export default async function LichThangDetailPage({ params }) {
           <nav className="monthly-cal__nav-bar" aria-label="Chuyển tháng nhanh">
             <div className="monthly-cal__nav-actions">
               {navigation.prevMonth ? (
-                <NextLink href={navigation.prevMonth.path} className="bento-surface__chip">
-                  ← Tháng {navigation.prevMonth.monthStr}/{navigation.prevMonth.year}
+                <NextLink href={navigation.prevMonth.path} className="monthly-cal__nav-btn">
+                  <span aria-hidden="true">←</span>
+                  <span>
+                    Tháng {navigation.prevMonth.monthStr}/{navigation.prevMonth.year}
+                  </span>
                 </NextLink>
               ) : null}
               <NextLink
                 href="/lich-thang"
-                className={`bento-surface__chip${monthData.isCurrentVnMonth ? " is-active" : ""}`}
+                className={`monthly-cal__nav-btn monthly-cal__nav-btn--current${
+                  monthData.isCurrentVnMonth ? " is-active" : ""
+                }`}
               >
-                Tháng này (GMT+7)
+                Tháng này
               </NextLink>
               {navigation.nextMonth ? (
-                <NextLink href={navigation.nextMonth.path} className="bento-surface__chip">
-                  Tháng {navigation.nextMonth.monthStr}/{navigation.nextMonth.year} →
+                <NextLink href={navigation.nextMonth.path} className="monthly-cal__nav-btn">
+                  <span>
+                    Tháng {navigation.nextMonth.monthStr}/{navigation.nextMonth.year}
+                  </span>
+                  <span aria-hidden="true">→</span>
                 </NextLink>
               ) : null}
             </div>
 
-            <NextLink href="/lich-ngay" className="bento-surface__chip">
-              Xem Hôm Nay →
+            <NextLink href="/lich-ngay" className="monthly-cal__nav-btn monthly-cal__nav-btn--today">
+              <span>Xem Hôm Nay</span>
+              <span aria-hidden="true">→</span>
             </NextLink>
           </nav>
 
@@ -159,6 +183,13 @@ export default async function LichThangDetailPage({ params }) {
                 aria-hidden="true"
               />
               <span>Hắc Đạo</span>
+            </span>
+            <span className="monthly-cal__legend-item">
+              <span
+                className="monthly-cal__dot monthly-cal__dot--holiday"
+                aria-hidden="true"
+              />
+              <span>Ngày Lễ / Mùng 1 / Rằm</span>
             </span>
             <span className="monthly-cal__legend-item">
               <span
@@ -211,7 +242,9 @@ export default async function LichThangDetailPage({ params }) {
                 "monthly-cal__cell",
                 cell.isToday ? "monthly-cal__cell--today" : "",
                 cell.isHoangDao ? "monthly-cal__cell--good" : "monthly-cal__cell--bad",
+                cell.isWeekend ? "monthly-cal__cell--weekend" : "",
                 cell.isSunday ? "monthly-cal__cell--sunday" : "",
+                cell.isHoliday ? "monthly-cal__cell--holiday" : "",
                 cell.lunarDay === 1 || cell.lunarDay === 15
                   ? "monthly-cal__cell--milestone"
                   : "",
@@ -225,19 +258,32 @@ export default async function LichThangDetailPage({ params }) {
                   href={cell.detailHref}
                   aria-current={cell.isToday ? "date" : undefined}
                   aria-label={`${cell.weekdayFull} ngày ${cell.solarStr}, Âm lịch ${cell.lunarFullLabel}, ngày ${cell.dayCanChi}, ${cell.fortuneLabel}${
-                    cell.solarTermOnDay ? `, Tiết ${cell.solarTermOnDay}` : ""
-                  }`}
+                    cell.holidayName ? `, ${cell.holidayName}` : ""
+                  }${cell.solarTermOnDay ? `, Tiết ${cell.solarTermOnDay}` : ""}`}
                   className={cellClasses}
                 >
+                  {cell.zodiacFile ? (
+                    <span className="monthly-cal__bg-wrap" aria-hidden="true">
+                      <img
+                        src={`/assets/icons/zodiac/${cell.zodiacFile}.svg`}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="monthly-cal__zodiac-img"
+                      />
+                    </span>
+                  ) : null}
+
                   <div className="monthly-cal__cell-top">
                     <span className="monthly-cal__solar">{cell.day}</span>
-                    <span
-                      className={`monthly-cal__dot monthly-cal__dot--${
-                        cell.isHoangDao ? "good" : "bad"
-                      }`}
-                      title={cell.fortuneLabel}
-                      aria-hidden="true"
-                    />
+                    {cell.badgeText ? (
+                      <span
+                        className="monthly-cal__holiday-badge"
+                        title={cell.holidayName || cell.badgeText}
+                      >
+                        {cell.badgeText}
+                      </span>
+                    ) : null}
                   </div>
 
                   <div className="monthly-cal__lunar-wrap">
@@ -248,28 +294,38 @@ export default async function LichThangDetailPage({ params }) {
                   </div>
 
                   <div className="monthly-cal__cell-meta">
-                    <span
-                      className={`monthly-cal__fortune monthly-cal__fortune--${
-                        cell.isHoangDao ? "good" : "bad"
-                      }`}
-                    >
-                      {cell.isHoangDao ? "Hoàng Đạo" : "Hắc Đạo"}
-                    </span>
                     <span className="monthly-cal__canchi">{cell.dayCanChi}</span>
                   </div>
 
-                  {cell.solarTermOnDay ? (
-                    <span
-                      className="monthly-cal__term-badge"
-                      title={`Tiết ${cell.solarTermOnDay}`}
-                    >
-                      {cell.solarTermOnDay}
+                  <div className="monthly-cal__cell-bottom">
+                    <span className="monthly-cal__dots">
+                      <span
+                        className={`monthly-cal__dot monthly-cal__dot--${
+                          cell.isHoangDao ? "good" : "bad"
+                        }`}
+                        title={cell.fortuneLabel}
+                        aria-hidden="true"
+                      />
+                      {cell.isHoliday ? (
+                        <span
+                          className="monthly-cal__dot monthly-cal__dot--holiday"
+                          title={cell.holidayName || "Ngày lễ"}
+                          aria-hidden="true"
+                        />
+                      ) : null}
                     </span>
-                  ) : null}
 
-                  {cell.isToday ? (
-                    <span className="monthly-cal__today-tag">Hôm nay</span>
-                  ) : null}
+                    {cell.solarTermOnDay ? (
+                      <span
+                        className="monthly-cal__term-badge"
+                        title={`Tiết ${cell.solarTermOnDay}`}
+                      >
+                        {cell.solarTermOnDay}
+                      </span>
+                    ) : cell.isToday ? (
+                      <span className="monthly-cal__today-tag">Hôm nay</span>
+                    ) : null}
+                  </div>
                 </NextLink>
               );
             })}
@@ -313,7 +369,7 @@ export default async function LichThangDetailPage({ params }) {
               ))}
             </div>
 
-            <div className="bento-surface__chips" style={{ marginTop: "1.2rem" }}>
+            <div className="bento-surface__chips monthly-cal__summary-foot">
               <NextLink href="/van-khan" className="bento-surface__chip">
                 Văn khấn Mùng 1 &amp; Ngày Rằm →
               </NextLink>
@@ -363,51 +419,11 @@ export default async function LichThangDetailPage({ params }) {
           </section>
         </div>
 
-        <section
-          className="bento-surface monthly-cal__auspicious"
-          aria-labelledby="monthly-auspicious-heading"
-        >
-          <div className="bento-surface__row">
-            <span className="bento-surface__eyebrow">Tổng Hợp Ngày Cát Trong Tháng</span>
-            <span className="bento-surface__status bento-surface__status--good">
-              {monthData.auspiciousDays.length} Ngày Hoàng Đạo
-            </span>
-          </div>
-
-          <h2 id="monthly-auspicious-heading" className="bento-surface__subtitle">
-            Danh Sách Ngày Hoàng Đạo Đẹp Tháng {monthData.monthStr}/{monthData.year}
-          </h2>
-          <p className="bento-surface__desc">
-            Các ngày có Cát tinh Hoàng Đạo trực nhật (Thanh Long, Minh Đường, Kim Quỹ, Bảo Quang,
-            Ngọc Đường, Tư Mệnh). Khi ứng dụng thực tế nên kết hợp lịch công việc thuận lợi và sự
-            chuẩn bị chu đáo của gia đình.
-          </p>
-
-          <div className="monthly-cal__auspicious-grid">
-            {monthData.auspiciousDays.map((dayItem) => (
-              <NextLink
-                key={`hd-${dayItem.iso}`}
-                href={dayItem.detailHref}
-                className="monthly-cal__auspicious-card"
-              >
-                <div className="monthly-cal__auspicious-top">
-                  <strong className="monthly-cal__auspicious-date">
-                    {dayItem.solarShortStr} • {dayItem.weekdayFull}
-                  </strong>
-                  <span className="monthly-cal__auspicious-star">
-                    {dayItem.hoangDaoStar}
-                  </span>
-                </div>
-                <span className="monthly-cal__auspicious-lunar">
-                  Âm lịch {dayItem.lunarFullLabel} • Ngày {dayItem.dayCanChi}
-                </span>
-                <span className="monthly-cal__auspicious-meta">
-                  {dayItem.dayNapAm} • Trực {dayItem.trucName} • Hỷ Thần: {dayItem.directions?.hy}
-                </span>
-              </NextLink>
-            ))}
-          </div>
-        </section>
+        <MonthlyAuspiciousSection
+          monthStr={monthData.monthStr}
+          year={monthData.year}
+          auspiciousDays={monthData.auspiciousDays}
+        />
 
         <AdSlot variant="mobile-banner" slotId="lich-thang-mobile-banner" />
       </div>

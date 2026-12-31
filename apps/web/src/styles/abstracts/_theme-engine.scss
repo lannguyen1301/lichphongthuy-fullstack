@@ -1,7 +1,15 @@
 // scss/abstracts/_theme-engine.scss
 @use "sass:map";
+@use "sass:math";
 @use "sass:color";
 @use "palette" as pal;
+
+@function _rgb-triplet($c) {
+    $r: math.round(color.channel($c, "red", $space: rgb));
+    $g: math.round(color.channel($c, "green", $space: rgb));
+    $b: math.round(color.channel($c, "blue", $space: rgb));
+    @return #{$r}, #{$g}, #{$b};
+}
 
 // 1. Bộ lọc chuẩn xác từ gốc #000 (fill="#000") sang màu primary-600 của 5 mệnh
 $zodiac-theme-filters: (
@@ -115,6 +123,7 @@ $theme-accessible-tokens: (
 
     --primary-color: #{$dark-primary};
     --primary-text: #{$dark-primary-text};
+    --primary-rgb: #{_rgb-triplet($dark-primary-text)};
     --secondary-color: #{map.get($theme-data, "secondary", 400)};
     --secondary-solid: #{$secondary-solid};
     --accent-color: #{map.get($theme-data, "accent", 400)};
@@ -149,6 +158,18 @@ $theme-accessible-tokens: (
     --hero-chip-bg: rgba(0, 0, 0, 0.4);
     --hero-border-color: rgba(255, 255, 255, 0.28);
     --hero-text-soft: rgba(255, 255, 255, 0.94);
+    --hero-surface-gradient: radial-gradient(
+            circle at 90% 10%,
+            rgba(255, 255, 255, 0.12) 0%,
+            rgba(255, 255, 255, 0) 48%
+        ),
+        linear-gradient(
+            142deg,
+            #{color.change($dark-primary, $alpha: 0.78)} 0%,
+            #{color.change(color.mix(#090b10, $dark-primary, 22%), $alpha: 0.85)} 52%,
+            #{color.change(color.mix(#05070b, $dark-primary-active, 38%), $alpha: 0.92)} 100%
+        );
+    --hero-surface-border: #{color.change($dark-primary-text, $alpha: 0.32)};
 
     --bg-disabled: #{map.get($theme-data, "neutral", 800)};
     --text-disabled: #{map.get($theme-data, "neutral", 500)};
@@ -210,6 +231,7 @@ $theme-accessible-tokens: (
 
         --primary-color: #{$light-primary};
         --primary-text: #{$light-primary};
+        --primary-rgb: #{_rgb-triplet($light-primary)};
         --secondary-color: #{map.get($theme-data, "secondary", 500)};
         --secondary-solid: #{$secondary-solid};
         --accent-color: #{map.get($theme-data, "accent", 500)};
@@ -246,6 +268,18 @@ $theme-accessible-tokens: (
         --hero-chip-bg: rgba(0, 0, 0, 0.34);
         --hero-border-color: rgba(255, 255, 255, 0.32);
         --hero-text-soft: rgba(255, 255, 255, 0.94);
+        --hero-surface-gradient: radial-gradient(
+                circle at 92% 8%,
+                rgba(255, 255, 255, 0.16) 0%,
+                rgba(255, 255, 255, 0) 46%
+            ),
+            linear-gradient(
+                140deg,
+                #{color.change(color.mix(#0f172a, $light-primary, 12%), $alpha: 0.88)} 0%,
+                #{color.change($light-primary, $alpha: 0.86)} 52%,
+                #{color.change(color.mix(#090d16, $light-primary-active, 16%), $alpha: 0.93)} 100%
+            );
+        --hero-surface-border: #{color.change($light-primary, $alpha: 0.4)};
 
         --focus-ring-color: var(--primary-color);
         --bg-disabled: #{map.get($theme-data, "neutral", 200)};

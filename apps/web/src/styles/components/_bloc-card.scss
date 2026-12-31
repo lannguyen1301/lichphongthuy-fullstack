@@ -2,6 +2,11 @@
 @use "../abstracts" as abs;
 
 .bloc-card {
+    --bloc-glass-bg: rgba(255, 255, 255, 0.76);
+    --bloc-glass-bg-hover: rgba(var(--primary-rgb), 0.84);
+    --bloc-glass-border: rgba(var(--primary-rgb), 0.44);
+    --bloc-glass-text: #18181b;
+
     @extend %bentoCard;
     @extend %flexColumn;
     gap: 1.4rem;
@@ -85,26 +90,76 @@
         display: flex;
         align-items: center;
         justify-content: flex-start;
+        gap: 0.75rem;
         width: 100%;
         max-width: 100%;
         height: auto;
         margin-top: 0;
-        padding: 0.6rem 1.25rem;
+        padding: 0.62rem 1.25rem;
         border-radius: 1.2rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
         font-size: 1.28rem;
-        font-weight: 600;
+        font-weight: 700;
         line-height: 1.45;
         text-align: left;
         white-space: normal;
         overflow-wrap: break-word;
         color: var(--text-color);
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease;
+
+        &--good {
+            background: linear-gradient(
+                135deg,
+                rgba(234, 179, 8, 0.16) 0%,
+                rgba(245, 158, 11, 0.09) 100%
+            );
+            border-color: rgba(202, 138, 4, 0.44);
+            color: #854d0e;
+
+            .bloc-card__day-status-dot {
+                background-color: #eab308;
+                box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.28);
+            }
+        }
+
+        &--bad {
+            background-color: rgba(100, 116, 139, 0.1);
+            border-color: rgba(100, 116, 139, 0.32);
+            color: var(--text-color);
+
+            .bloc-card__day-status-dot {
+                background-color: #64748b;
+                box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.22);
+            }
+        }
+
+        &--holiday {
+            background-color: var(--status-bad-bg);
+            border-color: var(--status-bad-border);
+            color: var(--status-bad-text);
+
+            .bloc-card__day-status-dot {
+                background-color: #ef4444;
+                box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.24);
+            }
+        }
 
         @include abs.screen(sm) {
             padding: 0.55rem 1.1rem;
             font-size: 1.22rem;
         }
+    }
+
+    &__day-status-dot {
+        width: 0.8rem;
+        height: 0.8rem;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background-color: var(--text-muted);
     }
 
     &__date-hero {
@@ -177,13 +232,9 @@
                 inset: 0;
                 z-index: 3;
                 pointer-events: none;
-                background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.32) 50%, transparent 75%);
+                background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.22) 50%, transparent 75%);
                 background-size: 200% 100%;
                 animation: blocSkeletonShimmer 1.3s ease-in-out infinite;
-            }
-
-            .bloc-card__img {
-                opacity: 0;
             }
         }
 
@@ -283,14 +334,15 @@
         gap: 0.6rem;
         height: 3rem;
         padding: 0 1.1rem;
-        background-color: var(--body-bg);
-        color: var(--text-color);
-        border: 1px solid var(--primary-color);
+        background-color: var(--bloc-glass-bg);
+        color: var(--bloc-glass-text);
+        border: 1px solid var(--bloc-glass-border);
         border-radius: 99.9rem;
         font-size: 1.15rem;
         font-weight: 700;
-        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.16);
         backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         cursor: pointer;
         @extend %textNoWrap;
         @extend %transInteractive;
@@ -298,9 +350,11 @@
         &:hover,
         &:focus-visible,
         &.is-active {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
+            background-color: color-mix(in srgb, var(--primary-color) 82%, transparent);
+            border-color: rgba(255, 255, 255, 0.45);
             color: #ffffff;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             transform: translateY(-1px);
 
             .bloc-card__event-dot {
@@ -309,7 +363,7 @@
         }
 
         &--intl {
-            border-color: var(--secondary-color);
+            border-color: color-mix(in srgb, var(--secondary-color) 55%, rgba(255, 255, 255, 0.3));
 
             .bloc-card__event-dot {
                 background-color: var(--secondary-color);
@@ -318,8 +372,8 @@
             &:hover,
             &:focus-visible,
             &.is-active {
-                background-color: var(--secondary-color);
-                border-color: var(--secondary-color);
+                background-color: color-mix(in srgb, var(--secondary-solid, var(--secondary-color)) 84%, transparent);
+                border-color: rgba(255, 255, 255, 0.45);
             }
         }
 
@@ -352,17 +406,18 @@
         display: inline-flex;
         align-items: center;
         max-width: 100%;
-        padding: 0.34rem 0.9rem;
+        padding: 0.34rem 0.92rem;
         border-radius: 99.9rem;
-        background-color: color-mix(in srgb, var(--body-bg) 92%, transparent);
-        border: 1px solid color-mix(in srgb, var(--primary-color) 55%, var(--border-color));
+        background-color: var(--bloc-glass-bg);
+        border: 1px solid var(--bloc-glass-border);
         color: var(--primary-text, var(--primary-color));
         font-size: 1.12rem;
         font-weight: 800;
         line-height: 1.25;
         text-decoration: none;
-        box-shadow: 0 0.35rem 1rem var(--shadow-color);
+        box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.16);
         backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -370,9 +425,11 @@
 
         &:hover,
         &:focus-visible {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
+            background-color: color-mix(in srgb, var(--primary-color) 82%, transparent);
+            border-color: rgba(255, 255, 255, 0.45);
             color: #ffffff;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             transform: translateY(-1px);
         }
 
@@ -388,24 +445,27 @@
         gap: 0.8rem;
         max-width: 100%;
         padding: 0.7rem 1.2rem 0.7rem 0.8rem;
-        background-color: var(--body-bg);
-        color: var(--text-color);
-        border: 1.5px solid var(--primary-color);
+        background-color: var(--bloc-glass-bg);
+        color: var(--bloc-glass-text);
+        border: 1px solid var(--bloc-glass-border);
         border-radius: 1.2rem;
-        box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
-        backdrop-filter: blur(10px);
+        box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.18);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         cursor: pointer;
         @extend %transInteractive;
 
         &:hover,
         &:focus-visible {
-            background-color: var(--primary-color);
-            border-color: var(--primary-hover);
+            background-color: color-mix(in srgb, var(--primary-color) 84%, transparent);
+            border-color: rgba(255, 255, 255, 0.45);
             color: #ffffff;
-            transform: translateY(-2px);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transform: translateY(-1px);
 
             .bloc-card__caption-badge {
-                background-color: #ffffff;
+                background-color: rgba(255, 255, 255, 0.92);
                 color: var(--primary-color);
             }
         }
@@ -566,13 +626,44 @@
 @keyframes blocCoverReveal {
     0% {
         opacity: 0;
-        transform: scale(1.045);
-        filter: blur(3px);
+        transform: scale(1.018);
     }
     100% {
         opacity: 1;
         transform: scale(1);
-        filter: blur(0);
+    }
+}
+
+@mixin _bloc-card-dark-overrides {
+    .bloc-card {
+        --bloc-glass-bg: rgba(15, 18, 26, 0.68);
+        --bloc-glass-border: rgba(var(--primary-rgb), 0.48);
+        --bloc-glass-text: #f8fafc;
+
+        &__day-status--good {
+            background: linear-gradient(
+                135deg,
+                rgba(234, 179, 8, 0.22) 0%,
+                rgba(245, 158, 11, 0.12) 100%
+            );
+            border-color: rgba(250, 204, 21, 0.46);
+            color: #fde047;
+
+            .bloc-card__day-status-dot {
+                background-color: #facc15;
+                box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.24);
+            }
+        }
+    }
+}
+
+:root[data-color-mode="dark"] {
+    @include _bloc-card-dark-overrides;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-color-mode="light"]) {
+        @include _bloc-card-dark-overrides;
     }
 }
 

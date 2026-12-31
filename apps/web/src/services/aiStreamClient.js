@@ -56,7 +56,7 @@ export async function streamAiConsultation(
   payload,
   {
     signal,
-    connectTimeoutMs = 30000,
+    connectTimeoutMs = 45000,
     idleTimeoutMs = 45000,
     onSession,
     onDelta,

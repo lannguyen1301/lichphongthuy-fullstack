@@ -25,6 +25,7 @@ export function useAiConsult({
   const [sessionId, setSessionId] = useState(null);
   const [guestToken, setGuestToken] = useState(null);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [sessionConnected, setSessionConnected] = useState(false);
   const [activeToolName, setActiveToolName] = useState("");
   const [error, setError] = useState("");
 
@@ -45,6 +46,7 @@ export function useAiConsult({
       abortControllerRef.current?.abort();
       abortControllerRef.current = null;
       setIsStreaming(false);
+      setSessionConnected(false);
       setActiveToolName("");
       setSessionId(null);
       setGuestToken(null);
@@ -104,6 +106,7 @@ export function useAiConsult({
 
       inFlightRef.current = true;
       setError("");
+      setSessionConnected(false);
       setActiveToolName("");
 
       const controller = new AbortController();
@@ -143,6 +146,7 @@ export function useAiConsult({
           getState: store?.getState,
           dispatch: store?.dispatch,
           onSession: (sessData) => {
+            setSessionConnected(true);
             if (sessData?.sessionId) {
               setSessionId(sessData.sessionId);
             }
@@ -163,6 +167,7 @@ export function useAiConsult({
             }
           },
           onDelta: (deltaText) => {
+            setSessionConnected(true);
             setActiveToolName("");
             setMessages((prev) =>
               prev.map((m) =>
@@ -215,6 +220,7 @@ export function useAiConsult({
     messages,
     sessionId,
     isStreaming,
+    sessionConnected,
     activeToolName,
     error,
     askQuestion,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { AppLink as Link } from "@/lib/navigation.jsx";
 import ProtectedArtwork from "@/components/media/ProtectedArtwork.jsx";
 import { FALLBACK_HISTORY_COVER_PATH } from "@/features/home/utils/homeHistoryFallback.js";
@@ -32,6 +33,79 @@ export function HomeBlocCard({
   const relatedFigures = Array.isArray(activeItem?.relatedFigures)
     ? activeItem.relatedFigures.slice(0, 2)
     : [];
+
+  // Nạp sẵn ảnh mới trong bộ nhớ trước khi chuyển để triệt tiêu hoàn toàn hiện tượng nháy reload lại ảnh cũ
+  const [displayedCover, setDisplayedCover] = useState(() => ({
+    src: coverSrc,
+    prevSrc: null,
+    animateSeq: 0,
+  }));
+  const ghostTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (coverSrc === displayedCover.src) return undefined;
+
+    if (typeof window === "undefined" || typeof window.Image === "undefined") {
+      setDisplayedCover((prev) => ({
+        src: coverSrc,
+        prevSrc: prev.src !== coverSrc ? prev.src : null,
+        animateSeq: prev.animateSeq + 1,
+      }));
+      return undefined;
+    }
+
+    let cancelled = false;
+    const commitNext = (resolvedReadySrc) => {
+      if (cancelled) return;
+      if (ghostTimerRef.current) {
+        window.clearTimeout(ghostTimerRef.current);
+      }
+      setDisplayedCover((prev) => {
+        if (prev.src === resolvedReadySrc) return prev;
+        return {
+          src: resolvedReadySrc,
+          prevSrc: prev.src,
+          animateSeq: prev.animateSeq + 1,
+        };
+      });
+      ghostTimerRef.current = window.setTimeout(() => {
+        setDisplayedCover((prev) => (prev.prevSrc ? { ...prev, prevSrc: null } : prev));
+        ghostTimerRef.current = null;
+      }, 440);
+    };
+
+    const preloader = new window.Image();
+    preloader.decoding = "async";
+    preloader.onload = () => commitNext(coverSrc);
+    preloader.onerror = () => commitNext(FALLBACK_HISTORY_COVER_PATH);
+    preloader.src = coverSrc;
+
+    if (preloader.complete && preloader.naturalWidth > 0) {
+      commitNext(coverSrc);
+    }
+
+    return () => {
+      cancelled = true;
+      preloader.onload = null;
+      preloader.onerror = null;
+    };
+  }, [coverSrc, displayedCover.src]);
+
+  useEffect(() => {
+    return () => {
+      if (ghostTimerRef.current) {
+        window.clearTimeout(ghostTimerRef.current);
+      }
+    };
+  }, []);
+
+  const statusTone =
+    dayStatus?.tone ||
+    (dayInfo?.fortuneStatus === "good"
+      ? "good"
+      : dayInfo?.fortuneStatus === "bad"
+        ? "bad"
+        : "normal");
 
   const rootClassName = className ? `bloc-card ${className}` : "bloc-card";
 
@@ -70,11 +144,13 @@ export function HomeBlocCard({
 
       <div className="bloc-card__status-row">
         <span
-          className="bloc-card__day-status"
+          className={`bloc-card__day-status bloc-card__day-status--${statusTone}`}
           id="detail-day-status"
+          data-status-tone={statusTone}
           title={dayStatus.title}
         >
-          {dayStatus.text}
+          <span className="bloc-card__day-status-dot" aria-hidden="true" />
+          <span>{dayStatus.text}</span>
         </span>
       </div>
 
@@ -88,8 +164,17 @@ export function HomeBlocCard({
           id="detail-history-link"
           title="Xem chi tiết sự kiện và nhân vật lịch sử"
         >
+          {displayedCover.prevSrc ? (
+            <img
+              src={displayedCover.prevSrc}
+              alt=""
+              aria-hidden="true"
+              className="bloc-card__img bloc-card__img--ghost"
+            />
+          ) : null}
           <ProtectedArtwork
-            src={coverSrc}
+            key={`${displayedCover.src}::${displayedCover.animateSeq}`}
+            src={displayedCover.src}
             fallbackSrc={FALLBACK_HISTORY_COVER_PATH}
             alt={captionText}
             mode="shield"
@@ -99,7 +184,9 @@ export function HomeBlocCard({
             width={1280}
             height={720}
             className="bloc-card__artwork"
-            imgClassName={`bloc-card__img${isSwapping ? " is-entering" : ""}`}
+            imgClassName={`bloc-card__img${
+              displayedCover.animateSeq > 0 ? " is-entering" : ""
+            }`}
           />
         </Link>
 

@@ -190,12 +190,14 @@
         justify-content: space-between;
         gap: 1.4rem;
         padding: 2.4rem;
-        background-color: var(--primary-color);
-        border: 1px solid var(--primary-hover);
+        background: var(--hero-surface-gradient);
+        border: 1px solid var(--hero-surface-border);
         border-radius: 2.4rem;
         color: #ffffff;
         line-height: 1.5;
-        box-shadow: 0 1rem 2.8rem var(--shadow-color);
+        box-shadow: 0 1rem 2.8rem rgba(var(--primary-rgb), 0.16);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         @extend %transTheme;
 
         @include abs.screen(sm) {
@@ -621,26 +623,36 @@
         &:focus-visible,
         &:focus-within {
             z-index: 20;
+            border-color: rgba(var(--primary-rgb), 0.45);
+            transform: translateY(-1px);
 
             .week-cal__card-zodiac {
-                opacity: 0.36;
-                transform: scale(1.08) rotate(0deg);
+                opacity: 0.34;
+                transform: scale(1.05) rotate(0deg);
             }
         }
 
         &--active,
         &[aria-current="date"] {
-            background-color: var(--primary-soft-bg, color-mix(in srgb, var(--primary-color) 9%, var(--body-bg)));
-            border: 2px solid var(--primary-color);
-            box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
+            background: linear-gradient(
+                145deg,
+                rgba(var(--primary-rgb), 0.11) 0%,
+                rgba(var(--primary-rgb), 0.05) 100%
+            );
+            border: 1.5px solid rgba(var(--primary-rgb), 0.56);
+            box-shadow: 0 0.6rem 1.8rem rgba(var(--primary-rgb), 0.12);
 
             .week-cal__card-day {
-                color: var(--primary-color);
+                color: var(--primary-text, var(--primary-color));
             }
 
             &:hover,
             &:focus-visible {
-                background-color: var(--primary-soft-bg, color-mix(in srgb, var(--primary-color) 12%, var(--body-bg)));
+                background: linear-gradient(
+                    145deg,
+                    rgba(var(--primary-rgb), 0.14) 0%,
+                    rgba(var(--primary-rgb), 0.07) 100%
+                );
             }
         }
 
@@ -689,9 +701,9 @@
         }
 
         &.is-highlighted {
-            border-color: var(--primary-color);
-            background-color: var(--primary-soft-bg, var(--body-bg));
-            transform: translateY(-2px);
+            border-color: rgba(var(--primary-rgb), 0.55);
+            background-color: rgba(var(--primary-rgb), 0.09);
+            transform: translateY(-1px);
         }
 
         &.is-dimmed {
@@ -852,9 +864,9 @@
         }
 
         &--today {
-            background-color: var(--primary-soft-bg, rgba(245, 158, 11, 0.14));
-            border-color: var(--primary-color);
-            color: var(--primary-color);
+            background-color: rgba(var(--primary-rgb), 0.11);
+            border-color: rgba(var(--primary-rgb), 0.38);
+            color: var(--primary-text, var(--primary-color));
         }
 
         &--holiday {
@@ -1027,8 +1039,12 @@
 
     &--best {
         @extend %bentoInteractive;
-        background-color: var(--primary-soft-bg, color-mix(in srgb, var(--primary-color) 8%, var(--bg-surface)));
-        border: 1.5px solid var(--primary-color);
+        background: linear-gradient(
+            145deg,
+            rgba(var(--primary-rgb), 0.1) 0%,
+            rgba(var(--primary-rgb), 0.04) 100%
+        );
+        border: 1.5px solid rgba(var(--primary-rgb), 0.44);
         cursor: pointer;
     }
 
@@ -1166,9 +1182,9 @@
         }
 
         &.is-active {
-            border-color: var(--primary-color);
-            background-color: var(--primary-soft-bg, color-mix(in srgb, var(--primary-color) 10%, var(--body-bg)));
-            box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
+            border-color: rgba(var(--primary-rgb), 0.52);
+            background-color: rgba(var(--primary-rgb), 0.1);
+            box-shadow: 0 0.5rem 1.4rem rgba(var(--primary-rgb), 0.12);
         }
     }
 

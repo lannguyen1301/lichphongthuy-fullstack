@@ -28,6 +28,7 @@ import {
 } from "@/features/calendar/data/calendarSharedData.js";
 
 const BATCH_SIZE = 24;
+const MOBILE_BATCH_SIZE = 8;
 
 async function copyTextSafe(text) {
   if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
@@ -493,6 +494,8 @@ export function FestivalView() {
   const [todayParts, setTodayParts] = useState(() => readSsrAnchoredVietnamParts());
   const [isHydrated, setIsHydrated] = useState(false);
   const [viewportCols, setViewportCols] = useState(3);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [upcomingMobileIdx, setUpcomingMobileIdx] = useState(0);
 
   const [activeYear, setActiveYear] = useState(() => readSsrAnchoredVietnamParts().year);
   const [activeEventId, setActiveEventId] = useState("");
@@ -517,6 +520,9 @@ export function FestivalView() {
   const [guideModalEvent, setGuideModalEvent] = useState(null);
   const [copiedWishIdx, setCopiedWishIdx] = useState(-1);
 
+  const festivalRootRef = useRef(null);
+  const countdownBarRef = useRef(null);
+  const upcomingStripRef = useRef(null);
   const countdownDropdownRef = useRef(null);
   const yearDropdownRef = useRef(null);
   const heroCardRef = useRef(null);
@@ -553,8 +559,28 @@ export function FestivalView() {
     const computeCols = () => {
       const w = window.innerWidth;
       setViewportCols(w <= 575 ? 1 : w <= 991 ? 2 : 3);
+      setIsMobileViewport(w < 768);
     };
     computeCols();
+
+    // Đo chính xác chiều cao thanh đếm ngược để thẻ Hero sticky cột trái luôn có khoảng hở đẹp
+    const syncCountdownHeight = () => {
+      const barEl = countdownBarRef.current;
+      const rootEl = festivalRootRef.current;
+      if (!barEl || !rootEl) return;
+      const h = Math.round(barEl.getBoundingClientRect().height);
+      if (h > 40) {
+        rootEl.style.setProperty("--countdown-exact-h", `${h}px`);
+      }
+    };
+    syncCountdownHeight();
+    const countdownRo =
+      typeof ResizeObserver === "function" && countdownBarRef.current
+        ? new ResizeObserver(syncCountdownHeight)
+        : null;
+    if (countdownRo && countdownBarRef.current) {
+      countdownRo.observe(countdownBarRef.current);
+    }
 
     try {
       const savedReminders = window.localStorage.getItem(FESTIVAL_REMINDER_STORAGE_KEY);
@@ -611,6 +637,7 @@ export function FestivalView() {
     document.addEventListener("keydown", handleEsc);
     window.addEventListener("converter-jump-to-date", handleConverterJump);
     return () => {
+      countdownRo?.disconnect();
       window.removeEventListener("resize", computeCols);
       document.removeEventListener("click", handleDocClick);
       document.removeEventListener("keydown", handleEsc);
@@ -670,12 +697,49 @@ export function FestivalView() {
     };
   }, [isHydrated, targetIsoDateTime]);
 
-  const upcomingTop3 = useMemo(() => {
-    return currentYearEvents
+  const upcomingShowcase = useMemo(() => {
+    const enriched = currentYearEvents
       .map((ev) => ({ ev, smart: resolveSmartCountdownTarget(ev, todayParts) }))
-      .sort((a, b) => a.smart.diffDaysFromToday - b.smart.diffDaysFromToday)
+      .sort((a, b) => a.smart.diffDaysFromToday - b.smart.diffDaysFromToday);
+
+    const nearest3 = enriched.slice(0, 3);
+    const seen = new Set(nearest3.map((item) => item.ev.id));
+    const majorExtras = enriched
+      .filter((item) => !seen.has(item.ev.id) && (item.ev.major || item.ev.dayOff || item.ev.featured))
       .slice(0, 3);
+
+    return [...nearest3, ...majorExtras];
   }, [currentYearEvents, todayParts]);
+
+  const handleUpcomingScroll = useCallback(() => {
+    const el = upcomingStripRef.current;
+    if (!el || upcomingShowcase.length <= 1) return;
+    const firstCard = el.querySelector(".festival-upcoming-bar__item");
+    const stepW = firstCard ? firstCard.getBoundingClientRect().width + 10 : el.clientWidth * 0.84;
+    if (stepW <= 0) return;
+    const idx = Math.min(
+      upcomingShowcase.length - 1,
+      Math.max(0, Math.round(el.scrollLeft / stepW))
+    );
+    setUpcomingMobileIdx(idx);
+  }, [upcomingShowcase.length]);
+
+  const scrollUpcomingBy = useCallback(
+    (delta) => {
+      const el = upcomingStripRef.current;
+      if (!el || upcomingShowcase.length <= 1) return;
+      const targetIdx = Math.min(
+        upcomingShowcase.length - 1,
+        Math.max(0, upcomingMobileIdx + delta)
+      );
+      const cards = el.querySelectorAll(".festival-upcoming-bar__item");
+      if (cards[targetIdx]) {
+        cards[targetIdx].scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+        setUpcomingMobileIdx(targetIdx);
+      }
+    },
+    [upcomingMobileIdx, upcomingShowcase.length]
+  );
 
   const pickerOptions = useMemo(() => {
     const q = normalizeSearchText(pickerSearch);
@@ -779,7 +843,10 @@ export function FestivalView() {
     });
 
     let visible = [];
-    if (!filtering) {
+    if (isMobileViewport) {
+      const mobileLimit = MOBILE_BATCH_SIZE * (visibleBatch + 1);
+      visible = matched.slice(0, mobileLimit);
+    } else if (!filtering) {
       const featuredSet = new Set();
       const featured = matched.filter((e) => e.featured);
       const extras = matched.filter((e) => !e.featured);
@@ -811,6 +878,7 @@ export function FestivalView() {
     activeMonth,
     activeQuarter,
     visibleBatch,
+    isMobileViewport,
   ]);
 
   const tileLayoutsMap = useMemo(
@@ -985,6 +1053,7 @@ export function FestivalView() {
         }}
       />
       <section
+        ref={festivalRootRef}
         className="festival-cal"
         id="festival-cal-app"
         aria-label="Không gian Sự kiện, Lễ Tết và Đồng hồ đếm ngược"
@@ -998,6 +1067,7 @@ export function FestivalView() {
       >
         {/* ==================== TẦNG 1 (STICKY): ĐỒNG HỒ ĐẾM NGƯỢC ==================== */}
         <section
+          ref={countdownBarRef}
           className="festival-countdown-bar"
           id="festival-countdown-bar"
           aria-label="Đồng hồ đếm ngược thời gian thực đến sự kiện"
@@ -1244,24 +1314,55 @@ export function FestivalView() {
           </div>
         </section>
 
-        {/* ==================== TẦNG 2: DẢI 3 SỰ KIỆN SẮP TỚI NHẤT ==================== */}
-        <section className="festival-upcoming-bar" aria-label="3 sự kiện sắp diễn ra gần nhất">
-          <div className="festival-upcoming-bar__label">
-            <img
-              src="/assets/icons/fengshui/hoang-dao.svg"
-              alt=""
-              aria-hidden="true"
-              className="festival-upcoming-bar__icon"
-            />
-            <span>Sắp diễn ra:</span>
+        {/* ==================== TẦNG 2: DẢI ĐẠI LỄ & SỰ KIỆN SẮP TỚI NHẤT ==================== */}
+        <section className="festival-upcoming-bar" aria-label="Đại lễ và sự kiện sắp diễn ra gần nhất">
+          <div className="festival-upcoming-bar__head">
+            <div className="festival-upcoming-bar__label">
+              <img
+                src="/assets/icons/fengshui/hoang-dao.svg"
+                alt=""
+                aria-hidden="true"
+                className="festival-upcoming-bar__icon"
+              />
+              <span>Đại lễ sắp tới:</span>
+            </div>
+
+            {upcomingShowcase.length > 1 ? (
+              <div className="festival-upcoming-bar__mobile-nav">
+                <span className="festival-upcoming-bar__mobile-count">
+                  {upcomingMobileIdx + 1} / {upcomingShowcase.length}
+                </span>
+                <button
+                  type="button"
+                  className="festival-upcoming-bar__arrow"
+                  aria-label="Đại lễ trước"
+                  disabled={upcomingMobileIdx <= 0}
+                  onClick={() => scrollUpcomingBy(-1)}
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  className="festival-upcoming-bar__arrow"
+                  aria-label="Đại lễ tiếp theo"
+                  disabled={upcomingMobileIdx >= upcomingShowcase.length - 1}
+                  onClick={() => scrollUpcomingBy(1)}
+                >
+                  ›
+                </button>
+              </div>
+            ) : null}
           </div>
+
           <div
+            ref={upcomingStripRef}
             className="festival-upcoming-bar__list"
             id="festival-upcoming-strip"
             role="group"
-            aria-label="Chọn nhanh 3 sự kiện sắp diễn ra gần nhất"
+            aria-label="Chọn nhanh đại lễ và sự kiện sắp diễn ra"
+            onScroll={handleUpcomingScroll}
           >
-            {upcomingTop3.map(({ ev, smart }) => {
+            {upcomingShowcase.map(({ ev, smart }, idx) => {
               const d = smart.targetDate;
               const dateStr = `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
               const daysText =
@@ -1279,7 +1380,7 @@ export function FestivalView() {
                   type="button"
                   className={`festival-upcoming-bar__item${
                     ev.id === activeEvent?.id ? " is-active" : ""
-                  }`}
+                  }${idx >= 3 ? " festival-upcoming-bar__item--mobile-extra" : ""}`}
                   data-pick-upcoming={ev.id}
                   onClick={() => handleSelectEvent(ev.id, { navigateIfAlreadyActive: true })}
                 >
@@ -2144,7 +2245,7 @@ export function FestivalView() {
                       onClick={() => setVisibleBatch((prev) => prev + 1)}
                     >
                       <span id="festival-more-label">
-                        + Xem thêm {Math.min(BATCH_SIZE, remainingCount)} sự kiện (còn{" "}
+                        + Xem thêm {Math.min(isMobileViewport ? MOBILE_BATCH_SIZE : BATCH_SIZE, remainingCount)} sự kiện (còn{" "}
                         {remainingCount})
                       </span>
                       <img

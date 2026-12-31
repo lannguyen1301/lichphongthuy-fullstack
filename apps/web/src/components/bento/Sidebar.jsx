@@ -147,21 +147,21 @@ const SIDEBAR_SUBMENU_STYLES = `
     }
     .sidebar__submenu {
       position: absolute;
-      left: calc(100% + 1.2rem);
+      left: calc(100% + 1.1rem);
       top: 50%;
-      transform: translateY(-50%) translateX(-0.6rem);
-      min-width: 27.6rem;
+      transform: translateY(-50%) translateX(-0.5rem);
+      min-width: 23.2rem;
       width: max-content;
-      max-width: min(32rem, calc(100vw - 9.6rem));
-      padding: 1rem;
-      border-radius: 1.6rem;
+      max-width: min(29rem, calc(100vw - 9.6rem));
+      padding: 0.7rem;
+      border-radius: 1.4rem;
       border: 1px solid var(--border-color, rgba(120, 120, 128, 0.22));
-      background: var(--bg-card, var(--bg-surface, #ffffff));
-      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.16);
+      background: var(--body-bg, #ffffff);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
       z-index: 1200;
     }
     .sidebar__submenu::before {
@@ -169,17 +169,17 @@ const SIDEBAR_SUBMENU_STYLES = `
       position: absolute;
       top: 0;
       bottom: 0;
-      left: -1.6rem;
-      width: 1.6rem;
+      left: -1.5rem;
+      width: 1.5rem;
     }
     .sidebar__item--align-top > .sidebar__submenu {
       top: -0.4rem;
-      transform: translateX(-0.6rem);
+      transform: translateX(-0.5rem);
     }
     .sidebar__item--align-bottom > .sidebar__submenu {
       top: auto;
       bottom: -0.4rem;
-      transform: translateX(-0.6rem);
+      transform: translateX(-0.5rem);
     }
     .sidebar__item--has-sub.is-flyout-open > .sidebar__submenu {
       opacity: 1;
@@ -200,11 +200,11 @@ const SIDEBAR_SUBMENU_STYLES = `
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.4rem 0.8rem 0.7rem;
-    margin-bottom: 0.4rem;
+    padding: 0.25rem 0.75rem 0.48rem;
+    margin-bottom: 0.3rem;
     border-bottom: 1px solid var(--border-color, rgba(120, 120, 128, 0.16));
-    font-size: 1.15rem;
-    font-weight: 700;
+    font-size: 1.06rem;
+    font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--text-muted, #64748b);
@@ -215,40 +215,32 @@ const SIDEBAR_SUBMENU_STYLES = `
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.14rem;
   }
   .sidebar__sublink {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.8rem;
+    gap: 0.7rem;
     width: 100%;
-    padding: 0.75rem 1rem;
-    border-radius: 1rem;
-    font-size: 1.35rem;
-    font-weight: 500;
-    line-height: 1.35;
-    color: var(--text-primary, #0f172a);
+    padding: 0.52rem 0.85rem;
+    border-radius: 0.85rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-color, #0f172a);
     text-decoration: none;
     transition: background-color 0.14s ease, color 0.14s ease;
   }
-  :where([data-color-mode="dark"], [data-theme="dark"]) .sidebar__sublink {
-    color: var(--text-color, #f1f5f9);
-  }
-  @media (prefers-color-scheme: dark) {
-    :where(:root:not([data-color-mode="light"])) .sidebar__sublink {
-      color: var(--text-color, #f1f5f9);
-    }
-  }
   a.sidebar__sublink:hover,
   a.sidebar__sublink:focus-visible {
-    background: var(--bg-surface, rgba(120, 120, 128, 0.1));
-    color: var(--accent-color, var(--primary-color, #b45309));
+    background: rgba(var(--primary-rgb), 0.09);
+    color: var(--primary-text, var(--primary-color, #b45309));
   }
   .sidebar__sublink--active {
-    background: var(--bg-surface, rgba(120, 120, 128, 0.14));
-    color: var(--accent-color, var(--primary-color, #b45309));
-    font-weight: 700;
+    background: rgba(var(--primary-rgb), 0.14);
+    color: var(--primary-text, var(--primary-color, #b45309));
+    font-weight: 800;
   }
   .sidebar__sublink--soon {
     color: var(--text-muted, #64748b);
@@ -385,124 +377,6 @@ export function Sidebar({
     };
   }, [openFlyoutKey, pinnedFlyoutKey]);
 
-  // Đo đạc tọa độ Desktop `--sidebar-left` & `has-sidebar-inset` khớp 1:1 với `sidebar.js` bản gốc
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof document === "undefined") return undefined;
-
-    const rootHtml = document.documentElement;
-    let rafId = 0;
-
-    const syncDesktopSidebarPosition = () => {
-      const vw = window.innerWidth;
-      if (vw < 768) {
-        rootHtml.classList.remove("has-sidebar-inset", "is-sidebar-booting");
-        rootHtml.style.removeProperty("--sidebar-left");
-        return;
-      }
-
-      const containerSelectors = [
-        ".header__container",
-        "main > .container",
-        "main .container",
-        ".footer > .container",
-      ];
-      const containers = [];
-      const seen = new Set();
-
-      for (const sel of containerSelectors) {
-        const el = document.querySelector(sel);
-        if (!el || seen.has(el)) continue;
-        const style = window.getComputedStyle(el);
-        if (style.display === "none" || style.visibility === "hidden") continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.width < 320) continue;
-        seen.add(el);
-        containers.push({ el, style, rect });
-      }
-
-      if (!containers.length) {
-        const needsFallbackInset = vw < 1360;
-        rootHtml.classList.toggle("has-sidebar-inset", needsFallbackInset);
-        return;
-      }
-
-      const sidebarWidth = sidebarRef.current
-        ? Math.round(sidebarRef.current.getBoundingClientRect().width) || 56
-        : 56;
-      const gapToMain = 14;
-      const hasInsetNow = rootHtml.classList.contains("has-sidebar-inset");
-      const insetPx = hasInsetNow ? 74 : 0;
-
-      let widestNaturalW = 0;
-      for (const entry of containers) {
-        const rawMaxW = String(entry.style.maxWidth || "").trim();
-        let naturalW = Math.min(Math.round(entry.rect.width) + insetPx, vw);
-        if (/^\d+(?:\.\d+)?px$/i.test(rawMaxW)) {
-          const parsed = Number.parseFloat(rawMaxW);
-          if (Number.isFinite(parsed) && parsed > 320) {
-            naturalW = Math.min(parsed, vw);
-          }
-        }
-        if (naturalW > widestNaturalW) {
-          widestNaturalW = naturalW;
-        }
-      }
-
-      const naturalLeft = Math.max(0, (vw - widestNaturalW) / 2);
-      let needsInset = naturalLeft < sidebarWidth + gapToMain + 12;
-      if (rootHtml.classList.contains("has-sidebar-inset") !== needsInset) {
-        rootHtml.classList.toggle("has-sidebar-inset", needsInset);
-      }
-
-      const freshLefts = containers
-        .map((c) => c.el.getBoundingClientRect())
-        .filter((r) => r.width >= 320)
-        .map((r) => r.left);
-      const minContainerLeft = freshLefts.length ? Math.min(...freshLefts) : naturalLeft;
-
-      let sidebarLeft = needsInset ? 12 : Math.round(naturalLeft - sidebarWidth - gapToMain);
-      if (!needsInset) {
-        const maxSafeLeft = Math.round(minContainerLeft - sidebarWidth - gapToMain);
-        if (maxSafeLeft < 12) {
-          needsInset = true;
-          rootHtml.classList.add("has-sidebar-inset");
-          sidebarLeft = 12;
-        } else {
-          sidebarLeft = Math.min(sidebarLeft, maxSafeLeft);
-        }
-      }
-
-      rootHtml.style.setProperty("--sidebar-left", `${Math.max(12, sidebarLeft)}px`);
-    };
-
-    const scheduleSync = () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        syncDesktopSidebarPosition();
-      });
-    };
-
-    syncDesktopSidebarPosition();
-    const readyRafId = window.requestAnimationFrame(() => {
-      rootHtml.classList.add("is-sidebar-ready");
-    });
-
-    window.addEventListener("resize", scheduleSync);
-    const resizeObserver =
-      typeof ResizeObserver === "function" ? new ResizeObserver(scheduleSync) : null;
-    resizeObserver?.observe(rootHtml);
-
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.cancelAnimationFrame(readyRafId);
-      window.removeEventListener("resize", scheduleSync);
-      resizeObserver?.disconnect();
-      rootHtml.classList.remove("has-sidebar-inset");
-      rootHtml.style.removeProperty("--sidebar-left");
-    };
-  }, [pathname]);
-
   useDismissibleLayer({
     open: isOpen,
     onClose,
@@ -537,7 +411,7 @@ export function Sidebar({
               const isFlyoutOpen = openFlyoutKey === item.key;
               const isMobileExpanded = mobileExpandedKey === item.key;
               const alignClass =
-                idx === 0
+                idx <= 1
                   ? "sidebar__item--align-top"
                   : idx >= items.length - 2
                     ? "sidebar__item--align-bottom"

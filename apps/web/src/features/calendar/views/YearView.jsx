@@ -1360,66 +1360,68 @@ export function YearView() {
               })}
             </div>
 
-            <div className="year-holidays-list" id="year-holidays-list">
-              {filteredHolidays.length === 0 ? (
-                <p className="year-holidays-list__empty">
-                  Không có sự kiện nào thuộc nhóm lọc này.
-                </p>
-              ) : (
-                filteredHolidays.map((h) => {
-                  const diffDays = Math.round((h.dateObj - todayMidnight) / 86400000);
-                  const isPast = diffDays < 0;
-                  const countdownLabel =
-                    diffDays === 0
-                      ? "Hôm nay"
-                      : diffDays > 0
-                        ? `Còn ${diffDays} ngày`
-                        : "Đã qua";
+            <div className="year-holidays-list-wrap">
+              <div className="year-holidays-list" id="year-holidays-list">
+                {filteredHolidays.length === 0 ? (
+                  <p className="year-holidays-list__empty">
+                    Không có sự kiện nào thuộc nhóm lọc này.
+                  </p>
+                ) : (
+                  filteredHolidays.map((h) => {
+                    const diffDays = Math.round((h.dateObj - todayMidnight) / 86400000);
+                    const isPast = diffDays < 0;
+                    const countdownLabel =
+                      diffDays === 0
+                        ? "Hôm nay"
+                        : diffDays > 0
+                          ? `Còn ${diffDays} ngày`
+                          : "Đã qua";
 
-                  return (
-                    <button
-                      key={`${h.iso}-${h.title}`}
-                      type="button"
-                      className={`year-holiday-item${isPast ? " is-past" : ""}`}
-                      data-locate-date={h.iso}
-                      title={`Bấm để định vị ngày ${h.dateStr} trên lưới 12 tháng`}
-                      onClick={() => locateAndFlashDateCell(h.iso)}
-                    >
-                      <span className="year-holiday-item__left">
-                        <span className="year-holiday-item__date">
-                          <strong>{h.dateStr}</strong>
-                          <span>{h.weekdayShort}</span>
+                    return (
+                      <button
+                        key={`${h.iso}-${h.title}`}
+                        type="button"
+                        className={`year-holiday-item${isPast ? " is-past" : ""}`}
+                        data-locate-date={h.iso}
+                        title={`Bấm để định vị ngày ${h.dateStr} trên lưới 12 tháng`}
+                        onClick={() => locateAndFlashDateCell(h.iso)}
+                      >
+                        <span className="year-holiday-item__left">
+                          <span className="year-holiday-item__date">
+                            <strong>{h.dateStr}</strong>
+                            <span>{h.weekdayShort}</span>
+                          </span>
+                          <span className="year-holiday-item__info">
+                            <strong>{h.title}</strong>
+                            <span>Ngày {h.lunarShort} Âm lịch</span>
+                          </span>
                         </span>
-                        <span className="year-holiday-item__info">
-                          <strong>{h.title}</strong>
-                          <span>Ngày {h.lunarShort} Âm lịch</span>
-                        </span>
-                      </span>
 
-                      <span className="year-holiday-item__right">
-                        <span
-                          className={`year-holiday-item__countdown${
-                            isPast ? " year-holiday-item__countdown--past" : ""
-                          }`}
-                        >
-                          {countdownLabel}
+                        <span className="year-holiday-item__right">
+                          <span
+                            className={`year-holiday-item__countdown${
+                              isPast ? " year-holiday-item__countdown--past" : ""
+                            }`}
+                          >
+                            {countdownLabel}
+                          </span>
+                          <span
+                            className={`year-holiday-item__badge${
+                              h.isDayOff ? " year-holiday-item__badge--dayoff" : ""
+                            }`}
+                          >
+                            {h.isDayOff
+                              ? "Nghỉ lễ"
+                              : h.calType === "lunar"
+                                ? "Âm lịch"
+                                : "Dương lịch"}
+                          </span>
                         </span>
-                        <span
-                          className={`year-holiday-item__badge${
-                            h.isDayOff ? " year-holiday-item__badge--dayoff" : ""
-                          }`}
-                        >
-                          {h.isDayOff
-                            ? "Nghỉ lễ"
-                            : h.calType === "lunar"
-                              ? "Âm lịch"
-                              : "Dương lịch"}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })
-              )}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
             </div>
           </article>
 

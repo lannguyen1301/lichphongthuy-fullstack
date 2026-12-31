@@ -392,7 +392,11 @@
         border-radius: 1.6rem;
         cursor: pointer;
         z-index: 1;
-        @extend %transInteractive;
+        transition:
+            background-color 0.18s ease,
+            border-color 0.18s ease,
+            box-shadow 0.18s ease,
+            opacity 0.18s ease;
 
         @include abs.screen(xl) {
             min-height: 8.6rem;
@@ -431,15 +435,14 @@
         &:not(&--active):hover,
         &:not(&--active):focus-visible {
             border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            transform: translateY(-2px);
-            box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
+            background-color: rgba(var(--primary-rgb), 0.08);
+            box-shadow: 0 0.4rem 1.2rem rgba(var(--primary-rgb), 0.12);
             z-index: 50;
 
             .month-cal__zodiac-img {
-                opacity: 0.9;
+                opacity: 0.72;
                 filter: var(--zodiac-filter);
-                transform: scale(1.12) rotate(0deg) translate(-0.2rem, -0.2rem);
+                transform: scale(1.04) rotate(0deg);
             }
         }
 
@@ -468,21 +471,20 @@
             .month-cal__zodiac-img {
                 opacity: 0.58;
                 filter: var(--zodiac-filter-active);
-                transform: scale(1.06) rotate(0deg);
+                transform: scale(1.04) rotate(0deg);
             }
 
             &:hover,
             &:focus-visible {
-                background-color: var(--primary-color);
+                background-color: var(--primary-hover, var(--primary-color));
                 border-color: var(--primary-hover);
-                transform: translateY(-2px);
-                box-shadow: 0 1rem 2.4rem var(--shadow-color);
+                box-shadow: 0 0.8rem 2rem var(--shadow-color);
                 z-index: 55;
 
                 .month-cal__zodiac-img {
-                    opacity: 0.78;
+                    opacity: 0.7;
                     filter: var(--zodiac-filter-active);
-                    transform: scale(1.14) rotate(0deg) translate(-0.2rem, -0.2rem);
+                    transform: scale(1.06) rotate(0deg);
                 }
             }
         }
@@ -565,21 +567,19 @@
         &.is-highlighted:not(&--active) {
             opacity: 1 !important;
             border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            transform: translateY(-3px) scale(1.03);
-            box-shadow: 0 0.8rem 2rem var(--shadow-color);
+            background-color: rgba(var(--primary-rgb), 0.1);
+            box-shadow: 0 0.5rem 1.4rem rgba(var(--primary-rgb), 0.16);
             z-index: 2;
 
             .month-cal__zodiac-img {
-                opacity: 0.9;
+                opacity: 0.78;
                 filter: var(--zodiac-filter);
-                transform: scale(1.1) rotate(0deg);
+                transform: scale(1.05) rotate(0deg);
             }
         }
 
         &.is-dimmed {
-            opacity: 0.18;
-            transform: scale(0.96);
+            opacity: 0.22;
         }
     }
 
@@ -813,8 +813,8 @@
         &.is-active {
             border-color: var(--primary-color);
             background-color: var(--body-bg);
-            transform: translateY(-2px);
-            box-shadow: 0 0.6rem 1.4rem var(--shadow-color);
+            transform: translateY(-1px);
+            box-shadow: 0 0.5rem 1.2rem var(--shadow-color);
         }
     }
 

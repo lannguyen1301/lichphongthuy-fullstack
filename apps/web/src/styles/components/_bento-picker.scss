@@ -117,7 +117,8 @@
         }
 
         &--days {
-            min-width: 30.8rem;
+            min-width: 26.8rem;
+            padding: 1.15rem;
         }
 
         &--months {
@@ -249,6 +250,14 @@
 
         &--days {
             grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 0.35rem;
+
+            .bento-picker__option {
+                min-height: 3.4rem;
+                padding: 0.35rem 0.2rem;
+                border-radius: 0.85rem;
+                font-size: 1.28rem;
+            }
         }
 
         &--months {

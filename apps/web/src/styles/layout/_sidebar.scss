@@ -1,53 +1,25 @@
 // scss/layout/_sidebar.scss
-// Đợt 1: Chống nháy 0ms khi refresh/chuyển trang + MPA View Transition + Sliding Pill cho .pillar-nav
+// Đợt 5.5: Khóa cứng tọa độ Sidebar PC 100% bằng CSS từ 0ms (chống trượt ngang) + trạng thái active kính mờ rgba
 @use "../abstracts" as abs;
-
-// Hỗ trợ chuyển trang mượt không chớp trắng trên Chrome/Edge mới (giữ nguyên sidebar & pillar-nav cố định)
-@view-transition {
-    navigation: auto;
-}
 
 #sidebar-root,
 #sidebar {
     display: contents;
 }
 
-// Chặn mọi hiệu ứng trượt/nháy trong 1–2 frame đầu khi trang đang khởi tạo
-html:not(.is-sidebar-ready) {
-    .sidebar,
-    .sidebar__link,
-    .sidebar__ico,
-    .pillar-nav,
-    .pillar-nav__link,
-    .pillar-nav__indicator,
+// Chừa lề trái an toàn cố định ngay từ SSR trên Desktop 768px..1507.98px (không đợi JS đo -> 0ms không trượt)
+@media (min-width: 768px) and (max-width: 1507.98px) {
     .header,
     main,
     .bento-shell-footer,
     .footer {
-        transition: none !important;
-    }
-}
-
-html.is-sidebar-booting .sidebar {
-    opacity: 0;
-    pointer-events: none;
-}
-
-// Chừa lề trái an toàn trên Desktop / màn hình chia đôi khi thiếu khoảng trống cho Sidebar
-@media (min-width: 768px) {
-    html.has-sidebar-inset {
-        .header,
-        main,
-        .bento-shell-footer,
-        .footer {
-            padding-left: 7.4rem;
-        }
+        padding-left: 7.4rem;
     }
 }
 
 .sidebar {
     position: fixed;
-    left: var(--sidebar-left, 1.6rem);
+    left: 1.2rem;
     top: 50%;
     transform: translateY(-50%);
     z-index: 40;
@@ -56,15 +28,13 @@ html.is-sidebar-booting .sidebar {
     border: 1px solid var(--border-color);
     border-radius: 1.8rem;
     box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
-    will-change: transform;
     transition:
         background-color 0.2s ease,
         border-color 0.2s ease,
-        box-shadow 0.2s ease,
-        opacity 0.14s ease;
+        box-shadow 0.2s ease;
 
-    @media (min-width: 768px) {
-        view-transition-name: lpt-sidebar;
+    @media (min-width: 1508px) {
+        left: calc((100vw - 137rem) / 2 - 5.7rem);
     }
 
     &__list {
@@ -143,32 +113,41 @@ html.is-sidebar-booting .sidebar {
         width: 4.2rem;
         height: 4.2rem;
         border-radius: 1.2rem;
+        border: 1px solid transparent;
         color: var(--text-muted);
         -webkit-tap-highlight-color: transparent;
         transition:
             background-color 0.18s ease,
+            border-color 0.18s ease,
             color 0.18s ease,
-            transform 0.16s ease;
+            box-shadow 0.18s ease;
 
         &:hover,
         &:focus-visible {
-            background-color: var(--primary-soft-bg, var(--bg-surface));
-            color: var(--primary-color);
+            background-color: rgba(var(--primary-rgb), 0.09);
+            border-color: rgba(var(--primary-rgb), 0.2);
+            color: var(--primary-text, var(--primary-color));
 
             .sidebar__ico {
                 opacity: 1;
-                transform: scale(1.06);
+                transform: scale(1.05);
             }
         }
 
         &:active {
-            transform: scale(0.95);
+            transform: scale(0.96);
         }
 
         &--active {
-            background-color: var(--primary-color);
-            color: #ffffff;
-            box-shadow: 0 0.6rem 1.4rem color-mix(in srgb, var(--primary-color) 32%, transparent);
+            background: linear-gradient(
+                145deg,
+                rgba(var(--primary-rgb), 0.18) 0%,
+                rgba(var(--primary-rgb), 0.11) 100%
+            );
+            border-color: rgba(var(--primary-rgb), 0.38);
+            color: var(--primary-text, var(--primary-color));
+            font-weight: 800;
+            box-shadow: 0 0.4rem 1.2rem rgba(var(--primary-rgb), 0.14);
 
             .sidebar__ico {
                 opacity: 1;
@@ -176,8 +155,13 @@ html.is-sidebar-booting .sidebar {
 
             &:hover,
             &:focus-visible {
-                background-color: var(--primary-hover, var(--primary-color));
-                color: #ffffff;
+                background: linear-gradient(
+                    145deg,
+                    rgba(var(--primary-rgb), 0.24) 0%,
+                    rgba(var(--primary-rgb), 0.15) 100%
+                );
+                border-color: rgba(var(--primary-rgb), 0.52);
+                color: var(--primary-text, var(--primary-color));
 
                 .sidebar__ico {
                     opacity: 1;

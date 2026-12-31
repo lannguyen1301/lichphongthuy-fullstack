@@ -10,6 +10,21 @@
     height: abs.$header-height-pc;
     background-color: transparent;
     border-bottom: none;
+    transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease;
+
+    &.header--hidden {
+        transform: translateY(calc(-100% - #{abs.$header-top-offset} - 1.2rem));
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    &:focus-within {
+        transform: none;
+        opacity: 1;
+        pointer-events: auto;
+    }
 
     @include abs.screen(md) {
         position: fixed;
@@ -545,16 +560,16 @@
             height: 3.6rem;
             padding: 0;
             border-radius: 50%;
-            background-color: var(--primary-color);
-            border: 1.5px solid var(--primary-color);
-            color: #ffffff;
-            box-shadow: 0 0.4rem 1.2rem color-mix(in srgb, var(--primary-color) 30%, transparent);
+            background-color: var(--bg-surface);
+            border: 1.5px solid var(--border-color);
+            color: var(--text-muted);
+            box-shadow: none;
 
             &:hover,
             &:focus-visible {
-                background-color: var(--primary-hover);
-                border-color: var(--primary-hover);
-                color: #ffffff;
+                background-color: var(--body-bg);
+                border-color: var(--primary-color);
+                color: var(--primary-text, var(--primary-color));
             }
         }
     }
@@ -604,13 +619,29 @@
             justify-content: center;
             width: 100%;
             height: 100%;
+            overflow: visible;
         }
+    }
+
+    &__profile-mobile-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        overflow: hidden;
+        color: #ffffff;
+        font-size: 1.22rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
     }
 
     &__auth-online-dot {
         position: absolute;
-        right: -0.15rem;
-        bottom: -0.15rem;
+        right: -0.1rem;
+        bottom: -0.1rem;
+        z-index: 2;
         width: 1rem;
         height: 1rem;
         border-radius: 50%;
@@ -644,9 +675,16 @@
             padding: 0;
             gap: 0;
             border-radius: 50%;
-            background-color: var(--primary-soft-bg, var(--bg-surface));
-            border-color: var(--primary-color);
-            color: var(--primary-color);
+            background-color: var(--primary-color);
+            border: 1.5px solid var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.4rem 1.2rem rgba(var(--primary-rgb), 0.34);
+
+            &:hover {
+                background-color: var(--primary-hover);
+                border-color: var(--primary-hover);
+                color: #ffffff;
+            }
         }
     }
 
@@ -655,6 +693,11 @@
         border-color: var(--primary-color);
         background-color: var(--body-bg);
         box-shadow: 0 0 0 3px var(--primary-soft-bg);
+
+        @include abs.screen(md) {
+            background-color: var(--primary-hover);
+            color: #ffffff;
+        }
     }
 
     &__profile-avatar {

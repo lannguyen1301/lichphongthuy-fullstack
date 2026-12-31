@@ -3,6 +3,21 @@ import { buildOnThisDayViewModel } from "@/lib/historicalDay.js";
 import { resolveOnThisDayFigureHref } from "@/lib/historicalFiguresSeo.js";
 import { getRelatedFiguresForEvent } from "@/lib/historyRelations.js";
 
+function collectEventRelatedFigures(events = []) {
+  const seen = new Set();
+  const list = [];
+  for (const ev of events) {
+    const related = getRelatedFiguresForEvent(ev, { maxFigures: 2 });
+    for (const fig of related) {
+      if (!fig?.slug || seen.has(fig.slug)) continue;
+      seen.add(fig.slug);
+      list.push(fig);
+      if (list.length >= 3) return list;
+    }
+  }
+  return list;
+}
+
 export default function OnThisDaySection({ date, compact = false, data = null }) {
   const vm = buildOnThisDayViewModel(date, { compact, data });
   const headingId = `on-this-day-heading-${vm.mmdd || "today"}`;
@@ -14,6 +29,13 @@ export default function OnThisDaySection({ date, compact = false, data = null })
   ]
     .filter(Boolean)
     .join(" ");
+
+  const leadFigure = vm.visibleFigures[0] || null;
+  const leadFigureHref = leadFigure ? resolveOnThisDayFigureHref(leadFigure) : "";
+  const derivedFiguresFromEvents =
+    vm.visibleFigures.length === 0 && vm.visibleEvents.length > 0
+      ? collectEventRelatedFigures(vm.visibleEvents)
+      : [];
 
   return (
     <section className={rootClassName} aria-labelledby={headingId}>
@@ -61,9 +83,20 @@ export default function OnThisDaySection({ date, compact = false, data = null })
         <div className="on-this-day__content">
           {vm.hasData ? (
             <>
-              {vm.visibleFigures.length > 0 ? (
-                <div className="on-this-day__block">
-                  <h3 className="on-this-day__block-title">Nhân vật lịch sử tiêu biểu</h3>
+              {/* Tầng trên: Nhân vật lịch sử tiêu biểu (hoặc Danh nhân gắn với sự kiện cùng ngày) */}
+              <div className="on-this-day__block on-this-day__tier on-this-day__tier--top">
+                <div className="on-this-day__block-head">
+                  <h3 className="on-this-day__block-title">
+                    {vm.visibleFigures.length > 0
+                      ? "Nhân vật lịch sử tiêu biểu"
+                      : "Danh nhân & Dấu ấn cùng ngày"}
+                  </h3>
+                  <NextLink href="/danh-nhan" className="on-this-day__block-link">
+                    Kho Danh Nhân →
+                  </NextLink>
+                </div>
+
+                {vm.visibleFigures.length > 0 ? (
                   <ul className="on-this-day__figure-list">
                     {vm.visibleFigures.map((fig) => {
                       const figureHref = resolveOnThisDayFigureHref(fig);
@@ -104,12 +137,52 @@ export default function OnThisDaySection({ date, compact = false, data = null })
                       );
                     })}
                   </ul>
-                </div>
-              ) : null}
+                ) : (
+                  <div className="on-this-day__figure-card on-this-day__figure-card--summary">
+                    <div className="on-this-day__figure-meta">
+                      <span className="on-this-day__pill">Mốc sử liệu {vm.ddmm}</span>
+                      <span className="on-this-day__lifespan">
+                        {derivedFiguresFromEvents.length > 0
+                          ? `${derivedFiguresFromEvents.length} nhân vật liên quan`
+                          : "Tư liệu lịch sử Việt Nam"}
+                      </span>
+                    </div>
+                    <p className="on-this-day__figure-desc">
+                      {derivedFiguresFromEvents.length > 0
+                        ? `Các danh nhân gắn liền với biến cố lịch sử diễn ra vào ngày ${vm.ddmm}:`
+                        : `Ngày ${vm.ddmm} ghi dấu mốc sự kiện đáng nhớ trong dòng chảy lịch sử và văn hóa.`}
+                    </p>
+                    {derivedFiguresFromEvents.length > 0 ? (
+                      <div className="on-this-day__event-figures" aria-label="Danh nhân liên quan">
+                        {derivedFiguresFromEvents.map((fig) => (
+                          <NextLink
+                            key={fig.slug}
+                            href={fig.href}
+                            className="on-this-day__figure-chip"
+                          >
+                            Hồ sơ: {fig.shortName || fig.name} →
+                          </NextLink>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                )}
+              </div>
 
-              {vm.visibleEvents.length > 0 ? (
-                <div className="on-this-day__block">
-                  <h3 className="on-this-day__block-title">Sự kiện lịch sử trong ngày</h3>
+              {/* Tầng dưới: Sự kiện lịch sử cùng ngày (hoặc Trích dẫn / Dấu ấn nổi bật của nhân vật) */}
+              <div className="on-this-day__block on-this-day__tier on-this-day__tier--bottom">
+                <div className="on-this-day__block-head">
+                  <h3 className="on-this-day__block-title">
+                    {vm.visibleEvents.length > 0
+                      ? "Sự kiện lịch sử cùng ngày"
+                      : "Trích dẫn & Dấu ấn nổi bật"}
+                  </h3>
+                  <NextLink href="/ngay-le" className="on-this-day__block-link">
+                    Kho Sự Kiện &amp; Ngày Lễ →
+                  </NextLink>
+                </div>
+
+                {vm.visibleEvents.length > 0 ? (
                   <ol className="on-this-day__event-list">
                     {vm.visibleEvents.map((ev) => {
                       const relatedFigures = getRelatedFiguresForEvent(ev, { maxFigures: 4 });
@@ -148,8 +221,48 @@ export default function OnThisDaySection({ date, compact = false, data = null })
                       );
                     })}
                   </ol>
-                </div>
-              ) : null}
+                ) : (
+                  <div className="on-this-day__event-card on-this-day__highlight-card">
+                    {leadFigure?.quote ? (
+                      <blockquote className="on-this-day__quote">
+                        &ldquo;{leadFigure.quote}&rdquo;
+                        {leadFigure.quoteAuthor || leadFigure.ten ? (
+                          <cite className="on-this-day__quote-author">
+                            — {leadFigure.quoteAuthor || leadFigure.ten}
+                          </cite>
+                        ) : null}
+                      </blockquote>
+                    ) : (
+                      <p className="on-this-day__event-desc">
+                        {leadFigure?.occasions?.birthText ||
+                          leadFigure?.occasions?.deathText ||
+                          `Khám phá thêm dòng sự kiện lịch sử, ngày lễ truyền thống và kho tiểu sử danh nhân Việt Nam ứng với ngày ${vm.ddmm || "hôm nay"}.`}
+                      </p>
+                    )}
+
+                    {leadFigure?.tags?.length > 0 ? (
+                      <div className="on-this-day__tag-row">
+                        {leadFigure.tags.slice(0, 4).map((tag) => (
+                          <span key={tag} className="on-this-day__tag-pill">
+                            #{tag}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+
+                    <div className="on-this-day__highlight-links">
+                      {leadFigureHref ? (
+                        <NextLink href={leadFigureHref} className="on-this-day__chip on-this-day__chip--primary">
+                          Đọc trọn tiểu sử {leadFigure.ten} →
+                        </NextLink>
+                      ) : null}
+                      <NextLink href="/ngay-le" className="on-this-day__chip">
+                        Sự kiện &amp; Ngày lễ năm nay
+                      </NextLink>
+                    </div>
+                  </div>
+                )}
+              </div>
             </>
           ) : (
             <div className="on-this-day__fallback-card">
@@ -169,11 +282,8 @@ export default function OnThisDaySection({ date, compact = false, data = null })
                     Xem Lịch Ngày {vm.ddmm || "hôm nay"} →
                   </NextLink>
                 ) : null}
-                <NextLink href="/lich-ngay/2026-01-01" className="on-this-day__chip">
-                  Tư liệu ngày 01/01
-                </NextLink>
-                <NextLink href="/lich-ngay/2026-01-05" className="on-this-day__chip">
-                  Tư liệu ngày 05/01
+                <NextLink href="/ngay-le" className="on-this-day__chip">
+                  Kho Sự Kiện &amp; Ngày Lễ
                 </NextLink>
                 <NextLink href="/danh-nhan" className="on-this-day__chip">
                   Danh Nhân Lịch Sử

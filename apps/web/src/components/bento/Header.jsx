@@ -705,7 +705,7 @@ export function Header({
       : Boolean(internalConverterOpen || isDaySummaryOpen);
 
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileHidden, setIsMobileHidden] = useState(false);
+  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const [openPopover, setOpenPopover] = useState(null); // "weather" | "lang" | "theme" | "notif" | "profile" | null
   const [currentLang, setCurrentLang] = useState("vi");
   const [isQuickSearchOpen, setIsQuickSearchOpen] = useState(false);
@@ -1106,10 +1106,19 @@ export function Header({
   useEffect(() => {
     setOpenPopover(null);
     setIsQuickSearchOpen(false);
-    setIsMobileHidden(false);
+    setIsHeaderHidden(false);
   }, [pathname]);
 
-  // Theo dõi cuộn trang: nổi viền `.header--scrolled` & Smart Auto-Hide trên Mobile (< 768px)
+  // Đồng bộ class html.is-header-hidden cho các khối sticky bên dưới tự điều chỉnh khoảng hở top
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    document.documentElement.classList.toggle("is-header-hidden", isHeaderHidden);
+    return () => {
+      document.documentElement.classList.remove("is-header-hidden");
+    };
+  }, [isHeaderHidden]);
+
+  // Theo dõi cuộn trang: nổi viền `.header--scrolled` & Smart Auto-Hide mượt cả Desktop lẫn Mobile
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
     lastScrollYRef.current = Math.max(0, window.scrollY || 0);
@@ -1118,19 +1127,22 @@ export function Header({
       const currentY = Math.max(0, window.scrollY || 0);
       setIsScrolled(currentY > 10);
 
-      const isMobile = window.innerWidth < 768;
-      if (!isMobile || isSidebarOpen || isQuickSearchOpen || openPopover || currentY <= 72) {
-        setIsMobileHidden(false);
+      const isDesktop = window.innerWidth >= 768;
+      const thresholdY = isDesktop ? 120 : 72;
+      const downDelta = isDesktop ? 12 : 10;
+
+      if (isSidebarOpen || isQuickSearchOpen || openPopover || currentY <= thresholdY) {
+        setIsHeaderHidden(false);
         lastScrollYRef.current = currentY;
         return;
       }
 
       const delta = currentY - lastScrollYRef.current;
-      if (delta > 10) {
-        setIsMobileHidden(true);
+      if (delta > downDelta) {
+        setIsHeaderHidden(true);
         lastScrollYRef.current = currentY;
       } else if (delta < -8) {
-        setIsMobileHidden(false);
+        setIsHeaderHidden(false);
         lastScrollYRef.current = currentY;
       }
     };
@@ -1480,7 +1492,7 @@ export function Header({
   const headerClasses = [
     "header",
     isScrolled ? "header--scrolled" : "",
-    isMobileHidden ? "header--hidden" : "",
+    isHeaderHidden ? "header--hidden" : "",
     className,
   ]
     .filter(Boolean)
@@ -2514,7 +2526,11 @@ export function Header({
                     onClick={() => togglePopover("profile")}
                   >
                     <span className="header__profile-mobile-icon" aria-hidden="true">
-                      <HeaderUserSvg solid={true} />
+                      <UserAvatar
+                        user={user}
+                        initials={userInitials}
+                        className="header__profile-mobile-avatar"
+                      />
                       <span className="header__auth-online-dot" />
                     </span>
                     <UserAvatar

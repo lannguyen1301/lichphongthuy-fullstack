@@ -1672,22 +1672,25 @@ export function resolveCellHolidayDisplay(sDay, sMonth, sYear, dayInfo, getFullD
 }
 
 export function resolveBlocDayStatus(dayInfo, holidayDisplay) {
+  const isGoodDay = dayInfo?.fortuneStatus === "good";
   if (holidayDisplay?.fullNames?.length > 0) {
     const extraCount = holidayDisplay.fullNames.length - 1;
     return {
       text: extraCount > 0 ? `${holidayDisplay.primaryName} (+${extraCount})` : holidayDisplay.primaryName,
       title: holidayDisplay.fullNames.join(" • "),
+      tone: "holiday",
+      isGoodDay,
     };
   }
   if (holidayDisplay?.badgeText) {
     const label = `Ngày ${holidayDisplay.badgeText}`;
-    return { text: label, title: label };
+    return { text: label, title: label, tone: "holiday", isGoodDay };
   }
-  if (dayInfo?.fortuneStatus === "good") {
-    return { text: "Ngày Hoàng Đạo", title: "Ngày Hoàng Đạo (Tốt)" };
+  if (isGoodDay) {
+    return { text: "Ngày Hoàng Đạo", title: "Ngày Hoàng Đạo (Tốt)", tone: "good", isGoodDay: true };
   }
   if (dayInfo?.fortuneStatus === "bad") {
-    return { text: "Ngày Hắc Đạo", title: "Ngày Hắc Đạo (Xấu)" };
+    return { text: "Ngày Hắc Đạo", title: "Ngày Hắc Đạo (Xấu)", tone: "bad", isGoodDay: false };
   }
-  return { text: "Ngày bình thường", title: "Ngày bình thường" };
+  return { text: "Ngày bình thường", title: "Ngày bình thường", tone: "normal", isGoodDay: false };
 }

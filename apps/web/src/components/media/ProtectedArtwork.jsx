@@ -74,19 +74,19 @@ export default function ProtectedArtwork({
   imgClassName = "",
 }) {
   const safeFallback = String(fallbackSrc || DEFAULT_FALLBACK_SRC).trim() || DEFAULT_FALLBACK_SRC;
-  const resolvedInitialSrc = String(src || "").trim() || safeFallback;
+  const resolvedSrc = String(src || "").trim() || safeFallback;
 
-  const [activeSrc, setActiveSrc] = useState(resolvedInitialSrc);
+  const [failedSrc, setFailedSrc] = useState(null);
   const [canvasFailed, setCanvasFailed] = useState(false);
   const [isCanvasReady, setIsCanvasReady] = useState(false);
   const canvasRef = useRef(null);
 
+  const activeSrc = failedSrc === resolvedSrc ? safeFallback : resolvedSrc;
+
   useEffect(() => {
-    const nextSrc = String(src || "").trim() || safeFallback;
-    setActiveSrc(nextSrc);
     setCanvasFailed(false);
     setIsCanvasReady(false);
-  }, [src, safeFallback, mode]);
+  }, [resolvedSrc, safeFallback, mode]);
 
   const requestedMode = mode === "canvas" ? "canvas" : "shield";
   const effectiveMode = requestedMode === "canvas" && !canvasFailed ? "canvas" : "shield";
@@ -103,8 +103,10 @@ export default function ProtectedArtwork({
   }, []);
 
   const handleShieldImageError = useCallback(() => {
-    setActiveSrc((prev) => (prev !== safeFallback ? safeFallback : prev));
-  }, [safeFallback]);
+    if (resolvedSrc !== safeFallback) {
+      setFailedSrc(resolvedSrc);
+    }
+  }, [resolvedSrc, safeFallback]);
 
   useEffect(() => {
     if (effectiveMode !== "canvas") {

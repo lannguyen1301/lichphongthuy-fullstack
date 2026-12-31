@@ -56,11 +56,20 @@
         @extend %flexColumn;
         gap: 1.6rem;
         position: sticky;
-        top: calc(1.6rem + var(--countdown-exact-h, 17.6rem) + 1.8rem);
+        top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 1.8rem + var(--countdown-exact-h, 18.4rem) + 2.4rem);
         z-index: 20;
+        transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+
+        html.is-header-hidden & {
+            top: calc(1.6rem + var(--countdown-exact-h, 18.4rem) + 2.4rem);
+        }
 
         @include abs.screen(xl) {
-            top: 2rem;
+            top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 2.2rem);
+
+            html.is-header-hidden & {
+                top: 2.4rem;
+            }
         }
 
         @include abs.screen(lg) {
@@ -81,19 +90,28 @@
 .festival-countdown-bar {
     @extend %bentoCardElevated;
     position: sticky;
-    top: 1.6rem;
+    top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 1.8rem);
     z-index: 45;
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: center;
     gap: 2.2rem;
     padding: 2rem 2.6rem;
+    transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+
+    html.is-header-hidden & {
+        top: 1.6rem;
+    }
 
     @include abs.screen(xl) {
         position: relative;
         top: 0;
         grid-template-columns: 1fr;
         gap: 1.6rem;
+
+        html.is-header-hidden & {
+            top: 0;
+        }
     }
 
     @include abs.screen(sm) {
@@ -354,6 +372,17 @@
         gap: 1rem;
     }
 
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+    }
+
+    &__mobile-nav {
+        display: none;
+    }
+
     &__label {
         @extend %inlineFlexCenter;
         gap: 0.65rem;
@@ -378,6 +407,10 @@
         @include abs.screen(md) {
             grid-template-columns: 1fr;
         }
+    }
+
+    &__item--mobile-extra {
+        display: none;
     }
 
     &__item {
@@ -662,11 +695,13 @@
     justify-content: space-between;
     gap: 1.6rem;
     padding: 2.4rem;
-    background-color: var(--primary-color);
-    border: 1px solid var(--primary-hover);
+    background: var(--hero-surface-gradient);
+    border: 1px solid var(--hero-surface-border);
     border-radius: 2.6rem;
     color: #ffffff;
-    box-shadow: 0 1rem 2.8rem var(--shadow-color);
+    box-shadow: 0 1rem 2.8rem rgba(var(--primary-rgb), 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     @extend %transTheme;
 
     @include abs.screen(sm) {
@@ -1488,10 +1523,12 @@
         grid-column: span 2;
         grid-row: span 2;
         padding: 2.2rem;
-        background-color: var(--primary-color);
-        border-color: var(--primary-hover);
+        background: var(--hero-surface-gradient);
+        border-color: var(--hero-surface-border);
         color: #ffffff;
-        box-shadow: 0 1rem 2.6rem var(--shadow-color);
+        box-shadow: 0 1rem 2.6rem rgba(var(--primary-rgb), 0.16);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
 
         @include abs.screen(sm) {
             grid-column: span 1;
@@ -1501,23 +1538,23 @@
 
         &:hover,
         &:focus-visible {
-            background-color: var(--primary-hover);
-            border-color: rgba(255, 255, 255, 0.7);
+            background: var(--hero-surface-gradient);
+            border-color: rgba(255, 255, 255, 0.72);
             color: #ffffff;
-            transform: translateY(-3px);
+            transform: translateY(-2px);
 
             .festival-tile__zodiac {
                 opacity: 0.26;
-                transform: scale(1.06) rotate(0deg);
+                transform: scale(1.05) rotate(0deg);
             }
         }
 
         &.is-active {
-            background-color: var(--primary-color);
+            background: var(--hero-surface-gradient);
             border: 2px solid #ffffff;
             box-shadow:
-                0 0 0 3px color-mix(in srgb, var(--primary-color) 40%, transparent),
-                0 1.2rem 2.8rem var(--shadow-color);
+                0 0 0 3px rgba(var(--primary-rgb), 0.36),
+                0 1.2rem 2.8rem rgba(var(--primary-rgb), 0.22);
             color: #ffffff;
         }
     }

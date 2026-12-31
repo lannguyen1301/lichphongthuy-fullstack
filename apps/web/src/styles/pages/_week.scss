@@ -2,7 +2,7 @@
 @use "../abstracts" as abs;
 
 .week-page {
-    padding-bottom: abs.$gap-section-default;
+    padding-bottom: 0;
     overflow-x: clip;
 }
 

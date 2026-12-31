@@ -33,10 +33,11 @@
 
     &__main {
         flex: 1 0 auto;
-        padding-bottom: 4rem;
+        min-height: 75dvh;
+        padding-bottom: 2.8rem;
 
         @include abs.screen(md) {
-            padding-bottom: 2.8rem;
+            padding-bottom: 2rem;
         }
     }
 }
@@ -921,7 +922,7 @@
     flex-direction: column;
     gap: 1.4rem;
     padding: 2.8rem;
-    min-height: 24rem;
+    min-height: 72dvh;
 
     &__bar {
         height: 1.8rem;

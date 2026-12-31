@@ -49,6 +49,7 @@ export function AiConsultDrawer({
   const {
     messages,
     isStreaming,
+    sessionConnected,
     activeToolName,
     error,
     askQuestion,
@@ -61,6 +62,60 @@ export function AiConsultDrawer({
     contextInput,
     initialMessages,
   });
+
+  const isWaitingFirstChunk =
+    isStreaming &&
+    messages.some((m) => m.role === "assistant" && m.isStreaming && !m.content);
+  const [waitSeconds, setWaitSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!isWaitingFirstChunk) {
+      setWaitSeconds(0);
+      return undefined;
+    }
+    const startedAt = Date.now();
+    setWaitSeconds(0);
+    const timerId = window.setInterval(() => {
+      setWaitSeconds(Math.floor((Date.now() - startedAt) / 1000));
+    }, 500);
+    return () => window.clearInterval(timerId);
+  }, [isWaitingFirstChunk]);
+
+  const waitingStage = (() => {
+    if (activeToolName) {
+      return {
+        step: 3,
+        label: activeToolName,
+        detail: "Đang đối chiếu dữ liệu chuẩn từ Engine...",
+      };
+    }
+    if (sessionConnected) {
+      return {
+        step: 3,
+        label: "Đang phân tích luận giải...",
+        detail: "Đã kết nối máy chủ • Đang tổng hợp nội dung theo ngữ cảnh",
+      };
+    }
+    if (waitSeconds >= 12) {
+      return {
+        step: 3,
+        label: "Đang phân tích luận giải...",
+        detail: `Máy chủ đang hoàn tất khởi động và xử lý yêu cầu (${waitSeconds}s)...`,
+      };
+    }
+    if (waitSeconds >= 4) {
+      return {
+        step: 2,
+        label: "Máy chủ đang khởi động lại, vui lòng chờ thêm vài giây...",
+        detail: "Hệ thống tự đánh thức sau thời gian nghỉ (thường mất 10–25 giây)",
+      };
+    }
+    return {
+      step: 1,
+      label: "Đang kết nối máy chủ...",
+      detail: "Đang truyền dữ liệu Deterministic từ Engine sang Trợ lý AI",
+    };
+  })();
 
   const tts = useTtsReader();
 
@@ -297,11 +352,38 @@ export function AiConsultDrawer({
                       {msg.content ? (
                         <AiFormattedText text={msg.content} />
                       ) : msg.isStreaming ? (
-                        <div className="ai-msg__typing" aria-label="Trợ lý AI đang soạn câu trả lời">
-                          <i />
-                          <i />
-                          <i />
-                          <span>Đang tổng hợp dữ liệu từ Engine...</span>
+                        <div
+                          className="ai-msg__typing"
+                          role="status"
+                          aria-live="polite"
+                          aria-label={waitingStage.label}
+                        >
+                          <div className="ai-msg__typing-head">
+                            <span className="ai-msg__typing-dots" aria-hidden="true">
+                              <i />
+                              <i />
+                              <i />
+                            </span>
+                            <span className="ai-msg__typing-label">{waitingStage.label}</span>
+                          </div>
+                          <p className="ai-msg__typing-sub">{waitingStage.detail}</p>
+                          <div className="ai-msg__wait-steps" aria-hidden="true">
+                            <span
+                              className={`ai-msg__wait-step${
+                                waitingStage.step >= 1 ? " is-active" : ""
+                              }`}
+                            />
+                            <span
+                              className={`ai-msg__wait-step${
+                                waitingStage.step >= 2 ? " is-active" : ""
+                              }`}
+                            />
+                            <span
+                              className={`ai-msg__wait-step${
+                                waitingStage.step >= 3 ? " is-active" : ""
+                              }`}
+                            />
+                          </div>
                         </div>
                       ) : null}
 

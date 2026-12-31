@@ -1,4 +1,5 @@
 import { LunarEngine } from "@lichphongthuy/shared-engines";
+import { resolveCellHolidayDisplay } from "@/features/home/data/holidaysCatalog.js";
 import {
   buildAbsoluteUrl,
   buildBreadcrumbJsonLd,
@@ -10,13 +11,13 @@ import {
 } from "@/lib/seo.js";
 
 export const WEEKDAY_HEADERS = Object.freeze([
-  { key: "mon", short: "T2", full: "Thứ 2", isWeekend: false, isSunday: false },
-  { key: "tue", short: "T3", full: "Thứ 3", isWeekend: false, isSunday: false },
-  { key: "wed", short: "T4", full: "Thứ 4", isWeekend: false, isSunday: false },
-  { key: "thu", short: "T5", full: "Thứ 5", isWeekend: false, isSunday: false },
-  { key: "fri", short: "T6", full: "Thứ 6", isWeekend: false, isSunday: false },
-  { key: "sat", short: "T7", full: "Thứ 7", isWeekend: true, isSunday: false },
-  { key: "sun", short: "CN", full: "Chủ Nhật", isWeekend: true, isSunday: true },
+  { key: "mon", short: "T2", full: "Thứ 2", isWeekend: false, isSaturday: false, isSunday: false },
+  { key: "tue", short: "T3", full: "Thứ 3", isWeekend: false, isSaturday: false, isSunday: false },
+  { key: "wed", short: "T4", full: "Thứ 4", isWeekend: false, isSaturday: false, isSunday: false },
+  { key: "thu", short: "T5", full: "Thứ 5", isWeekend: false, isSaturday: false, isSunday: false },
+  { key: "fri", short: "T6", full: "Thứ 6", isWeekend: false, isSaturday: false, isSunday: false },
+  { key: "sat", short: "T7", full: "Thứ 7", isWeekend: true, isSaturday: true, isSunday: false },
+  { key: "sun", short: "CN", full: "Chủ Nhật", isWeekend: true, isSaturday: false, isSunday: true },
 ]);
 
 function pad2(num) {
@@ -79,6 +80,13 @@ export function buildMonthlyCalendarData(year, month, options = {}) {
     const weekdayMeta = WEEKDAY_HEADERS[weekdayIndex];
 
     const snap = LunarEngine.getFullDayInfo(day, sMonth, sYear, 9);
+    const holidayDisplay = resolveCellHolidayDisplay(
+      day,
+      sMonth,
+      sYear,
+      snap,
+      LunarEngine.getFullDayInfo
+    );
     const isHoangDao = snap.fortuneStatus === "good";
     const isFirstSolarDay = day === 1;
     const isLunarFirst = snap.lunarDay === 1;
@@ -101,6 +109,9 @@ export function buildMonthlyCalendarData(year, month, options = {}) {
 
     const termStartInfo = solarTermStartByDay.get(day) || null;
     const isToday = iso === todayIso;
+    const resolvedBadgeText = holidayDisplay.badgeText || snap.badgeText || "";
+    const resolvedIsHoliday = Boolean(holidayDisplay.isHoliday || snap.isHoliday);
+    const resolvedHolidayName = holidayDisplay.primaryName || resolvedBadgeText || "";
 
     const dayRecord = {
       day,
@@ -117,6 +128,7 @@ export function buildMonthlyCalendarData(year, month, options = {}) {
       weekdayShort: weekdayMeta.short,
       weekdayFull: weekdayMeta.full,
       isWeekend: weekdayMeta.isWeekend,
+      isSaturday: weekdayMeta.isSaturday,
       isSunday: weekdayMeta.isSunday,
       isToday,
       lunarDay: snap.lunarDay,
@@ -131,6 +143,7 @@ export function buildMonthlyCalendarData(year, month, options = {}) {
       monthCanChi: snap.monthCanChi,
       dayCanChi: snap.dayCanChi,
       dayNapAm: snap.dayNapAm,
+      zodiacFile: snap.zodiacFile || "",
       fortuneStatus: snap.fortuneStatus,
       isHoangDao,
       hoangDaoStar: snap.hoangDaoStar,
@@ -138,8 +151,9 @@ export function buildMonthlyCalendarData(year, month, options = {}) {
       trucName: snap.trucObj?.name || "",
       solarTermOngoing: snap.solarTerm,
       solarTermOnDay: termStartInfo ? termStartInfo.name : null,
-      badgeText: snap.badgeText || "",
-      isHoliday: Boolean(snap.isHoliday),
+      badgeText: resolvedBadgeText,
+      holidayName: resolvedHolidayName,
+      isHoliday: resolvedIsHoliday,
       goodHoursStr: snap.goodHoursStr,
       directions: snap.directions,
     };
@@ -150,20 +164,20 @@ export function buildMonthlyCalendarData(year, month, options = {}) {
       auspiciousDays.push(dayRecord);
     }
 
-    if (isLunarFirst || isLunarFull || (snap.isHoliday && snap.badgeText)) {
+    if (isLunarFirst || isLunarFull || (resolvedIsHoliday && resolvedBadgeText)) {
       let milestoneKind = "holiday";
-      let milestoneTitle = snap.badgeText || "Ngày lễ";
+      let milestoneTitle = resolvedHolidayName || resolvedBadgeText || "Ngày lễ";
       if (isLunarFirst) {
         milestoneKind = "mung-1";
         milestoneTitle =
-          snap.badgeText && snap.badgeText !== "Mùng 1"
-            ? `Mùng 1 (${snap.badgeText})`
+          resolvedHolidayName && resolvedHolidayName !== "Mùng 1"
+            ? `Mùng 1 (${resolvedHolidayName})`
             : `Mùng 1 Tháng ${snap.lunarMonth}${isLunarLeap ? " (Nhuận)" : ""}`;
       } else if (isLunarFull) {
         milestoneKind = "ram";
         milestoneTitle =
-          snap.badgeText && snap.badgeText !== "Rằm"
-            ? `Ngày Rằm (${snap.badgeText})`
+          resolvedHolidayName && resolvedHolidayName !== "Rằm"
+            ? `Ngày Rằm (${resolvedHolidayName})`
             : `Rằm Tháng ${snap.lunarMonth}${isLunarLeap ? " (Nhuận)" : ""}`;
       }
 

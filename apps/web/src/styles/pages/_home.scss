@@ -2,7 +2,7 @@
 @use "../abstracts" as abs;
 
 .home-page {
-    padding-bottom: abs.$gap-section-default;
+    padding-bottom: 0;
 
     &__row {
         --grid-gutter-y: 2.4rem;
@@ -17,8 +17,13 @@
 
     &__right {
         position: sticky;
-        top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 2rem);
+        top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 2.4rem);
         min-width: 0;
+        transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+
+        html.is-header-hidden & {
+            top: 2.2rem;
+        }
 
         @include abs.screen(lg) {
             position: static;
