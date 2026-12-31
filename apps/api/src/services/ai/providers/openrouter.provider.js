@@ -1,5 +1,7 @@
 const crypto = require("node:crypto");
+const env = require("#config/env.js");
 const ApiError = require("#utils/ApiError.js");
+const { redactSensitiveTokens } = require("#utils/sanitize.js");
 
 function safeParseJsonObject(raw) {
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {
@@ -149,8 +151,14 @@ function createOpenRouterProvider({
         code: "AI_PROVIDER_TIMEOUT",
       });
     }
+    const safeDetail = redactSensitiveTokens(err?.message || "Unknown error");
+    if (!env.isTest && env.isProd) {
+      console.error(`[OpenRouter Provider Error] ${safeDetail}`);
+    }
     return ApiError.serviceUnavailable(
-      `Không thể kết nối tới OpenRouter: ${err?.message || "Unknown error"}`,
+      env.isProd
+        ? "Dịch vụ Trợ lý AI tạm thời gián đoạn, vui lòng thử lại sau ít phút."
+        : `Không thể kết nối tới OpenRouter: ${safeDetail}`,
       { code: "AI_PROVIDER_UNAVAILABLE" }
     );
   }

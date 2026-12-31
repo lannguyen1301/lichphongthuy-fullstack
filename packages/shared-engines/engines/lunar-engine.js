@@ -453,8 +453,38 @@
         return i - 1;
     };
 
+    const isValidSolarDate = (dd, mm, yy) => {
+        const d = Number(dd);
+        const m = Number(mm);
+        const y = Number(yy);
+        if (!Number.isInteger(d) || !Number.isInteger(m) || !Number.isInteger(y)) {
+            return false;
+        }
+        if (y < 1 || y > 9999 || m < 1 || m > 12 || d < 1 || d > 31) {
+            return false;
+        }
+        const probe = new Date(Date.UTC(y, m - 1, d));
+        probe.setUTCFullYear(y);
+        return (
+            probe.getUTCFullYear() === y &&
+            probe.getUTCMonth() === m - 1 &&
+            probe.getUTCDate() === d
+        );
+    };
+
     const convertSolar2Lunar = (dd, mm, yy, timeZone = 7) => {
-        const dayNumber = jdFromDate(dd, mm, yy);
+        if (!isValidSolarDate(dd, mm, yy)) {
+            return {
+                lunarDay: 0,
+                lunarMonth: 0,
+                lunarYear: 0,
+                lunarLeap: 0,
+                isFullMonth: false,
+                jd: 0,
+                invalid: true,
+            };
+        }
+        const dayNumber = jdFromDate(Number(dd), Number(mm), Number(yy));
         const k = INT((dayNumber - 2415021.076998695) / 29.530588853);
         let monthStart = getNewMoonDay(k + 1, timeZone);
         if (monthStart > dayNumber) {
@@ -655,7 +685,9 @@
     ];
 
     const getBranchIndexFromHour = (hour24 = 0) => {
-        const h = Number(hour24) % 24;
+        const num = Number(hour24);
+        if (!Number.isFinite(num)) return 0;
+        const h = ((Math.floor(num) % 24) + 24) % 24;
         if (h === 23 || h === 0) return 0;
         return Math.floor((h + 1) / 2);
     };
@@ -746,7 +778,23 @@
         return map;
     };
 
-    const getFullDayInfo = (sDay, sMonth, sYear, sHour = new Date().getHours()) => {
+    const getFullDayInfo = (rawDay, rawMonth, rawYear, sHour = new Date().getHours()) => {
+        let sDay = Number(rawDay);
+        let sMonth = Number(rawMonth);
+        let sYear = Number(rawYear);
+        let clamped = false;
+
+        if (!isValidSolarDate(sDay, sMonth, sYear)) {
+            clamped = true;
+            const fallbackYear = new Date().getFullYear();
+            sYear = Number.isFinite(sYear)
+                ? Math.min(2100, Math.max(1900, Math.trunc(sYear)))
+                : fallbackYear;
+            sMonth = Number.isFinite(sMonth) ? Math.min(12, Math.max(1, Math.trunc(sMonth))) : 1;
+            const maxDays = new Date(Date.UTC(sYear, sMonth, 0)).getUTCDate();
+            sDay = Number.isFinite(sDay) ? Math.min(maxDays, Math.max(1, Math.trunc(sDay))) : 1;
+        }
+
         const lunar = convertSolar2Lunar(sDay, sMonth, sYear);
         const { lunarDay, lunarMonth, lunarYear, lunarLeap, isFullMonth, jd } = lunar;
 
@@ -834,6 +882,7 @@
             sDay,
             sMonth,
             sYear,
+            ...(clamped ? { clamped: true } : {}),
             lunarDay,
             lunarMonth,
             lunarYear,
@@ -896,5 +945,6 @@
         convertLunar2Solar,
         getLunarMonthDays,
         getFullDayInfo,
+        isValidSolarDate,
     };
 });

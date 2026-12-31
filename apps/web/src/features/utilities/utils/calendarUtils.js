@@ -164,20 +164,38 @@ export function buildSolarTermCountdownNote(viewingYear, termsList, anchorParts)
  * Mục 2: Quy đổi ngày Dương ↔ Âm + sinh trọn bộ 6 thẻ Bento & 6 Modal chi tiết
  */
 export function convertInlineDate({ day, month, year, mode = "solar2lunar", isLeap = false }) {
-  let sDay = Number(day) || 1;
-  let sMonth = Number(month) || 1;
-  let sYear = Number(year) || 2026;
+  const rawDay = Number(day);
+  const rawMonth = Number(month);
+  const rawYear = Number(year);
+  let sDay = Number.isFinite(rawDay) ? Math.trunc(rawDay) : 1;
+  let sMonth = Number.isFinite(rawMonth) ? Math.min(12, Math.max(1, Math.trunc(rawMonth))) : 1;
+  let sYear = Number.isFinite(rawYear) ? Math.trunc(rawYear) : 2026;
   let warningMsg = "";
 
-  if (mode === "lunar2solar") {
-    const conv = LunarEngine.convertLunar2Solar(sDay, sMonth, sYear, isLeap ? 1 : 0);
+  if (sYear < MIN_YEAR || sYear > MAX_YEAR) {
+    const clampedYear = Math.min(MAX_YEAR, Math.max(MIN_YEAR, sYear));
+    warningMsg = `Năm ${sYear} nằm ngoài phạm vi hỗ trợ (${MIN_YEAR}–${MAX_YEAR}) — đã tự động điều chỉnh về năm ${clampedYear}.`;
+    sYear = clampedYear;
+  }
+
+  if (mode === "solar2lunar") {
+    const maxSolarDays = new Date(Date.UTC(sYear, sMonth, 0)).getUTCDate();
+    if (sDay < 1 || sDay > maxSolarDays) {
+      const clampedDay = Math.min(maxSolarDays, Math.max(1, sDay));
+      const solarWarn = `Tháng ${pad(sMonth)}/${sYear} Dương lịch chỉ có ${maxSolarDays} ngày — đã tự động điều chỉnh về ngày ${pad(clampedDay)}/${pad(sMonth)}/${sYear}.`;
+      warningMsg = warningMsg ? `${warningMsg} ${solarWarn}` : solarWarn;
+      sDay = clampedDay;
+    }
+  } else if (mode === "lunar2solar") {
+    const safeLunarDay = Math.min(30, Math.max(1, sDay));
+    const conv = LunarEngine.convertLunar2Solar(safeLunarDay, sMonth, sYear, isLeap ? 1 : 0);
     const isValid = conv && conv.sDay > 0 && conv.sMonth > 0 && conv.sYear > 0;
 
     if (isValid) {
       const verify = LunarEngine.getFullDayInfo(conv.sDay, conv.sMonth, conv.sYear, 12);
-      if (isLeap && (!verify.lunarLeap || verify.lunarMonth !== month)) {
-        warningMsg = `Năm Âm lịch ${year} không có tháng ${pad(month)} nhuận — đang hiển thị kết quả tháng ${pad(month)} thường.`;
-        const normalConv = LunarEngine.convertLunar2Solar(day, month, year, 0);
+      if (isLeap && (!verify.lunarLeap || verify.lunarMonth !== sMonth)) {
+        warningMsg = `Năm Âm lịch ${sYear} không có tháng ${pad(sMonth)} nhuận — đang hiển thị kết quả tháng ${pad(sMonth)} thường.`;
+        const normalConv = LunarEngine.convertLunar2Solar(safeLunarDay, sMonth, sYear, 0);
         if (normalConv && normalConv.sDay > 0) {
           sDay = normalConv.sDay;
           sMonth = normalConv.sMonth;
@@ -189,8 +207,8 @@ export function convertInlineDate({ day, month, year, mode = "solar2lunar", isLe
         sYear = conv.sYear;
       }
     } else if (isLeap) {
-      warningMsg = `Năm Âm lịch ${year} không có tháng ${pad(month)} nhuận — đang hiển thị kết quả tháng ${pad(month)} thường.`;
-      const normalConv = LunarEngine.convertLunar2Solar(day, month, year, 0);
+      warningMsg = `Năm Âm lịch ${sYear} không có tháng ${pad(sMonth)} nhuận — đang hiển thị kết quả tháng ${pad(sMonth)} thường.`;
+      const normalConv = LunarEngine.convertLunar2Solar(safeLunarDay, sMonth, sYear, 0);
       if (normalConv && normalConv.sDay > 0) {
         sDay = normalConv.sDay;
         sMonth = normalConv.sMonth;

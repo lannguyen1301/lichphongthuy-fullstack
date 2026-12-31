@@ -52,11 +52,15 @@ function buildUrl(endpoint) {
 
 async function request(
   endpoint,
-  { method = "GET", body, headers = {}, signal, timeoutMs = 10000, fetchImpl } = {}
+  { method = "GET", body, headers = {}, signal, timeoutMs = 20000, fetchImpl } = {}
 ) {
   const fetcher = fetchImpl || globalThis.fetch;
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  let timedOut = false;
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
 
   const onExternalAbort = () => controller.abort();
   if (signal) {
@@ -117,6 +121,15 @@ async function request(
       throw err;
     }
     if (err?.name === "AbortError") {
+      if (timedOut) {
+        throw new HttpClientError(
+          "Máy chủ phản hồi quá lâu (có thể đang khởi động lại hoặc mạng yếu). Vui lòng thử lại sau vài giây.",
+          {
+            status: 408,
+            code: "REQUEST_TIMEOUT",
+          }
+        );
+      }
       throw new HttpClientError("Yêu cầu quá thời gian phản hồi hoặc đã bị hủy", {
         status: 408,
         code: "REQUEST_ABORTED",

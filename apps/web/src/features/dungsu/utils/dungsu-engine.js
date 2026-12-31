@@ -342,9 +342,11 @@ export const parseHostBirth = (raw) => {
 };
 
 export const getStoredHost = () => {
-    if (typeof localStorage === "undefined") return null;
+    if (typeof window === "undefined") return null;
     try {
-        const raw = localStorage.getItem(USER_STORAGE_KEY);
+        const storage = window.localStorage;
+        if (!storage) return null;
+        const raw = storage.getItem(USER_STORAGE_KEY);
         const user = raw ? JSON.parse(raw) : null;
         if (!user?.birthdate) return null;
         const parsed = parseHostBirth(user.birthdate);

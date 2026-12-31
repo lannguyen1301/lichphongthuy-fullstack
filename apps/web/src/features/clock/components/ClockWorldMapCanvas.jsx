@@ -13,7 +13,12 @@ let cachedWorldSvgTextPromise = null;
 
 function fetchWorldSvgText() {
   if (!cachedWorldSvgTextPromise) {
-    cachedWorldSvgTextPromise = fetch(WORLD_MAP_URL)
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
+    cachedWorldSvgTextPromise = fetch(
+      WORLD_MAP_URL,
+      controller ? { signal: controller.signal } : undefined
+    )
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.text();
@@ -21,6 +26,9 @@ function fetchWorldSvgText() {
       .catch((err) => {
         cachedWorldSvgTextPromise = null;
         throw err;
+      })
+      .finally(() => {
+        if (timer) clearTimeout(timer);
       });
   }
   return cachedWorldSvgTextPromise;

@@ -632,11 +632,15 @@ export const evaluatePerson = (
 
 // Đọc danh sách Bản thân + Người thân từ feng_shui_user_session (an toàn với nhiều tên trường phổ biến)
 export const getProfileMembers = () => {
-    if (typeof window === "undefined" || typeof localStorage === "undefined") {
+    if (typeof window === "undefined") {
         return { isLoggedIn: false, user: null, members: [] };
     }
     try {
-        const rawUser = localStorage.getItem(USER_STORAGE_KEY);
+        const storage = window.localStorage;
+        if (!storage) {
+            return { isLoggedIn: false, user: null, members: [] };
+        }
+        const rawUser = storage.getItem(USER_STORAGE_KEY);
         const user = rawUser ? JSON.parse(rawUser) : null;
         const isLoggedIn = Boolean(user && typeof user === "object");
         const members = [];
@@ -684,10 +688,12 @@ export const getProfileMembers = () => {
 
 // Lưu thêm 1 người từ trang Xem Sao Hạn ngược về danh sách Người thân (fallback localStorage)
 export const addMemberToProfileFamily = ({ name, parsedBirth, gender, relation = "Người thân" }) => {
-    if (!parsedBirth || typeof window === "undefined" || typeof localStorage === "undefined") {
+    if (!parsedBirth || typeof window === "undefined") {
         return false;
     }
     try {
+        const storage = window.localStorage;
+        if (!storage) return false;
         const pad = (n) => String(n).padStart(2, "0");
         const isoDate =
             parsedBirth.mode === "solarDate"

@@ -7,7 +7,9 @@ const svgCache = new Map();
 
 function fetchSanitizedSvg(url) {
   if (svgCache.has(url)) return svgCache.get(url);
-  const promise = fetch(url)
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
+  const promise = fetch(url, controller ? { signal: controller.signal } : undefined)
     .then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.text();
@@ -25,6 +27,9 @@ function fetchSanitizedSvg(url) {
     .catch((err) => {
       svgCache.delete(url);
       throw err;
+    })
+    .finally(() => {
+      if (timer) clearTimeout(timer);
     });
   svgCache.set(url, promise);
   return promise;

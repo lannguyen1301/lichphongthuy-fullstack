@@ -72,12 +72,18 @@ function withBearerHeader(args, accessToken) {
  * Hỗ trợ dependency injection qua `api.extra` (`fetchFn`, `baseUrl`, `storageTarget`, `locksApi`)
  * phục vụ kiểm thử cô lập mà không cần ghi đè `globalThis.fetch`.
  */
+const DEFAULT_API_TIMEOUT_MS = 25000;
+
 export function createBaseQueryWithReauth({ onSessionCleared } = {}) {
   const rawQueryCache = new WeakMap();
 
   function getRawBaseQuery(runtimeExtra) {
     const baseUrl = runtimeExtra?.baseUrl || appConfig.apiBaseUrl;
     const fetchFn = runtimeExtra?.fetchFn || undefined;
+    const timeout =
+      typeof runtimeExtra?.timeoutMs === "number" && runtimeExtra.timeoutMs > 0
+        ? runtimeExtra.timeoutMs
+        : DEFAULT_API_TIMEOUT_MS;
 
     if (fetchFn && typeof fetchFn === "function") {
       let cached = rawQueryCache.get(fetchFn);
@@ -86,6 +92,7 @@ export function createBaseQueryWithReauth({ onSessionCleared } = {}) {
           baseUrl,
           fetchFn,
           credentials: "include",
+          timeout,
         });
         rawQueryCache.set(fetchFn, cached);
       }
@@ -95,6 +102,7 @@ export function createBaseQueryWithReauth({ onSessionCleared } = {}) {
     return fetchBaseQuery({
       baseUrl,
       credentials: "include",
+      timeout,
     });
   }
 
@@ -169,6 +177,11 @@ export function createBaseQueryWithReauth({ onSessionCleared } = {}) {
       const retryResult = await rawBaseQuery(retryArgs, api, extraOptions);
 
       if (retryResult.error) {
+        if (retryResult.error.status === 401 && selectIsAuthenticated(api.getState())) {
+          clearCrossTabAuthSnapshot(runtimeExtra.storageTarget);
+          api.dispatch(clearSession({ expired: true }));
+          onSessionCleared?.(api.dispatch);
+        }
         return { error: normalizeRtkError(retryResult.error) };
       }
       return retryResult;

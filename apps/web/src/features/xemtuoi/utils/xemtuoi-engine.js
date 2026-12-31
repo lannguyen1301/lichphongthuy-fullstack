@@ -701,11 +701,15 @@ export const scanBabyYears = (fatherYear, motherYear, startYear, count = 10) => 
 };
 
 export const getProfileAndFamily = () => {
-  if (typeof window === "undefined" || typeof localStorage === "undefined") {
+  if (typeof window === "undefined") {
     return { isLoggedIn: false, user: null, selfParsed: null, selfGender: "male", family: [] };
   }
   try {
-    const rawUser = localStorage.getItem(USER_STORAGE_KEY);
+    const storage = window.localStorage;
+    if (!storage) {
+      return { isLoggedIn: false, user: null, selfParsed: null, selfGender: "male", family: [] };
+    }
+    const rawUser = storage.getItem(USER_STORAGE_KEY);
     const user = rawUser ? JSON.parse(rawUser) : null;
     const isLoggedIn = Boolean(user && typeof user === "object");
 

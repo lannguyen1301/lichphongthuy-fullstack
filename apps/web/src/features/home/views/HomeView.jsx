@@ -179,6 +179,11 @@ export function HomeView({ initialHistory = null }) {
 
       const controller = new AbortController();
       abortCtrlRef.current = controller;
+      let timedOut = false;
+      const fetchTimeoutId = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, 8000);
 
       loadingTimerRef.current = setTimeout(() => {
         if (requestTokenRef.current === reqId) {
@@ -211,9 +216,11 @@ export function HomeView({ initialHistory = null }) {
           }
         }
       } catch (err) {
-        if (err?.name === "AbortError") {
+        if (err?.name === "AbortError" && !timedOut) {
           return;
         }
+      } finally {
+        clearTimeout(fetchTimeoutId);
       }
 
       if (requestTokenRef.current === reqId) {

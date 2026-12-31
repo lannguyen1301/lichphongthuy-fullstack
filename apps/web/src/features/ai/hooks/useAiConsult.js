@@ -11,6 +11,8 @@ function computeContextKey(feature, subTopic, pageSummary, contextInput) {
   }
 }
 
+export const MAX_AI_QUESTION_LENGTH = 1200;
+
 export function useAiConsult({
   feature = "sim",
   subTopic = "",
@@ -27,6 +29,7 @@ export function useAiConsult({
   const [error, setError] = useState("");
 
   const abortControllerRef = useRef(null);
+  const inFlightRef = useRef(false);
   const contextKey = useMemo(
     () => computeContextKey(feature, subTopic, pageSummary, contextInput),
     [feature, subTopic, pageSummary, contextInput]
@@ -38,6 +41,7 @@ export function useAiConsult({
   useEffect(() => {
     if (lastContextKeyRef.current !== contextKey) {
       lastContextKeyRef.current = contextKey;
+      inFlightRef.current = false;
       abortControllerRef.current?.abort();
       abortControllerRef.current = null;
       setIsStreaming(false);
@@ -50,6 +54,7 @@ export function useAiConsult({
   }, [contextKey]);
 
   const stopGeneration = useCallback(() => {
+    inFlightRef.current = false;
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
@@ -72,6 +77,7 @@ export function useAiConsult({
   }, []);
 
   const resetSession = useCallback(() => {
+    inFlightRef.current = false;
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
@@ -87,8 +93,16 @@ export function useAiConsult({
   const askQuestion = useCallback(
     async (rawQuestion) => {
       const cleanQuestion = String(rawQuestion ?? "").trim();
-      if (!cleanQuestion || isStreaming) return;
+      if (!cleanQuestion || isStreaming || inFlightRef.current) return;
 
+      if (cleanQuestion.length > MAX_AI_QUESTION_LENGTH) {
+        setError(
+          `Câu hỏi tối đa ${MAX_AI_QUESTION_LENGTH} ký tự (hiện tại ${cleanQuestion.length} ký tự). Vui lòng rút gọn trước khi gửi.`
+        );
+        return;
+      }
+
+      inFlightRef.current = true;
       setError("");
       setActiveToolName("");
 
@@ -183,6 +197,7 @@ export function useAiConsult({
         if (abortControllerRef.current === controller) {
           abortControllerRef.current = null;
         }
+        inFlightRef.current = false;
         setIsStreaming(false);
         setActiveToolName("");
       }

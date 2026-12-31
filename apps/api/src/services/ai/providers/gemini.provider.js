@@ -1,5 +1,7 @@
 const { GoogleGenAI } = require("@google/genai");
+const env = require("#config/env.js");
 const ApiError = require("#utils/ApiError.js");
+const { redactSensitiveTokens } = require("#utils/sanitize.js");
 
 const DEPRECATED_GEMINI_MODEL_PATTERN = /^gemini-(1\.0|1\.5|2\.0|2\.5|4-argon)/i;
 
@@ -197,8 +199,14 @@ function normalizeGeminiError(err, signal) {
       code: "AI_UPSTREAM_RATE_LIMIT",
     });
   }
+  const safeDetail = redactSensitiveTokens(err?.message || "Unknown error");
+  if (!env.isTest && env.isProd) {
+    console.error(`[Gemini Provider Error] ${safeDetail}`);
+  }
   return ApiError.serviceUnavailable(
-    `Gemini API gặp sự cố khi xử lý yêu cầu: ${err?.message || "Unknown error"}`,
+    env.isProd
+      ? "Dịch vụ Trợ lý AI tạm thời gián đoạn, vui lòng thử lại sau ít phút."
+      : `Gemini API gặp sự cố khi xử lý yêu cầu: ${safeDetail}`,
     { code: "AI_PROVIDER_ERROR" }
   );
 }

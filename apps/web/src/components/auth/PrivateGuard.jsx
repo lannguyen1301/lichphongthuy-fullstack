@@ -27,6 +27,7 @@ function PrivateGuardInner({ redirectTo = "/dang-nhap", children }) {
 
   useEffect(() => {
     if (!isRehydrated || isAuthenticated) return;
+    if (pathname === redirectTo) return;
 
     const params = new URLSearchParams();
     params.set("from", returnPath);

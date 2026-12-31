@@ -52,9 +52,23 @@ export const ERROR_CODE_MESSAGES = Object.freeze({
   FLOORPLAN_NOT_FOUND: "Không tìm thấy ảnh mặt bằng này (có thể đã bị xóa).",
   FLOORPLAN_URL_INVALID: "Ảnh mặt bằng đính kèm không hợp lệ hoặc không thuộc tài khoản của bạn.",
   DB_UNIQUE_VIOLATION: "Dữ liệu này đã tồn tại trong hệ thống.",
-  API_UNREACHABLE: "Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng hoặc thử lại sau.",
+  API_UNREACHABLE:
+    "Không thể kết nối tới máy chủ (mạng yếu hoặc máy chủ đang khởi động lại). Vui lòng thử lại sau vài giây.",
   NETWORK_ERROR: "Kết nối mạng gián đoạn. Vui lòng kiểm tra đường truyền và thử lại.",
+  REQUEST_TIMEOUT:
+    "Máy chủ phản hồi quá lâu (có thể đang khởi động lại hoặc mạng yếu). Vui lòng thử lại sau vài giây.",
   REQUEST_ABORTED: "Yêu cầu quá thời gian phản hồi hoặc đã bị hủy.",
+  AUTH_RATE_LIMIT_EXCEEDED:
+    "Bạn thao tác xác thực quá nhanh. Vui lòng chờ ít phút rồi thử lại.",
+  AI_BURST_RATE_LIMIT: "Bạn gửi câu hỏi AI quá nhanh. Vui lòng chờ ít giây rồi thử lại.",
+  AI_CONCURRENT_STREAM_LIMIT:
+    "Bạn đang có một phiên AI đang trả lời. Vui lòng đợi hoàn tất hoặc bấm 'Dừng tạo'.",
+  AI_DAILY_QUOTA_EXCEEDED:
+    "Bạn đã dùng hết hạn mức hỏi AI trong ngày hôm nay. Vui lòng quay lại vào ngày mai.",
+  AI_UPSTREAM_RATE_LIMIT:
+    "Trợ lý AI đang quá tải tạm thời. Vui lòng chờ ít giây rồi thử lại.",
+  AI_PROVIDER_ERROR:
+    "Dịch vụ Trợ lý AI tạm thời gián đoạn. Vui lòng thử lại sau ít phút.",
   INTERNAL_SERVER_ERROR: "Máy chủ đang gặp sự cố tạm thời, vui lòng thử lại sau.",
 });
 

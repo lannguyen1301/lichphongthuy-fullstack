@@ -65,9 +65,9 @@ function getDaysInMonth(year, month) {
 }
 
 function loadManualMembersFromStorage() {
-  if (typeof window === "undefined" || typeof localStorage === "undefined") return [];
+  if (typeof window === "undefined") return [];
   try {
-    const raw = JSON.parse(localStorage.getItem(MANUAL_LIST_KEY) || "[]");
+    const raw = JSON.parse(window.localStorage.getItem(MANUAL_LIST_KEY) || "[]");
     return Array.isArray(raw) ? raw : [];
   } catch {
     return [];
@@ -75,9 +75,9 @@ function loadManualMembersFromStorage() {
 }
 
 function saveManualMembersToStorage(list) {
-  if (typeof window === "undefined" || typeof localStorage === "undefined") return;
+  if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(MANUAL_LIST_KEY, JSON.stringify(list));
+    window.localStorage.setItem(MANUAL_LIST_KEY, JSON.stringify(list));
   } catch {
     // Bỏ qua nếu bộ nhớ bị hạn chế
   }

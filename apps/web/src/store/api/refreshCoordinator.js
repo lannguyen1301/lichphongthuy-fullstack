@@ -104,7 +104,7 @@ export function coordinateTokenRefresh({
 
     // Bước 2: Gọi POST /auth/refresh trực tiếp bằng fetch gốc (không đi qua baseQueryWithReauth để cấm đệ quy)
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
 
     try {
       const response = await fetcher(buildRefreshEndpointUrl(apiBaseUrl), {

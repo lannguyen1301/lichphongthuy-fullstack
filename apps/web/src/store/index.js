@@ -118,7 +118,13 @@ export function attachCrossTabAuthSync(store, targetWindow = typeof window !== "
       return;
     }
 
-    const snap = readCrossTabAuthSnapshot(targetWindow.localStorage);
+    let storage = null;
+    try {
+      storage = targetWindow.localStorage;
+    } catch (_err) {
+      return;
+    }
+    const snap = readCrossTabAuthSnapshot(storage);
     if (!snap) {
       if (store.getState()?.auth?.accessToken) {
         store.dispatch(clearSession({ expired: false }));

@@ -35,7 +35,19 @@ export function normalizeRtkError(rawError) {
     };
   }
 
-  if (rawError.status === "TIMEOUT_ERROR" || rawError.status === "ABORT_ERROR") {
+  if (rawError.status === "TIMEOUT_ERROR") {
+    return {
+      isNormalized: true,
+      status: 408,
+      code: "REQUEST_TIMEOUT",
+      message: resolveErrorMessage({ code: "REQUEST_TIMEOUT" }),
+      details: null,
+      fieldErrors: {},
+      formErrors: [],
+    };
+  }
+
+  if (rawError.status === "ABORT_ERROR") {
     return {
       isNormalized: true,
       status: 408,

@@ -56,6 +56,8 @@ export async function streamAiConsultation(
   payload,
   {
     signal,
+    connectTimeoutMs = 30000,
+    idleTimeoutMs = 45000,
     onSession,
     onDelta,
     onToolStatus,
@@ -78,6 +80,32 @@ export async function streamAiConsultation(
   const fetcher = fetchImpl || globalThis.fetch;
   const endpointUrl = buildConsultUrl(apiBaseUrl);
 
+  const internalController = new AbortController();
+  let timedOut = false;
+  let activeTimer = null;
+
+  const clearActiveTimer = () => {
+    if (activeTimer !== null) {
+      clearTimeout(activeTimer);
+      activeTimer = null;
+    }
+  };
+
+  const armTimeout = (ms) => {
+    clearActiveTimer();
+    if (Number.isFinite(ms) && ms > 0) {
+      activeTimer = setTimeout(() => {
+        timedOut = true;
+        internalController.abort();
+      }, ms);
+    }
+  };
+
+  const onExternalAbort = () => internalController.abort();
+  if (signal) {
+    signal.addEventListener("abort", onExternalAbort, { once: true });
+  }
+
   const sendStreamRequest = async (accessToken) => {
     const headers = {
       Accept: "text/event-stream, application/json",
@@ -87,12 +115,13 @@ export async function streamAiConsultation(
       headers.Authorization = `Bearer ${accessToken}`;
     }
 
+    armTimeout(connectTimeoutMs);
     return fetcher(endpointUrl, {
       method: "POST",
       headers,
       credentials: "include",
       body: JSON.stringify(payload),
-      signal,
+      signal: internalController.signal,
     });
   };
 
@@ -111,6 +140,7 @@ export async function streamAiConsultation(
       typeof getState === "function" &&
       typeof dispatch === "function"
     ) {
+      clearActiveTimer();
       const refreshOutcome = await coordinateTokenRefresh({
         failedAccessToken: currentToken,
         getState,
@@ -132,6 +162,7 @@ export async function streamAiConsultation(
     const contentType = response.headers.get("content-type") || "";
 
     if (!response.ok || !contentType.includes("text/event-stream")) {
+      clearActiveTimer();
       const json = contentType.includes("application/json")
         ? await response.json().catch(() => null)
         : null;
@@ -148,6 +179,7 @@ export async function streamAiConsultation(
     }
 
     if (!response.body) {
+      clearActiveTimer();
       throw new HttpClientError("Máy chủ không trả về luồng dữ liệu SSE", {
         status: 502,
         code: "EMPTY_SSE_STREAM",
@@ -209,7 +241,9 @@ export async function streamAiConsultation(
         return { aborted: true };
       }
 
+      armTimeout(idleTimeoutMs);
       const { value, done } = await reader.read();
+      clearActiveTimer();
       if (done) break;
 
       buffer += decoder.decode(value, { stream: true });
@@ -231,17 +265,33 @@ export async function streamAiConsultation(
 
     return { aborted: false };
   } catch (err) {
+    if (timedOut) {
+      throw new HttpClientError(
+        "Máy chủ Trợ lý AI phản hồi quá chậm (có thể đang khởi động lại). Vui lòng thử lại sau vài giây.",
+        {
+          status: 408,
+          code: "REQUEST_TIMEOUT",
+        }
+      );
+    }
     if (signal?.aborted || err?.name === "AbortError") {
       return { aborted: true };
     }
     if (err instanceof HttpClientError) {
       throw err;
     }
-    throw new HttpClientError("Không thể kết nối tới dịch vụ Trợ lý AI", {
-      status: 0,
-      code: "API_UNREACHABLE",
-    });
+    throw new HttpClientError(
+      "Không thể kết nối tới dịch vụ Trợ lý AI. Vui lòng kiểm tra mạng hoặc thử lại sau vài giây.",
+      {
+        status: 0,
+        code: "API_UNREACHABLE",
+      }
+    );
   } finally {
+    clearActiveTimer();
+    if (signal) {
+      signal.removeEventListener("abort", onExternalAbort);
+    }
     if (reader) {
       try {
         await reader.cancel();

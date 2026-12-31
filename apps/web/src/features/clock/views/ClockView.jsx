@@ -31,6 +31,9 @@ import {
   syncClockUrl,
 } from "../utils/clockUtils.js";
 
+const CLOCK_WX_CACHE_TTL_MS = 15 * 60 * 1000;
+const clockWeatherCache = new Map();
+
 function ClockAdviceTooltipContent({ hourObj, guidance, footerTag }) {
   if (!hourObj || !guidance) return null;
   return (
@@ -189,12 +192,21 @@ export function ClockView({ initialCities = [] }) {
     return () => window.clearInterval(timer);
   }, [hasMounted, activeCity?.tz]);
 
-  // Nạp thời tiết & giờ Mặt Trời mọc/lặn từ Open-Meteo sau khi mount / khi đổi thành phố
+  // Nạp thời tiết & giờ Mặt Trời mọc/lặn từ Open-Meteo sau khi mount / khi đổi thành phố (có cache 15p + timeout 7s)
   useEffect(() => {
     if (!hasMounted || !activeCity) return undefined;
 
-    const controller = new AbortController();
     const { lat, lon, tz, id: cityId } = activeCity;
+    const cacheKey = `${cityId}:${Number(lat).toFixed(2)},${Number(lon).toFixed(2)}`;
+    const cached = clockWeatherCache.get(cacheKey);
+    if (cached && Date.now() - cached.fetchedAt <= CLOCK_WX_CACHE_TTL_MS) {
+      if (cached.weather) setWeatherState(cached.weather);
+      if (cached.solar) setSolarState(cached.solar);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort("timeout"), 7000);
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=sunrise,sunset&timezone=${encodeURIComponent(tz)}`;
 
     fetch(url, { signal: controller.signal })
@@ -202,13 +214,17 @@ export function ClockView({ initialCities = [] }) {
       .then((data) => {
         if (!data || controller.signal.aborted) return;
 
+        let nextWeather = null;
+        let nextSolar = null;
+
         if (data.current_weather) {
           const temp = Math.round(Number(data.current_weather.temperature) || 0);
           const isDay = data.current_weather.is_day === 1;
-          setWeatherState({
+          nextWeather = {
             tempLabel: `${temp}°C`,
             isDay,
-          });
+          };
+          setWeatherState(nextWeather);
         }
 
         if (data.daily?.sunrise?.[0] && data.daily?.sunset?.[0]) {
@@ -219,18 +235,31 @@ export function ClockView({ initialCities = [] }) {
           const totalMins = ((sH * 60 + sM - (rH * 60 + rM)) + 1440) % 1440;
           const dH = Math.floor(totalMins / 60);
           const dM = totalMins % 60;
-          setSolarState({
+          nextSolar = {
             sunrise: rise,
             sunset: set,
             sunTimesLabel: `${rise} - ${set} (${dH}h ${pad(dM)}m)`,
+          };
+          setSolarState(nextSolar);
+        }
+
+        if (nextWeather || nextSolar) {
+          clockWeatherCache.set(cacheKey, {
+            weather: nextWeather,
+            solar: nextSolar,
+            fetchedAt: Date.now(),
           });
         }
       })
       .catch(() => {
-        // Giữ giá trị mặc định nếu không có kết nối mạng hoặc bị hủy khi đổi thành phố nhanh
+        // Giữ giá trị mặc định nếu không có kết nối mạng, timeout hoặc bị hủy khi đổi thành phố nhanh
+      })
+      .finally(() => {
+        window.clearTimeout(timeoutId);
       });
 
     return () => {
+      window.clearTimeout(timeoutId);
       controller.abort(`${cityId}-changed`);
     };
   }, [hasMounted, activeCity]);

@@ -46,21 +46,31 @@ export function getMaxDaysForSelection(calendarMode, selectedMonth, selectedYear
 }
 
 export function resolveEffectiveSolarDate(calendarMode, selectedDay, selectedMonth, selectedYear) {
+  const safeYear = Number.isFinite(Number(selectedYear))
+    ? Math.min(MAX_YEAR, Math.max(MIN_YEAR, Math.trunc(Number(selectedYear))))
+    : 2026;
+  const safeMonth = Number.isFinite(Number(selectedMonth))
+    ? Math.min(12, Math.max(1, Math.trunc(Number(selectedMonth))))
+    : 1;
+  const numericDay = Number(selectedDay);
+
   if (calendarMode === "solar") {
-    const maxD = new Date(selectedYear, selectedMonth, 0).getDate();
+    const maxD = new Date(Date.UTC(safeYear, safeMonth, 0)).getUTCDate();
     return {
-      sYear: selectedYear,
-      sMonth: selectedMonth,
-      sDay: Math.min(Math.max(1, selectedDay), maxD),
+      sYear: safeYear,
+      sMonth: safeMonth,
+      sDay: Number.isFinite(numericDay) ? Math.min(Math.max(1, Math.trunc(numericDay)), maxD) : 1,
     };
   }
-  const maxLunarD = getMaxDaysForSelection("lunar", selectedMonth, selectedYear);
-  const safeDay = Math.min(Math.max(1, selectedDay), maxLunarD);
+  const maxLunarD = getMaxDaysForSelection("lunar", safeMonth, safeYear);
+  const safeDay = Number.isFinite(numericDay)
+    ? Math.min(Math.max(1, Math.trunc(numericDay)), maxLunarD)
+    : 1;
   if (typeof LunarEngine?.convertLunar2Solar === "function") {
-    const conv = LunarEngine.convertLunar2Solar(safeDay, selectedMonth, selectedYear, 0);
+    const conv = LunarEngine.convertLunar2Solar(safeDay, safeMonth, safeYear, 0);
     if (conv && conv.sDay > 0) return conv;
   }
-  return { sYear: selectedYear, sMonth: selectedMonth, sDay: safeDay };
+  return { sYear: safeYear, sMonth: safeMonth, sDay: safeDay };
 }
 
 export function resolveTenGod(dayStemIdx, targetStemIdx) {
