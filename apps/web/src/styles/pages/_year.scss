@@ -351,8 +351,9 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1.2rem;
 
-        @include abs.screen(sm) {
-            grid-template-columns: 1fr;
+        @include abs.screen(md) {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1rem;
         }
     }
 }
@@ -365,13 +366,19 @@
     padding: 1.7rem 1.8rem;
     border-radius: 2rem;
 
+    &__copy {
+        display: contents;
+    }
+
     &__label {
+        order: 1;
         font-size: 1.22rem;
         font-weight: 700;
         color: var(--text-muted);
     }
 
     &__val {
+        order: 2;
         font-size: 2.8rem;
         font-weight: 800;
         line-height: 1.15;
@@ -384,9 +391,66 @@
     }
 
     &__sub {
+        order: 3;
         font-size: 1.18rem;
         font-weight: 600;
         color: var(--text-muted);
+    }
+
+    @include abs.screen(md) {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.2rem;
+        padding: 1.45rem 1.6rem;
+        border-radius: 1.8rem;
+
+        .year-stat-card__copy {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            min-width: 0;
+            text-align: left;
+        }
+
+        .year-stat-card__label {
+            order: 0;
+            font-size: 1.42rem;
+            font-weight: 800;
+            color: var(--text-color);
+            line-height: 1.25;
+        }
+
+        .year-stat-card__sub {
+            order: 0;
+            font-size: 1.2rem;
+            line-height: 1.35;
+        }
+
+        .year-stat-card__val {
+            order: 0;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 7rem;
+            padding: 0.55rem 1.2rem;
+            border-radius: 1.35rem;
+            background-color: var(--bg-surface);
+            border: 1px solid color-mix(in srgb, var(--primary-color) 24%, var(--border-color));
+            font-size: 2.3rem;
+            line-height: 1.1;
+            text-align: right;
+
+            &--good {
+                background-color: var(
+                    --primary-soft-bg,
+                    color-mix(in srgb, var(--primary-color) 12%, var(--bg-surface))
+                );
+                border-color: color-mix(in srgb, var(--primary-color) 42%, var(--border-color));
+                color: var(--primary-color);
+            }
+        }
     }
 }
 

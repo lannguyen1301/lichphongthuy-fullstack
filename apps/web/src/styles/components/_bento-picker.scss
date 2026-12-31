@@ -25,6 +25,17 @@
     }
 }
 
+@keyframes bentoPickerPortalIn {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
 .bento-picker {
     position: relative;
     min-width: 0;
@@ -464,6 +475,71 @@
     }
 }
 
+.bento-picker-portal {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.2rem;
+    isolation: isolate;
+    overscroll-behavior: contain;
+
+    &__backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: 100%;
+        background-color: var(--overlay-bg);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+        opacity: 1;
+        visibility: visible;
+        touch-action: none;
+    }
+
+    &[data-bento-picker-portal] > .bento-picker__popover {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        inset: auto;
+        top: auto;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        transform: none;
+        margin: 0;
+        width: min(340px, calc(100vw - 24px));
+        height: auto;
+        min-width: 0;
+        max-width: calc(100vw - 24px);
+        max-height: min(76dvh, 52rem);
+        padding: 1.4rem 1.4rem 1.6rem;
+        box-sizing: border-box;
+        border-radius: 2rem;
+        border: 1px solid var(--border-color);
+        background-color: var(--body-bg);
+        overflow: hidden;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        box-shadow: 0 1.8rem 4.2rem rgba(15, 23, 42, 0.28);
+        animation: bentoPickerPortalIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+        .bento-picker__list,
+        .bento-picker__grid {
+            max-height: none;
+            padding-top: 0.4rem;
+            padding-bottom: 0.4rem;
+            align-content: start;
+        }
+    }
+}
+
 html.is-picker-sheet-open,
 body.is-picker-sheet-open {
     overflow: hidden !important;
@@ -473,7 +549,8 @@ body.is-picker-sheet-open {
 @media (prefers-reduced-motion: reduce) {
     .bento-picker[open] > .bento-picker__popover,
     .bento-picker.is-open > .bento-picker__popover,
-    .bento-picker__popover:popover-open {
+    .bento-picker__popover:popover-open,
+    .bento-picker-portal[data-bento-picker-portal] > .bento-picker__popover {
         animation: none !important;
     }
 }

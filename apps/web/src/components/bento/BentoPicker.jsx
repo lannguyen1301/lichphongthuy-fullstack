@@ -64,6 +64,7 @@ export function BentoPicker({
     typeof searchable === "boolean" ? searchable : safeVariant === "years" && options.length > pageSize;
 
   const [isOpen, setIsOpen] = useState(Boolean(defaultOpen && !disabled));
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [popoverLayout, setPopoverLayout] = useState({
     placement: "bottom",
@@ -152,6 +153,41 @@ export function BentoPicker({
     htmlLockClass: "is-picker-sheet-open",
     lockOnlyBelowPx: 768,
   });
+
+  useIsomorphicLayoutEffect(() => {
+    if (typeof window === "undefined") return undefined;
+
+    const syncViewport = () => {
+      setIsMobileViewport(window.innerWidth < DESKTOP_MIN_WIDTH);
+    };
+
+    syncViewport();
+
+    const mql =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia(`(max-width: ${DESKTOP_MIN_WIDTH - 0.02}px)`)
+        : null;
+
+    if (mql) {
+      if (typeof mql.addEventListener === "function") {
+        mql.addEventListener("change", syncViewport);
+      } else if (typeof mql.addListener === "function") {
+        mql.addListener(syncViewport);
+      }
+    }
+    window.addEventListener("resize", syncViewport);
+
+    return () => {
+      if (mql) {
+        if (typeof mql.removeEventListener === "function") {
+          mql.removeEventListener("change", syncViewport);
+        } else if (typeof mql.removeListener === "function") {
+          mql.removeListener(syncViewport);
+        }
+      }
+      window.removeEventListener("resize", syncViewport);
+    };
+  }, []);
 
   const updatePopoverPosition = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -278,6 +314,9 @@ export function BentoPicker({
 
   const handleToggle = () => {
     if (disabled) return;
+    if (typeof window !== "undefined") {
+      setIsMobileViewport(window.innerWidth < DESKTOP_MIN_WIDTH);
+    }
     setIsOpen((prev) => !prev);
   };
 
@@ -285,6 +324,9 @@ export function BentoPicker({
     if (disabled) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
+      if (typeof window !== "undefined") {
+        setIsMobileViewport(window.innerWidth < DESKTOP_MIN_WIDTH);
+      }
       setIsOpen(true);
     }
   };
@@ -324,10 +366,17 @@ export function BentoPicker({
     }
   };
 
+  const shouldPortalMobile =
+    isOpen && isMobileViewport && typeof document !== "undefined";
+
   const rootClasses = [
     "bento-picker",
     size === "sm" ? "bento-picker--sm" : "",
-    isOpen ? "is-open has-open-picker-sheet has-open-picker-sheet--rel" : "",
+    isOpen
+      ? shouldPortalMobile
+        ? "is-open"
+        : "is-open has-open-picker-sheet has-open-picker-sheet--rel"
+      : "",
     className,
   ]
     .filter(Boolean)
@@ -365,17 +414,119 @@ export function BentoPicker({
       ? selectedOption.label
       : placeholder;
 
-  const backdropNode =
-    isOpen && typeof document !== "undefined"
-      ? createPortal(
+  const popoverNode = isOpen ? (
+    <div
+      ref={popoverRef}
+      className={popoverClasses}
+      style={shouldPortalMobile ? undefined : popoverStyle}
+    >
+      {headerTitle ? <div className="bento-picker__head">{headerTitle}</div> : null}
+
+      {isSearchEnabled ? (
+        <div className="bento-picker__search-wrap">
+          <input
+            ref={searchInputRef}
+            type="search"
+            className="bento-picker__search"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
+          />
+        </div>
+      ) : null}
+
+      {isPaginated ? (
+        <div className="bento-picker__nav" role="group" aria-label="Điều hướng phân trang">
+          <button
+            type="button"
+            className="bento-picker__step"
+            onClick={() => setPageIndex((prev) => Math.max(0, prev - 1))}
+            disabled={safePageIndex <= 0}
+            aria-label="Trang trước"
+          >
+            ‹
+          </button>
+          <span className="bento-picker__range">{rangeLabel}</span>
+          <button
+            type="button"
+            className="bento-picker__step"
+            onClick={() => setPageIndex((prev) => Math.min(totalPages - 1, prev + 1))}
+            disabled={safePageIndex >= totalPages - 1}
+            aria-label="Trang tiếp theo"
+          >
+            ›
+          </button>
+        </div>
+      ) : null}
+
+      <div
+        ref={listboxRef}
+        id={listboxId}
+        role="listbox"
+        aria-label={headerTitle || ariaLabel || "Danh sách lựa chọn"}
+        className={listContainerClass}
+        onKeyDown={handleListboxKeyDown}
+      >
+        {visibleOptions.map((opt) => {
+          const isSelected = opt.value === value;
+          const optionClasses = [
+            "bento-picker__option",
+            opt.fullRow ? "bento-picker__full-row" : "",
+            opt.dashed ? "bento-picker__option--dashed" : "",
+            safeVariant === "list"
+              ? "bento-picker__option--row"
+              : opt.subLabel
+                ? "bento-picker__option--stack"
+                : "",
+            isSelected ? "is-selected" : "",
+          ]
+            .filter(Boolean)
+            .join(" ");
+
+          return (
+            <button
+              key={String(opt.value)}
+              type="button"
+              role="option"
+              aria-selected={isSelected}
+              disabled={Boolean(opt.disabled)}
+              className={optionClasses}
+              onClick={() => handleSelectOption(opt)}
+            >
+              <span>{opt.shortLabel ?? opt.label}</span>
+              {opt.subLabel ? <small>{opt.subLabel}</small> : null}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  ) : null;
+
+  const mobilePortalNode = shouldPortalMobile
+    ? createPortal(
+        <div
+          className="bento-picker-portal"
+          data-bento-picker-portal="true"
+          role="presentation"
+        >
           <div
-            className="bento-picker-backdrop is-active"
+            className="bento-picker-portal__backdrop"
             aria-hidden="true"
-            onClick={closePicker}
-          />,
-          document.body
-        )
-      : null;
+            onPointerDown={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+            }}
+            onClick={(event) => {
+              event.stopPropagation();
+              closePicker();
+            }}
+          />
+          {popoverNode}
+        </div>,
+        document.body
+      )
+    : null;
 
   return (
     <div ref={rootRef} className={rootClasses} {...(isOpen ? { open: true } : {})}>
@@ -401,92 +552,7 @@ export function BentoPicker({
         />
       </button>
 
-      {backdropNode}
-
-      {isOpen && (
-        <div ref={popoverRef} className={popoverClasses} style={popoverStyle}>
-          {headerTitle ? <div className="bento-picker__head">{headerTitle}</div> : null}
-
-          {isSearchEnabled ? (
-            <div className="bento-picker__search-wrap">
-              <input
-                ref={searchInputRef}
-                type="search"
-                className="bento-picker__search"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder={searchPlaceholder}
-                aria-label={searchPlaceholder}
-              />
-            </div>
-          ) : null}
-
-          {isPaginated ? (
-            <div className="bento-picker__nav" role="group" aria-label="Điều hướng phân trang">
-              <button
-                type="button"
-                className="bento-picker__step"
-                onClick={() => setPageIndex((prev) => Math.max(0, prev - 1))}
-                disabled={safePageIndex <= 0}
-                aria-label="Trang trước"
-              >
-                ‹
-              </button>
-              <span className="bento-picker__range">{rangeLabel}</span>
-              <button
-                type="button"
-                className="bento-picker__step"
-                onClick={() => setPageIndex((prev) => Math.min(totalPages - 1, prev + 1))}
-                disabled={safePageIndex >= totalPages - 1}
-                aria-label="Trang tiếp theo"
-              >
-                ›
-              </button>
-            </div>
-          ) : null}
-
-          <div
-            ref={listboxRef}
-            id={listboxId}
-            role="listbox"
-            aria-label={headerTitle || ariaLabel || "Danh sách lựa chọn"}
-            className={listContainerClass}
-            onKeyDown={handleListboxKeyDown}
-          >
-            {visibleOptions.map((opt) => {
-              const isSelected = opt.value === value;
-              const optionClasses = [
-                "bento-picker__option",
-                opt.fullRow ? "bento-picker__full-row" : "",
-                opt.dashed ? "bento-picker__option--dashed" : "",
-                safeVariant === "list"
-                  ? "bento-picker__option--row"
-                  : opt.subLabel
-                    ? "bento-picker__option--stack"
-                    : "",
-                isSelected ? "is-selected" : "",
-              ]
-                .filter(Boolean)
-                .join(" ");
-
-              return (
-                <button
-                  key={String(opt.value)}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  disabled={Boolean(opt.disabled)}
-                  className={optionClasses}
-                  onClick={() => handleSelectOption(opt)}
-                >
-                  <span>{opt.shortLabel ?? opt.label}</span>
-                  {opt.subLabel ? <small>{opt.subLabel}</small> : null}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {shouldPortalMobile ? mobilePortalNode : popoverNode}
     </div>
   );
 }

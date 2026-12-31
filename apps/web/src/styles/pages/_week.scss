@@ -12,6 +12,9 @@
     flex-direction: column;
     align-items: stretch;
     gap: 1.1rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .week-agenda {
@@ -34,6 +37,8 @@
         grid-template-columns: repeat(7, minmax(0, 1fr));
         gap: 0.55rem;
         width: 100%;
+        max-width: 100%;
+        min-width: 0;
 
         @include abs.screen(sm) {
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -47,6 +52,8 @@
         align-items: center;
         justify-content: center;
         gap: 0.15rem;
+        min-width: 0;
+        max-width: 100%;
         min-height: 4.4rem;
         padding: 0.5rem 0.35rem;
         border-radius: 1.15rem;
@@ -118,11 +125,14 @@
         align-items: stretch;
         gap: 0.8rem;
         width: 100%;
+        max-width: 100%;
         min-width: 0;
 
         .week-agenda__input {
-            flex: 1 1 auto;
+            flex: 1 1 0;
+            width: 0;
             min-width: 0;
+            max-width: 100%;
 
             @include abs.screen(md) {
                 font-size: 1.6rem; // Tránh iOS Safari tự zoom khi chạm ô nhập
@@ -132,6 +142,10 @@
         .week-agenda__submit-btn {
             flex-shrink: 0;
             white-space: nowrap;
+
+            @include abs.screen(sm) {
+                padding: 0 1.2rem;
+            }
         }
     }
 }
@@ -265,6 +279,9 @@ body.is-week-modal-open {
         flex-wrap: nowrap;
         align-items: stretch;
         gap: 1.2rem;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         scroll-behavior: smooth;

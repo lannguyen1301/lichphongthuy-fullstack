@@ -878,34 +878,40 @@ export function YearView() {
           <div className="year-hero__side">
             <div className="year-hero__stats-row">
               <article className="year-stat-card">
-                <span className="year-stat-card__label">Ngày Hoàng Đạo</span>
+                <div className="year-stat-card__copy">
+                  <span className="year-stat-card__label">Ngày Hoàng Đạo</span>
+                  <span className="year-stat-card__sub" id="year-stat-good-sub">
+                    ~{Math.round((model.goodDayCount / model.totalDays) * 100)}% số ngày trong năm
+                  </span>
+                </div>
                 <strong
                   className="year-stat-card__val year-stat-card__val--good"
                   id="year-stat-good"
                 >
                   {model.goodDayCount}
                 </strong>
-                <span className="year-stat-card__sub" id="year-stat-good-sub">
-                  ~{Math.round((model.goodDayCount / model.totalDays) * 100)}% số ngày trong năm
-                </span>
               </article>
 
               <article className="year-stat-card">
-                <span className="year-stat-card__label">Lễ &amp; Dấu mốc</span>
+                <div className="year-stat-card__copy">
+                  <span className="year-stat-card__label">Lễ &amp; Dấu mốc</span>
+                  <span className="year-stat-card__sub" id="year-stat-holidays-sub">
+                    Lễ Dương &amp; Âm lịch
+                  </span>
+                </div>
                 <strong className="year-stat-card__val" id="year-stat-holidays">
                   {model.holidayCount}
                 </strong>
-                <span className="year-stat-card__sub" id="year-stat-holidays-sub">
-                  Lễ Dương &amp; Âm lịch
-                </span>
               </article>
 
               <article className="year-stat-card">
-                <span className="year-stat-card__label">Kỳ nghỉ dài</span>
+                <div className="year-stat-card__copy">
+                  <span className="year-stat-card__label">Kỳ nghỉ dài</span>
+                  <span className="year-stat-card__sub">Đợt nghỉ ≥ 3 ngày</span>
+                </div>
                 <strong className="year-stat-card__val" id="year-stat-longwknd">
                   {model.longWeekendClusters}
                 </strong>
-                <span className="year-stat-card__sub">Đợt nghỉ ≥ 3 ngày</span>
               </article>
             </div>
 

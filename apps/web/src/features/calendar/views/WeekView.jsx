@@ -1115,7 +1115,10 @@ export function WeekView() {
                   id="hero-detail-link"
                   title="Mở Lịch Tháng của ngày này"
                 >
-                  <span>Xem trên Lịch Tháng</span>
+                  <span>
+                    <span className="week-cal__hero-link-prefix">Xem trên </span>
+                    Lịch Tháng
+                  </span>
                   <span aria-hidden="true">
                     <i className="ui-ico ui-ico--arrow-right" aria-hidden="true" />
                   </span>

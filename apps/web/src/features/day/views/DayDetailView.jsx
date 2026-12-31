@@ -174,12 +174,90 @@ export function DayDetailView({
   const [isSwapping, setIsSwapping] = useState(false);
 
   const [hourFilter, setHourFilter] = useState("all");
+  const [hourSlideIdx, setHourSlideIdx] = useState(0);
   const [modalRequest, setModalRequest] = useState(null);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
 
   const swapTimerRef = useRef(null);
   const closeModalBtnRef = useRef(null);
+  const hourlyListRef = useRef(null);
+  const hourSliderLockUntilRef = useRef(0);
+
+  const visibleHourRows = useMemo(
+    () =>
+      hourFilter === "all"
+        ? model.hours12Data
+        : model.hours12Data.filter((row) => row.fortuneKey === hourFilter),
+    [hourFilter, model.hours12Data]
+  );
+
+  const safeHourSlideIdx = Math.min(
+    hourSlideIdx,
+    Math.max(0, visibleHourRows.length - 1)
+  );
+  const activeSlideHour =
+    visibleHourRows[safeHourSlideIdx] || visibleHourRows[0] || null;
+
+  useEffect(() => {
+    setHourSlideIdx(0);
+    hourSliderLockUntilRef.current = 0;
+    if (hourlyListRef.current) {
+      hourlyListRef.current.scrollTo({ left: 0, behavior: "auto" });
+    }
+  }, [hourFilter, isoDate]);
+
+  const stepHourSlide = useCallback(
+    (delta) => {
+      const total = visibleHourRows.length;
+      if (total <= 0) return;
+      const nextIdx = Math.max(0, Math.min(total - 1, safeHourSlideIdx + delta));
+      setHourSlideIdx(nextIdx);
+
+      const listEl = hourlyListRef.current;
+      if (!listEl) return;
+      const visibleCards = Array.from(
+        listEl.querySelectorAll(".day-hour-row:not(.is-dimmed)")
+      );
+      const targetCard = visibleCards[nextIdx];
+      if (!targetCard) return;
+
+      hourSliderLockUntilRef.current = Date.now() + 450;
+      const firstLeft = visibleCards[0]?.offsetLeft || 0;
+      const targetLeft = Math.max(0, targetCard.offsetLeft - firstLeft);
+      listEl.scrollTo({ left: targetLeft, behavior: "smooth" });
+    },
+    [visibleHourRows.length, safeHourSlideIdx]
+  );
+
+  const handleHourlyListScroll = useCallback(() => {
+    if (Date.now() < hourSliderLockUntilRef.current) return;
+    const listEl = hourlyListRef.current;
+    if (!listEl || listEl.scrollWidth <= listEl.clientWidth + 4) return;
+
+    const visibleCards = Array.from(
+      listEl.querySelectorAll(".day-hour-row:not(.is-dimmed)")
+    );
+    if (visibleCards.length === 0) return;
+
+    if (listEl.scrollLeft + listEl.clientWidth >= listEl.scrollWidth - 4) {
+      setHourSlideIdx(visibleCards.length - 1);
+      return;
+    }
+
+    const firstLeft = visibleCards[0]?.offsetLeft || 0;
+    let closestIdx = 0;
+    let closestDist = Infinity;
+    for (let i = 0; i < visibleCards.length; i += 1) {
+      const cardLeft = Math.max(0, visibleCards[i].offsetLeft - firstLeft);
+      const dist = Math.abs(cardLeft - listEl.scrollLeft);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = i;
+      }
+    }
+    setHourSlideIdx(closestIdx);
+  }, []);
 
   useEffect(() => {
     setActiveScope(resolveDefaultScope(initialHistory));
@@ -992,7 +1070,10 @@ export function DayDetailView({
                 data-day-hour-filter="all"
                 onClick={() => setHourFilter("all")}
               >
-                <span>Tất cả (12 giờ)</span>
+                <span className="day-hourly-section__tab-label">
+                  Tất cả (12
+                  <span className="day-hourly-section__tab-extra"> giờ</span>)
+                </span>
               </button>
               <button
                 type="button"
@@ -1010,7 +1091,10 @@ export function DayDetailView({
                   aria-hidden="true"
                   className="day-hourly-section__dao-icon"
                 />
-                <span>Giờ Hoàng Đạo ({model.goodHourRows.length})</span>
+                <span className="day-hourly-section__tab-label">
+                  <span className="day-hourly-section__tab-extra">Giờ </span>
+                  Hoàng Đạo ({model.goodHourRows.length})
+                </span>
               </button>
               <button
                 type="button"
@@ -1028,7 +1112,10 @@ export function DayDetailView({
                   aria-hidden="true"
                   className="day-hourly-section__dao-icon"
                 />
-                <span>Giờ Hắc Đạo ({model.badHourRows.length})</span>
+                <span className="day-hourly-section__tab-label">
+                  <span className="day-hourly-section__tab-extra">Giờ </span>
+                  Hắc Đạo ({model.badHourRows.length})
+                </span>
               </button>
             </div>
           </header>
@@ -1042,7 +1129,57 @@ export function DayDetailView({
               <span>Linh Vật &amp; Quẻ Bát Quái</span>
             </div>
 
-            <div className="day-hourly-table__list" id="day-hourly-list">
+            <div
+              className="day-hourly-slider-nav"
+              id="day-hourly-slider-nav"
+              aria-label="Điều hướng trượt 12 canh giờ trên di động"
+            >
+              <button
+                type="button"
+                className="day-hourly-slider-nav__btn"
+                id="day-hourly-slide-prev"
+                aria-label="Canh giờ trước"
+                disabled={safeHourSlideIdx <= 0}
+                onClick={() => stepHourSlide(-1)}
+              >
+                <i className="ui-ico ui-ico--chev-left" aria-hidden="true" />
+              </button>
+
+              <div
+                className="day-hourly-slider-nav__status"
+                id="day-hourly-slide-status"
+                aria-live="polite"
+              >
+                <strong className="day-hourly-slider-nav__counter">
+                  {visibleHourRows.length > 0
+                    ? `${safeHourSlideIdx + 1} / ${visibleHourRows.length}`
+                    : "0 / 0"}
+                </strong>
+                {activeSlideHour ? (
+                  <span className="day-hourly-slider-nav__label">
+                    • Giờ {activeSlideHour.h.chi} ({activeSlideHour.h.short}h)
+                  </span>
+                ) : null}
+              </div>
+
+              <button
+                type="button"
+                className="day-hourly-slider-nav__btn"
+                id="day-hourly-slide-next"
+                aria-label="Canh giờ tiếp theo"
+                disabled={safeHourSlideIdx >= visibleHourRows.length - 1}
+                onClick={() => stepHourSlide(1)}
+              >
+                <i className="ui-ico ui-ico--chev-right" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div
+              ref={hourlyListRef}
+              className="day-hourly-table__list"
+              id="day-hourly-list"
+              onScroll={handleHourlyListScroll}
+            >
               {model.hours12Data.map((rowData) => {
                 const isDimmed =
                   hourFilter !== "all" && hourFilter !== rowData.fortuneKey;
