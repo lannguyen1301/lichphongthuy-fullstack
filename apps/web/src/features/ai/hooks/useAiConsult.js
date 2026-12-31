@@ -69,9 +69,10 @@ export function useAiConsult({
           ? {
               ...msg,
               isStreaming: false,
-              content: msg.content
-                ? `${msg.content}\n\n_[Đã dừng tạo theo yêu cầu]_`
-                : "_[Đã dừng tạo theo yêu cầu]_",
+              content:
+                msg.content && msg.content.trim().length > 0
+                  ? `${msg.content}\n\n_[Đã dừng tạo theo yêu cầu]_`
+                  : "_[Đã dừng tạo theo yêu cầu]_",
             }
           : msg
       )
@@ -85,6 +86,7 @@ export function useAiConsult({
       abortControllerRef.current = null;
     }
     setIsStreaming(false);
+    setSessionConnected(false);
     setActiveToolName("");
     setSessionId(null);
     setGuestToken(null);
@@ -92,9 +94,8 @@ export function useAiConsult({
     setError("");
   }, []);
 
-  const askQuestion = useCallback(
-    async (rawQuestion) => {
-      const cleanQuestion = String(rawQuestion ?? "").trim();
+  const runConsultation = useCallback(
+    async (cleanQuestion, { replaceAssistantId = null } = {}) => {
       if (!cleanQuestion || isStreaming || inFlightRef.current) return;
 
       if (cleanQuestion.length > MAX_AI_QUESTION_LENGTH) {
@@ -113,19 +114,38 @@ export function useAiConsult({
       abortControllerRef.current = controller;
 
       const userMsgId = `u-${Date.now()}`;
-      const assistantTempId = `a-${Date.now()}`;
+      const assistantTempId = replaceAssistantId || `a-${Date.now()}`;
 
-      setMessages((prev) => [
-        ...prev,
-        { id: userMsgId, role: "user", content: cleanQuestion },
-        {
-          id: assistantTempId,
-          role: "assistant",
-          content: "",
-          isStreaming: true,
-          cached: false,
-        },
-      ]);
+      if (replaceAssistantId) {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === replaceAssistantId
+              ? {
+                  ...m,
+                  content: "",
+                  isStreaming: true,
+                  cached: false,
+                  error: "",
+                  retryQuestion: cleanQuestion,
+                }
+              : m
+          )
+        );
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          { id: userMsgId, role: "user", content: cleanQuestion },
+          {
+            id: assistantTempId,
+            role: "assistant",
+            content: "",
+            isStreaming: true,
+            cached: false,
+            error: "",
+            retryQuestion: cleanQuestion,
+          },
+        ]);
+      }
       setIsStreaming(true);
 
       const cleanSubTopic = typeof subTopic === "string" ? subTopic.trim() : "";
@@ -140,8 +160,11 @@ export function useAiConsult({
         ...(sessionId && guestToken ? { guestToken } : {}),
       };
 
+      let receivedRealText = false;
+      let pendingLeadingWhitespace = "";
+
       try {
-        await streamAiConsultation(requestPayload, {
+        const outcome = await streamAiConsultation(requestPayload, {
           signal: controller.signal,
           getState: store?.getState,
           dispatch: store?.dispatch,
@@ -168,6 +191,25 @@ export function useAiConsult({
           },
           onDelta: (deltaText) => {
             setSessionConnected(true);
+            if (!receivedRealText) {
+              const combined = `${pendingLeadingWhitespace}${deltaText}`;
+              if (combined.trim().length === 0) {
+                pendingLeadingWhitespace = combined;
+                return;
+              }
+              receivedRealText = true;
+              pendingLeadingWhitespace = "";
+              setActiveToolName("");
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantTempId
+                    ? { ...m, content: `${m.content}${combined}` }
+                    : m
+                )
+              );
+              return;
+            }
+
             setActiveToolName("");
             setMessages((prev) =>
               prev.map((m) =>
@@ -180,23 +222,60 @@ export function useAiConsult({
           onDone: (doneData) => {
             setActiveToolName("");
             setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantTempId
-                  ? {
-                      ...m,
-                      id: doneData?.messageId || m.id,
-                      isStreaming: false,
-                      cached: Boolean(doneData?.cached ?? m.cached),
-                    }
-                  : m
-              )
+              prev.map((m) => {
+                if (m.id !== assistantTempId) return m;
+                if (!m.content || m.content.trim().length === 0) {
+                  return {
+                    ...m,
+                    isStreaming: false,
+                    error:
+                      "Trợ lý AI chưa trả về nội dung luận giải. Vui lòng bấm Thử lại sau vài giây.",
+                    retryQuestion: cleanQuestion,
+                  };
+                }
+                return {
+                  ...m,
+                  id: doneData?.messageId || m.id,
+                  isStreaming: false,
+                  error: "",
+                  cached: Boolean(doneData?.cached ?? m.cached),
+                };
+              })
             );
           },
         });
+
+        // Phòng trường hợp stream kết thúc không văng lỗi nhưng vẫn chưa nhận ký tự thực nào
+        if (!outcome?.aborted && !receivedRealText) {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantTempId && (!m.content || !m.content.trim())
+                ? {
+                    ...m,
+                    isStreaming: false,
+                    error:
+                      "Trợ lý AI chưa trả về nội dung luận giải. Vui lòng bấm Thử lại sau vài giây.",
+                    retryQuestion: cleanQuestion,
+                  }
+                : m
+            )
+          );
+        }
       } catch (err) {
-        setError(resolveErrorMessage(err));
+        const friendlyMsg =
+          resolveErrorMessage(err) ||
+          "Kết nối tới Trợ lý AI tạm thời bị gián đoạn. Vui lòng bấm Thử lại.";
         setMessages((prev) =>
-          prev.filter((m) => !(m.id === assistantTempId && !m.content))
+          prev.map((m) =>
+            m.id === assistantTempId
+              ? {
+                  ...m,
+                  isStreaming: false,
+                  error: friendlyMsg,
+                  retryQuestion: cleanQuestion,
+                }
+              : m
+          )
         );
       } finally {
         if (abortControllerRef.current === controller) {
@@ -208,6 +287,37 @@ export function useAiConsult({
       }
     },
     [feature, subTopic, pageSummary, contextInput, sessionId, guestToken, isStreaming, store]
+  );
+
+  const askQuestion = useCallback(
+    async (rawQuestion) => {
+      const cleanQuestion = String(rawQuestion ?? "").trim();
+      if (!cleanQuestion) return;
+      await runConsultation(cleanQuestion);
+    },
+    [runConsultation]
+  );
+
+  const retryMessage = useCallback(
+    async (assistantMsgId) => {
+      if (!assistantMsgId || isStreaming || inFlightRef.current) return;
+      const targetIdx = messages.findIndex((m) => m.id === assistantMsgId);
+      if (targetIdx < 0) return;
+
+      const targetMsg = messages[targetIdx];
+      let retryPrompt = String(targetMsg?.retryQuestion || "").trim();
+      if (!retryPrompt) {
+        for (let i = targetIdx - 1; i >= 0; i -= 1) {
+          if (messages[i]?.role === "user" && messages[i]?.content?.trim()) {
+            retryPrompt = messages[i].content.trim();
+            break;
+          }
+        }
+      }
+      if (!retryPrompt) return;
+      await runConsultation(retryPrompt, { replaceAssistantId: assistantMsgId });
+    },
+    [messages, isStreaming, runConsultation]
   );
 
   useEffect(() => {
@@ -224,6 +334,7 @@ export function useAiConsult({
     activeToolName,
     error,
     askQuestion,
+    retryMessage,
     stopGeneration,
     resetSession,
   };

@@ -1,7 +1,16 @@
 "use client";
 
 import { useMemo } from "react";
-import { BentoPicker, GenderToggle, SlidingPills } from "@/components/bento/index.js";
+import {
+  BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
+  GenderToggle,
+  SlidingPills,
+  buildDayPickerOptions,
+  buildMonthPickerOptions,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
+} from "@/components/bento/index.js";
 import {
   BRANCH_META,
   LUNAR_MONTH_META,
@@ -10,7 +19,7 @@ import {
   REGIONS_LIST,
   SOLAR_MONTH_META,
 } from "../utils/baziConstants.js";
-import { getYearCanChi, pad2 } from "../utils/baziCalculator.js";
+import { pad2 } from "../utils/baziCalculator.js";
 
 const CALENDAR_MODE_OPTIONS = [
   { value: "solar", label: "Dương lịch" },
@@ -55,37 +64,17 @@ export function BaziToolbar({
   const totalDaySlots = isLunar ? 30 : 31;
 
   const dayOptions = useMemo(
-    () =>
-      Array.from({ length: totalDaySlots }, (_, idx) => {
-        const d = idx + 1;
-        return {
-          value: d,
-          label: String(d),
-          disabled: d > maxDays,
-        };
-      }),
+    () => buildDayPickerOptions(maxDays, totalDaySlots),
     [totalDaySlots, maxDays]
   );
 
   const monthOptions = useMemo(() => {
     const metaList = isLunar ? LUNAR_MONTH_META : SOLAR_MONTH_META;
-    return Array.from({ length: 12 }, (_, idx) => ({
-      value: idx + 1,
-      label: `Tháng ${idx + 1}`,
-      subLabel: metaList[idx] || "",
-    }));
+    return buildMonthPickerOptions({ subLabels: metaList });
   }, [isLunar]);
 
   const yearOptions = useMemo(
-    () =>
-      Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, idx) => {
-        const y = MIN_YEAR + idx;
-        return {
-          value: y,
-          label: String(y),
-          subLabel: getYearCanChi(y),
-        };
-      }),
+    () => buildYearPickerOptions({ minYear: MIN_YEAR, maxYear: MAX_YEAR }),
     []
   );
 
@@ -299,9 +288,9 @@ export function BaziToolbar({
             onChange={(val) => onMonthChange(Number(val))}
             options={monthOptions}
             variant="months"
-            headerTitle={isLunar ? "Chọn tháng Âm lịch (1 – 12)" : "Chọn tháng Dương lịch (1 – 12)"}
+            headerTitle={isLunar ? "Chọn tháng Âm lịch (01 – 12)" : "Chọn tháng Dương lịch (01 – 12)"}
             ariaLabel={`Tháng sinh ${suffix}`}
-            renderSummary={() => `Tháng ${selectedMonth}`}
+            renderSummary={() => `Tháng ${pad2(selectedMonth)}`}
           />
         </div>
 
@@ -317,10 +306,11 @@ export function BaziToolbar({
             options={yearOptions}
             variant="years"
             searchable
-            searchPlaceholder="Gõ năm hoặc Can Chi (VD: 1987, Bính Ngọ)..."
+            searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+            headerTitle={isLunar ? "Chọn năm sinh Âm lịch" : "Chọn năm sinh Dương lịch"}
             pageSize={12}
             ariaLabel={`Năm sinh ${suffix}`}
-            renderSummary={() => `Năm ${selectedYear}`}
+            renderSummary={() => formatYearCanChiSummary(selectedYear)}
           />
         </div>
 

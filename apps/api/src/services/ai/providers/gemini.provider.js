@@ -334,6 +334,7 @@ function createGeminiProvider({
       // Lưu các step function_call đang gom arguments_delta theo step index
       const pendingCallsByStepIdx = new Map();
       let latestActiveCallIdx = null;
+      let yieldedTextDelta = false;
 
       for await (const event of eventStream) {
         if (signal?.aborted) {
@@ -341,6 +342,29 @@ function createGeminiProvider({
         }
 
         const eventType = event?.event_type;
+
+        if (eventType === "error") {
+          const errPayload = event.error || event;
+          const errObj = new Error(
+            errPayload?.message || "Gemini API trả về lỗi trong luồng SSE"
+          );
+          if (errPayload?.status) errObj.status = errPayload.status;
+          if (errPayload?.code === 429 || errPayload?.code === "RESOURCE_EXHAUSTED") {
+            errObj.status = 429;
+          }
+          throw normalizeGeminiError(errObj, signal);
+        }
+
+        if (eventType === "interaction.status_update") {
+          const st = String(event.status || event.interaction?.status || "").toLowerCase();
+          if (st === "failed" || st === "cancelled" || st === "budget_exceeded") {
+            throw normalizeGeminiError(
+              new Error(`Gemini interaction kết thúc với trạng thái: ${st}`),
+              signal
+            );
+          }
+          continue;
+        }
 
         if (eventType === "interaction.created") {
           if (event.interaction?.id) {
@@ -364,9 +388,10 @@ function createGeminiProvider({
           continue;
         }
 
-        if (eventType === "step.delta") {
+        if (eventType === "step.delta" || eventType === "content.delta") {
           const delta = event.delta;
           if (delta?.type === "text" && typeof delta.text === "string" && delta.text.length > 0) {
+            yieldedTextDelta = true;
             yield { type: "text_delta", text: delta.text };
           } else if (delta?.type === "arguments_delta") {
             const idxKey =
@@ -399,6 +424,18 @@ function createGeminiProvider({
         }
 
         if (eventType === "interaction.completed") {
+          const finalStatus = String(event.interaction?.status || "").toLowerCase();
+          if (
+            finalStatus === "failed" ||
+            finalStatus === "cancelled" ||
+            finalStatus === "budget_exceeded"
+          ) {
+            throw normalizeGeminiError(
+              new Error(`Gemini interaction thất bại (${finalStatus})`),
+              signal
+            );
+          }
+
           // Phòng trường hợp stream không phát step.stop riêng cho function_call
           for (const [, callEntry] of pendingCallsByStepIdx.entries()) {
             const parsedArgs = callEntry.rawArgs.trim()
@@ -412,6 +449,15 @@ function createGeminiProvider({
             };
           }
           pendingCallsByStepIdx.clear();
+
+          // Fallback nếu interaction.completed mang output_text/steps nhưng chưa từng phát step.delta text
+          if (!yieldedTextDelta && event.interaction) {
+            const fallbackText = extractTextFromInteraction(event.interaction);
+            if (fallbackText && fallbackText.trim().length > 0) {
+              yieldedTextDelta = true;
+              yield { type: "text_delta", text: fallbackText };
+            }
+          }
 
           yield {
             type: "usage",

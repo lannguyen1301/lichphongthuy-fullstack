@@ -1,6 +1,12 @@
 "use client";
 
-import { BentoPicker, SlidingPills } from "@/components/bento/index.js";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
+  SlidingPills,
+  formatYearCanChiSummary,
+} from "@/components/bento/index.js";
 import { ELEM_CLASS } from "../utils/xemtuoi-engine.js";
 
 const BABY_PROFILE_TARGET_OPTIONS = [
@@ -36,6 +42,69 @@ export default function XemTuoiBabyPanel({
   onOpenAi,
   onOpenGuide,
 }) {
+  const [slideIdx, setSlideIdx] = useState(0);
+  const cardsRef = useRef(null);
+  const scrollLockUntilRef = useRef(0);
+
+  const listSignature = `${dadYear}-${momYear}-${babyStartYear}`;
+
+  useEffect(() => {
+    setSlideIdx(0);
+    scrollLockUntilRef.current = 0;
+    if (cardsRef.current) {
+      cardsRef.current.scrollTo({ left: 0, behavior: "auto" });
+    }
+  }, [listSignature]);
+
+  const safeSlideIdx = Math.min(slideIdx, Math.max(0, babyList.length - 1));
+  const activeSlideItem = babyList[safeSlideIdx] || babyList[0] || null;
+
+  const stepBabySlide = useCallback(
+    (delta) => {
+      const total = babyList.length;
+      if (total <= 0) return;
+      const nextIdx = Math.max(0, Math.min(total - 1, safeSlideIdx + delta));
+      setSlideIdx(nextIdx);
+      const listEl = cardsRef.current;
+      if (!listEl) return;
+      const cards = Array.from(listEl.querySelectorAll(".xt-baby-card"));
+      const targetCard = cards[nextIdx];
+      if (!targetCard) return;
+
+      scrollLockUntilRef.current = Date.now() + 450;
+      const firstLeft = cards[0]?.offsetLeft || 0;
+      const targetLeft = Math.max(0, targetCard.offsetLeft - firstLeft);
+      listEl.scrollTo({ left: targetLeft, behavior: "smooth" });
+    },
+    [babyList.length, safeSlideIdx]
+  );
+
+  const handleCardsScroll = useCallback(() => {
+    if (Date.now() < scrollLockUntilRef.current) return;
+    const listEl = cardsRef.current;
+    if (!listEl || listEl.scrollWidth <= listEl.clientWidth + 4) return;
+
+    const cards = Array.from(listEl.querySelectorAll(".xt-baby-card"));
+    if (cards.length === 0) return;
+
+    if (listEl.scrollLeft + listEl.clientWidth >= listEl.scrollWidth - 4) {
+      setSlideIdx(cards.length - 1);
+      return;
+    }
+
+    const firstLeft = cards[0]?.offsetLeft || 0;
+    let closestIdx = 0;
+    let closestDist = Infinity;
+    cards.forEach((card, idx) => {
+      const dist = Math.abs(card.offsetLeft - firstLeft - listEl.scrollLeft);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = idx;
+      }
+    });
+    setSlideIdx(closestIdx);
+  }, []);
+
   return (
     <div id="xt-panel-baby">
       <section
@@ -102,6 +171,9 @@ export default function XemTuoiBabyPanel({
                   options={yearOptions}
                   variant="years"
                   size="sm"
+                  searchable
+                  searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                  renderSummary={() => formatYearCanChiSummary(dadYear)}
                   headerTitle="Chọn Năm Sinh Cha"
                   ariaLabel="Chọn nhanh năm sinh của Cha"
                   align="right"
@@ -131,6 +203,9 @@ export default function XemTuoiBabyPanel({
                   options={yearOptions}
                   variant="years"
                   size="sm"
+                  searchable
+                  searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                  renderSummary={() => formatYearCanChiSummary(momYear)}
                   headerTitle="Chọn Năm Sinh Mẹ"
                   ariaLabel="Chọn nhanh năm sinh của Mẹ"
                   align="right"
@@ -199,8 +274,53 @@ export default function XemTuoiBabyPanel({
           </div>
         </header>
 
-        <div className="xt-baby-cards" id="xt-baby-results-grid" aria-live="polite">
-          {babyList.map((item) => {
+        {/* Thanh điều khiển slide ‹ X / N › trên Mobile (< 768px) */}
+        <div
+          className="xt-baby-slider-nav"
+          role="group"
+          aria-label="Điều hướng Bảng Xếp Hạng Năm Sinh Con"
+        >
+          <button
+            type="button"
+            className="xt-baby-slider-nav__btn"
+            aria-label="Năm xếp hạng trước"
+            disabled={safeSlideIdx <= 0}
+            onClick={() => stepBabySlide(-1)}
+          >
+            ‹
+          </button>
+
+          <div className="xt-baby-slider-nav__status" aria-live="polite">
+            <span className="xt-baby-slider-nav__counter">
+              {safeSlideIdx + 1} / {babyList.length}
+            </span>
+            {activeSlideItem ? (
+              <span className="xt-baby-slider-nav__label">
+                #{safeSlideIdx + 1} • {activeSlideItem.baby.year} {activeSlideItem.baby.canChi}
+              </span>
+            ) : null}
+          </div>
+
+          <button
+            type="button"
+            className="xt-baby-slider-nav__btn"
+            aria-label="Năm xếp hạng tiếp theo"
+            disabled={safeSlideIdx >= babyList.length - 1}
+            onClick={() => stepBabySlide(1)}
+          >
+            ›
+          </button>
+        </div>
+
+        <div
+          ref={cardsRef}
+          className="xt-baby-cards"
+          id="xt-baby-results-grid"
+          aria-live="polite"
+          onScroll={handleCardsScroll}
+        >
+          {babyList.map((item, idx) => {
+            const rank = idx + 1;
             const dadEl = item.details[0];
             const momEl = item.details[1];
             const dadBr = item.details[2];
@@ -219,9 +339,16 @@ export default function XemTuoiBabyPanel({
                       <img src={`/assets/icons/zodiac/${item.baby.zodiacFile}.svg`} alt="" />
                     </span>
                     <div>
-                      <strong>
-                        Năm {item.baby.year} — {item.baby.canChi}
-                      </strong>
+                      <div className="xt-baby-card__title-row">
+                        <span
+                          className={`xt-baby-rank${rank <= 3 ? ` xt-baby-rank--top${rank}` : ""}`}
+                        >
+                          #{rank}
+                        </span>
+                        <strong>
+                          Năm {item.baby.year} — {item.baby.canChi}
+                        </strong>
+                      </div>
                       <small className={ELEM_CLASS[item.baby.element] || ""}>
                         Mệnh {item.baby.napAm} (Hành {item.baby.elementVn})
                       </small>

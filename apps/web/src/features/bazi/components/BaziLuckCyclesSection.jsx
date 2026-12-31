@@ -1,9 +1,92 @@
 "use client";
 
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
 export function BaziLuckCyclesSection({ chart, onOpenLuck }) {
+  const luckCycles8 = chart?.luckCycles8 || [];
+
+  const currentLuckIdx = useMemo(() => {
+    const found = luckCycles8.findIndex((lk) => lk?.isCurrentLuck);
+    return found >= 0 ? found : 0;
+  }, [luckCycles8]);
+
+  const [slideIdx, setSlideIdx] = useState(currentLuckIdx);
+  const gridRef = useRef(null);
+  const scrollLockUntilRef = useRef(0);
+
+  const chartSignature = chart
+    ? `${chart.isoDate}-${chart.genderDestinyTag}-${currentLuckIdx}`
+    : "";
+
+  const scrollToLuckIndex = useCallback((targetIdx, behavior = "smooth") => {
+    const listEl = gridRef.current;
+    if (!listEl) return;
+    const cards = Array.from(listEl.querySelectorAll(".bazi-luck-card"));
+    const targetCard = cards[targetIdx];
+    if (!targetCard) return;
+
+    if (behavior === "smooth") {
+      scrollLockUntilRef.current = Date.now() + 450;
+    }
+    const firstLeft = cards[0]?.offsetLeft || 0;
+    const targetLeft = Math.max(0, targetCard.offsetLeft - firstLeft);
+    listEl.scrollTo({ left: targetLeft, behavior });
+  }, []);
+
+  // Tự ưu tiên canh sẵn vào Đại Vận hiện tại của đương số khi mở hoặc đổi ngày sinh
+  useEffect(() => {
+    setSlideIdx(currentLuckIdx);
+    if (typeof window === "undefined") return undefined;
+    const rafId = window.requestAnimationFrame(() => {
+      if (window.innerWidth < 768) {
+        scrollToLuckIndex(currentLuckIdx, "auto");
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [chartSignature, currentLuckIdx, scrollToLuckIndex]);
+
+  const stepLuckSlide = useCallback(
+    (delta) => {
+      const total = luckCycles8.length;
+      if (total <= 0) return;
+      const nextIdx = Math.max(0, Math.min(total - 1, slideIdx + delta));
+      setSlideIdx(nextIdx);
+      scrollToLuckIndex(nextIdx, "smooth");
+    },
+    [luckCycles8.length, slideIdx, scrollToLuckIndex]
+  );
+
+  const handleLuckScroll = useCallback(() => {
+    if (Date.now() < scrollLockUntilRef.current) return;
+    const listEl = gridRef.current;
+    if (!listEl || listEl.scrollWidth <= listEl.clientWidth + 4) return;
+
+    const cards = Array.from(listEl.querySelectorAll(".bazi-luck-card"));
+    if (cards.length === 0) return;
+
+    if (listEl.scrollLeft + listEl.clientWidth >= listEl.scrollWidth - 4) {
+      setSlideIdx(cards.length - 1);
+      return;
+    }
+
+    const firstLeft = cards[0]?.offsetLeft || 0;
+    let closestIdx = 0;
+    let closestDist = Infinity;
+    cards.forEach((card, idx) => {
+      const dist = Math.abs(card.offsetLeft - firstLeft - listEl.scrollLeft);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = idx;
+      }
+    });
+    setSlideIdx(closestIdx);
+  }, []);
+
   if (!chart) return null;
 
-  const { genderDestinyTag, pillars, currentLiuNianLabel, luckCycles8 } = chart;
+  const { genderDestinyTag, pillars, currentLiuNianLabel } = chart;
+  const safeSlideIdx = Math.min(slideIdx, Math.max(0, luckCycles8.length - 1));
+  const activeLuck = luckCycles8[safeSlideIdx] || luckCycles8[0] || null;
 
   const handleKeyDown = (event, idx) => {
     if (event.key === "Enter" || event.key === " ") {
@@ -32,8 +115,52 @@ export function BaziLuckCyclesSection({ chart, onOpenLuck }) {
         </div>
       </header>
 
-      {/* Lưới Bento Sole 3 - 4 - 1 */}
-      <div className="bazi-luck-grid" id="bazi-luck-grid">
+      {/* Thanh điều khiển slide ‹ X / 8 › trên Mobile (< 768px) */}
+      <div
+        className="bazi-luck-slider-nav"
+        role="group"
+        aria-label="Điều hướng Chu Kỳ 8 Đại Vận"
+      >
+        <button
+          type="button"
+          className="bazi-luck-slider-nav__btn"
+          aria-label="Đại Vận trước"
+          disabled={safeSlideIdx <= 0}
+          onClick={() => stepLuckSlide(-1)}
+        >
+          ‹
+        </button>
+
+        <div className="bazi-luck-slider-nav__status" aria-live="polite">
+          <span className="bazi-luck-slider-nav__counter">
+            {safeSlideIdx + 1} / {luckCycles8.length}
+          </span>
+          {activeLuck ? (
+            <span className="bazi-luck-slider-nav__label">
+              ĐV {activeLuck.step} • {activeLuck.canchi}
+              {activeLuck.isCurrentLuck ? " (Hiện tại)" : ""}
+            </span>
+          ) : null}
+        </div>
+
+        <button
+          type="button"
+          className="bazi-luck-slider-nav__btn"
+          aria-label="Đại Vận tiếp theo"
+          disabled={safeSlideIdx >= luckCycles8.length - 1}
+          onClick={() => stepLuckSlide(1)}
+        >
+          ›
+        </button>
+      </div>
+
+      {/* Lưới Bento Sole 3 - 4 - 1 (Desktop) / Slide trượt ngang (Mobile < 768px) */}
+      <div
+        ref={gridRef}
+        className="bazi-luck-grid"
+        id="bazi-luck-grid"
+        onScroll={handleLuckScroll}
+      >
         {luckCycles8.map((lk, idx) => {
           const zodiacImgPath = `/assets/icons/zodiac/${lk.branchObj.zodiac}`;
           const isWide = idx === 7;

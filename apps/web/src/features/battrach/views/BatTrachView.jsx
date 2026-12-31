@@ -7,9 +7,12 @@ import {
 } from "@/lib/navigation.jsx";
 import {
   BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
   GenderToggle,
   ShareModal,
   SlidingPills,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
 } from "@/components/bento/index.js";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import { useAuth } from "@/hooks/useAuth.jsx";
@@ -35,10 +38,7 @@ const DIR_FILTER_OPTIONS = [
   { value: "bad", label: "4 Hướng Hung" },
 ];
 
-const YEAR_OPTIONS = Array.from({ length: 181 }, (_, idx) => {
-  const yr = 1920 + idx;
-  return { value: yr, label: String(yr) };
-});
+const YEAR_OPTIONS = buildYearPickerOptions({ minYear: 1920, maxYear: 2100 });
 
 function parseGenderParam(raw, fallback = "male") {
   if (raw === "female" || raw === "nu") return "female";
@@ -401,7 +401,10 @@ export function BatTrachView() {
                   variant="years"
                   size="sm"
                   align="right"
-                  headerTitle="Chọn Năm Sinh Âm Lịch"
+                  searchable
+                  searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                  headerTitle="Chọn Năm Sinh & Can Chi"
+                  renderSummary={() => formatYearCanChiSummary(hostLunarYear)}
                   ariaLabel="Chọn nhanh năm sinh gia chủ"
                   className="bt-year-picker"
                 />

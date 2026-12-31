@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppSearchParams as useSearchParams } from "@/lib/navigation.jsx";
-import { ShareModal, SlidingPills } from "@/components/bento/index.js";
+import {
+  ShareModal,
+  SlidingPills,
+  buildYearPickerOptions,
+} from "@/components/bento/index.js";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { useListFamilyMembersQuery } from "@/store/api/familyMemberApi.js";
@@ -27,10 +31,7 @@ const MODE_OPTIONS = [
   { value: "baby", label: "Sinh Con" },
 ];
 
-const YEAR_OPTIONS = Array.from({ length: 181 }, (_, idx) => {
-  const yr = 1920 + idx;
-  return { value: yr, label: String(yr) };
-});
+const YEAR_OPTIONS = buildYearPickerOptions({ minYear: 1920, maxYear: 2100 });
 
 function parseModeParam(raw) {
   const val = String(raw || "").trim().toLowerCase();

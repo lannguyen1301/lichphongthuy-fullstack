@@ -517,3 +517,120 @@ test("Gói 4A — 6 subTopic (tuvi, xemtuoi, battrach, saohan, xongdat, dungsu):
   }
 });
 
+test("Đợt 5.6 — Chống bong bóng trắng rỗng: streamAiConsultation báo lỗi AI_EMPTY_RESPONSE & AiConsultDrawer hiện lỗi + nút Thử lại", async () => {
+  const { streamAiConsultation } = await vite.ssrLoadModule("/src/services/aiStreamClient.js");
+  const { AiConsultDrawer } = await vite.ssrLoadModule(
+    "/src/features/ai/components/AiConsultDrawer.jsx"
+  );
+  const encoder = new TextEncoder();
+
+  // 1. Stream trả event: session + event: done nhưng 0 ký tự hiển thị -> phải reject AI_EMPTY_RESPONSE
+  let doneCalled = false;
+  await assert.rejects(
+    () =>
+      streamAiConsultation(
+        { feature: "bazi", subTopic: "tuvi", question: "Luận lá số giúp tôi" },
+        {
+          fetchImpl: async () =>
+            new Response(
+              new ReadableStream({
+                start(ctrl) {
+                  ctrl.enqueue(
+                    encoder.encode(
+                      'event: session\ndata: {"sessionId":"s-empty","feature":"bazi","cached":false}\n\n' +
+                        'event: delta\ndata: {"text":"   \\n  "}\n\n' +
+                        'event: done\ndata: {"sessionId":"s-empty","messageId":"m-empty","cached":false}\n\n'
+                    )
+                  );
+                  ctrl.close();
+                },
+              }),
+              {
+                status: 200,
+                headers: { "Content-Type": "text/event-stream; charset=utf-8" },
+              }
+            ),
+          onDone: () => {
+            doneCalled = true;
+          },
+        }
+      ),
+    (err) => err.code === "AI_EMPTY_RESPONSE"
+  );
+  assert.equal(doneCalled, false, "Không được gọi onDone khi stream không có nội dung hiển thị");
+
+  // 2. Stream đóng đột ngột (0 byte sau session) -> phải reject AI_EMPTY_RESPONSE
+  await assert.rejects(
+    () =>
+      streamAiConsultation(
+        { feature: "bazi", subTopic: "tuvi", question: "Luận tổng quan" },
+        {
+          fetchImpl: async () =>
+            new Response(
+              new ReadableStream({
+                start(ctrl) {
+                  ctrl.enqueue(
+                    encoder.encode(
+                      'event: session\ndata: {"sessionId":"s-cut","feature":"bazi","cached":false}\n\n'
+                    )
+                  );
+                  ctrl.close();
+                },
+              }),
+              {
+                status: 200,
+                headers: { "Content-Type": "text/event-stream; charset=utf-8" },
+              }
+            ),
+        }
+      ),
+    (err) => err.code === "AI_EMPTY_RESPONSE"
+  );
+
+  // 3. AiConsultDrawer: tin nhắn lỗi hoặc tin nhắn rỗng không streaming phải hiện thông báo lỗi + nút Thử lại (không bao giờ render bong bóng trắng trơn)
+  const errorDrawerHtml = renderTree(
+    React.createElement(AiConsultDrawer, {
+      open: true,
+      disablePortal: true,
+      feature: "bazi",
+      subTopic: "tuvi",
+      contextTitle: "Lá số Tử Vi thử nghiệm",
+      initialMessages: [
+        { id: "u1", role: "user", content: "Luận cung Mệnh" },
+        {
+          id: "a1",
+          role: "assistant",
+          content: "",
+          isStreaming: false,
+          error: "Trợ lý AI chưa nhận được phản hồi từ máy chủ.",
+          retryQuestion: "Luận cung Mệnh",
+        },
+      ],
+    })
+  );
+  assert.ok(errorDrawerHtml.includes("ai-msg__error-box"));
+  assert.ok(errorDrawerHtml.includes("Trợ lý AI chưa nhận được phản hồi từ máy chủ."));
+  assert.ok(errorDrawerHtml.includes("Thử lại"));
+
+  // 4. Khi đang streaming mà chưa nhận ký tự đầu tiên -> giữ trạng thái loading đa chặng thay vì bong bóng trắng
+  const loadingDrawerHtml = renderTree(
+    React.createElement(AiConsultDrawer, {
+      open: true,
+      disablePortal: true,
+      feature: "bazi",
+      subTopic: "tuvi",
+      contextTitle: "Lá số Tử Vi thử nghiệm",
+      initialMessages: [
+        { id: "u2", role: "user", content: "Luận cung Tài Bạch" },
+        {
+          id: "a2",
+          role: "assistant",
+          content: "   ",
+          isStreaming: true,
+        },
+      ],
+    })
+  );
+  assert.ok(loadingDrawerHtml.includes("ai-msg__typing"));
+});
+

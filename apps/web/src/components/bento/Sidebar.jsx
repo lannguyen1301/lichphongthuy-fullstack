@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AppLink as Link, useAppPathname } from "@/lib/navigation.jsx";
+import {
+  AppLink as Link,
+  sanitizeInternalReturnPath,
+  useAppLocation,
+  useAppPathname,
+} from "@/lib/navigation.jsx";
 import { useTheme } from "@/hooks/useTheme.js";
 import { useDismissibleLayer } from "@/hooks/useDismissibleLayer.js";
 
@@ -101,21 +106,54 @@ export const DEFAULT_SIDEBAR_ITEMS = [
   },
 ];
 
+function normalizePathname(rawPath) {
+  const cleaned = String(rawPath || "").split(/[?#]/)[0].trim();
+  if (!cleaned || cleaned === "/") return "/";
+  return cleaned.replace(/\/+$/, "") || "/";
+}
+
+function resolveSidebarEffectivePath(pathname, searchString, locationState) {
+  const basePath = normalizePathname(pathname);
+
+  if (basePath === "/dang-nhap" || basePath === "/sign-in") {
+    let rawTarget = "";
+    if (searchString) {
+      const params = new URLSearchParams(
+        searchString.startsWith("?") ? searchString.slice(1) : searchString
+      );
+      rawTarget = params.get("redirect") || params.get("from") || "";
+    }
+    if (!rawTarget && typeof locationState?.from === "string") {
+      rawTarget = locationState.from;
+    }
+
+    if (rawTarget) {
+      const safeTarget = sanitizeInternalReturnPath(rawTarget, "");
+      const targetPath = normalizePathname(safeTarget);
+      if (targetPath === "/ho-so" || targetPath.startsWith("/ho-so/")) {
+        return "/ho-so";
+      }
+    }
+  }
+
+  return basePath;
+}
+
 function isSidebarItemActive(item, currentPath) {
-  if (!currentPath || !item) return false;
+  const normalized = normalizePathname(currentPath);
+  if (!normalized || !item) return false;
   if (item.end) {
-    return currentPath === item.to;
+    return normalized === normalizePathname(item.to);
   }
   if (Array.isArray(item.matchPrefixes) && item.matchPrefixes.length > 0) {
-    return item.matchPrefixes.some(
-      (prefix) => currentPath === prefix || currentPath.startsWith(`${prefix}/`)
-    );
+    return item.matchPrefixes.some((prefix) => {
+      const p = normalizePathname(prefix);
+      return normalized === p || normalized.startsWith(`${p}/`);
+    });
   }
   if (!item.to) return false;
-  return (
-    currentPath === item.to ||
-    (item.to !== "/" && currentPath.startsWith(`${item.to}/`))
-  );
+  const target = normalizePathname(item.to);
+  return normalized === target || (target !== "/" && normalized.startsWith(`${target}/`));
 }
 
 const SIDEBAR_SUBMENU_STYLES = `
@@ -320,13 +358,26 @@ export function Sidebar({
   className = "",
 }) {
   const pathname = useAppPathname();
+  const location = useAppLocation();
   const sidebarRef = useRef(null);
   const prevPathRef = useRef(pathname);
+  const [clientSearch, setClientSearch] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setClientSearch(window.location.search || "");
+  }, [pathname, location?.search]);
+
+  const effectiveSearch = location?.search || clientSearch;
+  const effectivePath = useMemo(
+    () => resolveSidebarEffectivePath(pathname, effectiveSearch, location?.state),
+    [pathname, effectiveSearch, location?.state]
+  );
 
   const activeGroupKey = useMemo(() => {
-    const matched = items.find((item) => isSidebarItemActive(item, pathname));
-    return matched?.key || "home";
-  }, [items, pathname]);
+    const matched = items.find((item) => isSidebarItemActive(item, effectivePath));
+    return matched?.key || null;
+  }, [items, effectivePath]);
 
   const [openFlyoutKey, setOpenFlyoutKey] = useState(null);
   const [pinnedFlyoutKey, setPinnedFlyoutKey] = useState(null);
@@ -405,7 +456,7 @@ export function Sidebar({
         <nav className="sidebar__nav" aria-label="Danh mục tính năng">
           <ul className="sidebar__list">
             {items.map((item, idx) => {
-              const isActive = isSidebarItemActive(item, pathname);
+              const isActive = isSidebarItemActive(item, effectivePath);
               const subItems = Array.isArray(item.subItems) ? item.subItems : [];
               const hasSub = subItems.length > 0;
               const isFlyoutOpen = openFlyoutKey === item.key;
@@ -573,7 +624,7 @@ export function Sidebar({
                             );
                           }
 
-                          const isSubActive = isSidebarItemActive(sub, pathname);
+                          const isSubActive = isSidebarItemActive(sub, effectivePath);
                           return (
                             <li key={sub.key || sub.to} className="sidebar__subitem">
                               <Link

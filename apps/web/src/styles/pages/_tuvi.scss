@@ -278,6 +278,181 @@ body.is-tuvi-modal-open {
     }
 }
 
+.tuvi-quick-switch {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 1.05rem 2rem 1.25rem;
+    border-top: 1px dashed var(--border-color);
+    background-color: color-mix(in srgb, var(--bg-surface) 58%, var(--body-bg));
+
+    @include abs.screen(sm) {
+        padding: 0.95rem 1.4rem 1.1rem;
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+    }
+
+    &__label {
+        font-size: 1.14rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+
+    &__pin-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        height: 3rem;
+        padding: 0 1.1rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px dashed color-mix(in srgb, var(--primary-color) 45%, var(--border-color));
+        font-size: 1.16rem;
+        font-weight: 800;
+        color: var(--primary-text, var(--primary-color));
+        cursor: pointer;
+        transition:
+            background-color 0.18s ease,
+            border-color 0.18s ease,
+            color 0.18s ease;
+
+        &:hover,
+        &:focus-visible,
+        &.is-pinned {
+            background-color: var(--primary-soft-bg);
+            border-style: solid;
+            border-color: var(--primary-color);
+        }
+    }
+
+    &__list {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+
+        @include abs.screen(md) {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 0.25rem;
+            scrollbar-width: none;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+        }
+    }
+
+    &__chip-wrap {
+        display: inline-flex;
+        align-items: stretch;
+        flex-shrink: 0;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+
+        &.is-active {
+            border-color: var(--primary-color);
+            background-color: var(--primary-soft-bg);
+        }
+
+        .tuvi-quick-switch__chip {
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            padding-right: 0.7rem;
+        }
+    }
+
+    &__chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        flex-shrink: 0;
+        height: 3.4rem;
+        padding: 0 1.2rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.22rem;
+        font-weight: 700;
+        color: var(--text-color);
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+            border-color 0.18s ease,
+            background-color 0.18s ease,
+            color 0.18s ease;
+
+        small {
+            padding: 0.12rem 0.6rem;
+            border-radius: 99.9rem;
+            background-color: var(--bg-surface);
+            color: var(--text-muted);
+            font-size: 1.06rem;
+            font-weight: 700;
+        }
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            color: var(--primary-text, var(--primary-color));
+        }
+
+        &.is-active {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+            color: #ffffff;
+
+            small {
+                background-color: rgba(255, 255, 255, 0.22);
+                color: #ffffff;
+            }
+        }
+    }
+
+    &__remove {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.8rem;
+        border: 0;
+        border-left: 1px solid var(--border-color);
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 1.5rem;
+        font-weight: 700;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--color-danger);
+            background-color: var(--status-bad-bg);
+        }
+    }
+
+    &__chip-wrap.is-active &__remove {
+        border-left-color: rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        background-color: var(--primary-color);
+
+        &:hover {
+            background-color: var(--primary-hover);
+        }
+    }
+}
+
 .tuvi-btn {
     display: inline-flex;
     align-items: center;

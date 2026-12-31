@@ -37,6 +37,7 @@ const PROVIDER_META = {
  * - Khi chưa cấu hình biến môi trường OAuth: hiển thị thông báo hướng dẫn qua `onUnavailable`, tuyệt đối không crash hay 404.
  */
 export function SocialAuthButtons({
+  enabled,
   disabled = false,
   returnPath = "",
   dividerLabel = "Hoặc tiếp tục với",
@@ -44,6 +45,11 @@ export function SocialAuthButtons({
   groupAriaLabel = "Đăng nhập nhanh bằng tài khoản liên kết",
   onUnavailable,
 }) {
+  const isOAuthEnabled = typeof enabled === "boolean" ? enabled : appConfig.oauthEnabled;
+  if (!isOAuthEnabled) {
+    return null;
+  }
+
   const handleProviderClick = (providerKey) => {
     if (disabled) return;
 

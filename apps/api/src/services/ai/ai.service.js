@@ -3,7 +3,10 @@ const ApiError = require("#utils/ApiError.js");
 const { parseCursorRequest, buildCursorMeta } = require("#utils/cursor.js");
 const aiSessionRepository = require("#repositories/aiSession.repository.js");
 const cacheService = require("#services/cache.service.js");
-const { createAiProvider } = require("#services/ai/providerFactory.js");
+const {
+  createAiProvider,
+  createFallbackAiProvider,
+} = require("#services/ai/providerFactory.js");
 const {
   MAX_TOOL_ROUNDS,
   getAiToolDefinitions,
@@ -438,6 +441,7 @@ async function prepareConsultSession(payload, authUserId = null) {
     providerOptions.chunkDelayMs = payload._testChunkDelayMs;
   }
   const adapter = createAiProvider(providerOptions);
+  const fallbackAdapter = createFallbackAiProvider(adapter, providerOptions);
 
   // Trường hợp 1: Hỏi nối tiếp trên phiên hội thoại đã tồn tại
   if (payload.sessionId) {
@@ -510,6 +514,7 @@ async function prepareConsultSession(payload, authUserId = null) {
       cachedHit: null,
       cacheInputHash: null,
       adapter,
+      fallbackAdapter,
       prompt,
       canonicalContext,
     };
@@ -574,6 +579,7 @@ async function prepareConsultSession(payload, authUserId = null) {
     cachedHit,
     cacheInputHash,
     adapter,
+    fallbackAdapter,
     prompt,
     canonicalContext: serialized.canonicalContext,
   };
@@ -583,7 +589,10 @@ async function prepareConsultSession(payload, authUserId = null) {
  * Pha 2 (Sau khi đã mở header text/event-stream):
  * - Hỗ trợ vòng lặp Agent Tool Calling (`analyze_sim`, `build_kymon_chart`, `convert_lunar_date`)
  *   với trần cứng `MAX_TOOL_ROUNDS = 2`.
- * - Phát sự kiện SSE (`session` -> `tool_status`* -> `delta`+ -> `done` | `error`).
+ * - Tự động fallback sang nhà cung cấp AI dự phòng (Gemini <-> OpenRouter) nếu provider chính
+ *   lỗi, timeout hoặc trả 0 ký tự hiển thị trước khi phát nội dung tới client.
+ * - Phát sự kiện SSE (`session` -> `tool_status`* -> `delta`+ -> `done` | `error`), tuyệt đối
+ *   không đóng im lặng hoặc phát `done` với nội dung rỗng.
  */
 async function executeConsultSse(prepared, { emitEvent, signal }) {
   const {
@@ -594,6 +603,7 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
     cachedHit,
     cacheInputHash,
     adapter,
+    fallbackAdapter = null,
     prompt,
   } = prepared;
 
@@ -634,14 +644,23 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
 
   const hardToolRoundCap = Math.min(MAX_TOOL_ROUNDS, env.ai.maxToolRounds);
   const toolDefinitions = getAiToolDefinitions();
-  const workingMessages = [...prompt.messages];
-  let previousInteractionId = null;
   let accumulatedText = "";
   let totalPromptTokens = 0;
   let totalCompletionTokens = 0;
   let executedToolsCount = 0;
+  let activeModelName = adapter.model;
+  let hasEmittedVisibleDelta = false;
 
-  try {
+  const runAdapterLoop = async (targetAdapter) => {
+    const workingMessages = [...prompt.messages];
+    let previousInteractionId = null;
+    let localAccumulatedText = "";
+    let localPromptTokens = 0;
+    let localCompletionTokens = 0;
+    let localExecutedTools = 0;
+    let localPendingLeadingWhitespace = "";
+    let localHasVisibleOutput = false;
+
     let round = 0;
     while (round <= hardToolRoundCap) {
       if (signal?.aborted) {
@@ -659,7 +678,7 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
       const roundToolCalls = [];
       let roundInteractionId = null;
 
-      const streamIter = adapter.stream({
+      const streamIter = targetAdapter.stream({
         systemPrompt: effectiveSystemPrompt,
         messages: workingMessages,
         tools: activeTools,
@@ -679,9 +698,24 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
           continue;
         }
 
-        if (chunk.type === "text_delta" && chunk.text) {
-          accumulatedText += chunk.text;
-          emitEvent("delta", { text: chunk.text });
+        if (chunk.type === "text_delta" && typeof chunk.text === "string" && chunk.text.length > 0) {
+          if (!localHasVisibleOutput) {
+            const combinedLead = `${localPendingLeadingWhitespace}${chunk.text}`;
+            if (combinedLead.trim().length === 0) {
+              localPendingLeadingWhitespace = combinedLead;
+              continue;
+            }
+            localHasVisibleOutput = true;
+            hasEmittedVisibleDelta = true;
+            localPendingLeadingWhitespace = "";
+            localAccumulatedText += combinedLead;
+            accumulatedText = localAccumulatedText;
+            emitEvent("delta", { text: combinedLead });
+          } else {
+            localAccumulatedText += chunk.text;
+            accumulatedText = localAccumulatedText;
+            emitEvent("delta", { text: chunk.text });
+          }
           continue;
         }
 
@@ -695,8 +729,8 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
         }
 
         if (chunk.type === "usage") {
-          totalPromptTokens += Number(chunk.promptTokens) || 0;
-          totalCompletionTokens += Number(chunk.completionTokens) || 0;
+          localPromptTokens += Number(chunk.promptTokens) || 0;
+          localCompletionTokens += Number(chunk.completionTokens) || 0;
         }
       }
 
@@ -728,7 +762,7 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
         });
 
         const outcome = await executeAiToolCall(tc.name, tc.arguments, { authUserId });
-        executedToolsCount += 1;
+        localExecutedTools += 1;
 
         const serializedOutcome = JSON.stringify(outcome);
 
@@ -763,12 +797,54 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
       round += 1;
     }
 
-    if (!accumulatedText.trim() && executedToolsCount > 0) {
+    if (!localAccumulatedText.trim() && localExecutedTools > 0) {
       const fallbackSynthesis =
         "Đã hoàn tất tra cứu dữ liệu từ hệ thống Engine. Bạn vui lòng xem các chỉ số hoặc đặt câu hỏi chi tiết hơn về khía cạnh muốn luận sâu.";
+      localAccumulatedText = fallbackSynthesis;
       accumulatedText = fallbackSynthesis;
+      hasEmittedVisibleDelta = true;
       emitEvent("delta", { text: fallbackSynthesis });
     }
+
+    if (!localAccumulatedText.trim()) {
+      throw ApiError.serviceUnavailable(
+        "Trợ lý AI chưa nhận được nội dung phản hồi từ nhà cung cấp. Vui lòng thử lại sau vài giây.",
+        { code: "AI_EMPTY_RESPONSE" }
+      );
+    }
+
+    return {
+      text: localAccumulatedText,
+      promptTokens: localPromptTokens,
+      completionTokens: localCompletionTokens,
+      executedTools: localExecutedTools,
+      modelName: targetAdapter.model,
+    };
+  };
+
+  try {
+    let outcome;
+    try {
+      outcome = await runAdapterLoop(adapter);
+    } catch (primaryErr) {
+      const isAborted = signal?.aborted || primaryErr?.code === "AI_STREAM_ABORTED";
+      if (isAborted || hasEmittedVisibleDelta || !fallbackAdapter) {
+        throw primaryErr;
+      }
+
+      if (!env.isTest) {
+        console.warn(
+          `[AI Fallback] Provider "${adapter.name}" thất bại (${primaryErr?.code || "ERROR"}), tự chuyển sang "${fallbackAdapter.name}".`
+        );
+      }
+      outcome = await runAdapterLoop(fallbackAdapter);
+    }
+
+    accumulatedText = outcome.text;
+    totalPromptTokens = outcome.promptTokens;
+    totalCompletionTokens = outcome.completionTokens;
+    executedToolsCount = outcome.executedTools;
+    activeModelName = outcome.modelName || adapter.model;
 
     const finalUsage = {
       promptTokens: totalPromptTokens,
@@ -796,7 +872,7 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
         feature: session.feature,
         inputHash: cacheInputHash,
         responseText: accumulatedText,
-        modelName: adapter.model,
+        modelName: activeModelName,
         ttlHours: env.ai.cache.ttlHours,
       }).catch(() => null);
     }

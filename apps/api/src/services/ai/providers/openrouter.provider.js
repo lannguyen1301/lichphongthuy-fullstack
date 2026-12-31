@@ -292,7 +292,31 @@ function createOpenRouterProvider({
         const payloadStr = line.slice(5).trim();
         if (!payloadStr || payloadStr === "[DONE]") return;
 
-        const parsed = JSON.parse(payloadStr);
+        let parsed;
+        try {
+          parsed = JSON.parse(payloadStr);
+        } catch (_parseErr) {
+          return;
+        }
+
+        if (parsed?.error) {
+          const errCode = Number(parsed.error?.code || parsed.error?.status);
+          const errMsg = redactSensitiveTokens(
+            parsed.error?.message || "OpenRouter trả về lỗi trong luồng SSE"
+          );
+          if (errCode === 429) {
+            throw ApiError.tooManyRequests("Hạn mức OpenRouter tạm thời chạm ngưỡng", {
+              code: "AI_UPSTREAM_RATE_LIMIT",
+            });
+          }
+          throw ApiError.serviceUnavailable(
+            env.isProd
+              ? "Dịch vụ Trợ lý AI tạm thời gián đoạn, vui lòng thử lại sau ít phút."
+              : `OpenRouter stream báo lỗi: ${errMsg}`,
+            { code: "AI_PROVIDER_ERROR" }
+          );
+        }
+
         const delta = parsed?.choices?.[0]?.delta;
 
         if (typeof delta?.content === "string" && delta.content.length > 0) {

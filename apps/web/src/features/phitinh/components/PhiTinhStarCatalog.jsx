@@ -205,7 +205,7 @@ export function PhiTinhStarCatalog({
 
             <div className="pt-star-showcase">
               <div className="pt-star-showcase__frame">
-                <PhiTinhStarArtwork star={activeStar} />
+                <PhiTinhStarArtwork star={activeStar} priority />
               </div>
 
               <div className="pt-star-showcase__info">

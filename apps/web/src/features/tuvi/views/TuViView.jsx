@@ -15,7 +15,7 @@ import SaveReadingModal from "@/features/readings/components/SaveReadingModal.js
 import SavedReadingsDrawer from "@/features/readings/components/SavedReadingsDrawer.jsx";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { useListFamilyMembersQuery } from "@/store/api/familyMemberApi.js";
-import { useGetReadingQuery } from "@/store/api/readingApi.js";
+import { useGetReadingQuery, useListReadingsQuery } from "@/store/api/readingApi.js";
 import { resolveErrorMessage } from "@/utils/errorMessages.js";
 import {
   getVietnamDateParts,
@@ -29,8 +29,66 @@ import { TuViEngine } from "../utils/tuvi-engine.js";
 import { TuViNarrator } from "../utils/tuvi-narrator.js";
 
 const STORAGE_KEY = "lpt_tuvi_last_input_v1";
+const LOCAL_SAVED_CHARTS_KEY = "lpt_tuvi_saved_charts_v1";
+const MAX_LOCAL_SAVED_CHARTS = 6;
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2100;
+
+const SAMPLE_TUVI_SEEDS = Object.freeze([
+  {
+    key: "sample-1987",
+    label: "Mẫu 1 • Nguyễn Văn An",
+    gender: "male",
+    calendarMode: "solar",
+    day: 13,
+    month: 1,
+    year: 1987,
+    isLeap: false,
+    hourChiIdx: 9,
+  },
+  {
+    key: "sample-1992",
+    label: "Mẫu 2 • Trần Minh Châu",
+    gender: "female",
+    calendarMode: "solar",
+    day: 15,
+    month: 8,
+    year: 1992,
+    isLeap: false,
+    hourChiIdx: 3,
+  },
+  {
+    key: "sample-1995",
+    label: "Mẫu 3 • Lê Hoàng Nam",
+    gender: "male",
+    calendarMode: "solar",
+    day: 24,
+    month: 11,
+    year: 1995,
+    isLeap: false,
+    hourChiIdx: 6,
+  },
+  {
+    key: "sample-1998",
+    label: "Mẫu 4 • Phạm Thu Hà",
+    gender: "female",
+    calendarMode: "solar",
+    day: 8,
+    month: 3,
+    year: 1998,
+    isLeap: false,
+    hourChiIdx: 5,
+  },
+]);
+
+function buildTuViChartSignature(item) {
+  if (!item) return "";
+  const cal = item.calendarMode === "lunar" ? "lunar" : "solar";
+  const gen = item.gender === "female" ? "female" : "male";
+  const leap = cal === "lunar" && item.isLeap ? "1" : "0";
+  const h = Number.isInteger(item.hourChiIdx) ? item.hourChiIdx : 9;
+  return `${cal}|${Number(item.year)}-${Number(item.month)}-${Number(item.day)}|${leap}|${h}|${gen}`;
+}
 
 function parseBirthDate(raw) {
   if (typeof raw !== "string") return null;
@@ -100,6 +158,11 @@ export function TuViView() {
     { skip: !isAuthenticated }
   );
 
+  const { data: savedReadingsData } = useListReadingsQuery(
+    { feature: "tuvi", page: 1, limit: 10 },
+    { skip: !isAuthenticated }
+  );
+
   const {
     data: hydratedReading,
     error: hydrateError,
@@ -149,6 +212,7 @@ export function TuViView() {
   const [isSaveOpen, setIsSaveOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [savedNotice, setSavedNotice] = useState("");
+  const [localSavedCharts, setLocalSavedCharts] = useState([]);
 
   const modeTabsRef = useRef(null);
   const modeGliderRef = useRef(null);
@@ -157,6 +221,38 @@ export function TuViView() {
   // Sau khi mount trên client: cập nhật năm hiện tại GMT+7 & khôi phục dữ liệu đã lưu (nếu không có URL params / ?readingId=)
   useEffect(() => {
     const live = getVietnamDateParts();
+
+    // Đọc danh sách lá số ghim nhanh trên trình duyệt (localStorage)
+    try {
+      const rawPinned = JSON.parse(window.localStorage.getItem(LOCAL_SAVED_CHARTS_KEY) || "[]");
+      if (Array.isArray(rawPinned)) {
+        const sanitized = rawPinned
+          .filter(
+            (item) =>
+              item &&
+              Number.isInteger(Number(item.year)) &&
+              Number.isInteger(Number(item.month)) &&
+              Number.isInteger(Number(item.day))
+          )
+          .slice(0, MAX_LOCAL_SAVED_CHARTS)
+          .map((item) => ({
+            key: String(item.key || `local-${Date.now()}`),
+            label: String(item.label || "Lá số đã ghim").slice(0, 48),
+            subLabel: String(item.subLabel || "").slice(0, 48),
+            gender: item.gender === "female" ? "female" : "male",
+            calendarMode: item.calendarMode === "lunar" ? "lunar" : "solar",
+            day: Number(item.day),
+            month: Number(item.month),
+            year: Number(item.year),
+            isLeap: Boolean(item.isLeap),
+            hourChiIdx: Number.isFinite(Number(item.hourChiIdx)) ? Number(item.hourChiIdx) : 9,
+          }));
+        setLocalSavedCharts(sanitized);
+      }
+    } catch {
+      // Bỏ qua nếu localStorage bị chặn
+    }
+
     if (!hasUrlParams && !readingIdParam) {
       let restored = null;
       try {
@@ -364,6 +460,159 @@ export function TuViView() {
     selectedChiIdx !== null && selectedChiIdx >= 0 && selectedChiIdx < 12
       ? selectedChiIdx
       : (chart?.meta?.menhPos ?? 0);
+
+  const activeChartSignature = useMemo(
+    () =>
+      buildTuViChartSignature({
+        calendarMode: formState.calendarMode,
+        day: clampedDay,
+        month: formState.month,
+        year: formState.year,
+        isLeap: formState.isLeap,
+        hourChiIdx: formState.hourChiIdx,
+        gender: formState.gender,
+      }),
+    [
+      formState.calendarMode,
+      clampedDay,
+      formState.month,
+      formState.year,
+      formState.isLeap,
+      formState.hourChiIdx,
+      formState.gender,
+    ]
+  );
+
+  // Danh sách Lá số mẫu tham khảo (tính Chính Tinh Mệnh xác định qua TuViEngine)
+  const sampleCharts = useMemo(() => {
+    return SAMPLE_TUVI_SEEDS.map((seed) => {
+      const built = TuViEngine.buildChart({
+        name: seed.label,
+        gender: seed.gender,
+        calendarMode: seed.calendarMode,
+        day: seed.day,
+        month: seed.month,
+        year: seed.year,
+        isLeap: seed.isLeap,
+        hourChiIdx: seed.hourChiIdx,
+        viewYear: ssrNow.year,
+      });
+      const stars = built?.palaces?.[built.meta.menhPos]?.chinhTinh || [];
+      const starSummary = stars.length
+        ? stars.map((s) => s.name).join(" – ")
+        : "Vô Chính Diệu";
+      return {
+        ...seed,
+        subLabel: `${seed.year} • ${starSummary}`,
+        signature: buildTuViChartSignature(seed),
+      };
+    });
+  }, [ssrNow.year]);
+
+  // Danh sách lá số đã lưu trên tài khoản (từ API readings?feature=tuvi)
+  const accountSavedCharts = useMemo(() => {
+    if (!isAuthenticated) return [];
+    const items = savedReadingsData?.items || [];
+    const out = [];
+    for (const item of items) {
+      const inp = item?.inputPayload || {};
+      if (!Number.isInteger(inp.year) || !Number.isInteger(inp.month) || !Number.isInteger(inp.day)) {
+        continue;
+      }
+      const mapped = {
+        key: `reading-${item.id}`,
+        readingId: item.id,
+        label: String(inp.fullName || item.title || "Lá số đã lưu").slice(0, 42),
+        subLabel: `${pad2(inp.day)}/${pad2(inp.month)}/${inp.year}${
+          inp.summaryPreview?.mainStars ? ` • ${inp.summaryPreview.mainStars}` : ""
+        }`,
+        gender: inp.gender === "female" ? "female" : "male",
+        calendarMode: inp.calendarType === "lunar" ? "lunar" : "solar",
+        day: inp.day,
+        month: inp.month,
+        year: inp.year,
+        isLeap: Boolean(inp.isLeap),
+        hourChiIdx: Number.isInteger(inp.hourChiIdx) ? inp.hourChiIdx : 9,
+      };
+      mapped.signature = buildTuViChartSignature(mapped);
+      out.push(mapped);
+    }
+    return out;
+  }, [isAuthenticated, savedReadingsData]);
+
+  const isCurrentPinnedLocally = useMemo(
+    () => localSavedCharts.some((c) => buildTuViChartSignature(c) === activeChartSignature),
+    [localSavedCharts, activeChartSignature]
+  );
+
+  const handlePinCurrentLocal = useCallback(() => {
+    if (!chart) return;
+    const m = chart.meta;
+    const stars = chart.palaces?.[m.menhPos]?.chinhTinh || [];
+    const starTag = stars.length ? stars.map((s) => s.name).join(" – ") : "Vô Chính Diệu";
+    const entry = {
+      key: `local-${Date.now()}`,
+      label: (formState.nameInput.trim() || `Lá số ${m.yearCanChi}`).slice(0, 42),
+      subLabel: `${pad2(clampedDay)}/${pad2(formState.month)}/${formState.year} • ${starTag}`,
+      gender: formState.gender,
+      calendarMode: formState.calendarMode,
+      day: clampedDay,
+      month: formState.month,
+      year: formState.year,
+      isLeap: formState.calendarMode === "lunar" ? Boolean(formState.isLeap) : false,
+      hourChiIdx: formState.hourChiIdx,
+    };
+    const sig = buildTuViChartSignature(entry);
+    setLocalSavedCharts((prev) => {
+      const next = [entry, ...prev.filter((item) => buildTuViChartSignature(item) !== sig)].slice(
+        0,
+        MAX_LOCAL_SAVED_CHARTS
+      );
+      try {
+        window.localStorage.setItem(LOCAL_SAVED_CHARTS_KEY, JSON.stringify(next));
+      } catch {
+        // Bỏ qua nếu storage bị chặn
+      }
+      return next;
+    });
+  }, [chart, formState, clampedDay]);
+
+  const handleRemoveLocalChart = useCallback((chartKey) => {
+    setLocalSavedCharts((prev) => {
+      const next = prev.filter((item) => item.key !== chartKey);
+      try {
+        window.localStorage.setItem(LOCAL_SAVED_CHARTS_KEY, JSON.stringify(next));
+      } catch {
+        // Bỏ qua nếu storage bị chặn
+      }
+      return next;
+    });
+  }, []);
+
+  const handleSelectQuickChart = useCallback((item) => {
+    if (!item) return;
+    const cleanName = String(item.label || "")
+      .replace(/^Mẫu \d+\s*•\s*/i, "")
+      .trim()
+      .slice(0, 60);
+    setFormState((prev) => ({
+      ...prev,
+      nameInput: cleanName,
+      gender: item.gender === "female" ? "female" : "male",
+      calendarMode: item.calendarMode === "lunar" ? "lunar" : "solar",
+      isLeap: item.calendarMode === "lunar" ? Boolean(item.isLeap) : false,
+      day: Number(item.day) || prev.day,
+      month: Number(item.month) || prev.month,
+      year: Number(item.year) || prev.year,
+      hourChiIdx:
+        item.hourChiIdx !== null && item.hourChiIdx !== undefined && Number.isFinite(Number(item.hourChiIdx))
+          ? Number(item.hourChiIdx)
+          : prev.hourChiIdx,
+    }));
+    setSelectedChiIdx(null);
+    setActiveSubjectKey(item.key || "");
+    setFormExpanded(false);
+  }, []);
 
   const applyProfileSubject = useCallback((subj) => {
     if (!subj) return;
@@ -674,8 +923,16 @@ export function TuViView() {
           onSpeak={handleSpeakOverview}
           isAuthenticated={isAuthenticated}
           profileSubjects={profileSubjects}
+          accountSavedCharts={accountSavedCharts}
+          localSavedCharts={localSavedCharts}
+          sampleCharts={sampleCharts}
+          activeChartSignature={activeChartSignature}
           activeSubjectKey={activeSubjectKey}
+          isCurrentPinnedLocally={isCurrentPinnedLocally}
           onSelectProfileSubject={applyProfileSubject}
+          onSelectQuickChart={handleSelectQuickChart}
+          onPinCurrentLocal={handlePinCurrentLocal}
+          onRemoveLocalChart={handleRemoveLocalChart}
         />
 
         {/* 2. THANH CHUYỂN 2 CHẾ ĐỘ (CÓ GLIDER TRƯỢT MƯỢT) */}

@@ -100,7 +100,7 @@ export function GenderToggle({
         <span className="bento-gender__symbol" aria-hidden="true">
           <span className="segmented-control__icon segmented-control__icon--male" />
         </span>
-        <span>{maleLabel}</span>
+        <span className="bento-gender__label">{maleLabel}</span>
       </button>
 
       <button
@@ -118,7 +118,7 @@ export function GenderToggle({
         <span className="bento-gender__symbol" aria-hidden="true">
           <span className="segmented-control__icon segmented-control__icon--female" />
         </span>
-        <span>{femaleLabel}</span>
+        <span className="bento-gender__label">{femaleLabel}</span>
       </button>
     </div>
   );

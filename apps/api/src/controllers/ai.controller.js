@@ -22,6 +22,10 @@ const consult = asyncHandler(async (req, res) => {
   if (typeof res.flushHeaders === "function") {
     res.flushHeaders();
   }
+  // Đẩy comment SSE mở luồng ngay sau flushHeaders để tránh proxy giữ đệm 0 byte
+  if (!res.writableEnded && !res.destroyed) {
+    res.write(": connected\n\n");
+  }
 
   const upstreamAbort = new AbortController();
   const handleSocketClose = () => {
@@ -42,6 +46,15 @@ const consult = asyncHandler(async (req, res) => {
       emitEvent: (eventName, payload) => writeSseFrame(res, eventName, payload),
       signal: upstreamAbort.signal,
     });
+  } catch (unexpectedErr) {
+    if (!upstreamAbort.signal.aborted) {
+      writeSseFrame(res, "error", {
+        code: unexpectedErr?.code || "AI_STREAM_ERROR",
+        message:
+          unexpectedErr?.message ||
+          "Kết nối tới Trợ lý AI tạm thời bị gián đoạn. Vui lòng thử lại sau.",
+      });
+    }
   } finally {
     clearInterval(heartbeatTimer);
     res.off("close", handleSocketClose);

@@ -649,6 +649,9 @@ test("9. TuViView (/tu-vi) lập chuẩn lá số 12 cung 110 sao, Tam Phương 
   assert.ok(tuviHtml.includes("BẢN ĐỒ TỬ VI NAM PHÁI"));
   assert.ok(tuviHtml.includes("Tổng Quan Dễ Hiểu"));
   assert.ok(tuviHtml.includes("Bàn Lá Số 12 Cung (110 Sao)"));
+  assert.ok(tuviHtml.includes('id="tuvi-quick-switch"'), "Trang /tu-vi phải có khối Chuyển nhanh Lá số");
+  assert.ok(tuviHtml.includes("Chuyển nhanh Lá số"));
+  assert.ok(tuviHtml.includes("tuvi-pillars-slider-nav"), "Trang /tu-vi phải có thanh điều hướng slider 6 cung cho Mobile");
 });
 
 test("10. XemTuoiView (/hop-tuoi) xử lý chuẩn sinh trước Tết, 3 chế độ Vợ Chồng / Làm Ăn / Sinh Con & render SSR an toàn không cần đăng nhập", async () => {

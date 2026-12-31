@@ -795,3 +795,225 @@ test("A4.1-10. Gói 4A — Validator, promptBuilder, contextSerializer & mock.pr
   assert.equal(hashes.size, 6, "6 subTopic phải sinh 6 contextHash tách biệt tránh trùng cache");
 });
 
+test("A4.1-11. Đợt 5.6 — Gemini/OpenRouter SSE lỗi trong stream, stream rỗng & cơ chế tự fallback không bao giờ trả bóng trắng rỗng", async () => {
+  const { createAiProvider } = require("#services/ai/providerFactory.js");
+  const aiService = require("#services/ai/ai.service.js");
+  const aiSessionRepository = require("#repositories/aiSession.repository.js");
+  const encoder = new TextEncoder();
+
+  // 1. Gemini stream nhận event_type = "error" -> phải ném lỗi thay vì kết thúc im lặng 0 ký tự
+  const geminiErrAdapter = createAiProvider({
+    provider: "gemini",
+    apiKey: "fake-key",
+    genaiClient: {
+      interactions: {
+        async create() {
+          return (async function* () {
+            yield {
+              event_type: "error",
+              error: { code: "RESOURCE_EXHAUSTED", message: "Quota exceeded" },
+            };
+          })();
+        },
+      },
+    },
+  });
+
+  await assert.rejects(
+    async () => {
+      for await (const _ev of geminiErrAdapter.stream({
+        systemPrompt: "Sys",
+        messages: [{ role: "user", content: "Luận lá số" }],
+      })) {
+        // noop
+      }
+    },
+    (err) => err.code === "AI_UPSTREAM_RATE_LIMIT" && err.statusCode === 429
+  );
+
+  // 2. Gemini stream trả interaction.status_update failed -> phải ném lỗi
+  const geminiFailedStatus = createAiProvider({
+    provider: "gemini",
+    apiKey: "fake-key",
+    genaiClient: {
+      interactions: {
+        async create() {
+          return (async function* () {
+            yield { event_type: "interaction.status_update", status: "failed" };
+          })();
+        },
+      },
+    },
+  });
+
+  await assert.rejects(
+    async () => {
+      for await (const _ev of geminiFailedStatus.stream({
+        systemPrompt: "Sys",
+        messages: [{ role: "user", content: "Luận lá số" }],
+      })) {
+        // noop
+      }
+    },
+    (err) => err.code === "AI_PROVIDER_ERROR"
+  );
+
+  // 3. Gemini chỉ trả text trong interaction.completed (không có step.delta) -> vẫn trích xuất đủ nội dung
+  const geminiCompletedOnly = createAiProvider({
+    provider: "gemini",
+    apiKey: "fake-key",
+    genaiClient: {
+      interactions: {
+        async create() {
+          return (async function* () {
+            yield {
+              event_type: "interaction.completed",
+              interaction: {
+                id: "inter_fallback_txt",
+                output_text: "Tổng quan lá số Tử Vi cân bằng và vững vàng.",
+                usage: { input_tokens: 100, output_tokens: 20, total_tokens: 120 },
+              },
+            };
+          })();
+        },
+      },
+    },
+  });
+
+  const completedChunks = [];
+  for await (const ev of geminiCompletedOnly.stream({
+    systemPrompt: "Sys",
+    messages: [{ role: "user", content: "Xem lá số" }],
+  })) {
+    completedChunks.push(ev);
+  }
+  assert.equal(
+    completedChunks
+      .filter((c) => c.type === "text_delta")
+      .map((c) => c.text)
+      .join(""),
+    "Tổng quan lá số Tử Vi cân bằng và vững vàng."
+  );
+
+  // 4. OpenRouter trả payload lỗi trong sự kiện SSE 200 OK -> phải ném lỗi AI_OPENROUTER_STREAM_ERROR
+  const openrouterErrAdapter = createAiProvider({
+    provider: "openrouter",
+    apiKey: "or-key",
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      body: new ReadableStream({
+        start(ctrl) {
+          ctrl.enqueue(
+            encoder.encode('data: {"error":{"message":"Upstream provider overloaded"}}\n\n')
+          );
+          ctrl.close();
+        },
+      }),
+    }),
+  });
+
+  await assert.rejects(
+    async () => {
+      for await (const _ev of openrouterErrAdapter.stream({
+        systemPrompt: "Sys",
+        messages: [{ role: "user", content: "Luận giúp tôi" }],
+      })) {
+        // noop
+      }
+    },
+    (err) => err.code === "AI_PROVIDER_ERROR"
+  );
+
+  // 5. executeConsultSse: stream rỗng (hoặc toàn khoảng trắng) & fallback tự động sang provider dự phòng
+  const origAppend = aiSessionRepository.appendMessage;
+  const savedMessages = [];
+  aiSessionRepository.appendMessage = async (payload) => {
+    savedMessages.push(payload);
+    return { id: `msg-${savedMessages.length}`, ...payload };
+  };
+
+  try {
+    // 5a. Provider chính trả toàn khoảng trắng, không có fallback -> phát event: error AI_EMPTY_RESPONSE, KHÔNG phát done
+    const emptyEvents = [];
+    await aiService.executeConsultSse(
+      {
+        session: { id: "sess-empty-1", feature: "bazi", title: "Tử Vi" },
+        authUserId: null,
+        isFollowUp: false,
+        cachedHit: null,
+        cacheInputHash: null,
+        adapter: {
+          name: "gemini",
+          model: "gemini-helium",
+          async *stream() {
+            yield { type: "text_delta", text: "   \n  " };
+          },
+        },
+        fallbackAdapter: null,
+        prompt: {
+          systemPrompt: "Sys",
+          messages: [{ role: "user", content: "Luận lá số" }],
+        },
+      },
+      {
+        emitEvent: (event, data) => emptyEvents.push({ event, data }),
+      }
+    );
+
+    assert.equal(emptyEvents.some((e) => e.event === "done"), false);
+    assert.equal(emptyEvents.some((e) => e.event === "delta"), false);
+    const errEv = emptyEvents.find((e) => e.event === "error");
+    assert.ok(errEv, "Phải gửi SSE error event rõ ràng khi AI trả 0 ký tự hiển thị");
+    assert.equal(errEv.data.code, "AI_EMPTY_RESPONSE");
+    assert.equal(savedMessages.length, 0, "Không được lưu tin nhắn assistant rỗng vào DB");
+
+    // 5b. Provider chính lỗi trước khi phát nội dung -> tự fallback sang provider dự phòng & hoàn tất mượt
+    const fallbackEvents = [];
+    await aiService.executeConsultSse(
+      {
+        session: { id: "sess-fb-1", feature: "bazi", title: "Tử Vi" },
+        authUserId: null,
+        isFollowUp: false,
+        cachedHit: null,
+        cacheInputHash: null,
+        adapter: {
+          name: "gemini",
+          model: "gemini-helium",
+          async *stream() {
+            throw Object.assign(new Error("Gemini timeout"), { code: "AI_GEMINI_TIMEOUT" });
+          },
+        },
+        fallbackAdapter: {
+          name: "openrouter",
+          model: "google/gemma-3-27b-it:free",
+          async *stream() {
+            yield { type: "text_delta", text: "Luận giải dự phòng từ OpenRouter " };
+            yield { type: "text_delta", text: "ổn định và đầy đủ." };
+            yield { type: "usage", promptTokens: 80, completionTokens: 25 };
+          },
+        },
+        prompt: {
+          systemPrompt: "Sys",
+          messages: [{ role: "user", content: "Luận lá số" }],
+        },
+      },
+      {
+        emitEvent: (event, data) => fallbackEvents.push({ event, data }),
+      }
+    );
+
+    assert.equal(fallbackEvents.some((e) => e.event === "error"), false);
+    const fbDeltas = fallbackEvents
+      .filter((e) => e.event === "delta")
+      .map((e) => e.data.text)
+      .join("");
+    assert.equal(fbDeltas, "Luận giải dự phòng từ OpenRouter ổn định và đầy đủ.");
+    assert.ok(fallbackEvents.some((e) => e.event === "done"));
+    assert.equal(savedMessages.length, 1);
+    assert.equal(savedMessages[0].content, fbDeltas);
+  } finally {
+    aiSessionRepository.appendMessage = origAppend;
+  }
+});
+

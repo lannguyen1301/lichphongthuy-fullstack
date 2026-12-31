@@ -1,5 +1,12 @@
 import { useMemo } from "react";
-import { BentoPicker } from "@/components/bento/index.js";
+import {
+  BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
+  buildDayPickerOptions,
+  buildMonthPickerOptions,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
+} from "@/components/bento/index.js";
 import {
   formatIsoDateParts,
   getDaysInSolarMonth,
@@ -7,15 +14,8 @@ import {
 } from "@/features/profile/schemas/profile.schema.js";
 import { SOLAR_HOUR_24_OPTIONS } from "@/features/readings/schemas/reading.schema.js";
 
-const MONTH_OPTIONS = Array.from({ length: 12 }, (_, idx) => ({
-  value: idx + 1,
-  label: `Tháng ${idx + 1}`,
-}));
-
-const YEAR_OPTIONS = Array.from({ length: 2100 - 1900 + 1 }, (_, idx) => {
-  const y = 2100 - idx;
-  return { value: y, label: `Năm ${y}` };
-});
+const MONTH_OPTIONS = buildMonthPickerOptions();
+const YEAR_OPTIONS = buildYearPickerOptions({ minYear: 1900, maxYear: 2100 });
 
 export function KyMonTimeToolbar({
   date,
@@ -32,14 +32,10 @@ export function KyMonTimeToolbar({
     [date]
   );
 
-  const dayOptions = useMemo(() => {
-    const maxDay = getDaysInSolarMonth(dateParts.year, dateParts.month);
-    return Array.from({ length: maxDay }, (_, idx) => ({
-      value: idx + 1,
-      label: `Ngày ${String(idx + 1).padStart(2, "0")}`,
-      shortLabel: String(idx + 1),
-    }));
-  }, [dateParts.year, dateParts.month]);
+  const dayOptions = useMemo(
+    () => buildDayPickerOptions(getDaysInSolarMonth(dateParts.year, dateParts.month)),
+    [dateParts.year, dateParts.month]
+  );
 
   const updateDatePart = (partKey, nextVal) => {
     const nextYear = partKey === "year" ? Number(nextVal) : dateParts.year;
@@ -72,19 +68,22 @@ export function KyMonTimeToolbar({
               value={dateParts.month}
               options={MONTH_OPTIONS}
               variant="months"
-              headerTitle="Chọn tháng (1 – 12)"
+              headerTitle="Chọn tháng (01 – 12)"
               onChange={(val) => updateDatePart("month", val)}
               ariaLabel="Chọn tháng Dương lịch lập bàn"
             />
           </div>
 
-          <div className="km-field">
+          <div className="km-field km-field--year">
             <span className="km-field__label">Năm (DL)</span>
             <BentoPicker
               value={dateParts.year}
               options={YEAR_OPTIONS}
               variant="years"
-              headerTitle="Chọn năm Dương lịch (1900 – 2100)"
+              searchable
+              searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+              headerTitle="Chọn năm Dương lịch & Can Chi (1900 – 2100)"
+              renderSummary={() => formatYearCanChiSummary(dateParts.year)}
               onChange={(val) => updateDatePart("year", val)}
               ariaLabel="Chọn năm Dương lịch lập bàn"
             />

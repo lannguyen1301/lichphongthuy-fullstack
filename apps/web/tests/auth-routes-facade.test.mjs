@@ -233,13 +233,16 @@ test("1. PrivateRoute, GuestRoute (chống Open Redirect) & QueryPreservingRedir
   assert.equal(capturedElement.props.to, "/dat-lai-mat-khau?token=xyz_999");
 });
 
-test("2. Toàn bộ 5 màn hình Auth & AuthLayout xuất đúng cấu trúc BEM bản gốc (Header/Sidebar/Footer, checkbox, 3 nút OAuth)", () => {
+test("2. Toàn bộ 5 màn hình Auth & AuthLayout xuất đúng cấu trúc BEM, ẩn OAuth mặc định theo NEXT_PUBLIC_OAUTH_ENABLED & hỗ trợ bật lại", async () => {
   const { AuthLayout } = authLayoutMod;
   const { SignInView } = signInMod;
   const { SignUpView } = signUpMod;
   const { VerifyEmailView } = verifyEmailMod;
   const { ForgotPasswordView } = forgotPwMod;
   const { ResetPasswordView } = resetPwMod;
+  const { SocialAuthButtons } = await vite.ssrLoadModule(
+    "/src/features/auth/components/SocialAuthButtons.jsx"
+  );
 
   const signInShellHtml = renderTree(
     React.createElement(AuthLayout, null, React.createElement(SignInView)),
@@ -258,14 +261,25 @@ test("2. Toàn bộ 5 màn hình Auth & AuthLayout xuất đúng cấu trúc BEM
   assert.ok(signInShellHtml.includes("auth-form__eye-btn"));
   assert.ok(signInShellHtml.includes('id="signin-remember"'));
   assert.ok(signInShellHtml.includes("Ghi nhớ phiên đăng nhập trên thiết bị này"));
-  assert.ok(signInShellHtml.includes("Hoặc tiếp tục với"));
-  assert.ok(signInShellHtml.includes("Tiếp tục với Google"));
-  assert.ok(signInShellHtml.includes("auth-social__row"));
-  assert.ok(signInShellHtml.includes("Facebook"));
-  assert.ok(signInShellHtml.includes("X (Twitter)"));
-  assert.ok(signInShellHtml.includes('data-oauth-provider="google"'));
-  assert.ok(signInShellHtml.includes('data-oauth-provider="facebook"'));
-  assert.ok(signInShellHtml.includes('data-oauth-provider="x"'));
+  // Mặc định NEXT_PUBLIC_OAUTH_ENABLED="false" -> ẩn sạch 3 nút MXH chưa gắn OAuth thật
+  assert.equal(signInShellHtml.includes('data-oauth-provider="google"'), false);
+  assert.equal(signInShellHtml.includes('data-oauth-provider="facebook"'), false);
+  assert.equal(signInShellHtml.includes('data-oauth-provider="x"'), false);
+  assert.equal(signInShellHtml.includes("auth-social__row"), false);
+
+  // Khi bật SocialAuthButtons enabled={true} -> hiển thị đủ 3 nút Google / Facebook / X
+  const socialEnabledHtml = renderTree(
+    React.createElement(SocialAuthButtons, { mode: "signin", enabled: true }),
+    { initialEntries: ["/dang-nhap"] }
+  );
+  assert.ok(socialEnabledHtml.includes("Hoặc tiếp tục với"));
+  assert.ok(socialEnabledHtml.includes("Tiếp tục với Google"));
+  assert.ok(socialEnabledHtml.includes("auth-social__row"));
+  assert.ok(socialEnabledHtml.includes("Facebook"));
+  assert.ok(socialEnabledHtml.includes("X (Twitter)"));
+  assert.ok(socialEnabledHtml.includes('data-oauth-provider="google"'));
+  assert.ok(socialEnabledHtml.includes('data-oauth-provider="facebook"'));
+  assert.ok(socialEnabledHtml.includes('data-oauth-provider="x"'));
 
   const signUpShellHtml = renderTree(
     React.createElement(AuthLayout, null, React.createElement(SignUpView)),
@@ -279,11 +293,38 @@ test("2. Toàn bộ 5 màn hình Auth & AuthLayout xuất đúng cấu trúc BEM
   assert.ok(signUpShellHtml.includes('href="/dieu-khoan-su-dung"'));
   assert.ok(signUpShellHtml.includes('href="/chinh-sach-bao-mat"'));
   assert.ok(signUpShellHtml.includes("Tạo tài khoản &amp; Thiết lập Hồ sơ"));
-  assert.ok(signUpShellHtml.includes("Hoặc đăng ký nhanh với"));
-  assert.ok(signUpShellHtml.includes("Đăng ký nhanh với Google"));
-  assert.ok(signUpShellHtml.includes("auth-social__row"));
-  assert.ok(signUpShellHtml.includes("Facebook"));
-  assert.ok(signUpShellHtml.includes("X (Twitter)"));
+  assert.equal(signUpShellHtml.includes('data-oauth-provider="google"'), false);
+
+  // Kiểm chứng Sidebar active state khi truy cập /dang-nhap?redirect=/ho-so hoặc /dang-nhap?from=/ho-so
+  const redirectSidebarHtml = renderTree(
+    React.createElement(AuthLayout, null, React.createElement(SignInView)),
+    {
+      initialEntries: ["/dang-nhap?redirect=/ho-so"],
+    }
+  );
+  assert.match(
+    redirectSidebarHtml,
+    /sidebar__link sidebar__link--active[^>]*href="\/bat-tu"/,
+    "Khi bị chuyển hướng từ /ho-so sang /dang-nhap?redirect=/ho-so, trụ cột Mệnh lý phải active"
+  );
+  assert.match(
+    redirectSidebarHtml,
+    /sidebar__sublink sidebar__sublink--active[^>]*href="\/ho-so"/,
+    "Mục con Hồ Sơ Bản Mệnh phải active khi redirect=/ho-so"
+  );
+
+  // Khi vào thẳng /dang-nhap (không redirect), không đánh active nhầm vào Trang chủ
+  const directLoginSidebarHtml = renderTree(
+    React.createElement(AuthLayout, null, React.createElement(SignInView)),
+    {
+      initialEntries: ["/dang-nhap"],
+    }
+  );
+  assert.equal(
+    /sidebar__link sidebar__link--active[^>]*href="\/"/.test(directLoginSidebarHtml),
+    false,
+    "Vào thẳng /dang-nhap không được đánh active nhầm vào Trang chủ"
+  );
 
   const verifyInboxHtml = renderTree(React.createElement(VerifyEmailView), {
     initialEntries: [{ pathname: "/xac-thuc-email", state: { email: "test@lichphongthuy.vn", justRegistered: true } }],

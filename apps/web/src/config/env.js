@@ -21,6 +21,8 @@ const nextAdsEnabled =
   typeof process !== "undefined" ? process.env.NEXT_PUBLIC_ADS_ENABLED : undefined;
 const nextAdsenseClient =
   typeof process !== "undefined" ? process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID : undefined;
+const nextOauthEnabled =
+  typeof process !== "undefined" ? process.env.NEXT_PUBLIC_OAUTH_ENABLED : undefined;
 const nextOauthGoogleUrl =
   typeof process !== "undefined" ? process.env.NEXT_PUBLIC_OAUTH_GOOGLE_URL : undefined;
 const nextOauthFacebookUrl =
@@ -121,6 +123,10 @@ export const appConfig = {
       .trim()
       .toLowerCase() === "true",
   adsenseClientId: String(nextAdsenseClient ?? metaEnv.VITE_ADSENSE_CLIENT_ID ?? "").trim(),
+  oauthEnabled:
+    String(nextOauthEnabled ?? metaEnv.VITE_OAUTH_ENABLED ?? "false")
+      .trim()
+      .toLowerCase() === "true",
   oauthGoogleUrl: normalizeOAuthUrl(
     nextOauthGoogleUrl ?? metaEnv.VITE_OAUTH_GOOGLE_URL ?? ""
   ),

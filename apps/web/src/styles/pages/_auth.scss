@@ -38,7 +38,8 @@
     gap: 2.4rem;
     padding: 3.2rem;
     background-color: var(--primary-color);
-    border: 1px solid var(--primary-hover);
+    background: var(--hero-surface-gradient);
+    border: 1px solid var(--hero-surface-border);
     border-radius: 2.8rem;
     color: #ffffff;
     box-shadow: 0 1.2rem 3.2rem var(--shadow-color);
@@ -102,6 +103,16 @@
         background-color: var(--hero-box-bg);
         border: 1px solid var(--hero-border-color);
         border-radius: 1.8rem;
+        transition:
+            transform 0.18s ease,
+            border-color 0.18s ease,
+            background-color 0.18s ease;
+
+        &:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.56);
+            background-color: color-mix(in srgb, var(--hero-box-bg) 72%, rgba(255, 255, 255, 0.14));
+        }
 
         strong {
             display: block;
@@ -636,6 +647,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .auth-hero,
+    .auth-hero__perk,
     .auth-hero__back-link,
     .auth-form__submit,
     .auth-form__demo-btn,

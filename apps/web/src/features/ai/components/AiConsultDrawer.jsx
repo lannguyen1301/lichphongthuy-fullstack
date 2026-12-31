@@ -53,6 +53,7 @@ export function AiConsultDrawer({
     activeToolName,
     error,
     askQuestion,
+    retryMessage,
     stopGeneration,
     resetSession,
   } = useAiConsult({
@@ -65,7 +66,9 @@ export function AiConsultDrawer({
 
   const isWaitingFirstChunk =
     isStreaming &&
-    messages.some((m) => m.role === "assistant" && m.isStreaming && !m.content);
+    messages.some(
+      (m) => m.role === "assistant" && m.isStreaming && !String(m.content || "").trim()
+    );
   const [waitSeconds, setWaitSeconds] = useState(0);
 
   useEffect(() => {
@@ -335,7 +338,10 @@ export function AiConsultDrawer({
                       <p className="ai-msg__user-text">{msg.content}</p>
                     </article>
                   ) : (
-                    <article key={msg.id} className="ai-msg ai-msg--assistant">
+                    <article
+                      key={msg.id}
+                      className={`ai-msg ai-msg--assistant${msg.error ? " ai-msg--error" : ""}`}
+                    >
                       <div className="ai-msg__meta">
                         <span>Trợ lý Luận giải Lịch Phong Thủy</span>
                         {msg.cached ? (
@@ -349,7 +355,7 @@ export function AiConsultDrawer({
                         </div>
                       ) : null}
 
-                      {msg.content ? (
+                      {String(msg.content || "").trim().length > 0 ? (
                         <AiFormattedText text={msg.content} />
                       ) : msg.isStreaming ? (
                         <div
@@ -387,7 +393,25 @@ export function AiConsultDrawer({
                         </div>
                       ) : null}
 
-                      {!msg.isStreaming && msg.content ? (
+                      {!msg.isStreaming &&
+                      (msg.error || String(msg.content || "").trim().length === 0) ? (
+                        <div className="ai-msg__error-box" role="alert">
+                          <p className="ai-msg__error-text">
+                            {msg.error ||
+                              "Trợ lý AI chưa nhận được nội dung phản hồi từ máy chủ. Vui lòng thử lại sau vài giây."}
+                          </p>
+                          <button
+                            type="button"
+                            className="ai-msg__retry-btn"
+                            disabled={isStreaming}
+                            onClick={() => retryMessage(msg.id)}
+                          >
+                            <span>Thử lại</span>
+                          </button>
+                        </div>
+                      ) : null}
+
+                      {!msg.isStreaming && String(msg.content || "").trim().length > 0 ? (
                         <div className="ai-msg__actions">
                           <button
                             type="button"

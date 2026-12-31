@@ -1,7 +1,17 @@
 "use client";
 
 import { useMemo } from "react";
-import { BentoPicker, GenderToggle, SlidingPills } from "@/components/bento/index.js";
+import {
+  BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
+  GenderToggle,
+  SlidingPills,
+  buildDayPickerOptions,
+  buildMonthPickerOptions,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
+  pad2Number,
+} from "@/components/bento/index.js";
 import { TuViEngine } from "../utils/tuvi-engine.js";
 
 const MIN_YEAR = 1900;
@@ -74,44 +84,32 @@ export function TuViToolbar({
   onSpeak,
   isAuthenticated = false,
   profileSubjects = [],
+  accountSavedCharts = [],
+  localSavedCharts = [],
+  sampleCharts = [],
+  activeChartSignature = "",
   activeSubjectKey = "",
+  isCurrentPinnedLocally = false,
   onSelectProfileSubject,
+  onSelectQuickChart,
+  onPinCurrentLocal,
+  onRemoveLocalChart,
 }) {
   const isLunar = formState.calendarMode === "lunar";
   const totalDaySlots = isLunar ? 30 : 31;
 
   const dayOptions = useMemo(
-    () =>
-      Array.from({ length: totalDaySlots }, (_, idx) => {
-        const d = idx + 1;
-        return {
-          value: d,
-          label: String(d),
-          disabled: d > maxDays,
-        };
-      }),
+    () => buildDayPickerOptions(maxDays, totalDaySlots),
     [totalDaySlots, maxDays]
   );
 
   const monthOptions = useMemo(() => {
     const labels = isLunar ? LUNAR_MONTH_NAMES : SOLAR_MONTH_NAMES;
-    return Array.from({ length: 12 }, (_, idx) => ({
-      value: idx + 1,
-      label: `Tháng ${idx + 1}`,
-      subLabel: labels[idx] || "",
-    }));
+    return buildMonthPickerOptions({ subLabels: labels });
   }, [isLunar]);
 
   const yearOptions = useMemo(
-    () =>
-      Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, idx) => {
-        const y = MIN_YEAR + idx;
-        return {
-          value: y,
-          label: String(y),
-          subLabel: getYearCanChi(y),
-        };
-      }),
+    () => buildYearPickerOptions({ minYear: MIN_YEAR, maxYear: MAX_YEAR }),
     []
   );
 
@@ -233,6 +231,125 @@ export function TuViToolbar({
         </div>
       </div>
 
+      {/* KHỐI CHUYỂN NHANH LÁ SỐ (Hồ sơ / Đã lưu tài khoản / Ghim cục bộ / Lá số mẫu) */}
+      <div
+        className="tuvi-quick-switch"
+        id="tuvi-quick-switch"
+        role="region"
+        aria-label="Chuyển nhanh Lá số Tử Vi"
+      >
+        <div className="tuvi-quick-switch__head">
+          <span className="tuvi-quick-switch__label">Chuyển nhanh Lá số:</span>
+          <button
+            type="button"
+            className={`tuvi-quick-switch__pin-btn${isCurrentPinnedLocally ? " is-pinned" : ""}`}
+            onClick={onPinCurrentLocal}
+            title="Ghim lá số đang xem vào danh sách chuyển nhanh trên trình duyệt"
+          >
+            <span>{isCurrentPinnedLocally ? "✓ Đã ghim trên máy" : "+ Ghim lá số này"}</span>
+          </button>
+        </div>
+
+        <div className="tuvi-quick-switch__list" role="list">
+          {isAuthenticated &&
+            profileSubjects.map((subj) => {
+              const isAct = activeSubjectKey === subj.key;
+              return (
+                <button
+                  key={`qs-${subj.key}`}
+                  type="button"
+                  role="listitem"
+                  className={`tuvi-quick-switch__chip tuvi-quick-switch__chip--profile${
+                    isAct ? " is-active" : ""
+                  }`}
+                  onClick={() => onSelectProfileSubject?.(subj)}
+                >
+                  <span className="tuvi-quick-switch__chip-name">{subj.label}</span>
+                  <small>{subj.tag || "Hồ sơ"}</small>
+                </button>
+              );
+            })}
+
+          {isAuthenticated &&
+            accountSavedCharts.map((item) => {
+              const isAct =
+                activeSubjectKey === item.key ||
+                (!activeSubjectKey && item.signature === activeChartSignature);
+              return (
+                <button
+                  key={`qs-acc-${item.key}`}
+                  type="button"
+                  role="listitem"
+                  className={`tuvi-quick-switch__chip tuvi-quick-switch__chip--saved${
+                    isAct ? " is-active" : ""
+                  }`}
+                  onClick={() => onSelectQuickChart?.(item)}
+                >
+                  <span className="tuvi-quick-switch__chip-name">{item.label}</span>
+                  {item.subLabel ? <small>{item.subLabel}</small> : null}
+                </button>
+              );
+            })}
+
+          {localSavedCharts.map((item) => {
+            const sig = `${item.calendarMode === "lunar" ? "lunar" : "solar"}|${Number(
+              item.year
+            )}-${Number(item.month)}-${Number(item.day)}|${
+              item.calendarMode === "lunar" && item.isLeap ? "1" : "0"
+            }|${Number.isInteger(item.hourChiIdx) ? item.hourChiIdx : 9}|${
+              item.gender === "female" ? "female" : "male"
+            }`;
+            const isAct =
+              activeSubjectKey === item.key || (!activeSubjectKey && sig === activeChartSignature);
+            return (
+              <div
+                key={`qs-loc-${item.key}`}
+                role="listitem"
+                className={`tuvi-quick-switch__chip-wrap${isAct ? " is-active" : ""}`}
+              >
+                <button
+                  type="button"
+                  className={`tuvi-quick-switch__chip tuvi-quick-switch__chip--local${
+                    isAct ? " is-active" : ""
+                  }`}
+                  onClick={() => onSelectQuickChart?.(item)}
+                >
+                  <span className="tuvi-quick-switch__chip-name">{item.label}</span>
+                  {item.subLabel ? <small>{item.subLabel}</small> : null}
+                </button>
+                <button
+                  type="button"
+                  className="tuvi-quick-switch__remove"
+                  aria-label={`Bỏ ghim lá số ${item.label}`}
+                  title="Bỏ ghim lá số này"
+                  onClick={() => onRemoveLocalChart?.(item.key)}
+                >
+                  ×
+                </button>
+              </div>
+            );
+          })}
+
+          {sampleCharts.map((sample) => {
+            const isAct =
+              activeSubjectKey === sample.key ||
+              (!activeSubjectKey && sample.signature === activeChartSignature);
+            return (
+              <button
+                key={sample.key}
+                type="button"
+                role="listitem"
+                className={`tuvi-quick-switch__chip${isAct ? " is-active" : ""}`}
+                onClick={() => onSelectQuickChart?.(sample)}
+              >
+                <span className="tuvi-quick-switch__chip-name">{sample.label}</span>
+                {sample.subLabel ? <small>{sample.subLabel}</small> : null}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="tuvi-control__body" id="tuvi-form-panel" hidden={!formExpanded}>
         {isAuthenticated && profileSubjects.length > 0 ? (
           <div
@@ -310,7 +427,7 @@ export function TuViToolbar({
                   value={clampedDay}
                   options={dayOptions}
                   variant="days"
-                  summaryText={`Ngày ${String(clampedDay).padStart(2, "0")}`}
+                  renderSummary={() => `Ngày ${pad2Number(clampedDay)}`}
                   headerTitle={isLunar ? "Chọn Ngày Sinh Âm Lịch" : "Chọn Ngày Sinh Dương Lịch"}
                   ariaLabel="Chọn ngày sinh"
                   onChange={(val) => onDayChange?.(Number(val))}
@@ -324,7 +441,7 @@ export function TuViToolbar({
                   value={formState.month}
                   options={monthOptions}
                   variant="months"
-                  summaryText={`Tháng ${formState.month}`}
+                  renderSummary={() => `Tháng ${pad2Number(formState.month)}`}
                   headerTitle={isLunar ? "Chọn Tháng Sinh Âm Lịch" : "Chọn Tháng Sinh Dương Lịch"}
                   ariaLabel="Chọn tháng sinh"
                   onChange={(val) => onMonthChange?.(Number(val))}
@@ -338,7 +455,9 @@ export function TuViToolbar({
                   value={formState.year}
                   options={yearOptions}
                   variant="years"
-                  summaryText={`${formState.year} • ${getYearCanChi(formState.year)}`}
+                  searchable
+                  searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                  renderSummary={() => formatYearCanChiSummary(formState.year)}
                   headerTitle={isLunar ? "Chọn Năm Sinh Âm Lịch" : "Chọn Năm Sinh Dương Lịch"}
                   ariaLabel="Chọn năm sinh"
                   onChange={(val) => onYearChange?.(Number(val))}
@@ -354,7 +473,7 @@ export function TuViToolbar({
                 options={hourOptions}
                 variant="hours"
                 align="right"
-                summaryText={hourSummary}
+                renderSummary={() => hourSummary}
                 headerTitle="Chọn 1 trong 12 Canh Giờ sinh"
                 ariaLabel="Chọn giờ sinh"
                 onChange={(val) => onHourChange?.(Number(val))}
@@ -379,8 +498,10 @@ export function TuViToolbar({
                   value={formState.viewYear}
                   options={yearOptions}
                   variant="years"
+                  searchable
+                  searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
                   align="right"
-                  summaryText={viewYearSummary}
+                  renderSummary={() => viewYearSummary}
                   headerTitle="Chọn Năm Xem Hạn (Lưu Niên)"
                   ariaLabel="Chọn năm xem hạn Lưu Niên"
                   onChange={(val) => onViewYearChange?.(Number(val))}

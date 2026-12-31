@@ -72,6 +72,39 @@ function createAiProvider(options = {}) {
   }
 }
 
+/**
+ * Tự động tạo AI Provider dự phòng (Gemini <-> OpenRouter) khi nhà cung cấp chính lỗi/timeout/rỗng.
+ * Trả về `null` nếu không có provider dự phòng khả dụng (chưa cấu hình API key tương ứng).
+ */
+function createFallbackAiProvider(primaryAdapter, options = {}) {
+  if (options.fallbackProvider) {
+    return createAiProvider(options.fallbackProvider);
+  }
+
+  const primaryName = String(primaryAdapter?.name || "").toLowerCase();
+  const timeoutMs = options.timeoutMs ?? env.ai.requestTimeoutMs;
+  const maxOutputTokens = options.maxOutputTokens;
+
+  if (primaryName === "gemini" && env.ai.openrouter.apiKey) {
+    return createAiProvider({
+      provider: "openrouter",
+      timeoutMs,
+      maxOutputTokens,
+    });
+  }
+
+  if (primaryName === "openrouter" && env.ai.gemini.apiKey) {
+    return createAiProvider({
+      provider: "gemini",
+      timeoutMs,
+      maxOutputTokens,
+    });
+  }
+
+  return null;
+}
+
 module.exports = {
   createAiProvider,
+  createFallbackAiProvider,
 };

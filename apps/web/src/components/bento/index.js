@@ -1,4 +1,13 @@
 export { BentoPicker } from "./BentoPicker.jsx";
+export {
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
+  pad2Number,
+  getYearCanChiLabel,
+  buildDayPickerOptions,
+  buildMonthPickerOptions,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
+} from "./bentoPickerOptions.js";
 export { SlidingPills } from "./SlidingPills.jsx";
 export { GenderToggle } from "./GenderToggle.jsx";
 export { BentoModal } from "./BentoModal.jsx";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TuViNarrator } from "../utils/tuvi-narrator.js";
 
 const svgCache = new Map();
@@ -240,6 +240,9 @@ export function TuViReaderSection({
   onSpeakPlain,
 }) {
   const [activeHeroIdx, setActiveHeroIdx] = useState(0);
+  const [pillarSlideIdx, setPillarSlideIdx] = useState(0);
+  const pillarsListRef = useRef(null);
+  const pillarScrollLockUntilRef = useRef(0);
 
   const menhPalace = chart?.palaces?.[chart.meta.menhPos];
   const heroStars = useMemo(() => {
@@ -249,7 +252,62 @@ export function TuViReaderSection({
 
   useEffect(() => {
     setActiveHeroIdx(0);
+    setPillarSlideIdx(0);
+    pillarScrollLockUntilRef.current = 0;
+    if (pillarsListRef.current) {
+      pillarsListRef.current.scrollTo({ left: 0, behavior: "auto" });
+    }
   }, [chart?.meta?.solar?.formatted, chart?.meta?.hour?.chiIdx, chart?.meta?.gender]);
+
+  const pillarsList = plainReading?.pillars || [];
+  const safePillarSlideIdx = Math.min(pillarSlideIdx, Math.max(0, pillarsList.length - 1));
+  const activeSlidePillar = pillarsList[safePillarSlideIdx] || pillarsList[0] || null;
+
+  const stepPillarSlide = useCallback(
+    (delta) => {
+      const total = pillarsList.length;
+      if (total <= 0) return;
+      const nextIdx = Math.max(0, Math.min(total - 1, safePillarSlideIdx + delta));
+      setPillarSlideIdx(nextIdx);
+      const listEl = pillarsListRef.current;
+      if (!listEl) return;
+      const cards = Array.from(listEl.querySelectorAll(".tuvi-pillars__card"));
+      const targetCard = cards[nextIdx];
+      if (!targetCard) return;
+
+      pillarScrollLockUntilRef.current = Date.now() + 450;
+      const firstLeft = cards[0]?.offsetLeft || 0;
+      const targetLeft = Math.max(0, targetCard.offsetLeft - firstLeft);
+      listEl.scrollTo({ left: targetLeft, behavior: "smooth" });
+    },
+    [pillarsList.length, safePillarSlideIdx]
+  );
+
+  const handlePillarsScroll = useCallback(() => {
+    if (Date.now() < pillarScrollLockUntilRef.current) return;
+    const listEl = pillarsListRef.current;
+    if (!listEl || listEl.scrollWidth <= listEl.clientWidth + 4) return;
+
+    const cards = Array.from(listEl.querySelectorAll(".tuvi-pillars__card"));
+    if (cards.length === 0) return;
+
+    if (listEl.scrollLeft + listEl.clientWidth >= listEl.scrollWidth - 4) {
+      setPillarSlideIdx(cards.length - 1);
+      return;
+    }
+
+    const firstLeft = cards[0]?.offsetLeft || 0;
+    let closestIdx = 0;
+    let closestDist = Infinity;
+    cards.forEach((card, idx) => {
+      const dist = Math.abs(card.offsetLeft - firstLeft - listEl.scrollLeft);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = idx;
+      }
+    });
+    setPillarSlideIdx(closestIdx);
+  }, []);
 
   if (!chart || !plainReading) return null;
 
@@ -421,48 +479,92 @@ export function TuViReaderSection({
         </div>
       </header>
 
-      <div className="tuvi-pillars">
-        {plainReading.pillars.map((pil) => (
+      <div className="tuvi-pillars-wrap">
+        {/* Thanh điều khiển slide ‹ X / N › cho các cung trên Mobile (< 768px) */}
+        <div
+          className="tuvi-pillars-slider-nav"
+          role="group"
+          aria-label="Điều hướng thẻ điểm các cung Tử Vi"
+        >
           <button
-            key={pil.key}
             type="button"
-            className="tuvi-pillars__card"
-            title={`Xem phân tích chuyên sâu mảng ${pil.plain}`}
-            onClick={() => onOpenDeepPalace?.(pil.chiIdx)}
+            className="tuvi-pillars-slider-nav__btn"
+            aria-label="Cung trước"
+            disabled={safePillarSlideIdx <= 0}
+            onClick={() => stepPillarSlide(-1)}
           >
-            <div className="tuvi-pillars__top">
-              <div className="tuvi-pillars__brand">
-                <span className="tuvi-pillars__icon-box">
-                  <img
-                    src={pil.iconSrc}
-                    alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                    className="tuvi-ico-img"
-                  />
-                </span>
-                <div>
-                  <strong className="tuvi-pillars__name">{pil.plain}</strong>
-                  <span className="tuvi-pillars__sub">
-                    {pil.classicalName} • {pil.rating}
-                  </span>
-                </div>
-              </div>
-              <span className="tuvi-pillars__score">{pil.score}</span>
-            </div>
-            <div className="tuvi-pillars__track">
-              <span
-                className={`tuvi-pillars__fill ${pil.levelClass}`}
-                style={{ width: `${Math.max(0, Math.min(100, Number(pil.score) || 0))}%` }}
-              />
-            </div>
-            <p className="tuvi-pillars__desc">{pil.oneLiner}</p>
-            <span className="tuvi-pillars__cta tuvi-inline-cta">
-              <span>Xem phân tích sâu</span>{" "}
-              <i className="ui-ico ui-ico--arrow-right" aria-hidden="true" />
-            </span>
+            ‹
           </button>
-        ))}
+
+          <div className="tuvi-pillars-slider-nav__status" aria-live="polite">
+            <span className="tuvi-pillars-slider-nav__counter">
+              {safePillarSlideIdx + 1} / {pillarsList.length}
+            </span>
+            {activeSlidePillar ? (
+              <span className="tuvi-pillars-slider-nav__label">
+                {activeSlidePillar.plain} ({activeSlidePillar.score}/100)
+              </span>
+            ) : null}
+          </div>
+
+          <button
+            type="button"
+            className="tuvi-pillars-slider-nav__btn"
+            aria-label="Cung tiếp theo"
+            disabled={safePillarSlideIdx >= pillarsList.length - 1}
+            onClick={() => stepPillarSlide(1)}
+          >
+            ›
+          </button>
+        </div>
+
+        <div
+          ref={pillarsListRef}
+          className="tuvi-pillars"
+          onScroll={handlePillarsScroll}
+        >
+          {pillarsList.map((pil) => (
+            <button
+              key={pil.key}
+              type="button"
+              className="tuvi-pillars__card"
+              title={`Xem phân tích chuyên sâu mảng ${pil.plain}`}
+              onClick={() => onOpenDeepPalace?.(pil.chiIdx)}
+            >
+              <div className="tuvi-pillars__top">
+                <div className="tuvi-pillars__brand">
+                  <span className="tuvi-pillars__icon-box">
+                    <img
+                      src={pil.iconSrc}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      className="tuvi-ico-img"
+                    />
+                  </span>
+                  <div>
+                    <strong className="tuvi-pillars__name">{pil.plain}</strong>
+                    <span className="tuvi-pillars__sub">
+                      {pil.classicalName} • {pil.rating}
+                    </span>
+                  </div>
+                </div>
+                <span className="tuvi-pillars__score">{pil.score}</span>
+              </div>
+              <div className="tuvi-pillars__track">
+                <span
+                  className={`tuvi-pillars__fill ${pil.levelClass}`}
+                  style={{ width: `${Math.max(0, Math.min(100, Number(pil.score) || 0))}%` }}
+                />
+              </div>
+              <p className="tuvi-pillars__desc">{pil.oneLiner}</p>
+              <span className="tuvi-pillars__cta tuvi-inline-cta">
+                <span>Xem phân tích sâu</span>{" "}
+                <i className="ui-ico ui-ico--arrow-right" aria-hidden="true" />
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="tuvi-plain__grid">

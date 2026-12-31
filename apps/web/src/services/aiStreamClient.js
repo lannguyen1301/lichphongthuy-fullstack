@@ -189,6 +189,9 @@ export async function streamAiConsultation(
     reader = response.body.getReader();
     const decoder = new TextDecoder("utf-8");
     let buffer = "";
+    let receivedVisibleDelta = false;
+    let receivedDone = false;
+    let donePayload = null;
 
     const dispatchBlock = (rawBlock) => {
       const evt = parseSseEventBlock(rawBlock);
@@ -200,6 +203,9 @@ export async function streamAiConsultation(
           break;
         case "delta":
           if (typeof evt.data?.text === "string" && evt.data.text.length > 0) {
+            if (evt.data.text.trim().length > 0) {
+              receivedVisibleDelta = true;
+            }
             onDelta?.(evt.data.text, evt.data);
           }
           break;
@@ -218,7 +224,11 @@ export async function streamAiConsultation(
           onToolResult?.(evt.data);
           break;
         case "done":
-          onDone?.(evt.data);
+          receivedDone = true;
+          donePayload = evt.data;
+          if (receivedVisibleDelta) {
+            onDone?.(evt.data);
+          }
           break;
         case "error": {
           const streamErr = new HttpClientError(
@@ -261,6 +271,22 @@ export async function streamAiConsultation(
     buffer += decoder.decode();
     if (buffer.trim()) {
       dispatchBlock(buffer);
+    }
+
+    if (!receivedVisibleDelta) {
+      const emptyErr = new HttpClientError(
+        "Trợ lý AI không trả về nội dung phản hồi (kết nối có thể vừa bị gián đoạn hoặc quá tải). Vui lòng bấm Thử lại.",
+        {
+          status: 502,
+          code: "AI_EMPTY_RESPONSE",
+        }
+      );
+      onError?.(emptyErr);
+      throw emptyErr;
+    }
+
+    if (!receivedDone) {
+      onDone?.({ ...(donePayload || {}), incomplete: true });
     }
 
     return { aborted: false };

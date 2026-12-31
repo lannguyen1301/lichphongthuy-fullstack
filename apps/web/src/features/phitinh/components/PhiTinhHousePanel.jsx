@@ -1,5 +1,11 @@
 import { useMemo, useState } from "react";
-import { BentoPicker, SlidingPills } from "@/components/bento/index.js";
+import {
+  BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
+  SlidingPills,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
+} from "@/components/bento/index.js";
 import {
   FloorplanCanvas,
   FloorplanControls,
@@ -30,10 +36,7 @@ const PERIOD_OPTIONS = Array.from({ length: 9 }, (_, idx) => {
   };
 });
 
-const ANNUAL_YEAR_OPTIONS = Array.from({ length: 2100 - 1900 + 1 }, (_, idx) => {
-  const y = 2100 - idx;
-  return { value: y, label: `Năm ${y}` };
-});
+const ANNUAL_YEAR_OPTIONS = buildYearPickerOptions({ minYear: 1900, maxYear: 2100 });
 
 const MOUNTAIN_PRESET_OPTIONS = [
   { value: 0, label: "Hướng Tý (0°)", subLabel: "Tọa Ngọ • Chính Bắc" },
@@ -81,6 +84,7 @@ export function PhiTinhHousePanel({
   });
   const fp = floorplan || internalFloorplan;
   const [overlayOpacity, setOverlayOpacity] = useState(86);
+  const [focusedFloorLuoshu, setFocusedFloorLuoshu] = useState(null);
   const {
     degree = 180,
     periodMode = "period",
@@ -94,6 +98,20 @@ export function PhiTinhHousePanel({
     () => chart?.resolved || PhiTinhEngine.resolveMountainByDegree(degree),
     [chart?.resolved, degree]
   );
+
+  const focusedFloorCell = useMemo(() => {
+    const cells = Array.isArray(chart?.cells) ? chart.cells : [];
+    if (cells.length === 0) return null;
+    if (focusedFloorLuoshu != null) {
+      const matched = cells.find((c) => c.luoshu === focusedFloorLuoshu);
+      if (matched) return matched;
+    }
+    return (
+      cells.find((c) => c.isFacingPalace) ||
+      cells.find((c) => c.luoshu === 5) ||
+      cells[0]
+    );
+  }, [chart?.cells, focusedFloorLuoshu]);
 
   const clampDeg = (raw) => {
     const n = Number(raw);
@@ -285,7 +303,10 @@ export function PhiTinhHousePanel({
                   options={ANNUAL_YEAR_OPTIONS}
                   variant="years"
                   align="right"
-                  headerTitle="Chọn Năm Lưu Niên"
+                  searchable
+                  searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                  headerTitle="Chọn Năm Lưu Niên & Can Chi"
+                  renderSummary={() => formatYearCanChiSummary(Number(annualYear))}
                   ariaLabel="Chọn năm Lưu Niên chồng lên tinh bàn nhà"
                   onChange={(y) => onChangeHouseState?.({ annualYear: Number(y) })}
                 />
@@ -486,6 +507,133 @@ export function PhiTinhHousePanel({
                   overlayOpacity={overlayOpacity}
                   onChangeOverlayOpacity={setOverlayOpacity}
                 />
+
+                <div className="pt-floor-legend" aria-label="Chú giải ký hiệu lưới Cửu Cung">
+                  <div className="pt-floor-legend__codes">
+                    <span className="pt-floor-legend__chip">
+                      <strong>S</strong> Sơn tinh (Nhân đinh)
+                    </span>
+                    <span className="pt-floor-legend__chip">
+                      <strong>H</strong> Hướng tinh (Tài lộc)
+                    </span>
+                    <span className="pt-floor-legend__chip">
+                      <strong>V</strong> Vận tinh (V{chart.period})
+                    </span>
+                  </div>
+                  <div className="pt-floor-legend__tones">
+                    <span className="pt-floor-legend__tone pt-floor-legend__tone--good">
+                      <i aria-hidden="true" />
+                      <span>Cát tinh (9, 1, 8, 6, 4)</span>
+                    </span>
+                    <span className="pt-floor-legend__tone pt-floor-legend__tone--bad">
+                      <i aria-hidden="true" />
+                      <span>Hung tinh cần tĩnh (5, 2, 3, 7)</span>
+                    </span>
+                  </div>
+                </div>
+
+                {focusedFloorCell ? (
+                  <article
+                    className={[
+                      "pt-floor-focus",
+                      focusedFloorCell.tone === "good"
+                        ? "is-good"
+                        : focusedFloorCell.tone === "danger"
+                          ? "is-danger"
+                          : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                    aria-live="polite"
+                    aria-label="Luận giải cung đang chọn trên mặt bằng"
+                  >
+                    <div className="pt-floor-focus__head">
+                      <div>
+                        <span className="pt-floor-focus__eyebrow">
+                          Cung đang chọn trên mặt bằng
+                        </span>
+                        <h4 className="pt-floor-focus__title">
+                          {focusedFloorCell.palace?.name} • {focusedFloorCell.palace?.trigram} (
+                          {focusedFloorCell.luoshu})
+                        </h4>
+                      </div>
+                      <div className="pt-floor-focus__badges">
+                        {focusedFloorCell.isFacingPalace ? (
+                          <span className="pt-pill pt-pill--accent">Cung Hướng</span>
+                        ) : focusedFloorCell.isSittingPalace ? (
+                          <span className="pt-pill">Cung Tọa</span>
+                        ) : focusedFloorCell.luoshu === 5 ? (
+                          <span className="pt-pill">Trung Cung</span>
+                        ) : null}
+                        {focusedFloorCell.isDoubleLucky ? (
+                          <span className="pt-pill pt-pill--accent">Đại Cát Kép</span>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="pt-floor-focus__stars">
+                      <span
+                        className={`pt-floor-focus__stat ${starNumberToneClass(
+                          focusedFloorCell.stars?.mountain
+                        )}`.trim()}
+                      >
+                        <small>Sơn (S)</small>
+                        <strong>{focusedFloorCell.stars?.mountain}</strong>
+                      </span>
+                      <span
+                        className={`pt-floor-focus__stat ${starNumberToneClass(
+                          focusedFloorCell.stars?.facing
+                        )}`.trim()}
+                      >
+                        <small>Hướng (H)</small>
+                        <strong>{focusedFloorCell.stars?.facing}</strong>
+                      </span>
+                      <span className="pt-floor-focus__stat">
+                        <small>Vận (V)</small>
+                        <strong>{focusedFloorCell.stars?.period}</strong>
+                      </span>
+                      <span
+                        className={`pt-floor-focus__stat ${starNumberToneClass(
+                          focusedFloorCell.stars?.annual
+                        )}`.trim()}
+                      >
+                        <small>LN {chart.annualYear}</small>
+                        <strong>{focusedFloorCell.stars?.annual}</strong>
+                      </span>
+                    </div>
+
+                    <div className="pt-floor-focus__body">
+                      <strong className="pt-floor-focus__combo">
+                        {focusedFloorCell.mfCombo?.title ||
+                          `Sơn ${focusedFloorCell.stars?.mountain} • Hướng ${focusedFloorCell.stars?.facing}`}
+                      </strong>
+                      {focusedFloorCell.mfCombo?.summary ? (
+                        <p className="pt-floor-focus__summary">
+                          {focusedFloorCell.mfCombo.summary}
+                        </p>
+                      ) : null}
+                      {focusedFloorCell.mfCombo?.advice ? (
+                        <p className="pt-floor-focus__advice">
+                          <strong>Ứng dụng:</strong> {focusedFloorCell.mfCombo.advice}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div className="pt-floor-focus__foot">
+                      <span className="pt-floor-focus__rooms">
+                        {focusedFloorCell.palace?.rooms || "Khu vực thực địa trên mặt bằng"}
+                      </span>
+                      <button
+                        type="button"
+                        className="pt-btn pt-btn--ghost pt-btn--sm"
+                        onClick={() => onSelectCell?.(focusedFloorCell)}
+                      >
+                        <span>Luận giải đầy đủ</span>
+                        <span className="pt-sym pt-sym--arrow-right" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </article>
+                ) : null}
               </div>
 
               <div className="pt-floor-stage__preview">
@@ -502,6 +650,7 @@ export function PhiTinhHousePanel({
                     style={{ opacity: overlayOpacity / 100 }}
                   >
                     {(chart.cells || []).map((cell) => {
+                      const isSelected = focusedFloorCell?.luoshu === cell.luoshu;
                       const fcellCls = [
                         "pt-fcell",
                         cell.luoshu === 5 ? "is-center" : "",
@@ -511,6 +660,7 @@ export function PhiTinhHousePanel({
                             ? "is-danger"
                             : "",
                         cell.isDoubleLucky ? "is-double-lucky" : "",
+                        isSelected ? "is-selected" : "",
                       ]
                         .filter(Boolean)
                         .join(" ");
@@ -520,7 +670,9 @@ export function PhiTinhHousePanel({
                           key={`fp-${cell.luoshu}`}
                           type="button"
                           className={fcellCls}
-                          onClick={() => onSelectCell?.(cell)}
+                          aria-pressed={isSelected}
+                          onClick={() => setFocusedFloorLuoshu(cell.luoshu)}
+                          onDoubleClick={() => onSelectCell?.(cell)}
                         >
                           <span className="pt-fcell__pill">
                             <span className="pt-fcell__dir">
@@ -545,8 +697,9 @@ export function PhiTinhHousePanel({
                 </div>
 
                 <p className="pt-floor-caption">
-                  Đặt tâm nhà trùng Trung Cung 5, xoay ảnh mặt bằng để hướng Nam ở cạnh trên, hướng
-                  Bắc ở cạnh dưới rồi chạm vào từng khu vực để xem luận giải Sơn – Hướng tinh.
+                  Đặt tâm nhà trùng Trung Cung 5, xoay mặt bằng để hướng Nam ở cạnh trên, hướng
+                  Bắc ở cạnh dưới rồi bấm chọn bất kỳ ô nào trong 9 cung để xem luận giải tức thì ở
+                  cột trái.
                 </p>
               </div>
             </div>

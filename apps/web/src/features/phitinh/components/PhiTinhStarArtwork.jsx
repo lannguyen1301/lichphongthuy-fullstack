@@ -19,7 +19,12 @@ function resolvePublicAssetPath(rawPath) {
  * PhiTinhStarArtwork — Hiển thị Thẻ bài SVG Cửu Tinh gốc (`/assets/images/phitinh/01..09.svg`)
  * kèm Fallback vector Luxury Minimalist tự dựng nếu ảnh thiếu/lỗi — đảm bảo 0 lỗi 404.
  */
-export function PhiTinhStarArtwork({ star, forceFallback = false, className = "" }) {
+export function PhiTinhStarArtwork({
+  star,
+  forceFallback = false,
+  priority = false,
+  className = "",
+}) {
   const src = resolvePublicAssetPath(star?.cardSvg);
   const [failed, setFailed] = useState(false);
 
@@ -36,8 +41,9 @@ export function PhiTinhStarArtwork({ star, forceFallback = false, className = ""
         alt={`Thẻ Cửu Tinh ${star.fullName || star.name}`}
         width={400}
         height={600}
-        loading="lazy"
+        loading={priority ? "eager" : "lazy"}
         decoding="async"
+        fetchPriority={priority ? "high" : "low"}
         className={className || undefined}
         onError={() => setFailed(true)}
       />

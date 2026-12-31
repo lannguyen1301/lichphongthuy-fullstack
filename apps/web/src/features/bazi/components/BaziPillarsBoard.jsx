@@ -1,6 +1,64 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
+
+const PILLAR_SHORT_TABS = ["Năm", "Tháng", "Ngày", "Giờ"];
+
 export function BaziPillarsBoard({ chart, onOpenPillar }) {
+  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+  const gridRef = useRef(null);
+  const scrollLockUntilRef = useRef(0);
+
+  const chartKey = chart ? `${chart.isoDate}-${chart.isUnknownHour ? "u" : "k"}` : "";
+
+  useEffect(() => {
+    setActiveSlideIdx(0);
+    scrollLockUntilRef.current = 0;
+    if (gridRef.current) {
+      gridRef.current.scrollTo({ left: 0, behavior: "auto" });
+    }
+  }, [chartKey]);
+
+  const jumpToPillar = useCallback((idx) => {
+    const listEl = gridRef.current;
+    setActiveSlideIdx(idx);
+    if (!listEl) return;
+    const cards = Array.from(listEl.querySelectorAll(".bazi-pillar-col"));
+    const targetCard = cards[idx];
+    if (!targetCard) return;
+
+    scrollLockUntilRef.current = Date.now() + 450;
+    const firstLeft = cards[0]?.offsetLeft || 0;
+    const targetLeft = Math.max(0, targetCard.offsetLeft - firstLeft);
+    listEl.scrollTo({ left: targetLeft, behavior: "smooth" });
+  }, []);
+
+  const handleGridScroll = useCallback(() => {
+    if (Date.now() < scrollLockUntilRef.current) return;
+    const listEl = gridRef.current;
+    if (!listEl || listEl.scrollWidth <= listEl.clientWidth + 4) return;
+
+    const cards = Array.from(listEl.querySelectorAll(".bazi-pillar-col"));
+    if (cards.length === 0) return;
+
+    if (listEl.scrollLeft + listEl.clientWidth >= listEl.scrollWidth - 4) {
+      setActiveSlideIdx(cards.length - 1);
+      return;
+    }
+
+    const firstLeft = cards[0]?.offsetLeft || 0;
+    let closestIdx = 0;
+    let closestDist = Infinity;
+    cards.forEach((card, idx) => {
+      const dist = Math.abs(card.offsetLeft - firstLeft - listEl.scrollLeft);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = idx;
+      }
+    });
+    setActiveSlideIdx(closestIdx);
+  }, []);
+
   if (!chart) return null;
 
   const { pillars, isUnknownHour } = chart;
@@ -32,7 +90,38 @@ export function BaziPillarsBoard({ chart, onOpenPillar }) {
         <span className="bazi-card__tag">Tử Bình Tứ Trụ</span>
       </header>
 
-      <div className="bazi-pillars-grid" id="bazi-pillars-grid">
+      {/* Thanh 4 nút nhảy nhanh [Năm | Tháng | Ngày | Giờ] trên Mobile (< 768px) */}
+      <div
+        className="bazi-pillars-jump"
+        role="tablist"
+        aria-label="Chuyển nhanh 4 trụ Bát Tự"
+      >
+        {pillars.map((p, idx) => {
+          const isAct = activeSlideIdx === idx;
+          const shortTab = PILLAR_SHORT_TABS[idx] || p.shortTitle;
+          return (
+            <button
+              key={`jump-${p.id}`}
+              type="button"
+              role="tab"
+              aria-selected={isAct}
+              className={`bazi-pillars-jump__btn${isAct ? " is-active" : ""}${
+                p.isDayMaster ? " is-master" : ""
+              }`}
+              onClick={() => jumpToPillar(idx)}
+            >
+              <span>{shortTab}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        ref={gridRef}
+        className="bazi-pillars-grid"
+        id="bazi-pillars-grid"
+        onScroll={handleGridScroll}
+      >
         {pillars.map((p, idx) => {
           if (p.isUnknown) {
             return (

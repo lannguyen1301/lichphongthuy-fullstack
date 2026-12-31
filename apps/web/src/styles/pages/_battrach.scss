@@ -216,7 +216,7 @@
 
     .bt-year-picker {
         flex: 0 0 auto;
-        width: 11.4rem;
+        width: 15.8rem;
 
         .bento-picker__summary {
             height: 4.4rem;
@@ -226,7 +226,7 @@
 
     @include abs.screen(sm) {
         .bt-year-picker {
-            width: 10.2rem;
+            width: 14.2rem;
         }
     }
 }

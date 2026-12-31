@@ -1,6 +1,12 @@
 "use client";
 
-import { BentoPicker, GenderToggle, SlidingPills } from "@/components/bento/index.js";
+import {
+  BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
+  GenderToggle,
+  SlidingPills,
+  formatYearCanChiSummary,
+} from "@/components/bento/index.js";
 
 const PROFILE_TARGET_OPTIONS = [
   { value: "a", label: "Người 1" },
@@ -100,6 +106,9 @@ export default function XemTuoiPairForm({
                     options={yearOptions}
                     variant="years"
                     size="sm"
+                    searchable
+                    searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                    renderSummary={() => formatYearCanChiSummary(yearA)}
                     headerTitle="Chọn Năm Sinh Người 1"
                     ariaLabel="Chọn nhanh năm sinh người thứ nhất"
                     align="right"
@@ -168,6 +177,9 @@ export default function XemTuoiPairForm({
                     options={yearOptions}
                     variant="years"
                     size="sm"
+                    searchable
+                    searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                    renderSummary={() => formatYearCanChiSummary(yearB)}
                     headerTitle="Chọn Năm Sinh Người 2"
                     ariaLabel="Chọn nhanh năm sinh người thứ hai"
                     align="right"
