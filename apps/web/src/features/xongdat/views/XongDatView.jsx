@@ -7,8 +7,11 @@ import {
 } from "@/lib/navigation.jsx";
 import {
   BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
   ShareModal,
   SlidingPills,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
 } from "@/components/bento/index.js";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import { useAuth } from "@/hooks/useAuth.jsx";
@@ -34,15 +37,9 @@ const ELEM_CLASS = {
   earth: "is-tho",
 };
 
-const TARGET_YEAR_OPTIONS = Array.from({ length: 41 }, (_, idx) => {
-  const yr = 2020 + idx;
-  return { value: yr, label: String(yr) };
-});
+const TARGET_YEAR_OPTIONS = buildYearPickerOptions({ minYear: 2020, maxYear: 2060 });
 
-const HOST_YEAR_OPTIONS = Array.from({ length: 131 }, (_, idx) => {
-  const yr = 1920 + idx;
-  return { value: yr, label: String(yr) };
-});
+const HOST_YEAR_OPTIONS = buildYearPickerOptions({ minYear: 1920, maxYear: 2050 });
 
 const CHECK_TAB_OPTIONS = [
   { value: "family", label: "Người thân" },
@@ -50,10 +47,43 @@ const CHECK_TAB_OPTIONS = [
 ];
 
 const TOP_FILTER_OPTIONS = [
-  { value: "all", label: "Top 10 đẹp nhất" },
-  { value: "great", label: "Chỉ lấy Đại Cát (≥ 80đ)" },
-  { value: "young", label: "Nhóm 20–45 tuổi" },
+  {
+    value: "all",
+    label: (
+      <>
+        <span className="xd-filter-label--full">Top 10 đẹp nhất</span>
+        <span className="xd-filter-label--short">Top 10</span>
+      </>
+    ),
+  },
+  {
+    value: "great",
+    label: (
+      <>
+        <span className="xd-filter-label--full">Chỉ lấy Đại Cát (≥ 80đ)</span>
+        <span className="xd-filter-label--short">Đại Cát ≥80đ</span>
+      </>
+    ),
+  },
+  {
+    value: "young",
+    label: (
+      <>
+        <span className="xd-filter-label--full">Nhóm 20–45 tuổi</span>
+        <span className="xd-filter-label--short">20–45 tuổi</span>
+      </>
+    ),
+  },
 ];
+
+function formatCompactGoodHour(raw) {
+  const str = String(raw || "").trim();
+  const match = str.match(/^Giờ\s+([^\s(]+)\s*\((\d{2}):00[–-](\d{2}):00\)/i);
+  if (match) {
+    return `${match[1]} (${match[2]}–${match[3]}h)`;
+  }
+  return str.replace(/^Giờ\s+/i, "");
+}
 
 function defaultTetYearFromParts(parts) {
   // Từ tháng 10 Dương lịch trở đi mặc định xem Tết năm kế tiếp (12/2026 -> 2027 Đinh Mùi)
@@ -109,6 +139,7 @@ export function XongDatView() {
   const [customGuestSpec, setCustomGuestSpec] = useState(null);
 
   const [activeFilter, setActiveFilter] = useState("all");
+  const [candSlideIdx, setCandSlideIdx] = useState(0);
   const [selectedEval, setSelectedEval] = useState(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
@@ -116,6 +147,8 @@ export function XongDatView() {
   const hasAutoPrefilledRef = useRef(false);
   const hostInputRef = useRef(null);
   const guestBirthRef = useRef(null);
+  const candGridRef = useRef(null);
+  const candScrollLockUntilRef = useRef(0);
 
   useEffect(() => {
     if (!queryYearParam) {
@@ -366,6 +399,72 @@ export function XongDatView() {
     return list.slice(0, 10);
   }, [hostLunarYear, targetYear, activeFilter]);
 
+  const candListSignature = `${targetYear}-${hostLunarYear}-${activeFilter}`;
+
+  useEffect(() => {
+    setCandSlideIdx(0);
+    candScrollLockUntilRef.current = 0;
+    if (candGridRef.current) {
+      candGridRef.current.scrollTo({ left: 0, behavior: "auto" });
+    }
+  }, [candListSignature]);
+
+  const safeCandSlideIdx = Math.min(candSlideIdx, Math.max(0, topCandidates.length - 1));
+  const activeCandSlide = topCandidates[safeCandSlideIdx] || topCandidates[0] || null;
+
+  const stepCandSlide = useCallback(
+    (delta) => {
+      const total = topCandidates.length;
+      if (total <= 0) return;
+      const nextIdx = Math.max(0, Math.min(total - 1, safeCandSlideIdx + delta));
+      setCandSlideIdx(nextIdx);
+      const listEl = candGridRef.current;
+      if (!listEl) return;
+      const cards = Array.from(listEl.querySelectorAll(".xd-cand-card"));
+      const targetCard = cards[nextIdx];
+      if (!targetCard) return;
+
+      candScrollLockUntilRef.current = Date.now() + 450;
+      const firstLeft = cards[0]?.offsetLeft || 0;
+      const targetLeft = Math.max(0, targetCard.offsetLeft - firstLeft);
+      listEl.scrollTo({ left: targetLeft, behavior: "smooth" });
+    },
+    [topCandidates.length, safeCandSlideIdx]
+  );
+
+  const handleCandGridScroll = useCallback(() => {
+    if (Date.now() < candScrollLockUntilRef.current) return;
+    const listEl = candGridRef.current;
+    if (!listEl || listEl.scrollWidth <= listEl.clientWidth + 4) return;
+
+    const cards = Array.from(listEl.querySelectorAll(".xd-cand-card"));
+    if (cards.length === 0) return;
+
+    if (listEl.scrollLeft + listEl.clientWidth >= listEl.scrollWidth - 4) {
+      setCandSlideIdx(cards.length - 1);
+      return;
+    }
+
+    const firstLeft = cards[0]?.offsetLeft || 0;
+    let closestIdx = 0;
+    let closestDist = Infinity;
+    cards.forEach((card, idx) => {
+      const dist = Math.abs(card.offsetLeft - firstLeft - listEl.scrollLeft);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = idx;
+      }
+    });
+    setCandSlideIdx(closestIdx);
+  }, []);
+
+  const compactGoodHours = useMemo(() => {
+    if (!Array.isArray(tetInfo.goodMorningHours) || !tetInfo.goodMorningHours.length) {
+      return ["Sáng Mùng 1 (05–11h)"];
+    }
+    return tetInfo.goodMorningHours.map(formatCompactGoodHour);
+  }, [tetInfo.goodMorningHours]);
+
   const shareUrl = useMemo(() => {
     const params = new URLSearchParams({
       year: String(targetYear),
@@ -485,6 +584,9 @@ export function XongDatView() {
                   variant="years"
                   size="sm"
                   align="right"
+                  searchable
+                  searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                  renderSummary={() => formatYearCanChiSummary(targetYear)}
                   headerTitle="Chọn Năm Xông Đất"
                   ariaLabel="Chọn năm xông đất"
                 />
@@ -502,38 +604,81 @@ export function XongDatView() {
             </div>
           </div>
 
-          {/* Dải thông tin ngày Mùng 1 Tết & Giờ Hoàng Đạo mở cửa */}
+          {/* Cụm 4 ô thông tin năm mới chuẩn Bento Grid 2x2 có icon nền tint theo bản mệnh */}
           <div className="xd-tet-strip" id="xd-tet-strip" aria-live="polite">
-            <div className="xd-tet-pill">
-              <small>Mùng 1 Tết</small>
-              <strong id="xd-tet-solar">
-                {tetInfo.dayCanChi
-                  ? `${tetInfo.solarStr} (${tetInfo.dayCanChi})`
-                  : tetInfo.solarStr}
-              </strong>
-            </div>
-            <div className="xd-tet-pill">
-              <small>Niên mệnh năm mới</small>
-              <strong id="xd-tet-napam">
-                {tetInfo.napAm} (Hành {tetInfo.elementVn})
-              </strong>
-            </div>
-            <div className="xd-tet-pill xd-tet-pill--wide">
-              <small>Giờ Hoàng Đạo xông nhà sáng Mùng 1</small>
-              <strong id="xd-tet-hours">
-                {tetInfo.goodMorningHours.length
-                  ? tetInfo.goodMorningHours.join(" • ")
-                  : "Sáng Mùng 1 Tết (05:00–11:00)"}
-              </strong>
-            </div>
-            <div className="xd-tet-pill">
-              <small>Hướng đón Hỷ / Tài Thần</small>
-              <strong id="xd-tet-dirs">
-                {tetInfo.hyThan
-                  ? `Hỷ Thần: ${tetInfo.hyThan} • Tài Thần: ${tetInfo.taiThan}`
-                  : "Đông / Đông Nam"}
-              </strong>
-            </div>
+            <article className="xd-tet-card xd-tet-card--date">
+              <span className="xd-tet-card__icon" aria-hidden="true">
+                <i className="xd-sym xd-sym--calendar" />
+              </span>
+              <div className="xd-tet-card__body">
+                <small className="xd-tet-card__label">Mùng 1 Tết</small>
+                <div className="xd-tet-card__value-row" id="xd-tet-solar">
+                  <strong className="xd-tet-card__primary">{tetInfo.solarStr}</strong>
+                  {tetInfo.dayCanChi ? (
+                    <span className="xd-tet-card__badge">Ngày {tetInfo.dayCanChi}</span>
+                  ) : null}
+                </div>
+              </div>
+            </article>
+
+            <article
+              className={`xd-tet-card xd-tet-card--element xd-tet-card--el-${tetInfo.element || "earth"}`}
+            >
+              <span className="xd-tet-card__icon xd-tet-card__icon--element" aria-hidden="true">
+                <img
+                  src={`/assets/icons/${tetInfo.element || "earth"}.svg`}
+                  alt=""
+                  width="20"
+                  height="20"
+                />
+              </span>
+              <div className="xd-tet-card__body">
+                <small className="xd-tet-card__label">Niên mệnh năm mới</small>
+                <div className="xd-tet-card__value-row" id="xd-tet-napam">
+                  <strong className={`xd-tet-card__primary ${ELEM_CLASS[tetInfo.element] || ""}`}>
+                    {tetInfo.napAm}
+                  </strong>
+                  <span className={`xd-tet-card__badge ${ELEM_CLASS[tetInfo.element] || ""}`}>
+                    Hành {tetInfo.elementVn}
+                  </span>
+                </div>
+              </div>
+            </article>
+
+            <article className="xd-tet-card xd-tet-card--hours">
+              <span className="xd-tet-card__icon" aria-hidden="true">
+                <i className="xd-sym xd-sym--clock" />
+              </span>
+              <div className="xd-tet-card__body">
+                <small className="xd-tet-card__label">Giờ Hoàng Đạo xông nhà sáng Mùng 1</small>
+                <div className="xd-tet-hours-list" id="xd-tet-hours">
+                  {compactGoodHours.map((slot) => (
+                    <span key={slot} className="xd-tet-hour-pill">
+                      {slot}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </article>
+
+            <article className="xd-tet-card xd-tet-card--dirs">
+              <span className="xd-tet-card__icon" aria-hidden="true">
+                <i className="xd-sym xd-sym--compass" />
+              </span>
+              <div className="xd-tet-card__body">
+                <small className="xd-tet-card__label">Hướng đón Hỷ / Tài Thần</small>
+                <div className="xd-tet-dirs-list" id="xd-tet-dirs">
+                  <span className="xd-tet-dir-chip xd-tet-dir-chip--hy">
+                    <span>Hỷ Thần</span>
+                    <strong>{tetInfo.hyThan || "Đông"}</strong>
+                  </span>
+                  <span className="xd-tet-dir-chip xd-tet-dir-chip--tai">
+                    <span>Tài Thần</span>
+                    <strong>{tetInfo.taiThan || "Đông Nam"}</strong>
+                  </span>
+                </div>
+              </div>
+            </article>
           </div>
         </section>
 
@@ -595,6 +740,9 @@ export function XongDatView() {
                   variant="years"
                   size="sm"
                   align="right"
+                  searchable
+                  searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                  renderSummary={() => formatYearCanChiSummary(hostLunarYear)}
                   headerTitle="Chọn Năm Sinh Gia Chủ"
                   ariaLabel="Chọn nhanh năm sinh gia chủ"
                   className="xd-year-picker"
@@ -882,7 +1030,54 @@ export function XongDatView() {
             />
           </header>
 
-          <div className="xd-candidates-grid" id="xd-candidates-grid" aria-live="polite">
+          {/* Thanh điều khiển slide ‹ X / N › trên Mobile (< 768px) */}
+          {topCandidates.length > 0 ? (
+            <div
+              className="xd-cand-slider-nav"
+              role="group"
+              aria-label="Điều hướng Top Tuổi Xông Đất Đẹp Nhất"
+            >
+              <button
+                type="button"
+                className="xd-cand-slider-nav__btn"
+                aria-label="Tuổi xông đất trước"
+                disabled={safeCandSlideIdx <= 0}
+                onClick={() => stepCandSlide(-1)}
+              >
+                ‹
+              </button>
+
+              <div className="xd-cand-slider-nav__status" aria-live="polite">
+                <span className="xd-cand-slider-nav__counter">
+                  {safeCandSlideIdx + 1} / {topCandidates.length}
+                </span>
+                {activeCandSlide ? (
+                  <span className="xd-cand-slider-nav__label">
+                    #{safeCandSlideIdx + 1} • {activeCandSlide.guest.year}{" "}
+                    {activeCandSlide.guest.canChi}
+                  </span>
+                ) : null}
+              </div>
+
+              <button
+                type="button"
+                className="xd-cand-slider-nav__btn"
+                aria-label="Tuổi xông đất tiếp theo"
+                disabled={safeCandSlideIdx >= topCandidates.length - 1}
+                onClick={() => stepCandSlide(1)}
+              >
+                ›
+              </button>
+            </div>
+          ) : null}
+
+          <div
+            ref={candGridRef}
+            className="xd-candidates-grid"
+            id="xd-candidates-grid"
+            aria-live="polite"
+            onScroll={handleCandGridScroll}
+          >
             {!topCandidates.length ? (
               <div className="xd-empty">
                 Không có tuổi nào đạt mức Đại Cát (≥ 80đ) trong bộ lọc này — hãy chuyển sang{" "}

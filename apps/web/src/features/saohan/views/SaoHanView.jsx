@@ -7,9 +7,14 @@ import {
 } from "@/lib/navigation.jsx";
 import {
   BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
   GenderToggle,
   ShareModal,
   SlidingPills,
+  buildDayPickerOptions,
+  buildMonthPickerOptions,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
 } from "@/components/bento/index.js";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import { useAuth } from "@/hooks/useAuth.jsx";
@@ -46,15 +51,9 @@ const BIRTH_MODE_OPTIONS = [
   { value: "picker", label: "Chọn lịch DL" },
 ];
 
-const YEAR_OPTIONS = Array.from({ length: 201 }, (_, idx) => {
-  const yr = 1900 + idx;
-  return { value: yr, label: String(yr) };
-});
+const YEAR_OPTIONS = buildYearPickerOptions({ minYear: 1900, maxYear: 2100 });
 
-const MONTH_OPTIONS = Array.from({ length: 12 }, (_, idx) => ({
-  value: idx + 1,
-  label: `Tháng ${idx + 1}`,
-}));
+const MONTH_OPTIONS = buildMonthPickerOptions();
 
 function pad2(n) {
   return String(n).padStart(2, "0");
@@ -271,13 +270,10 @@ export function SaoHanView() {
     return { good, neutral, bad };
   }, [evaluatedRows]);
 
-  const dayOptions = useMemo(() => {
-    const maxDay = getDaysInMonth(pickYear, pickMonth);
-    return Array.from({ length: maxDay }, (_, idx) => ({
-      value: idx + 1,
-      label: `Ngày ${pad2(idx + 1)}`,
-    }));
-  }, [pickYear, pickMonth]);
+  const dayOptions = useMemo(
+    () => buildDayPickerOptions(getDaysInMonth(pickYear, pickMonth)),
+    [pickYear, pickMonth]
+  );
 
   const safePickDay = Math.min(pickDay, dayOptions.length);
 
@@ -561,6 +557,9 @@ export function SaoHanView() {
                   variant="years"
                   size="sm"
                   align="right"
+                  searchable
+                  searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                  renderSummary={() => formatYearCanChiSummary(viewYear)}
                   headerTitle="Chọn Năm Xem Sao Hạn"
                   ariaLabel="Chọn năm Âm lịch xem sao hạn"
                 />
@@ -756,6 +755,9 @@ export function SaoHanView() {
                         variant="years"
                         size="sm"
                         align="right"
+                        searchable
+                        searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                        renderSummary={() => formatYearCanChiSummary(pickYear)}
                         headerTitle="Chọn Năm Dương Lịch"
                         ariaLabel="Chọn năm sinh Dương lịch"
                       />

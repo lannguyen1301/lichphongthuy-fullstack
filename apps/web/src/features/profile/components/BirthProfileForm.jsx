@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { BentoPicker, GenderToggle } from "@/components/bento/index.js";
+import {
+  BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
+  GenderToggle,
+  buildDayPickerOptions,
+  buildMonthPickerOptions,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
+} from "@/components/bento/index.js";
 import ConfirmDialog from "@/components/common/ConfirmDialog.jsx";
 import { FormAlert, SubmitButton, TextField } from "@/components/forms/index.js";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
@@ -25,15 +33,9 @@ import { applyServerErrors } from "@/utils/formErrors.js";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-const MONTH_OPTIONS = Array.from({ length: 12 }, (_, idx) => ({
-  value: idx + 1,
-  label: `Tháng ${String(idx + 1).padStart(2, "0")}`,
-}));
+const MONTH_OPTIONS = buildMonthPickerOptions();
 
-const YEAR_OPTIONS = Array.from({ length: CURRENT_YEAR - 1900 + 1 }, (_, idx) => {
-  const y = CURRENT_YEAR - idx;
-  return { value: y, label: `Năm ${y}` };
-});
+const YEAR_OPTIONS = buildYearPickerOptions({ minYear: 1900, maxYear: CURRENT_YEAR });
 
 function buildDefaultFormValues(profile) {
   const hasBirth = Boolean(profile?.birthDate);
@@ -98,13 +100,10 @@ export function BirthProfileForm({ profile }) {
     [watchedBirthDate]
   );
 
-  const dayOptions = useMemo(() => {
-    const maxDay = getDaysInSolarMonth(dateParts.year, dateParts.month);
-    return Array.from({ length: maxDay }, (_, idx) => ({
-      value: idx + 1,
-      label: `Ngày ${String(idx + 1).padStart(2, "0")}`,
-    }));
-  }, [dateParts.year, dateParts.month]);
+  const dayOptions = useMemo(
+    () => buildDayPickerOptions(getDaysInSolarMonth(dateParts.year, dateParts.month)),
+    [dateParts.year, dateParts.month]
+  );
 
   const updateDatePart = (partKey, nextVal) => {
     const nextYear = partKey === "year" ? Number(nextVal) : dateParts.year;
@@ -333,6 +332,8 @@ export function BirthProfileForm({ profile }) {
                     <BentoPicker
                       value={dateParts.day}
                       options={dayOptions}
+                      variant="days"
+                      headerTitle="Chọn Ngày Sinh Dương Lịch"
                       onChange={(val) => updateDatePart("day", val)}
                       ariaLabel="Chọn ngày sinh Dương lịch"
                     />
@@ -343,6 +344,8 @@ export function BirthProfileForm({ profile }) {
                     <BentoPicker
                       value={dateParts.month}
                       options={MONTH_OPTIONS}
+                      variant="months"
+                      headerTitle="Chọn Tháng Sinh Dương Lịch"
                       onChange={(val) => updateDatePart("month", val)}
                       ariaLabel="Chọn tháng sinh Dương lịch"
                     />
@@ -355,6 +358,9 @@ export function BirthProfileForm({ profile }) {
                       options={YEAR_OPTIONS}
                       variant="years"
                       align="right"
+                      searchable
+                      searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                      renderSummary={() => formatYearCanChiSummary(dateParts.year)}
                       headerTitle="Chọn Năm Sinh Dương Lịch"
                       onChange={(val) => updateDatePart("year", val)}
                       ariaLabel="Chọn năm sinh Dương lịch"

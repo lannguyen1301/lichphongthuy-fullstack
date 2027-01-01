@@ -4,8 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BentoModal,
   BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
   GenderToggle,
   SlidingPills,
+  buildDayPickerOptions,
+  buildMonthPickerOptions,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
+  pad2Number,
 } from "@/components/bento/index.js";
 import { LunarEngine } from "@/services/enginesClient.js";
 import { BRANCHES, HOUR_RANGES, calculateTrungTang } from "../utils/dungsu-engine.js";
@@ -29,22 +35,17 @@ const HOUR_OPTIONS = BRANCHES.map((br, idx) => ({
   subLabel: HOUR_RANGES[idx],
 }));
 
-const MONTH_SOLAR_OPTIONS = Array.from({ length: 12 }, (_, idx) => ({
-  value: idx + 1,
-  label: `Tháng ${pad2(idx + 1)}`,
-  shortLabel: `T${pad2(idx + 1)}`,
+const MONTH_SOLAR_OPTIONS = buildMonthPickerOptions();
+
+const MONTH_LUNAR_OPTIONS = buildMonthPickerOptions().map((opt) => ({
+  ...opt,
+  label: `Tháng ${pad2Number(opt.value)} ÂL`,
+  shortLabel: `Tháng ${pad2Number(opt.value)}`,
 }));
 
-const MONTH_LUNAR_OPTIONS = Array.from({ length: 12 }, (_, idx) => ({
-  value: idx + 1,
-  label: `Tháng ${idx + 1} ÂL`,
-  shortLabel: `Tháng ${idx + 1}`,
-}));
-
-const DAY_LUNAR_OPTIONS = Array.from({ length: 30 }, (_, idx) => ({
-  value: idx + 1,
-  label: `Ngày ${pad2(idx + 1)} ÂL`,
-  shortLabel: pad2(idx + 1),
+const DAY_LUNAR_OPTIONS = buildDayPickerOptions(30).map((opt) => ({
+  ...opt,
+  label: `Ngày ${pad2Number(opt.value)} ÂL`,
 }));
 
 const AGE_OPTIONS = Array.from({ length: 120 }, (_, idx) => ({
@@ -53,15 +54,9 @@ const AGE_OPTIONS = Array.from({ length: 120 }, (_, idx) => ({
   shortLabel: String(idx + 1),
 }));
 
-const BIRTH_YEAR_OPTIONS = Array.from({ length: 131 }, (_, idx) => {
-  const y = 2030 - idx;
-  return { value: y, label: `Năm ${y}`, shortLabel: String(y) };
-});
+const BIRTH_YEAR_OPTIONS = buildYearPickerOptions({ minYear: 1900, maxYear: 2030 });
 
-const DEATH_YEAR_OPTIONS = Array.from({ length: 131 }, (_, idx) => {
-  const y = 2050 - idx;
-  return { value: y, label: `Năm ${y}`, shortLabel: String(y) };
-});
+const DEATH_YEAR_OPTIONS = buildYearPickerOptions({ minYear: 1920, maxYear: 2050 });
 
 const PALACE_GLOSSARY = Object.freeze({
   nhap_mo: {
@@ -150,23 +145,15 @@ export function TrungTangPanel({
   const resultCardRef = useRef(null);
   const pulseTimerRef = useRef(null);
 
-  const birthDayOptions = useMemo(() => {
-    const maxD = getDaysInSolarMonth(birthSolarYear, birthSolarMonth);
-    return Array.from({ length: maxD }, (_, idx) => ({
-      value: idx + 1,
-      label: `Ngày ${pad2(idx + 1)}`,
-      shortLabel: pad2(idx + 1),
-    }));
-  }, [birthSolarYear, birthSolarMonth]);
+  const birthDayOptions = useMemo(
+    () => buildDayPickerOptions(getDaysInSolarMonth(birthSolarYear, birthSolarMonth)),
+    [birthSolarYear, birthSolarMonth]
+  );
 
-  const deathDayOptions = useMemo(() => {
-    const maxD = getDaysInSolarMonth(deathSolarYear, deathSolarMonth);
-    return Array.from({ length: maxD }, (_, idx) => ({
-      value: idx + 1,
-      label: `Ngày ${pad2(idx + 1)}`,
-      shortLabel: pad2(idx + 1),
-    }));
-  }, [deathSolarYear, deathSolarMonth]);
+  const deathDayOptions = useMemo(
+    () => buildDayPickerOptions(getDaysInSolarMonth(deathSolarYear, deathSolarMonth)),
+    [deathSolarYear, deathSolarMonth]
+  );
 
   const safeBirthDay = Math.min(birthSolarDay, birthDayOptions.length);
   const safeDeathDay = Math.min(deathSolarDay, deathDayOptions.length);
@@ -396,7 +383,8 @@ export function TrungTangPanel({
                       size="sm"
                       align="right"
                       searchable={true}
-                      searchPlaceholder="Gõ năm sinh (VD: 1952)..."
+                      searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                      renderSummary={() => formatYearCanChiSummary(birthSolarYear)}
                       headerTitle="Chọn Năm Sinh (DL)"
                       ariaLabel="Chọn năm sinh Dương lịch"
                     />
@@ -409,7 +397,8 @@ export function TrungTangPanel({
                     options={BIRTH_YEAR_OPTIONS}
                     variant="years"
                     searchable={true}
-                    searchPlaceholder="Gõ năm sinh (VD: 1952)..."
+                    searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                    renderSummary={() => formatYearCanChiSummary(birthSolarYear)}
                     headerTitle="Chọn Năm Sinh Dương Lịch"
                     ariaLabel="Chọn năm sinh Dương lịch"
                     className="ds-range-picker"
@@ -449,7 +438,8 @@ export function TrungTangPanel({
                     size="sm"
                     align="right"
                     searchable={true}
-                    searchPlaceholder="Gõ năm mất (VD: 2026)..."
+                    searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                    renderSummary={() => formatYearCanChiSummary(deathSolarYear)}
                     headerTitle="Chọn Năm Mất (DL)"
                     ariaLabel="Chọn năm mất Dương lịch"
                   />

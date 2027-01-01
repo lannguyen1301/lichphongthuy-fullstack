@@ -110,26 +110,34 @@ export default function DanhNhanCatalogClient({ figures = [] }) {
           </div>
         </div>
 
-        <div className="seo-figure-toolbar__months" role="group" aria-label="Lọc theo tháng kỷ niệm">
-          <button
-            type="button"
-            className={`seo-figure-toolbar__pill${selectedMonth === 0 ? " is-active" : ""}`}
-            aria-pressed={selectedMonth === 0}
-            onClick={() => handleMonthSelect(0)}
+        <div className="seo-figure-toolbar__months-wrap">
+          <div
+            className="seo-figure-toolbar__months"
+            role="group"
+            aria-label="Lọc theo tháng kỷ niệm"
           >
-            Tất cả
-          </button>
-          {MONTHS.map((m) => (
             <button
-              key={m}
               type="button"
-              className={`seo-figure-toolbar__pill${selectedMonth === m ? " is-active" : ""}`}
-              aria-pressed={selectedMonth === m}
-              onClick={() => handleMonthSelect(m)}
+              className={`seo-figure-toolbar__pill${selectedMonth === 0 ? " is-active" : ""}`}
+              aria-pressed={selectedMonth === 0}
+              onClick={() => handleMonthSelect(0)}
             >
-              Tháng {m}
+              Tất cả
             </button>
-          ))}
+            {MONTHS.map((m) => (
+              <button
+                key={m}
+                type="button"
+                className={`seo-figure-toolbar__pill${selectedMonth === m ? " is-active" : ""}`}
+                aria-pressed={selectedMonth === m}
+                aria-label={`Lọc danh nhân Tháng ${m}`}
+                title={`Tháng ${m}`}
+                onClick={() => handleMonthSelect(m)}
+              >
+                Thg {m}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -177,11 +185,6 @@ export default function DanhNhanCatalogClient({ figures = [] }) {
                 {fig.moTa ? <p className="seo-figure-card__desc">{fig.moTa}</p> : null}
 
                 <div className="seo-figure-card__footer">
-                  {fig.nguonText ? (
-                    <span className="seo-figure-card__source">Nguồn: {fig.nguonText}</span>
-                  ) : (
-                    <span className="seo-figure-card__source">Tư liệu lịch sử đối chiếu</span>
-                  )}
                   <span className="seo-figure-card__cta">Xem tiểu sử →</span>
                 </div>
               </div>

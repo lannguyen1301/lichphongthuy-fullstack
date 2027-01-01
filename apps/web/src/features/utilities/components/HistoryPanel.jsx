@@ -2,7 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AppLink as Link } from "@/lib/navigation.jsx";
-import { BentoPicker, SlidingPills } from "@/components/bento/index.js";
+import {
+  BentoPicker,
+  SlidingPills,
+  buildDayPickerOptions,
+} from "@/components/bento/index.js";
 import { DEFAULT_COVER_IMG, pad } from "../utils/utilCore.js";
 import {
   HI_PAGE_SIZE,
@@ -57,15 +61,19 @@ export function HistoryPanel({
 
   const maxDayOfMonth = useMemo(() => getMaxDayOfMonth(hiMonth), [hiMonth]);
 
-  const dayOptions = useMemo(() => {
-    const opts = [
-      { value: 0, label: "Cả tháng", subLabel: `Tất cả ngày T${pad(hiMonth)}`, fullRow: true },
-    ];
-    for (let d = 1; d <= maxDayOfMonth; d += 1) {
-      opts.push({ value: d, label: `Ngày ${pad(d)}` });
-    }
-    return opts;
-  }, [hiMonth, maxDayOfMonth]);
+  const dayOptions = useMemo(
+    () => [
+      {
+        value: 0,
+        label: "Cả tháng",
+        subLabel: `Tất cả ngày Tháng ${pad(hiMonth)}`,
+        fullRow: true,
+        dashed: true,
+      },
+      ...buildDayPickerOptions(maxDayOfMonth),
+    ],
+    [hiMonth, maxDayOfMonth]
+  );
 
   const monthItems = useMemo(
     () => buildHistoryItemsForMonth(hiMonth, anchorYear),

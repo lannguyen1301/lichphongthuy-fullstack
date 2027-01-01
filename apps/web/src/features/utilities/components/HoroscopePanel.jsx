@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BentoPicker } from "@/components/bento/index.js";
+import { BentoPicker, buildDayPickerOptions } from "@/components/bento/index.js";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { HOROSCOPE_ICON_DIR, pad } from "../utils/utilCore.js";
 import {
@@ -32,11 +32,7 @@ export function HoroscopePanel({ anchorParts, onOpenDetailModal }) {
   const clampedDay = Math.min(Math.max(1, hsDay), maxDays);
 
   const dayOptions = useMemo(
-    () =>
-      Array.from({ length: maxDays }, (_, idx) => {
-        const d = idx + 1;
-        return { value: d, label: `Ngày ${pad(d)}` };
-      }),
+    () => buildDayPickerOptions(maxDays),
     [maxDays]
   );
 

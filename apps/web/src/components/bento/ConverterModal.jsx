@@ -4,6 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAppNavigate as useNavigate } from "@/lib/navigation.jsx";
 import { BentoPicker } from "./BentoPicker.jsx";
+import {
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
+  buildDayPickerOptions,
+  buildMonthPickerOptions,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
+  pad2Number,
+} from "./bentoPickerOptions.js";
 import { useDismissibleLayer } from "@/hooks/useDismissibleLayer.js";
 import {
   LunarEngine,
@@ -104,13 +112,7 @@ const VI_LUNAR_MONTH_NAMES = [
 ];
 
 function pad2(num) {
-  return String(num ?? "").padStart(2, "0");
-}
-
-function getYearCanChi(year) {
-  const can = LunarEngine?.THIEN_CAN || CAN_FALLBACK;
-  const chi = LunarEngine?.DIA_CHI || CHI_FALLBACK;
-  return `${can[(((year + 6) % 10) + 10) % 10]} ${chi[(((year + 8) % 12) + 12) % 12]}`;
+  return pad2Number(num);
 }
 
 function clampSolarDay(day, month, year) {
@@ -244,40 +246,19 @@ export function ConverterModal({
   const { sDay, sMonth, sYear, isoDate, info } = conversion;
 
   const dayOptions = useMemo(
-    () =>
-      Array.from({ length: maxInputDays }, (_, idx) => {
-        const d = idx + 1;
-        return {
-          value: d,
-          label: pad2(d),
-        };
-      }),
+    () => buildDayPickerOptions(maxInputDays),
     [maxInputDays]
   );
 
   const monthOptions = useMemo(() => {
     const metaList = isLunarMode ? LUNAR_MONTH_META : SOLAR_MONTH_META;
-    return Array.from({ length: 12 }, (_, idx) => {
-      const m = idx + 1;
-      return {
-        value: m,
-        label: `Tháng ${pad2(m)}`,
-        subLabel: metaList[idx] || "",
-      };
-    });
+    return buildMonthPickerOptions({ subLabels: metaList });
   }, [isLunarMode]);
 
-  const yearOptions = useMemo(() => {
-    const list = [];
-    for (let y = MIN_YEAR; y <= MAX_YEAR; y += 1) {
-      list.push({
-        value: y,
-        label: String(y),
-        subLabel: getYearCanChi(y),
-      });
-    }
-    return list;
-  }, []);
+  const yearOptions = useMemo(
+    () => buildYearPickerOptions({ minYear: MIN_YEAR, maxYear: MAX_YEAR }),
+    []
+  );
 
   const switchConvertMode = useCallback(
     (nextMode) => {
@@ -574,7 +555,7 @@ export function ConverterModal({
                 variant="years"
                 align="right"
                 searchable={true}
-                searchPlaceholder="Gõ năm hoặc Can Chi (vd: 1987, Bính Ngọ)..."
+                searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
                 pageSize={12}
                 value={inputYear}
                 options={yearOptions}
@@ -594,7 +575,7 @@ export function ConverterModal({
                       aria-hidden="true"
                       className="converter-modal__summary-icon icon"
                     />
-                    <span id="conv-year-text">Năm {inputYear}</span>
+                    <span id="conv-year-text">{formatYearCanChiSummary(inputYear)}</span>
                   </span>
                 )}
               />

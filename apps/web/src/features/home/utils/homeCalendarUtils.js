@@ -1,3 +1,7 @@
+import {
+  buildMonthPickerOptions as buildSharedMonthPickerOptions,
+  buildYearPickerOptions as buildSharedYearPickerOptions,
+} from "@/components/bento/bentoPickerOptions.js";
 import { LunarEngine, normalizeAgeHarmony } from "@/services/enginesClient.js";
 import { resolveCellHolidayDisplay } from "@/features/home/data/holidaysCatalog.js";
 
@@ -303,26 +307,14 @@ export function getYearCanChi(year) {
 }
 
 export function buildMonthPickerOptions() {
-  return Array.from({ length: 12 }, (_, idx) => {
-    const m = idx + 1;
-    return {
-      value: m,
-      label: `Tháng ${pad2(m)}`,
-      subLabel: SOLAR_MONTH_META[idx] || "",
-    };
-  });
+  return buildSharedMonthPickerOptions({ subLabels: SOLAR_MONTH_META });
 }
 
 export function buildYearPickerOptions() {
-  const list = [];
-  for (let y = MIN_CALENDAR_YEAR; y <= MAX_CALENDAR_YEAR; y += 1) {
-    list.push({
-      value: y,
-      label: String(y),
-      subLabel: getYearCanChi(y),
-    });
-  }
-  return list;
+  return buildSharedYearPickerOptions({
+    minYear: MIN_CALENDAR_YEAR,
+    maxYear: MAX_CALENDAR_YEAR,
+  });
 }
 
 export function getSolarDaySnapshot(day, month, year, hour = 9) {

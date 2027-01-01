@@ -2,11 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppLink as Link } from "@/lib/navigation.jsx";
-import { ArticleTtsBar, BentoPicker } from "@/components/bento/index.js";
+import {
+  ArticleTtsBar,
+  BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
+  buildMonthPickerOptions,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
+} from "@/components/bento/index.js";
 import { buildReadableNarration } from "@/features/ai/utils/ttsTextNormalizer.js";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { MAX_YEAR, MIN_YEAR } from "../utils/calendarUtils.js";
-import { getYearCanChi, pad } from "../utils/utilCore.js";
+import { pad } from "../utils/utilCore.js";
 import BentoDatePickerGroup from "./BentoDatePickerGroup.jsx";
 import {
   NUM_ELEMENT_LABEL_VN,
@@ -20,19 +27,9 @@ import {
   getNumerologyCardSafe,
 } from "../utils/divinationUtils.js";
 
-const MONTH_OPTIONS = Array.from({ length: 12 }, (_, idx) => ({
-  value: idx + 1,
-  label: `Tháng ${pad(idx + 1)}`,
-}));
+const MONTH_OPTIONS = buildMonthPickerOptions();
 
-const YEAR_OPTIONS = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, idx) => {
-  const y = MIN_YEAR + idx;
-  return {
-    value: y,
-    label: `Năm ${y}`,
-    subLabel: getYearCanChi(y),
-  };
-});
+const YEAR_OPTIONS = buildYearPickerOptions({ minYear: MIN_YEAR, maxYear: MAX_YEAR });
 
 function parseUserBirthDate(user) {
   const raw = String(user?.birthDate || user?.birthdate || "").trim();
@@ -269,8 +266,10 @@ export function NumerologyPanel({
                 options={YEAR_OPTIONS}
                 variant="years"
                 align="right"
+                searchable
+                searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                renderSummary={() => formatYearCanChiSummary(calYear)}
                 headerTitle={`Chọn Năm (${MIN_YEAR} – ${MAX_YEAR})`}
-                searchPlaceholder="Gõ năm hoặc Can Chi (VD: 2026, Bính Ngọ)..."
                 ariaLabel="Chọn năm lịch năng lượng"
               />
 

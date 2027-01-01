@@ -11,6 +11,8 @@ import {
 } from "@/services/enginesClient.js";
 
 const VK_PREFS_KEY = "feng_shui_vankhan_prefs_v1";
+const MOBILE_BREAKPOINT_PX = 768;
+const MOBILE_INITIAL_VISIBLE = 8;
 
 function normalizeSearch(raw) {
   return String(raw || "")
@@ -116,6 +118,8 @@ export function VanKhanCatalogView({
   const { isAuthenticated, user } = useAuth();
 
   const [hasMounted, setHasMounted] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [isExpandedMobile, setIsExpandedMobile] = useState(false);
   const [todayIso, setTodayIso] = useState(initialTodayIso);
   const [activeCat, setActiveCat] = useState("all");
   const [favOnly, setFavOnly] = useState(false);
@@ -132,7 +136,41 @@ export function VanKhanCatalogView({
     setFavorites(prefs.favorites);
     setSavedIdentity({ name: prefs.name, birth: prefs.birth });
     setHasMounted(true);
+
+    if (typeof window === "undefined") return undefined;
+    const syncViewport = () => {
+      setIsMobileViewport(window.innerWidth < MOBILE_BREAKPOINT_PX);
+    };
+    syncViewport();
+
+    const mql =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT_PX - 0.02}px)`)
+        : null;
+    if (mql) {
+      if (typeof mql.addEventListener === "function") {
+        mql.addEventListener("change", syncViewport);
+      } else if (typeof mql.addListener === "function") {
+        mql.addListener(syncViewport);
+      }
+    }
+    window.addEventListener("resize", syncViewport);
+
+    return () => {
+      if (mql) {
+        if (typeof mql.removeEventListener === "function") {
+          mql.removeEventListener("change", syncViewport);
+        } else if (typeof mql.removeListener === "function") {
+          mql.removeListener(syncViewport);
+        }
+      }
+      window.removeEventListener("resize", syncViewport);
+    };
   }, []);
+
+  useEffect(() => {
+    setIsExpandedMobile(false);
+  }, [activeCat, favOnly, searchQuery]);
 
   const allCategories = useMemo(() => {
     const hasAll = categories.some((cat) => cat.id === "all");
@@ -180,6 +218,20 @@ export function VanKhanCatalogView({
       return true;
     });
   }, [items, activeCat, favOnly, favSet, searchQuery]);
+
+  const canToggleMobileCollapse =
+    isMobileViewport &&
+    activeCat === "all" &&
+    !favOnly &&
+    !searchQuery.trim() &&
+    filteredItems.length > MOBILE_INITIAL_VISIBLE;
+
+  const visibleItems =
+    canToggleMobileCollapse && !isExpandedMobile
+      ? filteredItems.slice(0, MOBILE_INITIAL_VISIBLE)
+      : filteredItems;
+
+  const remainingMobileCount = Math.max(0, filteredItems.length - MOBILE_INITIAL_VISIBLE);
 
   const todayLunarFull = useMemo(
     () => computeLunarFullLabelFromIso(todayIso),
@@ -252,29 +304,38 @@ export function VanKhanCatalogView({
 
           {/* Dải thông tin tự điền nhanh + bộ lọc danh mục */}
           <div className="vk-hero__foot">
-            <SlidingPills
-              options={categoryPillOptions}
-              value={activeCat}
-              onChange={setActiveCat}
-              size="sm"
-              roleMode="tablist"
-              ariaLabel="Nhóm bài văn khấn"
-              idPrefix="vk-cat"
-              className="vk-cat-bar"
-            />
+            <div className="vk-cat-wrap">
+              <SlidingPills
+                options={categoryPillOptions}
+                value={activeCat}
+                onChange={setActiveCat}
+                size="sm"
+                roleMode="tablist"
+                ariaLabel="Nhóm bài văn khấn"
+                idPrefix="vk-cat"
+                className="vk-cat-bar"
+              />
+            </div>
 
-            <button
-              type="button"
-              className={`vk-fav-filter${favOnly ? " is-active" : ""}`}
-              id="vk-fav-only-btn"
-              aria-pressed={favOnly}
-              onClick={() => setFavOnly((prev) => !prev)}
-            >
-              <i className="vk-sym vk-sym--bookmark" aria-hidden="true" />
-              <span>
-                Đã lưu (<strong id="vk-fav-count">{favorites.length}</strong>)
+            <div className="vk-hero__foot-actions">
+              <span className="vk-hero__count" aria-live="polite">
+                {visibleItems.length === filteredItems.length
+                  ? `${filteredItems.length} bài khấn`
+                  : `Hiển thị ${visibleItems.length} / ${filteredItems.length} bài`}
               </span>
-            </button>
+              <button
+                type="button"
+                className={`vk-fav-filter${favOnly ? " is-active" : ""}`}
+                id="vk-fav-only-btn"
+                aria-pressed={favOnly}
+                onClick={() => setFavOnly((prev) => !prev)}
+              >
+                <i className="vk-sym vk-sym--bookmark" aria-hidden="true" />
+                <span>
+                  Đã lưu (<strong id="vk-fav-count">{favorites.length}</strong>)
+                </span>
+              </button>
+            </div>
           </div>
         </section>
 
@@ -316,12 +377,12 @@ export function VanKhanCatalogView({
         {/* ==================== 3. LƯỚI BENTO DANH SÁCH BÀI VĂN KHẤN ==================== */}
         <section className="vk-grid-section" aria-label="Danh sách bài văn khấn">
           <div className="vk-grid" id="vk-list-grid" aria-live="polite">
-            {filteredItems.length === 0 ? (
+            {visibleItems.length === 0 ? (
               <div className="vk-empty">
                 Không tìm thấy bài văn khấn phù hợp. Hãy thử từ khóa ngắn hơn hoặc bỏ lọc Đã lưu.
               </div>
             ) : (
-              filteredItems.map((item) => {
+              visibleItems.map((item) => {
                 const isSaved = favSet.has(item.slug);
                 const detailHref = `/van-khan/${item.slug}`;
 
@@ -360,6 +421,27 @@ export function VanKhanCatalogView({
               })
             )}
           </div>
+
+          {canToggleMobileCollapse ? (
+            <div className="vk-load-more">
+              <button
+                type="button"
+                id="vk-toggle-more-btn"
+                className="vk-load-more__btn"
+                aria-expanded={isExpandedMobile}
+                onClick={() => setIsExpandedMobile((prev) => !prev)}
+              >
+                {isExpandedMobile ? (
+                  <span>Thu gọn còn {MOBILE_INITIAL_VISIBLE} bài đầu</span>
+                ) : (
+                  <span>
+                    Xem thêm {remainingMobileCount} bài văn khấn ({MOBILE_INITIAL_VISIBLE} /{" "}
+                    {filteredItems.length})
+                  </span>
+                )}
+              </button>
+            </div>
+          ) : null}
         </section>
 
         {bottomSlot ? <div style={{ marginTop: "2.4rem" }}>{bottomSlot}</div> : null}

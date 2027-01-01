@@ -2,7 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppSearchParams as useSearchParams } from "@/lib/navigation.jsx";
-import { BentoPicker, ShareModal, SlidingPills } from "@/components/bento/index.js";
+import {
+  BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
+  ShareModal,
+  SlidingPills,
+  buildDayPickerOptions,
+  buildMonthPickerOptions,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
+} from "@/components/bento/index.js";
 import AiConsultDrawer from "@/features/ai/components/AiConsultDrawer.jsx";
 import { useAuth } from "@/hooks/useAuth.jsx";
 import { useListFamilyMembersQuery } from "@/store/api/familyMemberApi.js";
@@ -57,15 +66,9 @@ const RANGE_OPTIONS = [
   { value: 90, label: "90 ngày tới", subLabel: "1 quý" },
 ];
 
-const MONTH_OPTIONS = Array.from({ length: 12 }, (_, idx) => ({
-  value: idx + 1,
-  label: `Tháng ${idx + 1}`,
-}));
+const MONTH_OPTIONS = buildMonthPickerOptions();
 
-const YEAR_OPTIONS = Array.from({ length: 181 }, (_, idx) => {
-  const yr = 1920 + idx;
-  return { value: yr, label: String(yr) };
-});
+const YEAR_OPTIONS = buildYearPickerOptions({ minYear: 1920, maxYear: 2100 });
 
 function pad2(n) {
   return String(n).padStart(2, "0");
@@ -227,14 +230,10 @@ export function DungSuView() {
     }
   }, [profileHosts, hostInput]);
 
-  const dayOptions = useMemo(() => {
-    const maxDay = getDaysInMonth(startYear, startMonth);
-    return Array.from({ length: maxDay }, (_, idx) => ({
-      value: idx + 1,
-      label: `Ngày ${pad2(idx + 1)}`,
-      shortLabel: pad2(idx + 1),
-    }));
-  }, [startYear, startMonth]);
+  const dayOptions = useMemo(
+    () => buildDayPickerOptions(getDaysInMonth(startYear, startMonth)),
+    [startYear, startMonth]
+  );
 
   const safeStartDay = Math.min(startDay, dayOptions.length);
 
@@ -639,6 +638,9 @@ export function DungSuView() {
                       variant="years"
                       size="sm"
                       align="right"
+                      searchable
+                      searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+                      renderSummary={() => formatYearCanChiSummary(startYear)}
                       headerTitle="Chọn Năm Bắt Đầu"
                       ariaLabel="Chọn năm bắt đầu quét"
                     />

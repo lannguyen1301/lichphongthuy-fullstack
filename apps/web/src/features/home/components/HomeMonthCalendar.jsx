@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import BentoPicker from "@/components/bento/BentoPicker.jsx";
+import {
+  BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
+} from "@/components/bento/index.js";
 import {
   LEGEND_FILTER_ITEMS,
   MAX_CALENDAR_YEAR,
@@ -107,7 +110,7 @@ export function HomeMonthCalendar({
             variant="years"
             align="right"
             searchable={true}
-            searchPlaceholder="Gõ năm hoặc Can Chi (vd: 1987, Bính Ngọ)..."
+            searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
             pageSize={12}
             value={viewYear}
             options={yearOptions}

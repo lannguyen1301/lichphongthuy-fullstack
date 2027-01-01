@@ -1,6 +1,7 @@
 import figuresRaw from "@lichphongthuy/shared-engines/data/figures.json";
 import worldEventsRaw from "@lichphongthuy/shared-engines/data/world-events.json";
 import horoscopeRaw from "@lichphongthuy/shared-engines/data/horoscope.json";
+import { buildMonthPickerOptions } from "@/components/bento/bentoPickerOptions.js";
 import { getRelatedFiguresForEvent } from "@/lib/historyRelations.js";
 import {
   DEFAULT_COVER_IMG,
@@ -26,13 +27,8 @@ export const SOLAR_MONTH_META = [
   "Đông • Tý",
 ];
 
-export const SOLAR_MONTH_OPTIONS = Array.from({ length: 12 }, (_, idx) => {
-  const m = idx + 1;
-  return {
-    value: m,
-    label: `Tháng ${pad(m)}`,
-    subLabel: SOLAR_MONTH_META[idx],
-  };
+export const SOLAR_MONTH_OPTIONS = buildMonthPickerOptions({
+  subLabels: SOLAR_MONTH_META,
 });
 
 export function normalizeSearch(str) {

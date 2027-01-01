@@ -1,23 +1,19 @@
 "use client";
 
 import { useMemo } from "react";
-import { BentoPicker } from "@/components/bento/index.js";
+import {
+  BentoPicker,
+  DEFAULT_YEAR_SEARCH_PLACEHOLDER,
+  buildDayPickerOptions,
+  buildMonthPickerOptions,
+  buildYearPickerOptions,
+  formatYearCanChiSummary,
+} from "@/components/bento/index.js";
 import { MAX_YEAR, MIN_YEAR } from "../utils/calendarUtils.js";
-import { getYearCanChi, pad } from "../utils/utilCore.js";
 
-const MONTH_OPTIONS = Array.from({ length: 12 }, (_, idx) => {
-  const m = idx + 1;
-  return { value: m, label: `Tháng ${pad(m)}` };
-});
+const MONTH_OPTIONS = buildMonthPickerOptions();
 
-const YEAR_OPTIONS = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, idx) => {
-  const y = MIN_YEAR + idx;
-  return {
-    value: y,
-    label: `Năm ${y}`,
-    subLabel: getYearCanChi(y),
-  };
-});
+const YEAR_OPTIONS = buildYearPickerOptions({ minYear: MIN_YEAR, maxYear: MAX_YEAR });
 
 export function getMaxDaysInSelection(year, month, calendarMode = "solar") {
   if (calendarMode === "lunar") return 30;
@@ -42,11 +38,7 @@ export function BentoDatePickerGroup({
   const clampedDay = Math.min(Math.max(1, day), maxDay);
 
   const dayOptions = useMemo(
-    () =>
-      Array.from({ length: maxDay }, (_, idx) => {
-        const d = idx + 1;
-        return { value: d, label: `Ngày ${pad(d)}` };
-      }),
+    () => buildDayPickerOptions(maxDay),
     [maxDay]
   );
 
@@ -104,8 +96,10 @@ export function BentoDatePickerGroup({
             options={YEAR_OPTIONS}
             variant="years"
             align={alignYearRight ? "right" : "left"}
+            searchable
+            searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+            renderSummary={() => formatYearCanChiSummary(year)}
             headerTitle={`Chọn Năm (${MIN_YEAR} – ${MAX_YEAR})`}
-            searchPlaceholder="Gõ năm hoặc Can Chi (VD: 2026, Bính Ngọ)..."
             ariaLabel={`Chọn năm ${modeLabel}`}
           />
         </div>
@@ -140,8 +134,10 @@ export function BentoDatePickerGroup({
         options={YEAR_OPTIONS}
         variant="years"
         align={alignYearRight ? "right" : "left"}
+        searchable
+        searchPlaceholder={DEFAULT_YEAR_SEARCH_PLACEHOLDER}
+        renderSummary={() => formatYearCanChiSummary(year)}
         headerTitle={`Chọn Năm (${MIN_YEAR} – ${MAX_YEAR})`}
-        searchPlaceholder="Gõ năm hoặc Can Chi (VD: 2026, Bính Ngọ)..."
         ariaLabel={`Chọn năm ${modeLabel}`}
       />
     </div>
