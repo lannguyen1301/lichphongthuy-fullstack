@@ -5,7 +5,7 @@ import ArticleTtsBar from "@/components/bento/ArticleTtsBar.jsx";
 import ProtectedArtwork from "@/components/media/ProtectedArtwork.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
 import { buildReadableNarration } from "@/features/ai/utils/ttsTextNormalizer.js";
-import { getHistoricalFigureBySlug } from "@/lib/historicalDay.js";
+import { getPublicFigureBySlug } from "@/services/cmsPublicService.js";
 import {
   buildDanhNhanDetailJsonLd,
   buildDanhNhanDetailMetadata,
@@ -15,6 +15,7 @@ import { getRelatedEventsForFigure } from "@/lib/historyRelations.js";
 import { readSsrAnchoredVietnamParts } from "@/utils/lunarHarmony.js";
 
 export const dynamic = "force-static";
+export const revalidate = 3600;
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -23,23 +24,27 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  return buildDanhNhanDetailMetadata(slug);
+  const figure = await getPublicFigureBySlug(slug);
+  return buildDanhNhanDetailMetadata(slug, { figure });
 }
 
 export default async function DanhNhanDetailPage({ params }) {
   const { slug } = await params;
-  const figure = getHistoricalFigureBySlug(slug);
+  const figure = await getPublicFigureBySlug(slug);
 
   if (!figure) {
     notFound();
   }
 
-  const bioParagraphs = figure.moTa
-    ? figure.moTa
-        .split(/\n+/)
-        .map((line) => line.trim())
-        .filter(Boolean)
-    : [];
+  const bioParagraphs =
+    Array.isArray(figure.biography) && figure.biography.length > 0
+      ? figure.biography.map((line) => String(line || "").trim()).filter(Boolean)
+      : figure.moTa
+        ? figure.moTa
+            .split(/\n+/)
+            .map((line) => line.trim())
+            .filter(Boolean)
+        : [];
 
   const lifespanNarration = [
     figure.birthText ? `Năm sinh: ${figure.birthText}` : "",
@@ -149,6 +154,12 @@ export default async function DanhNhanDetailPage({ params }) {
                       <tr>
                         <th scope="row">Năm / Ngày mất</th>
                         <td>{figure.deathText}</td>
+                      </tr>
+                    ) : null}
+                    {figure.hometown ? (
+                      <tr>
+                        <th scope="row">Quê quán</th>
+                        <td>{figure.hometown}</td>
                       </tr>
                     ) : null}
                     <tr>

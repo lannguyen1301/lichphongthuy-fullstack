@@ -80,6 +80,29 @@ enum AiRole {
   @@map("ai_role")
 }
 
+enum CmsStatus {
+  DRAFT
+  PUBLISHED
+
+  @@map("cms_status")
+}
+
+enum CmsCalendarType {
+  SOLAR
+  LUNAR
+
+  @@map("cms_calendar_type")
+}
+
+enum CmsHolidayCategory {
+  NATIONAL
+  TRADITIONAL
+  RELIGIOUS
+  SEASONAL
+
+  @@map("cms_holiday_category")
+}
+
 model User {
   id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email          String      @unique(map: "users_email_key") @db.VarChar(255)
@@ -107,6 +130,9 @@ model User {
   aiSessions            AiSession[]
   updatedSystemSettings SystemSetting[]     @relation("SystemSettingUpdatedBy")
   adminAuditLogs        AdminAuditLog[]     @relation("AdminAuditActor")
+  updatedCmsPrayers     CmsPrayer[]         @relation("CmsPrayerUpdatedBy")
+  updatedCmsFigures     CmsFigure[]         @relation("CmsFigureUpdatedBy")
+  updatedCmsHolidays    CmsHoliday[]        @relation("CmsHolidayUpdatedBy")
 
   @@index([status, createdAt(sort: Desc)], map: "idx_users_status_created")
   @@index([role, status], map: "idx_users_role_status")
@@ -263,4 +289,80 @@ model AdminAuditLog {
   @@index([action, createdAt(sort: Desc)], map: "idx_admin_audit_logs_action_created")
   @@index([adminId, createdAt(sort: Desc)], map: "idx_admin_audit_logs_admin_created")
   @@map("admin_audit_logs")
+}
+
+model CmsPrayer {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug        String    @unique(map: "cms_prayers_slug_key") @db.VarChar(160)
+  title       String    @db.VarChar(250)
+  category    String    @db.VarChar(80)
+  occasion    String?   @db.VarChar(250)
+  summary     String?   @db.Text
+  content     String    @db.Text
+  offerings   Json      @default("[]")
+  status      CmsStatus @default(PUBLISHED)
+  sortOrder   Int       @default(0) @map("sort_order")
+  updatedById String?   @map("updated_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  updatedBy User? @relation("CmsPrayerUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "cms_prayers_updated_by_id_fkey")
+
+  @@index([status, sortOrder, updatedAt(sort: Desc)], map: "idx_cms_prayers_status_sort")
+  @@index([category, status], map: "idx_cms_prayers_category_status")
+  @@map("cms_prayers")
+}
+
+model CmsFigure {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug        String    @unique(map: "cms_figures_slug_key") @db.VarChar(160)
+  name        String    @db.VarChar(200)
+  otherNames  Json      @default("[]") @map("other_names")
+  birthDate   String?   @map("birth_date") @db.VarChar(40)
+  birthYear   Int?      @map("birth_year")
+  deathDate   String?   @map("death_date") @db.VarChar(40)
+  deathYear   Int?      @map("death_year")
+  birthMonth  Int?      @map("birth_month")
+  hometown    String?   @db.VarChar(200)
+  field       String?   @db.VarChar(200)
+  categoryId  String?   @map("category_id") @db.VarChar(80)
+  summary     String?   @db.Text
+  biography   Json      @default("[]")
+  quote       String?   @db.Text
+  coverImage  String?   @map("cover_image") @db.VarChar(500)
+  sourceNote  String?   @map("source_note") @db.VarChar(500)
+  status      CmsStatus @default(PUBLISHED)
+  updatedById String?   @map("updated_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  updatedBy User? @relation("CmsFigureUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "cms_figures_updated_by_id_fkey")
+
+  @@index([status, updatedAt(sort: Desc)], map: "idx_cms_figures_status_updated")
+  @@index([birthMonth, status], map: "idx_cms_figures_birth_month_status")
+  @@index([categoryId, status], map: "idx_cms_figures_category_status")
+  @@map("cms_figures")
+}
+
+model CmsHoliday {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug            String             @unique(map: "cms_holidays_slug_key") @db.VarChar(160)
+  title           String             @db.VarChar(250)
+  calendarType    CmsCalendarType    @default(SOLAR) @map("calendar_type")
+  day             Int
+  month           Int
+  category        CmsHolidayCategory @default(TRADITIONAL)
+  isPublicHoliday Boolean            @default(false) @map("is_public_holiday")
+  description     String?            @db.Text
+  ritualGuide     String?            @map("ritual_guide") @db.Text
+  status          CmsStatus          @default(PUBLISHED)
+  updatedById     String?            @map("updated_by_id") @db.Uuid
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  updatedBy User? @relation("CmsHolidayUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "cms_holidays_updated_by_id_fkey")
+
+  @@index([status, calendarType, month, day], map: "idx_cms_holidays_status_date")
+  @@index([category, status], map: "idx_cms_holidays_category_status")
+  @@map("cms_holidays")
 }

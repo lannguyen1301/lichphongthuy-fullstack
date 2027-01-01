@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import AdSlot from "@/components/ads/AdSlot.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
 import MonthlyAuspiciousSection from "@/features/calendar/components/MonthlyAuspiciousSection.jsx";
+import { getPublicHolidaysCatalog } from "@/services/cmsPublicService.js";
 import {
   WEEKDAY_HEADERS,
   buildMonthlyCalendarData,
@@ -37,7 +38,8 @@ export default async function LichThangDetailPage({ params }) {
     redirect(parsed.canonicalPath);
   }
 
-  const monthData = buildMonthlyCalendarData(parsed.year, parsed.month);
+  const holidaysCatalog = await getPublicHolidaysCatalog();
+  const monthData = buildMonthlyCalendarData(parsed.year, parsed.month, { holidaysCatalog });
   const schemas = buildMonthlyCalendarJsonLd(monthData);
 
   const { navigation } = monthData;

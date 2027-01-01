@@ -3,6 +3,7 @@ const asyncHandler = require("#utils/asyncHandler.js");
 const { sendSuccess } = require("#utils/response.js");
 
 const checkHealth = asyncHandler(async (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
   const healthData = await healthService.getSystemHealth();
   return sendSuccess(res, {
     statusCode: 200,

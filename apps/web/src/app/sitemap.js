@@ -11,18 +11,85 @@ import {
 
 export const revalidate = 3600;
 
+async function fetchPublishedCmsItemsForSitemap(endpointPath) {
+  if (typeof globalThis.fetch !== "function") return [];
+  if (typeof process !== "undefined" && process.env.CMS_DISABLE_REMOTE_FETCH === "true") {
+    return [];
+  }
+
+  const rawOrigin = String(
+    (typeof process !== "undefined" &&
+      (process.env.INTERNAL_API_ORIGIN || process.env.API_PROXY_TARGET)) ||
+      "http://localhost:4000"
+  )
+    .trim()
+    .replace(/\/+$/, "");
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1200);
+  if (typeof timer.unref === "function") timer.unref();
+
+  try {
+    const res = await globalThis.fetch(`${rawOrigin}/api/v1${endpointPath}`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      next: { revalidate: 60 },
+      signal: controller.signal,
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    const items = Array.isArray(json?.data?.items) ? json.data.items : [];
+    return items.filter(
+      (item) => item && item.slug && (!item.status || String(item.status).toUpperCase() === "PUBLISHED")
+    );
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function loadHistoricalFiguresForSitemap() {
   const candidates = [
     path.resolve(process.cwd(), "src/lib/historicalDay.js"),
     path.resolve(process.cwd(), "apps/web/src/lib/historicalDay.js"),
   ];
   const modulePath = candidates.find((candidate) => fs.existsSync(candidate));
-  if (!modulePath) return [];
+  let staticList = [];
+  if (modulePath) {
+    const mod = await import(/* webpackIgnore: true */ pathToFileURL(modulePath).href);
+    staticList =
+      typeof mod.getAllHistoricalFigures === "function" ? mod.getAllHistoricalFigures() : [];
+  }
 
-  const mod = await import(/* webpackIgnore: true */ pathToFileURL(modulePath).href);
-  return typeof mod.getAllHistoricalFigures === "function"
-    ? mod.getAllHistoricalFigures()
-    : [];
+  const cmsFigures = await fetchPublishedCmsItemsForSitemap("/cms/public/figures");
+  if (cmsFigures.length === 0) return staticList;
+
+  const bySlug = new Map(staticList.filter((f) => f?.slug).map((f) => [f.slug, f]));
+  for (const fig of cmsFigures) {
+    if (!bySlug.has(fig.slug)) {
+      bySlug.set(fig.slug, { slug: fig.slug });
+    }
+  }
+  return Array.from(bySlug.values());
+}
+
+async function loadVanKhanForSitemap() {
+  const staticCatalog = await getVanKhanCatalog();
+  const cmsPrayers = await fetchPublishedCmsItemsForSitemap("/cms/public/prayers");
+  if (cmsPrayers.length === 0) return staticCatalog;
+
+  const baseItems = Array.isArray(staticCatalog?.items) ? staticCatalog.items : [];
+  const bySlug = new Map(baseItems.filter((p) => p?.slug).map((p) => [p.slug, p]));
+  for (const prayer of cmsPrayers) {
+    if (!bySlug.has(prayer.slug)) {
+      bySlug.set(prayer.slug, { slug: prayer.slug });
+    }
+  }
+  return {
+    ...staticCatalog,
+    items: Array.from(bySlug.values()),
+  };
 }
 
 export default async function sitemap() {
@@ -31,7 +98,7 @@ export default async function sitemap() {
 
   const [hexagrams, vankhanCatalog, historicalFigures] = await Promise.all([
     getAllHexagrams(),
-    getVanKhanCatalog(),
+    loadVanKhanForSitemap(),
     loadHistoricalFiguresForSitemap(),
   ]);
 
@@ -89,26 +156,32 @@ export default async function sitemap() {
     priority: iso === todayVnIso ? 0.92 : 0.78,
   }));
 
-  const hexagramEntries = hexagrams.map((hex) => ({
-    url: buildAbsoluteUrl(`/kinh-dich/${hex.slug}`),
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.8,
-  }));
+  const hexagramEntries = (hexagrams || [])
+    .filter((hex) => hex?.slug)
+    .map((hex) => ({
+      url: buildAbsoluteUrl(`/kinh-dich/${hex.slug}`),
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    }));
 
-  const vanKhanEntries = (vankhanCatalog.items || []).map((item) => ({
-    url: buildAbsoluteUrl(`/van-khan/${item.slug}`),
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.82,
-  }));
+  const vanKhanEntries = (vankhanCatalog?.items || [])
+    .filter((item) => item?.slug)
+    .map((item) => ({
+      url: buildAbsoluteUrl(`/van-khan/${item.slug}`),
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.82,
+    }));
 
-  const figureEntries = historicalFigures.map((fig) => ({
-    url: buildAbsoluteUrl(`/danh-nhan/${fig.slug}`),
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.82,
-  }));
+  const figureEntries = (historicalFigures || [])
+    .filter((fig) => fig?.slug)
+    .map((fig) => ({
+      url: buildAbsoluteUrl(`/danh-nhan/${fig.slug}`),
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.82,
+    }));
 
   return [
     ...corePages,

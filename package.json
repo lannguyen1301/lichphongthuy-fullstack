@@ -25,6 +25,7 @@
     "db:migrate": "npm --workspace=apps/api run db:migrate",
     "db:migrate:status": "npm --workspace=apps/api run db:migrate:status",
     "db:seed": "npm --workspace=apps/api run db:seed",
+    "seed:cms": "npm --workspace=apps/api run seed:cms",
     "db:studio": "npm --workspace=apps/api run db:studio",
     "db:backup": "npm --workspace=apps/api run db:backup",
     "promote:admin": "node apps/api/scripts/promote-admin.js",

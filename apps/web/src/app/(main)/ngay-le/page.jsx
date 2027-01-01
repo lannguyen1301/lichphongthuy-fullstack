@@ -1,10 +1,13 @@
 import JsonLd from "@/components/seo/JsonLd.jsx";
 import FestivalView from "@/features/calendar/views/FestivalView.jsx";
+import { getPublicHolidaysCatalog } from "@/services/cmsPublicService.js";
 import {
   buildBreadcrumbJsonLd,
   buildPageMetadata,
   buildWebPageJsonLd,
 } from "@/lib/seo.js";
+
+export const revalidate = 3600;
 
 const PAGE_TITLE = "Sự Kiện, Ngày Lễ Tết Việt Nam & Đồng Hồ Đếm Ngược";
 const PAGE_DESC =
@@ -23,7 +26,8 @@ export const metadata = buildPageMetadata({
   ],
 });
 
-export default function NgayLePage() {
+export default async function NgayLePage() {
+  const holidaysCatalog = await getPublicHolidaysCatalog();
   const schemas = [
     buildWebPageJsonLd({
       type: "CollectionPage",
@@ -40,7 +44,7 @@ export default function NgayLePage() {
   return (
     <>
       <JsonLd id="ld-ngay-le" data={schemas} />
-      <FestivalView />
+      <FestivalView holidaysCatalog={holidaysCatalog} />
     </>
   );
 }

@@ -12,7 +12,55 @@ export const AUDIT_ACTION_META = Object.freeze({
   USER_ACTIVATED: { label: "Mở khóa tài khoản", tone: "good" },
   SETTINGS_UPDATED: { label: "Cập nhật hệ thống", tone: "info" },
   USER_PROMOTED_ADMIN: { label: "Cấp quyền Admin", tone: "warn" },
+  CMS_CREATED: { label: "Tạo nội dung CMS", tone: "good" },
+  CMS_UPDATED: { label: "Cập nhật CMS", tone: "info" },
+  CMS_DELETED: { label: "Xóa nội dung CMS", tone: "bad" },
+  CMS_IMPORTED: { label: "Đồng bộ CMS gốc", tone: "warn" },
 });
+
+export const CMS_PRAYER_CATEGORIES = Object.freeze([
+  { id: "dinh-ky", label: "Mùng 1 & Rằm" },
+  { id: "tet", label: "Tết Nguyên Đán" },
+  { id: "tai-loc", label: "Tài Lộc & Khai Trương" },
+  { id: "nha-cua", label: "Nhà Cửa" },
+  { id: "sao-han", label: "Sao Hạn & Cầu An" },
+  { id: "gia-dao", label: "Gia Đạo & Giỗ Chạp" },
+  { id: "khac", label: "Chuyên mục khác" },
+]);
+
+export const CMS_HOLIDAY_CATEGORIES = Object.freeze([
+  { id: "NATIONAL", label: "Quốc lễ / Kỷ niệm" },
+  { id: "TRADITIONAL", label: "Lễ Tết Cổ truyền" },
+  { id: "RELIGIOUS", label: "Phật giáo / Tôn giáo" },
+  { id: "SEASONAL", label: "Tiết khí / Mùa vụ" },
+]);
+
+export const CMS_CALENDAR_TYPES = Object.freeze([
+  { id: "SOLAR", label: "Dương lịch" },
+  { id: "LUNAR", label: "Âm lịch" },
+]);
+
+export function slugifyVietnamese(raw) {
+  return String(raw || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")
+    .slice(0, 160);
+}
+
+export function getPrayerCategoryLabel(categoryId) {
+  const found = CMS_PRAYER_CATEGORIES.find((c) => c.id === categoryId);
+  return found ? found.label : categoryId || "Khác";
+}
+
+export function getHolidayCategoryLabel(categoryId) {
+  const found = CMS_HOLIDAY_CATEGORIES.find((c) => c.id === categoryId);
+  return found ? found.label : categoryId || "Cổ truyền";
+}
 
 export function getAuditActionMeta(action) {
   const key = String(action || "").trim().toUpperCase();
@@ -102,6 +150,28 @@ export function formatAuditMetadataSummary(log) {
   if (action === "USER_PROMOTED_ADMIN") {
     const viaLabel = meta.via === "cli" ? "qua CLI" : "tự động";
     return `${meta.email || log.targetId || "Tài khoản"} nâng lên ADMIN (${viaLabel})`;
+  }
+
+  if (action === "CMS_CREATED" || action === "CMS_UPDATED" || action === "CMS_DELETED") {
+    const typeLabelMap = {
+      prayer: "Văn khấn",
+      figure: "Danh nhân",
+      holiday: "Ngày lễ",
+    };
+    const typeLabel = typeLabelMap[meta.contentType] || log.targetType || "CMS";
+    const nameOrTitle = meta.title || meta.name || meta.slug || "";
+    const parts = [`${typeLabel}: "${nameOrTitle}"`];
+    if (meta.slug) parts.push(`slug: ${meta.slug}`);
+    if (action === "CMS_UPDATED" && meta.previousStatus && meta.nextStatus && meta.previousStatus !== meta.nextStatus) {
+      parts.push(`trạng thái ${meta.previousStatus} → ${meta.nextStatus}`);
+    } else if (meta.status) {
+      parts.push(`trạng thái: ${meta.status}`);
+    }
+    return parts.join(" • ");
+  }
+
+  if (action === "CMS_IMPORTED") {
+    return `Đồng bộ dữ liệu gốc CMS: thêm mới ${formatNumberVi(meta.created)}, bỏ qua ${formatNumberVi(meta.skipped)} bản ghi đã tồn tại`;
   }
 
   try {

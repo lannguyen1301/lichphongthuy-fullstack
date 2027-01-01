@@ -125,10 +125,14 @@ function errorHandler(err, _req, res, _next) {
     Boolean(err?.name && String(err.name).startsWith("PrismaClient")) ||
     Boolean(err?.code && /^P[1-5]\d{3}$/.test(String(err.code)));
 
-  if (isPrismaInternalError) {
+  const isRawPostgresSqlError =
+    Boolean(err?.code && /^(08|22|23|40|42|53|57)[0-9A-Z]{3}$/.test(String(err.code))) ||
+    Boolean(err?.severity && err?.routine);
+
+  if (isPrismaInternalError || isRawPostgresSqlError) {
     if (env.nodeEnv !== "test") {
       console.error(
-        `[Database Error] ${err.name || "PrismaError"} (${err.code || "NO_CODE"})`
+        `[Database Error] ${err.name || "DatabaseError"} (${err.code || "NO_CODE"})`
       );
     }
     return sendError(res, {
@@ -139,8 +143,10 @@ function errorHandler(err, _req, res, _next) {
   }
 
   // 4. Lỗi không lường trước (500) — tuyệt đối không trả stack ở production/test
+  const isProdRuntime = Boolean(env.isProd) || process.env.NODE_ENV === "production";
+
   if (env.nodeEnv !== "test") {
-    if (env.isProd) {
+    if (isProdRuntime) {
       const safeMsg = redactSensitiveTokens(err?.message || "Unknown internal error");
       console.error(`[Unhandled Error] ${err?.name || "Error"}: ${safeMsg}`);
     } else {
@@ -148,7 +154,7 @@ function errorHandler(err, _req, res, _next) {
     }
   }
 
-  const extraMeta = env.isDev && err?.stack ? { stack: err.stack } : {};
+  const extraMeta = !isProdRuntime && env.isDev && err?.stack ? { stack: err.stack } : {};
 
   return sendError(res, {
     statusCode: 500,

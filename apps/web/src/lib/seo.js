@@ -1,11 +1,29 @@
 import { appConfig } from "@/config/env.js";
 
 export const SITE_NAME = appConfig.appName || "Lịch Phong Thủy";
-const rawSiteUrl = String(appConfig.appUrl || "").trim().replace(/\/+$/, "");
-export const SITE_URL =
-  rawSiteUrl && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(rawSiteUrl)
-    ? rawSiteUrl
-    : "https://lichphongthuy.vn";
+export const DEFAULT_PRODUCTION_SITE_URL = "https://lichphongthuy.vn";
+
+/**
+ * Chuẩn hóa domain công khai cho metadataBase, canonical, sitemap & robots.txt.
+ * Tự động rơi về domain production mặc định khi build chưa cấu hình biến môi trường hoặc đang trỏ localhost.
+ */
+export function resolveSiteUrl(rawUrl = appConfig.appUrl) {
+  const cleaned = String(rawUrl || "").trim().replace(/\/+$/, "");
+  if (!cleaned || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(cleaned)) {
+    return DEFAULT_PRODUCTION_SITE_URL;
+  }
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return DEFAULT_PRODUCTION_SITE_URL;
+    }
+    return parsed.origin;
+  } catch {
+    return DEFAULT_PRODUCTION_SITE_URL;
+  }
+}
+
+export const SITE_URL = resolveSiteUrl(appConfig.appUrl);
 export const BRAND_ICON_PATH = "/icon.svg";
 export const FAVICON_PATH = "/favicon.ico";
 export const APPLE_TOUCH_ICON_PATH = "/apple-touch-icon.png";
@@ -53,6 +71,8 @@ export function buildPageMetadata({
   noIndex = false,
 } = {}) {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  const safeTitle = String(title || SITE_NAME).trim() || SITE_NAME;
+  const safeDescription = String(description || "").trim();
   const customOgImage =
     typeof ogImage === "string" && ogImage.trim() && !/\.svg($|\?)/i.test(ogImage.trim())
       ? ogImage.trim()
@@ -65,20 +85,24 @@ export function buildPageMetadata({
         width: 1280,
         height: 720,
         ...(customMime ? { type: customMime } : {}),
-        alt: `${title} — ${SITE_NAME}`,
+        alt: `${safeTitle} — ${SITE_NAME}`,
       }
     : {
         url: DEFAULT_OG_IMAGE,
         width: DEFAULT_OG_IMAGE_WIDTH,
         height: DEFAULT_OG_IMAGE_HEIGHT,
         type: "image/png",
-        alt: `${title} — ${SITE_NAME}`,
+        alt: `${safeTitle} — ${SITE_NAME}`,
       };
 
+  const ogFullTitle = safeTitle === SITE_NAME ? SITE_NAME : `${safeTitle} | ${SITE_NAME}`;
+
   const meta = {
-    title,
-    description,
-    ...(Array.isArray(keywords) && keywords.length > 0 ? { keywords } : {}),
+    title: safeTitle,
+    description: safeDescription,
+    ...(Array.isArray(keywords) && keywords.length > 0
+      ? { keywords: keywords.map((k) => String(k || "").trim()).filter(Boolean) }
+      : {}),
     ...(!noIndex
       ? {
           alternates: {
@@ -91,14 +115,14 @@ export function buildPageMetadata({
       locale: "vi_VN",
       siteName: SITE_NAME,
       url: cleanPath,
-      title: `${title} | ${SITE_NAME}`,
-      description,
+      title: ogFullTitle,
+      description: safeDescription,
       images: [ogImageEntry],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | ${SITE_NAME}`,
-      description,
+      title: ogFullTitle,
+      description: safeDescription,
       images: [customOgImage || DEFAULT_TWITTER_IMAGE],
     },
   };
@@ -350,7 +374,10 @@ export function resolveVanKhanRelatedHref(rawHref) {
 }
 
 export function serializeJsonLdSafe(schemaObj) {
-  return JSON.stringify(schemaObj ?? {}).replace(/</g, "\\u003c");
+  return JSON.stringify(schemaObj ?? {})
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
 }
 
 export function buildWebSiteJsonLd() {
@@ -400,18 +427,24 @@ export function buildArticleJsonLd({
   articleSection = "Huyền học & Văn hóa Phương Đông",
   keywords = [],
 } = {}) {
+  const safeHeadline = String(headline || SITE_NAME).trim() || SITE_NAME;
+  const safeDescription = String(description || safeHeadline).trim();
+  const cleanKeywords = Array.isArray(keywords)
+    ? keywords.map((k) => String(k || "").trim()).filter(Boolean)
+    : [];
+
   return {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline,
-    description,
+    headline: safeHeadline,
+    description: safeDescription,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": buildAbsoluteUrl(path),
     },
     inLanguage: "vi-VN",
-    articleSection,
-    ...(Array.isArray(keywords) && keywords.length > 0 ? { keywords: keywords.join(", ") } : {}),
+    articleSection: String(articleSection || "Huyền học & Văn hóa Phương Đông").trim(),
+    ...(cleanKeywords.length > 0 ? { keywords: cleanKeywords.join(", ") } : {}),
     author: {
       "@type": "Organization",
       name: SITE_NAME,
@@ -466,13 +499,17 @@ export function buildWebPageJsonLd({
 }
 
 export function buildBreadcrumbJsonLd(items = []) {
+  const validItems = Array.isArray(items)
+    ? items.filter((item) => item && String(item.name || "").trim() !== "")
+    : [];
+
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: items.map((item, idx) => ({
+    itemListElement: validItems.map((item, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
-      name: item.name,
+      name: String(item.name).trim(),
       item: buildAbsoluteUrl(item.path || "/"),
     })),
   };

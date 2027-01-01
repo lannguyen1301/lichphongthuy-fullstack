@@ -5,6 +5,8 @@ const nextAppName =
   typeof process !== "undefined" ? process.env.NEXT_PUBLIC_APP_NAME : undefined;
 const nextAppUrl =
   typeof process !== "undefined" ? process.env.NEXT_PUBLIC_APP_URL : undefined;
+const nextSiteUrl =
+  typeof process !== "undefined" ? process.env.NEXT_PUBLIC_SITE_URL : undefined;
 const nextApiBaseUrl =
   typeof process !== "undefined" ? process.env.NEXT_PUBLIC_API_BASE_URL : undefined;
 const nextMediaBaseUrl =
@@ -104,7 +106,9 @@ export function normalizeOAuthUrl(rawOauthUrl) {
 
 export const appConfig = {
   appName: String(nextAppName || metaEnv.VITE_APP_NAME || "Lịch Phong Thủy").trim(),
-  appUrl: String(nextAppUrl || metaEnv.VITE_APP_URL || "http://localhost:5173")
+  appUrl: String(
+    nextAppUrl || nextSiteUrl || metaEnv.VITE_APP_URL || "http://localhost:5173"
+  )
     .trim()
     .replace(/\/+$/, ""),
   apiBaseUrl: normalizedApiBaseUrl,

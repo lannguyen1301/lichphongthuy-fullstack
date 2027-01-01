@@ -8,11 +8,13 @@ const healthRepository = require("#repositories/health.repository.js");
  *   và thông điệp lỗi nội bộ (`includeDetails = false`).
  * - Endpoint quản trị `/api/v1/admin/system` truyền `includeDetails: true` để xem chẩn đoán đầy đủ.
  *
- * @param {{ includeDetails?: boolean }} [options]
+ * @param {{ includeDetails?: boolean, dbTimeoutMs?: number }} [options]
  */
 async function getSystemHealth(options = {}) {
   const includeDetails =
     options.includeDetails !== undefined ? Boolean(options.includeDetails) : !env.isProd;
+  const uptimeSeconds = Math.round(process.uptime());
+  const timestamp = new Date().toISOString();
 
   const redisHealth = await redisConfig.getRedisHealth();
   const publicRedis = includeDetails
@@ -26,7 +28,9 @@ async function getSystemHealth(options = {}) {
   const baseInfo = {
     service: "lichphongthuy-api",
     ...(includeDetails ? { environment: env.nodeEnv } : {}),
-    uptimeSeconds: Math.round(process.uptime()),
+    uptime: uptimeSeconds,
+    uptimeSeconds,
+    timestamp,
     redis: publicRedis,
   };
 
@@ -34,6 +38,9 @@ async function getSystemHealth(options = {}) {
     return {
       ...baseInfo,
       status: "degraded",
+      db: {
+        status: "unconfigured",
+      },
       database: includeDetails
         ? {
             status: "unconfigured",
@@ -46,34 +53,52 @@ async function getSystemHealth(options = {}) {
     };
   }
 
+  const startedAt = Date.now();
   try {
-    const dbInfo = await healthRepository.pingDatabase();
+    const dbInfo = await healthRepository.pingDatabase({
+      includeDetails,
+      timeoutMs: options.dbTimeoutMs,
+    });
+    const latencyMs = Math.max(0, Date.now() - startedAt);
     return {
       ...baseInfo,
       status: "up",
+      db: {
+        status: "up",
+        latencyMs,
+      },
       database: includeDetails
         ? {
             status: "up",
-            name: dbInfo.databaseName,
-            version: dbInfo.serverVersion,
-            serverTime: dbInfo.serverTime,
+            latencyMs,
+            ...(dbInfo?.databaseName !== undefined ? { name: dbInfo.databaseName } : {}),
+            ...(dbInfo?.serverVersion !== undefined ? { version: dbInfo.serverVersion } : {}),
+            ...(dbInfo?.serverTime !== undefined ? { serverTime: dbInfo.serverTime } : {}),
           }
         : {
             status: "up",
+            latencyMs,
           },
     };
   } catch (err) {
+    const latencyMs = Math.max(0, Date.now() - startedAt);
     return {
       ...baseInfo,
       status: "degraded",
+      db: {
+        status: "down",
+        latencyMs,
+      },
       database: includeDetails
         ? {
             status: "down",
+            latencyMs,
             target: env.db.database,
             message: err.message || err.code || "Không thể kết nối PostgreSQL",
           }
         : {
             status: "down",
+            latencyMs,
           },
     };
   }

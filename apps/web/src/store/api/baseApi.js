@@ -16,6 +16,9 @@ export const API_TAG_TYPES = [
   "AdminUsers",
   "AdminSettings",
   "AdminAuditLogs",
+  "AdminCmsPrayers",
+  "AdminCmsFigures",
+  "AdminCmsHolidays",
 ];
 
 let resetCacheHook = null;

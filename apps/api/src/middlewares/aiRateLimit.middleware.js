@@ -138,6 +138,24 @@ function createInMemoryRateLimitStore() {
 const defaultStore = createInMemoryRateLimitStore();
 const trackedDefaultRedisKeys = new Set();
 let instanceCounter = 0;
+let aiRateLimitEnabledOverride = null;
+
+function isAiRateLimitActive(explicitEnabled) {
+  if (typeof explicitEnabled === "function") {
+    return Boolean(explicitEnabled());
+  }
+  if (explicitEnabled !== undefined) {
+    return Boolean(explicitEnabled);
+  }
+  if (aiRateLimitEnabledOverride !== null) {
+    return Boolean(aiRateLimitEnabledOverride);
+  }
+  const rawEnvFlag = String(process.env.AI_RATE_LIMIT_ENABLED ?? "").trim().toLowerCase();
+  if (["false", "0", "no", "off"].includes(rawEnvFlag)) {
+    return false;
+  }
+  return true;
+}
 
 function buildTierRejectionError(tier, { isAuthUser, maxPerMin, maxPerDay, userPerDay }) {
   switch (tier) {
@@ -199,6 +217,10 @@ function createAiRateLimiter(overrides = {}) {
 
   return async function aiRateLimitMiddleware(req, res, next) {
     try {
+      if (!isAiRateLimitActive(overrides.enabled)) {
+        return next();
+      }
+
       const nowMs = Date.now();
       const dayKey = todayDateOnly(env.scheduler.timezone);
 
@@ -275,6 +297,7 @@ function createAiRateLimiter(overrides = {}) {
           }
 
           if (typeof res?.setHeader === "function") {
+            res.setHeader("X-RateLimit-Limit", String(maxPerMin));
             res.setHeader("X-RateLimit-Remaining-Minute", String(remainingMin));
             res.setHeader("X-RateLimit-Remaining-Day", String(remainingDay));
           }
@@ -383,6 +406,7 @@ function createAiRateLimiter(overrides = {}) {
       }
 
       if (typeof res?.setHeader === "function") {
+        res.setHeader("X-RateLimit-Limit", String(maxPerMin));
         res.setHeader(
           "X-RateLimit-Remaining-Minute",
           String(Math.max(0, maxPerMin - minBucket.count))
@@ -405,6 +429,10 @@ const aiRateLimit = createAiRateLimiter({
   store: defaultStore,
   useRedis: true,
 });
+
+function setAiRateLimitEnabledForTest(enabledOrNull = null) {
+  aiRateLimitEnabledOverride = enabledOrNull === null ? null : Boolean(enabledOrNull);
+}
 
 function resetAiRateLimitStore() {
   defaultStore.reset();
@@ -430,5 +458,6 @@ module.exports = {
   createInMemoryRateLimitStore,
   createAiRateLimiter,
   aiRateLimit,
+  setAiRateLimitEnabledForTest,
   resetAiRateLimitStore,
 };

@@ -1,4 +1,4 @@
-import { getVanKhanCatalog } from "@lichphongthuy/shared-engines/seo-data";
+import { getPublicVanKhanCatalog } from "@/services/cmsPublicService.js";
 import AdSlot from "@/components/ads/AdSlot.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
 import VanKhanCatalogView from "@/features/vankhan/views/VanKhanCatalogView.jsx";
@@ -26,7 +26,7 @@ export const metadata = buildPageMetadata({
 });
 
 export default async function VanKhanCatalogPage() {
-  const catalog = await getVanKhanCatalog();
+  const catalog = await getPublicVanKhanCatalog();
   const categories = catalog.categories || [];
   const items = catalog.items || [];
   const initialTodayIso = getVietnamTodayIso();

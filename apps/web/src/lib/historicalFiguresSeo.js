@@ -74,7 +74,10 @@ export function buildDanhNhanStaticParams(options = {}) {
 }
 
 export function buildDanhNhanDetailMetadata(slug, options = {}) {
-  const figure = getHistoricalFigureBySlug(slug, options);
+  const figure =
+    options && options.figure !== undefined
+      ? options.figure
+      : getHistoricalFigureBySlug(slug, options);
 
   if (!figure) {
     return buildPageMetadata({

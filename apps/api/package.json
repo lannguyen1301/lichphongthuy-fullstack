@@ -29,6 +29,7 @@
     "db:migrate:deploy": "node scripts/prisma-cli.js migrate deploy",
     "db:migrate:status": "node scripts/prisma-cli.js migrate status",
     "db:seed": "node scripts/prisma-cli.js db seed",
+    "seed:cms": "node scripts/seed-cms.js",
     "db:studio": "node scripts/prisma-cli.js studio",
     "db:backup": "node scripts/backup-db.js",
     "db:bench": "node scripts/bench-explain.js",

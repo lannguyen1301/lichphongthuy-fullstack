@@ -39,6 +39,11 @@ export const metadata = {
         sizes: "any",
       },
       {
+        url: "/icon-192.png",
+        type: "image/png",
+        sizes: "192x192",
+      },
+      {
         url: FAVICON_PATH,
         sizes: "32x32",
       },
@@ -55,6 +60,7 @@ export const metadata = {
   openGraph: {
     type: "website",
     locale: "vi_VN",
+    url: "/",
     siteName: SITE_NAME,
     title: DEFAULT_TITLE,
     description: DEFAULT_DESC,
@@ -79,6 +85,10 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf8f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#141311" },
+  ],
 };
 
 export default function RootLayout({ children }) {

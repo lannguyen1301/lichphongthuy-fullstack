@@ -6,12 +6,14 @@ import AdminOverviewTab from "@/features/admin/components/AdminOverviewTab.jsx";
 import AdminUsersTab from "@/features/admin/components/AdminUsersTab.jsx";
 import AdminControlsTab from "@/features/admin/components/AdminControlsTab.jsx";
 import AdminAuditLogsTab from "@/features/admin/components/AdminAuditLogsTab.jsx";
+import AdminCmsTab from "@/features/admin/components/AdminCmsTab.jsx";
 
 export const ADMIN_TABS = [
   { id: "overview", label: "Tổng quan", shortLabel: "Tổng quan" },
   { id: "users", label: "Người dùng", shortLabel: "Người dùng" },
   { id: "controls", label: "Điều khiển Hệ thống", shortLabel: "Hệ thống" },
   { id: "audit", label: "Nhật ký Quản trị", shortLabel: "Nhật ký" },
+  { id: "cms", label: "Nội dung (CMS)", shortLabel: "CMS" },
 ];
 
 export function AdminDashboardView({ initialTab = "overview" }) {
@@ -77,6 +79,7 @@ export function AdminDashboardView({ initialTab = "overview" }) {
         {activeTab === "users" ? <AdminUsersTab /> : null}
         {activeTab === "controls" ? <AdminControlsTab /> : null}
         {activeTab === "audit" ? <AdminAuditLogsTab /> : null}
+        {activeTab === "cms" ? <AdminCmsTab /> : null}
       </div>
     </section>
   );

@@ -373,7 +373,13 @@ export function buildDailyFengShuiDetail(dayInfo) {
   };
 }
 
-export function buildMonthCalendarCells({ year, month, selectedDate, todayDate }) {
+export function buildMonthCalendarCells({
+  year,
+  month,
+  selectedDate,
+  todayDate,
+  holidaysCatalog = null,
+}) {
   const safeYear = Math.min(MAX_CALENDAR_YEAR, Math.max(MIN_CALENDAR_YEAR, Number(year)));
   const safeMonth = Math.min(12, Math.max(1, Number(month)));
 
@@ -420,7 +426,8 @@ export function buildMonthCalendarCells({ year, month, selectedDate, todayDate }
       cellMonth,
       cellYear,
       dayInfo,
-      LunarEngine.getFullDayInfo
+      LunarEngine.getFullDayInfo,
+      holidaysCatalog
     );
 
     const isToday =

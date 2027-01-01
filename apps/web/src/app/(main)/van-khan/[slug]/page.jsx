@@ -1,9 +1,9 @@
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import {
-  getVanKhanBySlug,
-  getVanKhanCatalog,
-} from "@lichphongthuy/shared-engines/seo-data";
+  getPublicVanKhanBySlug,
+  getPublicVanKhanCatalog,
+} from "@/services/cmsPublicService.js";
 import AdSlot from "@/components/ads/AdSlot.jsx";
 import ArticleTtsBar from "@/components/bento/ArticleTtsBar.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
@@ -15,16 +15,17 @@ import {
   resolveVanKhanRelatedHref,
 } from "@/lib/seo.js";
 
-export const dynamicParams = false;
+export const revalidate = 3600;
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  const catalog = await getVanKhanCatalog();
+  const catalog = await getPublicVanKhanCatalog();
   return (catalog.items || []).map((item) => ({ slug: item.slug }));
 }
 
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;
-  const item = await getVanKhanBySlug(resolvedParams?.slug);
+  const item = await getPublicVanKhanBySlug(resolvedParams?.slug);
 
   if (!item) {
     return buildPageMetadata({
@@ -51,12 +52,12 @@ export async function generateMetadata({ params }) {
 
 export default async function VanKhanDetailPage({ params }) {
   const resolvedParams = await params;
-  const item = await getVanKhanBySlug(resolvedParams?.slug);
+  const item = await getPublicVanKhanBySlug(resolvedParams?.slug);
   if (!item) {
     notFound();
   }
 
-  const catalog = await getVanKhanCatalog();
+  const catalog = await getPublicVanKhanCatalog();
   const siblingItems = (catalog.items || []).filter(
     (other) => other.slug !== item.slug && other.category === item.category
   );

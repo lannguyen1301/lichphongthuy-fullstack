@@ -85,7 +85,8 @@ export function buildMonthlyCalendarData(year, month, options = {}) {
       sMonth,
       sYear,
       snap,
-      LunarEngine.getFullDayInfo
+      LunarEngine.getFullDayInfo,
+      options.holidaysCatalog
     );
     const isHoangDao = snap.fortuneStatus === "good";
     const isFirstSolarDay = day === 1;

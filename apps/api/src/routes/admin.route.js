@@ -1,5 +1,6 @@
 const express = require("express");
 const adminController = require("#controllers/admin.controller.js");
+const adminCmsRouter = require("#routes/adminCms.route.js");
 const validate = require("#middlewares/validate.middleware.js");
 const { requireAdmin } = require("#middlewares/auth.middleware.js");
 const {
@@ -38,5 +39,8 @@ router.get(
   validate({ query: listAuditLogsQuerySchema }),
   adminController.listAuditLogs
 );
+
+// Phân hệ Content CMS (Văn khấn, Danh nhân, Ngày lễ)
+router.use("/cms", adminCmsRouter);
 
 module.exports = router;

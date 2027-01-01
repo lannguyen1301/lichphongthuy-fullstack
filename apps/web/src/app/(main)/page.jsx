@@ -3,6 +3,7 @@ import OnThisDaySection from "@/components/history/OnThisDaySection.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
 import HomeView from "@/features/home/views/HomeView.jsx";
 import { getHomeBlocHistoryPayload } from "@/lib/homeHistoryDay.js";
+import { getPublicHolidaysCatalog } from "@/services/cmsPublicService.js";
 import {
   buildBreadcrumbJsonLd,
   buildPageMetadata,
@@ -29,9 +30,10 @@ export const metadata = buildPageMetadata({
   ],
 });
 
-export default function HomePage() {
+export default async function HomePage() {
   const todayIso = getVietnamTodayIso();
   const initialHistory = getHomeBlocHistoryPayload(todayIso);
+  const holidaysCatalog = await getPublicHolidaysCatalog();
 
   const schemas = [
     buildWebApplicationJsonLd({
@@ -45,7 +47,7 @@ export default function HomePage() {
   return (
     <>
       <JsonLd id="ld-home" data={schemas} />
-      <HomeView initialHistory={initialHistory} />
+      <HomeView initialHistory={initialHistory} holidaysCatalog={holidaysCatalog} />
       <div className="container">
         <OnThisDaySection date={todayIso} compact={true} />
         <AdSlot variant="leaderboard" slotId="home-bottom-leaderboard" />

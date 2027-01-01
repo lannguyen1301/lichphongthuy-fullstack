@@ -225,6 +225,13 @@ const appFrontendUrl = (process.env.APP_FRONTEND_URL || "http://localhost:5173")
   .trim()
   .replace(/\/+$/, "");
 
+const webRevalidateUrl = (process.env.WEB_REVALIDATE_URL || "").trim();
+const revalidateSecret = (process.env.REVALIDATE_SECRET || "").trim();
+const webRevalidateTimeoutMs = parsePositiveInt(
+  process.env.WEB_REVALIDATE_TIMEOUT_MS,
+  3000
+);
+
 const emailVerifyExpiresHours = parsePositiveInt(process.env.EMAIL_VERIFY_EXPIRES_HOURS, 24);
 const passwordResetExpiresMinutes = parsePositiveInt(
   process.env.PASSWORD_RESET_EXPIRES_MINUTES,
@@ -508,6 +515,11 @@ module.exports = {
   },
   app: {
     frontendUrl: appFrontendUrl,
+  },
+  webRevalidate: {
+    url: webRevalidateUrl,
+    secret: revalidateSecret,
+    timeoutMs: webRevalidateTimeoutMs,
   },
   db: {
     host: dbHost,

@@ -184,7 +184,7 @@ function createRateLimiter(options = {}) {
 const authStrictRateLimit = createRateLimiter({
   scope: "auth_strict",
   windowMs: env.rateLimit.authWindowMs,
-  max: env.rateLimit.authMax,
+  max: () => env.rateLimit.authMax,
   keyStrategy: "ip",
   code: "AUTH_RATE_LIMIT_EXCEEDED",
   message: "Quá nhiều yêu cầu xác thực từ địa chỉ IP của bạn. Vui lòng thử lại sau ít phút.",
@@ -194,7 +194,7 @@ const authStrictRateLimit = createRateLimiter({
 const authSessionRateLimit = createRateLimiter({
   scope: "auth_session",
   windowMs: env.rateLimit.authWindowMs,
-  max: env.rateLimit.authRefreshMax,
+  max: () => env.rateLimit.authRefreshMax,
   keyStrategy: "ip",
   code: "AUTH_RATE_LIMIT_EXCEEDED",
   message: "Tần suất làm mới phiên vượt quá giới hạn cho phép. Vui lòng thử lại sau ít giây.",
@@ -204,7 +204,7 @@ const authSessionRateLimit = createRateLimiter({
 const uploadRateLimit = createRateLimiter({
   scope: "upload",
   windowMs: env.rateLimit.uploadWindowMs,
-  max: env.rateLimit.uploadMax,
+  max: () => env.rateLimit.uploadMax,
   keyStrategy: "user_or_ip",
   code: "UPLOAD_RATE_LIMIT_EXCEEDED",
   message: "Bạn thao tác tải tệp quá nhanh. Vui lòng chờ vài phút rồi thử lại.",

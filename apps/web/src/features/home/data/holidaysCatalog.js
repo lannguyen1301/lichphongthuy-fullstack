@@ -1532,7 +1532,15 @@ export function getHolidayTagMeta(item) {
   return { label: "Kỷ niệm Việt Nam", mod: "vn" };
 }
 
-export function getHolidaysForDate(sDay, sMonth, sYear, dayInfo, getFullDayInfoFn) {
+export function getHolidaysForDate(
+  sDay,
+  sMonth,
+  sYear,
+  dayInfo,
+  getFullDayInfoFn,
+  catalog = ALL_HOLIDAYS_CATALOG
+) {
+  const sourceCatalog = Array.isArray(catalog) && catalog.length > 0 ? catalog : ALL_HOLIDAYS_CATALOG;
   const weekday = new Date(Date.UTC(sYear, sMonth - 1, sDay)).getUTCDay();
   const nthOccurrence = Math.ceil(sDay / 7);
   const termSlug = toHolidaySlug(dayInfo?.solarTerm);
@@ -1555,7 +1563,7 @@ export function getHolidaysForDate(sDay, sMonth, sYear, dayInfo, getFullDayInfoF
     return prevTermSlug;
   };
 
-  const matched = ALL_HOLIDAYS_CATALOG.filter((item) => {
+  const matched = sourceCatalog.filter((item) => {
     const type = item.calendar_type;
 
     if (type === "solar") {
@@ -1595,8 +1603,15 @@ export function getHolidaysForDate(sDay, sMonth, sYear, dayInfo, getFullDayInfoF
   return matched.sort((a, b) => getHolidayPriorityScore(b) - getHolidayPriorityScore(a));
 }
 
-export function resolveCellHolidayDisplay(sDay, sMonth, sYear, dayInfo, getFullDayInfoFn) {
-  const matched = getHolidaysForDate(sDay, sMonth, sYear, dayInfo, getFullDayInfoFn);
+export function resolveCellHolidayDisplay(
+  sDay,
+  sMonth,
+  sYear,
+  dayInfo,
+  getFullDayInfoFn,
+  catalog = ALL_HOLIDAYS_CATALOG
+) {
+  const matched = getHolidaysForDate(sDay, sMonth, sYear, dayInfo, getFullDayInfoFn, catalog);
   const gridItem = matched.find((item) => item.show_on_grid);
 
   let badgeText = "";

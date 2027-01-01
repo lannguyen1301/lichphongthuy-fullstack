@@ -55,7 +55,7 @@ function resolveDefaultScope(payload) {
   return "vn";
 }
 
-export function HomeView({ initialHistory = null }) {
+export function HomeView({ initialHistory = null, holidaysCatalog = null }) {
   const { isAuthenticated, user } = useAuth();
 
   const [calendarState, setCalendarState] = useState(() => {
@@ -353,9 +353,10 @@ export function HomeView({ initialHistory = null }) {
         selected.month,
         selected.year,
         dayInfo,
-        LunarEngine.getFullDayInfo
+        LunarEngine.getFullDayInfo,
+        holidaysCatalog
       ),
-    [selected.day, selected.month, selected.year, dayInfo]
+    [selected.day, selected.month, selected.year, dayInfo, holidaysCatalog]
   );
 
   const dayStatus = useMemo(
@@ -375,8 +376,9 @@ export function HomeView({ initialHistory = null }) {
         month: viewMonth,
         selectedDate: selected,
         todayDate: today,
+        holidaysCatalog,
       }),
-    [viewYear, viewMonth, selected, today]
+    [viewYear, viewMonth, selected, today, holidaysCatalog]
   );
 
   const vnEvents = historyPayload?.vnEvents || [];

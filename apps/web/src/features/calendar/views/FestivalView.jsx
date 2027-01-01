@@ -56,11 +56,12 @@ async function copyTextSafe(text) {
   }
 }
 
-function buildEventsForYear(year) {
+function buildEventsForYear(year, catalog = ALL_HOLIDAYS_CATALOG) {
+  const sourceCatalog = Array.isArray(catalog) && catalog.length > 0 ? catalog : ALL_HOLIDAYS_CATALOG;
   const seenSlugs = new Set();
   const built = [];
 
-  ALL_HOLIDAYS_CATALOG.forEach((raw, idx) => {
+  sourceCatalog.forEach((raw, idx) => {
     const resolved = resolveCatalogHolidayDateInYear(raw, year);
     if (!resolved) return;
 
@@ -86,6 +87,7 @@ function buildEventsForYear(year) {
 
     const guide = HOLIDAY_GUIDES_MAP[slug] || null;
     const customsText =
+      (raw.ritualGuide && String(raw.ritualGuide).trim()) ||
       guide?.customs ||
       (raw.tradition === "buddhism"
         ? "Tĩnh tâm hướng thiện, lễ Phật hoặc tụng kinh niệm Phật tại gia, ăn chay thanh tịnh và làm việc thiện lành hồi hướng bình an."
@@ -488,8 +490,12 @@ function buildHolidayPlannerPlans(year) {
   return { plans, totalDaysLabel: `~${totalDays} ngày` };
 }
 
-export function FestivalView() {
+export function FestivalView({ holidaysCatalog = null } = {}) {
   const navigate = useAppNavigate();
+  const effectiveCatalog =
+    Array.isArray(holidaysCatalog) && holidaysCatalog.length > 0
+      ? holidaysCatalog
+      : ALL_HOLIDAYS_CATALOG;
 
   const [todayParts, setTodayParts] = useState(() => readSsrAnchoredVietnamParts());
   const [isHydrated, setIsHydrated] = useState(false);
@@ -645,7 +651,10 @@ export function FestivalView() {
     };
   }, []);
 
-  const currentYearEvents = useMemo(() => buildEventsForYear(activeYear), [activeYear]);
+  const currentYearEvents = useMemo(
+    () => buildEventsForYear(activeYear, effectiveCatalog),
+    [activeYear, effectiveCatalog]
+  );
 
   const activeEvent = useMemo(() => {
     const todayIso = todayParts.isoDate;

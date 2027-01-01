@@ -2,13 +2,14 @@ import NextLink from "next/link";
 import AdSlot from "@/components/ads/AdSlot.jsx";
 import DanhNhanCatalogClient from "@/components/history/DanhNhanCatalogClient.jsx";
 import JsonLd from "@/components/seo/JsonLd.jsx";
-import { getAllHistoricalFigures } from "@/lib/historicalDay.js";
+import { getPublicFiguresCatalog } from "@/services/cmsPublicService.js";
 import {
   buildDanhNhanCatalogJsonLd,
   buildDanhNhanCatalogMetadata,
 } from "@/lib/historicalFiguresSeo.js";
 
 export const dynamic = "force-static";
+export const revalidate = 3600;
 
 export const metadata = buildDanhNhanCatalogMetadata();
 
@@ -24,14 +25,16 @@ function extractFigureMonths(fig) {
   const bMonth = parseMonth(fig.ngaySinh);
   const dMonth = parseMonth(fig.ngayMat);
   const pMonth = Number(fig.pinnedDate?.month);
+  const cMonth = Number(fig.birthMonth);
   if (bMonth) months.add(bMonth);
   if (dMonth) months.add(dMonth);
   if (Number.isInteger(pMonth) && pMonth >= 1 && pMonth <= 12) months.add(pMonth);
+  if (Number.isInteger(cMonth) && cMonth >= 1 && cMonth <= 12) months.add(cMonth);
   return Array.from(months).sort((a, b) => a - b);
 }
 
-export default function DanhNhanCatalogPage() {
-  const figures = getAllHistoricalFigures();
+export default async function DanhNhanCatalogPage() {
+  const figures = await getPublicFiguresCatalog();
   const catalogJsonLd = buildDanhNhanCatalogJsonLd(figures);
 
   const catalogItems = figures.map((fig) => ({
