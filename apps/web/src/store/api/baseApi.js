@@ -11,6 +11,11 @@ export const API_TAG_TYPES = [
   "SavedReading",
   "ReadingStats",
   "Floorplans",
+  "PublicConfig",
+  "AdminOverview",
+  "AdminUsers",
+  "AdminSettings",
+  "AdminAuditLogs",
 ];
 
 let resetCacheHook = null;

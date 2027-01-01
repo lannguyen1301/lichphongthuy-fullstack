@@ -8,6 +8,8 @@ import {
   useAppPathname,
 } from "@/lib/navigation.jsx";
 import { useTheme } from "@/hooks/useTheme.js";
+import { useAuth } from "@/hooks/useAuth.jsx";
+import { isAdminUser } from "@/utils/adminRole.js";
 import { useDismissibleLayer } from "@/hooks/useDismissibleLayer.js";
 
 export const DEFAULT_SIDEBAR_ITEMS = [
@@ -384,6 +386,8 @@ export function Sidebar({
   const [mobileExpandedKey, setMobileExpandedKey] = useState(activeGroupKey);
 
   const { theme, setTheme, colorMode, setColorMode, elements, colorModes } = useTheme();
+  const { isAuthenticated, user } = useAuth();
+  const isAdmin = isAuthenticated && isAdminUser(user);
   const handleConverterTrigger = onOpenConverter || onQuickAction;
 
   useEffect(() => {
@@ -657,6 +661,22 @@ export function Sidebar({
 
         {/* Tiện ích gom từ Header xuống ngăn kéo Mobile (< 768px) */}
         <div className="sidebar__mobile-tools" aria-label="Tiện ích nhanh trên di động">
+          {isAdmin ? (
+            <Link
+              to="/admin"
+              className="sidebar__mobile-action sidebar__mobile-action--admin"
+              data-admin-entry="sidebar"
+              onClick={() => onClose?.()}
+            >
+              <img
+                src="/assets/icons/utilities.svg"
+                alt=""
+                aria-hidden="true"
+                className="sidebar__mobile-action-icon"
+              />
+              <span>Quản trị hệ thống (/admin)</span>
+            </Link>
+          ) : null}
           {handleConverterTrigger ? (
             <button
               type="button"

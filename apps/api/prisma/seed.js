@@ -348,6 +348,19 @@ async function runSeed({ prisma = null, allowProduction = false } = {}) {
     },
   });
 
+  // 6. Khởi tạo bản ghi singleton cấu hình vận hành hệ thống (không ghi đè cấu hình đã chỉnh)
+  await client.systemSetting.upsert({
+    where: { key: "global" },
+    update: {},
+    create: {
+      key: "global",
+      aiEnabled: true,
+      announcementEnabled: false,
+      announcementText: "",
+      announcementTone: "info",
+    },
+  });
+
   return {
     adminEmail: adminUser.email,
     demoEmail: demoUser.email,

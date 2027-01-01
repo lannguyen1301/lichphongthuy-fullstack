@@ -9,6 +9,7 @@ import {
 } from "@/lib/navigation.jsx";
 import { useTheme } from "@/hooks/useTheme.js";
 import { useAuth } from "@/hooks/useAuth.jsx";
+import { isAdminUser } from "@/utils/adminRole.js";
 import { useDebounce } from "@/hooks/useDebounce.js";
 import { useDismissibleLayer } from "@/hooks/useDismissibleLayer.js";
 import UserAvatar from "@/components/common/UserAvatar.jsx";
@@ -2579,6 +2580,24 @@ export function Header({
                       </div>
 
                       <div className="header__profile-menu">
+                        {isAdminUser(user) ? (
+                          <Link
+                            to="/admin"
+                            role="menuitem"
+                            data-admin-entry="header"
+                            className="header__profile-link header__profile-link--admin"
+                            onClick={closePopovers}
+                          >
+                            <img
+                              src="/assets/icons/utilities.svg"
+                              alt=""
+                              aria-hidden="true"
+                              className="icon"
+                            />
+                            <span>Quản trị hệ thống</span>
+                            <span className="header__profile-admin-badge">Admin</span>
+                          </Link>
+                        ) : null}
                         <Link
                           to="/ho-so"
                           role="menuitem"

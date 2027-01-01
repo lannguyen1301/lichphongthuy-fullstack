@@ -28,6 +28,21 @@ enum UserRole {
   @@map("user_role")
 }
 
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+
+  @@map("user_status")
+}
+
+enum AnnouncementTone {
+  info
+  warning
+  danger
+
+  @@map("announcement_tone")
+}
+
 enum GenderType {
   male
   female
@@ -70,24 +85,31 @@ model User {
   email          String      @unique(map: "users_email_key") @db.VarChar(255)
   passwordHash   String      @map("password_hash") @db.VarChar(255)
   fullName       String      @map("full_name") @db.VarChar(120)
-  avatarUrl      String?     @map("avatar_url")
-  role           UserRole    @default(user)
-  isVerified     Boolean     @default(false) @map("is_verified")
-  themeElement   ElementType @default(earth) @map("theme_element")
-  birthDate      DateTime?   @map("birth_date") @db.Date
-  birthHourKnown Boolean     @default(false) @map("birth_hour_known")
-  birthHourKey   String?     @map("birth_hour_key") @db.VarChar(20)
-  gender         GenderType?
-  veganSchedule  Json?       @map("vegan_schedule")
-  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  avatarUrl       String?     @map("avatar_url")
+  role            UserRole    @default(user)
+  status          UserStatus  @default(ACTIVE)
+  suspendedAt     DateTime?   @map("suspended_at") @db.Timestamptz(6)
+  suspendedReason String?     @map("suspended_reason") @db.VarChar(500)
+  isVerified      Boolean     @default(false) @map("is_verified")
+  themeElement    ElementType @default(earth) @map("theme_element")
+  birthDate       DateTime?   @map("birth_date") @db.Date
+  birthHourKnown  Boolean     @default(false) @map("birth_hour_known")
+  birthHourKey    String?     @map("birth_hour_key") @db.VarChar(20)
+  gender          GenderType?
+  veganSchedule   Json?       @map("vegan_schedule")
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  refreshTokens      RefreshToken[]
-  emailVerifications EmailVerification[]
-  familyMembers      FamilyMember[]
-  savedReadings      SavedReading[]
-  aiSessions         AiSession[]
+  refreshTokens         RefreshToken[]
+  emailVerifications    EmailVerification[]
+  familyMembers         FamilyMember[]
+  savedReadings         SavedReading[]
+  aiSessions            AiSession[]
+  updatedSystemSettings SystemSetting[]     @relation("SystemSettingUpdatedBy")
+  adminAuditLogs        AdminAuditLog[]     @relation("AdminAuditActor")
 
+  @@index([status, createdAt(sort: Desc)], map: "idx_users_status_created")
+  @@index([role, status], map: "idx_users_role_status")
   @@map("users")
 }
 
@@ -209,4 +231,36 @@ model AiResponseCache {
 
   @@index([expiresAt], map: "idx_ai_response_cache_expires_at")
   @@map("ai_response_cache")
+}
+
+model SystemSetting {
+  key                 String           @id @default("global") @db.VarChar(40)
+  aiEnabled           Boolean          @default(true) @map("ai_enabled")
+  announcementEnabled Boolean          @default(false) @map("announcement_enabled")
+  announcementText    String           @default("") @map("announcement_text") @db.VarChar(500)
+  announcementTone    AnnouncementTone @default(info) @map("announcement_tone")
+  updatedAt           DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedById         String?          @map("updated_by_id") @db.Uuid
+
+  updatedBy User? @relation("SystemSettingUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "system_settings_updated_by_id_fkey")
+
+  @@map("system_settings")
+}
+
+model AdminAuditLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  adminId    String?  @map("admin_id") @db.Uuid
+  action     String   @db.VarChar(80)
+  targetType String   @map("target_type") @db.VarChar(60)
+  targetId   String?  @map("target_id") @db.VarChar(120)
+  metadata   Json     @default("{}")
+  ip         String?  @db.VarChar(64)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  admin User? @relation("AdminAuditActor", fields: [adminId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "admin_audit_logs_admin_id_fkey")
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "idx_admin_audit_logs_created")
+  @@index([action, createdAt(sort: Desc)], map: "idx_admin_audit_logs_action_created")
+  @@index([adminId, createdAt(sort: Desc)], map: "idx_admin_audit_logs_admin_created")
+  @@map("admin_audit_logs")
 }

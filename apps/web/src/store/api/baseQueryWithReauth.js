@@ -131,6 +131,16 @@ export function createBaseQueryWithReauth({ onSessionCleared } = {}) {
       result.error?.data?.code ||
       "";
 
+    // Tài khoản vừa bị quản trị viên khóa trên phiên đang đăng nhập -> dọn phiên ngay và trả thông báo 403 rõ ràng
+    if (status === 403 && errorCode === "ACCOUNT_SUSPENDED" && !skipAuth && !skipReauth) {
+      if (selectIsAuthenticated(api.getState())) {
+        clearCrossTabAuthSnapshot(runtimeExtra.storageTarget);
+        api.dispatch(clearSession({ expired: false }));
+        onSessionCleared?.(api.dispatch);
+      }
+      return { error: normalizeRtkError(result.error) };
+    }
+
     // Nếu không phải 401 hoặc endpoint công khai (login/register/verify/forgot/reset) -> trả lỗi chuẩn hóa ngay
     if (status !== 401 || skipReauth || errorCode === "INVALID_CREDENTIALS") {
       return { error: normalizeRtkError(result.error) };

@@ -1,0 +1,1249 @@
+// scss/pages/_admin.scss
+// Admin Ops Dashboard (/admin) — chuẩn Bento UI 5 hành × Light/Dark, BEM thuần, 0 tràn ngang PC & Mobile
+@use "../abstracts" as abs;
+
+// Lối vào Admin kín đáo trong Profile Dropdown & Mobile Sidebar
+.header__profile-link--admin {
+    background-color: var(--primary-soft-bg);
+    border: 1px solid color-mix(in srgb, var(--primary-color) 32%, var(--border-color));
+    color: var(--primary-text, var(--primary-color));
+    font-weight: 800;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+    }
+}
+
+.header__profile-admin-badge {
+    margin-left: auto;
+    padding: 0.16rem 0.65rem;
+    border-radius: 99.9rem;
+    background-color: var(--primary-color);
+    color: #ffffff;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.sidebar__mobile-action--admin {
+    border-color: var(--primary-color);
+    background-color: var(--primary-soft-bg);
+    color: var(--primary-text, var(--primary-color));
+    font-weight: 800;
+}
+
+// ==========================================================================
+// 1. MÀN HÌNH 403 FORBIDDEN (AdminGuard)
+// ==========================================================================
+.admin-forbidden {
+    padding: 3.6rem 0 4.8rem;
+
+    &__card {
+        @extend %bentoCardElevated;
+        max-width: 56rem;
+        margin: 0 auto;
+        padding: 3.4rem 3.2rem;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.4rem;
+
+        @include abs.screen(sm) {
+            padding: 2.4rem 1.8rem;
+            border-radius: 2rem;
+        }
+    }
+
+    &__code {
+        @extend %pillBadge;
+        background-color: var(--status-bad-bg);
+        border: 1px solid var(--status-bad-border);
+        color: var(--status-bad-text);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: clamp(2rem, 2.6vw, 2.6rem);
+        font-weight: 800;
+        line-height: 1.3;
+        color: var(--text-color);
+    }
+
+    &__desc {
+        margin: 0;
+        font-size: 1.45rem;
+        line-height: 1.65;
+        color: var(--text-muted);
+        overflow-wrap: anywhere;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 0.8rem;
+    }
+}
+
+// ==========================================================================
+// 2. TRANG ADMIN DASHBOARD CHÍNH
+// ==========================================================================
+.admin-page {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+    padding-bottom: abs.$gap-section-default;
+    overflow-x: clip;
+
+    @include abs.screen(md) {
+        gap: 1.6rem;
+    }
+}
+
+.admin-hero {
+    @extend %bentoCard;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2rem;
+    padding: 2.6rem 3rem;
+    background-color: var(--primary-color);
+    border-color: var(--primary-hover);
+    color: #ffffff;
+
+    @include abs.screen(md) {
+        padding: 2rem 1.8rem;
+        border-radius: 2rem;
+        gap: 1.4rem;
+    }
+
+    &__copy {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        min-width: 0;
+        flex: 1 1 32rem;
+    }
+
+    &__eyebrow-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    &__eyebrow,
+    &__role-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.3rem 1rem;
+        border-radius: 99.9rem;
+        font-size: 1.15rem;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        background-color: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        color: #ffffff;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: clamp(2.1rem, 2.8vw, 2.9rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+        color: #ffffff;
+    }
+
+    &__desc {
+        margin: 0;
+        font-size: 1.42rem;
+        line-height: 1.55;
+        color: rgba(255, 255, 255, 0.9);
+        max-width: 66rem;
+    }
+
+    &__actor {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        min-width: 0;
+        max-width: 100%;
+        padding: 1.3rem 1.7rem;
+        border-radius: 1.8rem;
+        background-color: rgba(0, 0, 0, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+
+        @include abs.screen(sm) {
+            width: 100%;
+        }
+    }
+
+    &__actor-label {
+        font-size: 1.12rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: rgba(255, 255, 255, 0.78);
+    }
+
+    &__actor-name {
+        font-size: 1.52rem;
+        font-weight: 800;
+        color: #ffffff;
+        overflow-wrap: anywhere;
+    }
+
+    &__actor-email {
+        font-size: 1.28rem;
+        color: rgba(255, 255, 255, 0.88);
+        overflow-wrap: anywhere;
+    }
+}
+
+// Thanh 4 Tab Bento
+.admin-tabs {
+    @extend %bentoCard;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.6rem;
+    padding: 0.65rem;
+    border-radius: 1.8rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-radius: 1.6rem;
+    }
+
+    &__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 4.4rem;
+        padding: 0.8rem 1.2rem;
+        border-radius: 1.25rem;
+        border: 1px solid transparent;
+        background-color: transparent;
+        font-size: 1.38rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-align: center;
+        cursor: pointer;
+        transition:
+            background-color 0.18s ease,
+            color 0.18s ease,
+            border-color 0.18s ease;
+
+        @include abs.screen(sm) {
+            min-height: 4rem;
+            padding: 0.65rem 0.8rem;
+            font-size: 1.28rem;
+        }
+
+        &:hover,
+        &:focus-visible {
+            color: var(--primary-text, var(--primary-color));
+            background-color: var(--bg-surface);
+        }
+
+        &.is-active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-hover);
+            color: #ffffff;
+            font-weight: 800;
+            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        }
+    }
+}
+
+.admin-tabpanel {
+    min-width: 0;
+}
+
+.admin-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+    min-width: 0;
+
+    &__bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem 1.6rem;
+    }
+
+    &__title {
+        margin: 0 0 0.35rem;
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-color);
+
+        @include abs.screen(sm) {
+            font-size: 1.8rem;
+        }
+    }
+
+    &__sub {
+        margin: 0;
+        font-size: 1.38rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+
+    &__meta {
+        font-size: 1.24rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        overflow-wrap: anywhere;
+    }
+}
+
+// ==========================================================================
+// 3. SHARED ADMIN PRIMITIVES (SURFACE, BADGE, BUTTON, INPUT)
+// ==========================================================================
+.admin-surface {
+    @extend %bentoCard;
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    padding: 2.2rem 2.4rem;
+    min-width: 0;
+
+    @include abs.screen(sm) {
+        padding: 1.7rem 1.5rem;
+        border-radius: 1.8rem;
+    }
+
+    &__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem 1.4rem;
+    }
+
+    &__title {
+        margin: 0 0 0.35rem;
+        font-size: 1.72rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__sub {
+        margin: 0;
+        font-size: 1.34rem;
+        line-height: 1.55;
+        color: var(--text-muted);
+
+        code {
+            padding: 0.1rem 0.45rem;
+            border-radius: 0.5rem;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            font-size: 1.2rem;
+        }
+    }
+}
+
+.admin-empty {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 14rem;
+    font-size: 1.42rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.admin-badge {
+    @extend %pillBadge;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    color: var(--text-color);
+
+    &--good {
+        background-color: var(--status-good-bg);
+        border-color: var(--status-good-border);
+        color: var(--status-good-text);
+    }
+
+    &--warn {
+        background-color: var(--status-warn-bg);
+        border-color: var(--status-warn-border);
+        color: var(--status-warn-text);
+    }
+
+    &--bad {
+        background-color: var(--status-bad-bg);
+        border-color: var(--status-bad-border);
+        color: var(--status-bad-text);
+    }
+
+    &--info {
+        background-color: var(--status-info-bg);
+        border-color: var(--status-info-border);
+        color: var(--status-info-text);
+    }
+
+    &--neutral {
+        background-color: var(--bg-surface);
+        border-color: var(--border-color);
+        color: var(--text-muted);
+    }
+}
+
+.admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 4.2rem;
+    padding: 0 1.6rem;
+    border-radius: 1.25rem;
+    border: 1.5px solid var(--border-color);
+    background-color: var(--bg-surface);
+    font-size: 1.36rem;
+    font-weight: 800;
+    color: var(--text-color);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        color 0.16s ease,
+        opacity 0.16s ease;
+
+    &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    &--sm {
+        min-height: 3.5rem;
+        padding: 0 1.2rem;
+        border-radius: 1rem;
+        font-size: 1.26rem;
+    }
+
+    &--primary {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+
+        &:hover:not(:disabled),
+        &:focus-visible:not(:disabled) {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+    }
+
+    &--outline {
+        background-color: var(--body-bg);
+        border-color: var(--border-color);
+        color: var(--text-color);
+
+        &:hover:not(:disabled),
+        &:focus-visible:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-text, var(--primary-color));
+        }
+    }
+
+    &--danger {
+        background-color: var(--status-bad-bg);
+        border-color: var(--status-bad-border);
+        color: var(--status-bad-text);
+
+        &:hover:not(:disabled),
+        &:focus-visible:not(:disabled) {
+            filter: brightness(0.96);
+        }
+    }
+
+    &--danger-solid {
+        background-color: var(--color-danger);
+        border-color: var(--color-danger);
+        color: #ffffff;
+
+        &:hover:not(:disabled),
+        &:focus-visible:not(:disabled) {
+            filter: brightness(0.92);
+        }
+    }
+
+    &--success {
+        background-color: var(--status-good-bg);
+        border-color: var(--status-good-border);
+        color: var(--status-good-text);
+    }
+}
+
+.admin-input,
+.admin-select {
+    @extend %bentoInput;
+}
+
+.admin-textarea {
+    width: 100%;
+    padding: 1.2rem 1.4rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.4rem;
+    font-family: inherit;
+    font-size: 1.4rem;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--text-color);
+    resize: vertical;
+    min-height: 8.8rem;
+    @extend %transTheme;
+
+    @include abs.screen(md) {
+        font-size: 1.6rem;
+    }
+
+    &:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        box-shadow: 0 0 0 3px var(--primary-soft-bg);
+    }
+}
+
+// ==========================================================================
+// 4. TAB 1 — OVERVIEW KPI & PROVIDER CARDS
+// ==========================================================================
+.admin-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.6rem;
+
+    @include abs.screen(xl) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+    }
+}
+
+.admin-kpi-card {
+    @extend %bentoCard;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 2rem;
+    min-width: 0;
+
+    &__label {
+        font-size: 1.22rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+
+    &__value {
+        font-size: clamp(2.6rem, 3vw, 3.2rem);
+        font-weight: 800;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-color);
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+        margin-top: auto;
+    }
+
+    &__hint {
+        font-size: 1.24rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    &__chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.85rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.18rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+
+    &--skeleton {
+        min-height: 14rem;
+    }
+}
+
+.admin-skeleton {
+    display: block;
+    border-radius: 0.8rem;
+    background-color: var(--bg-surface);
+
+    &--sm {
+        width: 55%;
+        height: 1.4rem;
+    }
+
+    &--lg {
+        width: 40%;
+        height: 3rem;
+    }
+
+    &--md {
+        width: 80%;
+        height: 1.8rem;
+        margin-top: auto;
+    }
+}
+
+.admin-overview-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 1.8rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-provider-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-provider-card {
+    @extend %bentoSubCard;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    padding: 1.6rem;
+    min-width: 0;
+
+    &__top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+    }
+
+    &__title-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    &__name {
+        font-size: 1.54rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        margin: 0;
+
+        dt {
+            font-size: 1.16rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        dd {
+            margin: 0;
+            font-size: 1.62rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-color);
+        }
+    }
+}
+
+.admin-health-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    &__item {
+        @extend %bentoSubCard;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.35rem 1.5rem;
+
+        > div {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            min-width: 0;
+            flex: 1 1 18rem;
+
+            strong {
+                font-size: 1.42rem;
+                font-weight: 800;
+                color: var(--text-color);
+            }
+
+            span {
+                font-size: 1.24rem;
+                color: var(--text-muted);
+                overflow-wrap: anywhere;
+            }
+        }
+    }
+}
+
+// ==========================================================================
+// 5. TAB 2 — USERS MANAGEMENT (DESKTOP TABLE + MOBILE CARDS)
+// ==========================================================================
+.admin-filters {
+    @extend %bentoCard;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.5rem 1.8rem;
+    border-radius: 1.8rem;
+
+    @include abs.screen(sm) {
+        padding: 1.3rem;
+    }
+
+    &__search {
+        flex: 1 1 24rem;
+        min-width: 0;
+    }
+
+    &__selects {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        flex: 0 1 38rem;
+
+        @include abs.screen(md) {
+            flex: 1 1 100%;
+        }
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+.admin-table-wrap {
+    @extend %bentoCard;
+    overflow: hidden;
+
+    @include abs.screen(lg) {
+        display: none;
+    }
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+        padding: 1.4rem 1.6rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 1.35rem;
+        color: var(--text-color);
+        vertical-align: middle;
+    }
+
+    th {
+        background-color: var(--bg-surface);
+        font-size: 1.2rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    tbody tr.is-suspended {
+        background-color: color-mix(in srgb, var(--status-bad-bg) 35%, transparent);
+    }
+
+    &__actions-col {
+        text-align: right !important;
+        white-space: nowrap;
+    }
+}
+
+.admin-user-cell {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    min-width: 0;
+
+    &__avatar {
+        width: 4rem;
+        height: 4rem;
+        border-radius: 1.2rem;
+        flex-shrink: 0;
+        font-size: 1.38rem;
+        font-weight: 800;
+    }
+
+    &__copy {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        min-width: 0;
+
+        strong {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.42rem;
+            font-weight: 800;
+            color: var(--text-color);
+            overflow-wrap: anywhere;
+        }
+
+        span {
+            font-size: 1.26rem;
+            color: var(--text-muted);
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__reason {
+        margin: 0.2rem 0 0;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--status-bad-text);
+        overflow-wrap: anywhere;
+    }
+}
+
+.admin-user-metrics {
+    font-size: 1.28rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.admin-user-cards {
+    display: none;
+
+    @include abs.screen(lg) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.4rem;
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-user-card {
+    @extend %bentoCard;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    padding: 1.6rem;
+    border-radius: 1.8rem;
+    min-width: 0;
+
+    &.is-suspended {
+        border-color: var(--status-bad-border);
+    }
+
+    &__badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+    }
+
+    &__foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        padding-top: 1rem;
+        border-top: 1px dashed var(--border-color);
+    }
+
+    &__date {
+        font-size: 1.22rem;
+        color: var(--text-muted);
+    }
+}
+
+.admin-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem;
+
+    &__info {
+        font-size: 1.34rem;
+        color: var(--text-muted);
+
+        strong {
+            color: var(--text-color);
+        }
+    }
+}
+
+.admin-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+
+    &__desc {
+        margin: 0;
+        font-size: 1.42rem;
+        line-height: 1.6;
+        color: var(--text-muted);
+
+        strong {
+            color: var(--text-color);
+            overflow-wrap: anywhere;
+        }
+    }
+}
+
+// ==========================================================================
+// 6. TAB 3 — SYSTEM CONTROLS & LIVE ANNOUNCEMENT PREVIEW
+// ==========================================================================
+.admin-controls-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 1.8rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-toggle-row {
+    @extend %bentoSubCard;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.4rem;
+    padding: 1.5rem 1.7rem;
+
+    &__copy {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        min-width: 0;
+
+        strong {
+            font-size: 1.46rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+
+        span {
+            font-size: 1.28rem;
+            line-height: 1.45;
+            color: var(--text-muted);
+        }
+    }
+}
+
+.admin-switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 5.4rem;
+    height: 3rem;
+    padding: 0;
+    border-radius: 99.9rem;
+    border: 1.5px solid var(--border-color);
+    background-color: var(--body-bg);
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+
+    &__thumb {
+        position: absolute;
+        top: 0.3rem;
+        left: 0.35rem;
+        width: 2.1rem;
+        height: 2.1rem;
+        border-radius: 50%;
+        background-color: var(--text-muted);
+        transition:
+            transform 0.2s ease,
+            background-color 0.2s ease;
+    }
+
+    &.is-checked {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+
+        .admin-switch__thumb {
+            transform: translateX(2.35rem);
+            background-color: #ffffff;
+        }
+    }
+}
+
+.admin-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    &__label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    &__label {
+        font-size: 1.32rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__counter {
+        font-size: 1.2rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-muted);
+    }
+}
+
+.admin-tone-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-tone-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: 1.4rem;
+    border: 1.5px solid var(--border-color);
+    background-color: var(--bg-surface);
+    text-align: left;
+    cursor: pointer;
+    transition:
+        border-color 0.16s ease,
+        background-color 0.16s ease;
+
+    strong {
+        font-size: 1.34rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    span {
+        font-size: 1.18rem;
+        line-height: 1.35;
+        color: var(--text-muted);
+    }
+
+    &--info.is-active {
+        border-color: var(--status-info-border);
+        background-color: var(--status-info-bg);
+
+        strong {
+            color: var(--status-info-text);
+        }
+    }
+
+    &--warning.is-active {
+        border-color: var(--status-warn-border);
+        background-color: var(--status-warn-bg);
+
+        strong {
+            color: var(--status-warn-text);
+        }
+    }
+
+    &--danger.is-active {
+        border-color: var(--status-bad-border);
+        background-color: var(--status-bad-bg);
+
+        strong {
+            color: var(--status-bad-text);
+        }
+    }
+}
+
+.admin-preview-box {
+    @extend %bentoSubCard;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.4rem 1.6rem;
+    border-style: dashed;
+
+    &__label {
+        font-size: 1.18rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+
+    &__empty {
+        margin: 0;
+        font-size: 1.3rem;
+        color: var(--text-muted);
+    }
+}
+
+.admin-controls-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 1rem;
+
+    @include abs.screen(sm) {
+        flex-direction: column-reverse;
+
+        .admin-btn {
+            width: 100%;
+        }
+    }
+}
+
+// ==========================================================================
+// 7. TAB 4 — AUDIT LOGS TIMELINE
+// ==========================================================================
+.admin-audit-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.admin-chip {
+    @extend %filterChip;
+}
+
+.admin-audit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.admin-audit-item {
+    @extend %bentoCard;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.7rem 2rem;
+    border-radius: 1.8rem;
+    min-width: 0;
+
+    @include abs.screen(sm) {
+        padding: 1.4rem;
+    }
+
+    &__top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+    }
+
+    &__left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.7rem;
+    }
+
+    &__code {
+        padding: 0.2rem 0.7rem;
+        border-radius: 0.7rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__time {
+        font-size: 1.24rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-muted);
+    }
+
+    &__detail {
+        margin: 0;
+        font-size: 1.4rem;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--text-color);
+        overflow-wrap: anywhere;
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.4rem;
+        padding-top: 0.8rem;
+        border-top: 1px dashed var(--border-color);
+        font-size: 1.24rem;
+        color: var(--text-muted);
+
+        strong {
+            color: var(--text-color);
+        }
+
+        code {
+            font-size: 1.18rem;
+            color: var(--text-color);
+        }
+    }
+}

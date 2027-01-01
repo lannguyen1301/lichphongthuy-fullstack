@@ -3,7 +3,13 @@
 import { Suspense, useCallback, useState } from "react";
 import AppErrorBoundary from "@/components/common/AppErrorBoundary.jsx";
 import PageLoader from "@/components/common/PageLoader.jsx";
-import { ConverterModal, Footer, Header, Sidebar } from "@/components/bento/index.js";
+import {
+  ConverterModal,
+  Footer,
+  Header,
+  Sidebar,
+  SiteAnnouncementBanner,
+} from "@/components/bento/index.js";
 import { useAppPathname } from "@/lib/navigation.jsx";
 
 export function MainLayout({ children }) {
@@ -48,6 +54,7 @@ export function MainLayout({ children }) {
       />
 
       <main id="main-content" className="app-shell__main">
+        <SiteAnnouncementBanner />
         <AppErrorBoundary resetKey={pathname}>
           <Suspense fallback={<PageLoader />}>
             {children ?? null}

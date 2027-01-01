@@ -27,6 +27,7 @@
     "db:seed": "npm --workspace=apps/api run db:seed",
     "db:studio": "npm --workspace=apps/api run db:studio",
     "db:backup": "npm --workspace=apps/api run db:backup",
+    "promote:admin": "node apps/api/scripts/promote-admin.js",
     "test:api": "npm --workspace=apps/api run test",
     "test:engines": "npm --workspace=packages/shared-engines run test",
     "test:web": "npm --workspace=apps/web run test",

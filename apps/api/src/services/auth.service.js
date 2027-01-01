@@ -35,6 +35,9 @@ function sanitizeUser(row) {
     fullName: row.full_name,
     avatarUrl: row.avatar_url,
     role: row.role,
+    status: row.status || "ACTIVE",
+    suspendedAt: row.suspended_at || null,
+    suspendedReason: row.suspended_reason || null,
     isVerified: row.is_verified,
     themeElement: row.theme_element,
     birthDate: row.birth_date,
@@ -45,6 +48,17 @@ function sanitizeUser(row) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+function isAccountSuspended(userRow) {
+  return String(userRow?.status || "ACTIVE").trim().toUpperCase() === "SUSPENDED";
+}
+
+function buildSuspendedAccountError() {
+  return ApiError.forbidden(
+    "Tài khoản của bạn đã bị tạm khóa. Vui lòng liên hệ quản trị viên để được hỗ trợ.",
+    { code: "ACCOUNT_SUSPENDED" }
+  );
 }
 
 async function issueSessionTokens(userRow, { userAgent = null, ipAddress = null } = {}, client = null) {
@@ -139,6 +153,7 @@ async function register({ email, password, fullName, themeElement = "earth" }, m
   }
 
   const passwordHash = await bcrypt.hash(password, env.auth.bcryptSaltRounds);
+  const initialRole = env.auth.isAdminEmail(normalizedEmail) ? "admin" : "user";
 
   let createdUser;
   try {
@@ -147,6 +162,7 @@ async function register({ email, password, fullName, themeElement = "earth" }, m
       passwordHash,
       fullName: fullName.trim(),
       themeElement,
+      role: initialRole,
     });
   } catch (err) {
     if (prismaConfig.isUniqueConstraintError(err)) {
@@ -199,10 +215,26 @@ async function login({ email, password }, meta = {}) {
     });
   }
 
-  const tokens = await issueSessionTokens(userRow, meta);
+  if (isAccountSuspended(userRow)) {
+    throw buildSuspendedAccountError();
+  }
+
+  let effectiveUser = userRow;
+  if (
+    env.auth.isAdminEmail(normalizedEmail) &&
+    String(userRow.role || "").toLowerCase() !== "admin" &&
+    typeof userRepository.updateRole === "function"
+  ) {
+    const promoted = await userRepository.updateRole(userRow.id, "admin");
+    if (promoted) {
+      effectiveUser = promoted;
+    }
+  }
+
+  const tokens = await issueSessionTokens(effectiveUser, meta);
 
   return {
-    user: sanitizeUser(userRow),
+    user: sanitizeUser(effectiveUser),
     tokens,
   };
 }
@@ -257,7 +289,7 @@ async function refresh({ refreshToken }, meta = {}) {
       );
     }
 
-    // 4. Đảm bảo chủ sở hữu token vẫn tồn tại hợp lệ
+    // 4. Đảm bảo chủ sở hữu token vẫn tồn tại hợp lệ và không bị tạm khóa
     const userRow = await userRepository.findById(storedToken.user_id, tx);
     if (!userRow || userRow.id !== payload.sub) {
       await refreshTokenRepository.revokeByTokenHash(incomingHash, tx);
@@ -266,6 +298,11 @@ async function refresh({ refreshToken }, meta = {}) {
           code: "USER_NOT_FOUND",
         })
       );
+    }
+
+    if (isAccountSuspended(userRow)) {
+      await refreshTokenRepository.revokeAllActiveByUserId(userRow.id, tx);
+      return prismaConfig.commitAndThrow(buildSuspendedAccountError());
     }
 
     // 5. Xoay vòng cấp cặp token mới và liên kết replaced_by_token_hash
@@ -336,6 +373,9 @@ async function getMe(userId) {
     throw ApiError.unauthorized("Không tìm thấy tài khoản người dùng", {
       code: "USER_NOT_FOUND",
     });
+  }
+  if (isAccountSuspended(userRow)) {
+    throw buildSuspendedAccountError();
   }
   return {
     user: sanitizeUser(userRow),

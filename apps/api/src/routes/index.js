@@ -10,6 +10,7 @@ const readingRouter = require("#routes/reading.route.js");
 const aiRouter = require("#routes/ai.route.js");
 const uploadRouter = require("#routes/upload.route.js");
 const adminRouter = require("#routes/admin.route.js");
+const systemRouter = require("#routes/system.route.js");
 
 const router = express.Router();
 
@@ -24,5 +25,6 @@ router.use("/readings", readingRouter);
 router.use("/ai", aiRouter);
 router.use("/uploads", uploadRouter);
 router.use("/admin", adminRouter);
+router.use("/system", systemRouter);
 
 module.exports = router;

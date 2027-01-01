@@ -7,6 +7,7 @@ export default function robots() {
         userAgent: "*",
         allow: "/",
         disallow: [
+          "/admin",
           "/ho-so",
           "/dang-nhap",
           "/dang-ky",

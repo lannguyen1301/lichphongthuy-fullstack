@@ -154,6 +154,33 @@ const bcryptSaltRounds =
       ? 4
       : 12;
 
+function parseAdminEmails(rawValue) {
+  if (!rawValue || typeof rawValue !== "string") return [];
+  const seen = new Set();
+  const list = [];
+  for (const part of rawValue.split(",")) {
+    const email = part.trim().toLowerCase();
+    if (!email || !email.includes("@") || seen.has(email)) continue;
+    seen.add(email);
+    list.push(email);
+  }
+  return list;
+}
+
+const adminEmails = parseAdminEmails(process.env.ADMIN_EMAILS);
+
+function isAdminEmail(email) {
+  if (!email || typeof email !== "string") return false;
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return false;
+  // Đọc động process.env.ADMIN_EMAILS nếu được gán ở runtime (hữu ích cho test/CLI)
+  const effectiveList =
+    process.env.ADMIN_EMAILS !== undefined
+      ? parseAdminEmails(process.env.ADMIN_EMAILS)
+      : adminEmails;
+  return effectiveList.includes(normalized);
+}
+
 const parsePositiveInt = (rawValue, fallback) => {
   const parsed = Number(rawValue);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
@@ -499,6 +526,9 @@ module.exports = {
     accessExpiresIn: jwtAccessExpiresIn,
     refreshExpiresIn: jwtRefreshExpiresIn,
     bcryptSaltRounds,
+    adminEmails,
+    parseAdminEmails,
+    isAdminEmail,
   },
   emailToken: {
     verifyExpiresHours: emailVerifyExpiresHours,

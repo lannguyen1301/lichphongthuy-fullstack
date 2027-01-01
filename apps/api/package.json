@@ -32,6 +32,7 @@
     "db:studio": "node scripts/prisma-cli.js studio",
     "db:backup": "node scripts/backup-db.js",
     "db:bench": "node scripts/bench-explain.js",
+    "promote:admin": "node scripts/promote-admin.js",
     "test": "node --test tests/*.test.js"
   },
   "prisma": {

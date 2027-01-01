@@ -14,6 +14,9 @@ function toUserRow(record) {
     full_name: record.fullName,
     avatar_url: record.avatarUrl,
     role: record.role,
+    status: record.status || "ACTIVE",
+    suspended_at: record.suspendedAt || null,
+    suspended_reason: record.suspendedReason || null,
     is_verified: record.isVerified,
     theme_element: record.themeElement,
     birth_date: formatDateOnly(record.birthDate),
@@ -87,19 +90,44 @@ async function findById(id, tx = null) {
  * @param {any} [tx=null]
  */
 async function createUser(
-  { email, passwordHash, fullName, themeElement = "earth" },
+  { email, passwordHash, fullName, themeElement = "earth", role = "user" },
   tx = null
 ) {
   const executor = prismaConfig.getPrismaExecutor(tx);
+  const safeRole = role === "admin" ? "admin" : "user";
   const created = await executor.user.create({
     data: {
       email,
       passwordHash,
       fullName,
       themeElement,
+      role: safeRole,
     },
   });
   return toUserRow(created);
+}
+
+/**
+ * Cập nhật vai trò người dùng (dùng cho đồng bộ ADMIN_EMAILS hoặc CLI promote:admin)
+ * @param {string} userId
+ * @param {"user" | "admin"} role
+ * @param {any} [tx=null]
+ */
+async function updateRole(userId, role, tx = null) {
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  const safeRole = role === "admin" ? "admin" : "user";
+  try {
+    const updated = await executor.user.update({
+      where: { id: userId },
+      data: { role: safeRole },
+    });
+    return toUserRow(updated);
+  } catch (err) {
+    if (prismaConfig.isRecordNotFoundError(err)) {
+      return null;
+    }
+    throw err;
+  }
 }
 
 /**
@@ -177,6 +205,9 @@ const PROFILE_SELECT = Object.freeze({
   fullName: true,
   avatarUrl: true,
   role: true,
+  status: true,
+  suspendedAt: true,
+  suspendedReason: true,
   isVerified: true,
   themeElement: true,
   birthDate: true,
@@ -196,6 +227,9 @@ function toProfileDto(record) {
     fullName: record.fullName,
     avatarUrl: record.avatarUrl,
     role: record.role,
+    status: record.status || "ACTIVE",
+    suspendedAt: record.suspendedAt || null,
+    suspendedReason: record.suspendedReason || null,
     isVerified: record.isVerified,
     themeElement: record.themeElement,
     birthDate: formatDateOnly(record.birthDate),
@@ -205,6 +239,139 @@ function toProfileDto(record) {
     veganSchedule: record.veganSchedule,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Quản trị người dùng (Đợt 6) — select allowlist, TUYỆT ĐỐI không chọn passwordHash
+// ---------------------------------------------------------------------------
+const ADMIN_USER_SELECT = Object.freeze({
+  id: true,
+  email: true,
+  fullName: true,
+  avatarUrl: true,
+  role: true,
+  status: true,
+  suspendedAt: true,
+  suspendedReason: true,
+  isVerified: true,
+  themeElement: true,
+  createdAt: true,
+  updatedAt: true,
+  _count: {
+    select: {
+      savedReadings: true,
+      aiSessions: true,
+    },
+  },
+});
+
+function toAdminUserDto(record) {
+  if (!record) return null;
+  return {
+    id: record.id,
+    email: record.email,
+    fullName: record.fullName,
+    avatarUrl: record.avatarUrl || null,
+    role: record.role,
+    status: record.status || "ACTIVE",
+    suspendedAt: record.suspendedAt || null,
+    suspendedReason: record.suspendedReason || null,
+    isVerified: Boolean(record.isVerified),
+    themeElement: record.themeElement || "earth",
+    savedReadingsCount: record._count?.savedReadings ?? 0,
+    aiSessionsCount: record._count?.aiSessions ?? 0,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+  };
+}
+
+async function listAdminUsers(
+  { page = 1, limit = 10, search = null, role = null, status = null } = {},
+  tx = null
+) {
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  const safePage = Math.max(1, Number(page) || 1);
+  const safeLimit = Math.min(50, Math.max(1, Number(limit) || 10));
+
+  const where = {};
+  if (role === "user" || role === "admin") {
+    where.role = role;
+  }
+  if (status === "ACTIVE" || status === "SUSPENDED") {
+    where.status = status;
+  }
+  if (search && String(search).trim()) {
+    const keyword = String(search).trim();
+    where.OR = [
+      { email: { contains: keyword, mode: "insensitive" } },
+      { fullName: { contains: keyword, mode: "insensitive" } },
+    ];
+  }
+
+  const [records, total] = await Promise.all([
+    executor.user.findMany({
+      where,
+      select: ADMIN_USER_SELECT,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: (safePage - 1) * safeLimit,
+      take: safeLimit,
+    }),
+    executor.user.count({ where }),
+  ]);
+
+  return {
+    items: records.map(toAdminUserDto),
+    total,
+  };
+}
+
+async function updateUserStatus(
+  userId,
+  { status, suspendedAt = null, suspendedReason = null },
+  tx = null
+) {
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  try {
+    const updated = await executor.user.update({
+      where: { id: userId },
+      data: {
+        status,
+        suspendedAt,
+        suspendedReason,
+      },
+      select: ADMIN_USER_SELECT,
+    });
+    return toAdminUserDto(updated);
+  } catch (err) {
+    if (prismaConfig.isRecordNotFoundError(err)) {
+      return null;
+    }
+    throw err;
+  }
+}
+
+async function getUserOverviewStats(tx = null) {
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  const now = Date.now();
+  const sevenDaysAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
+  const thirtyDaysAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);
+
+  const [total, suspended, admins, newLast7Days, newLast30Days] = await Promise.all([
+    executor.user.count(),
+    executor.user.count({ where: { status: "SUSPENDED" } }),
+    executor.user.count({ where: { role: "admin" } }),
+    executor.user.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
+    executor.user.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
+  ]);
+
+  return {
+    total,
+    active: Math.max(0, total - suspended),
+    suspended,
+    admins,
+    newLast7Days,
+    newLast30Days,
   };
 }
 
@@ -298,10 +465,15 @@ module.exports = {
   updateVeganSchedule,
   updateAvatarUrl,
   toUserRow,
+  toAdminUserDto,
   findByEmail,
   findById,
   createUser,
+  updateRole,
   markEmailVerified,
   updatePasswordHash,
   findVerifiedUsersBatch,
+  listAdminUsers,
+  updateUserStatus,
+  getUserOverviewStats,
 };

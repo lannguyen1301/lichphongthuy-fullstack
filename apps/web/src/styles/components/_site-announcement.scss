@@ -1,0 +1,123 @@
+// scss/components/_site-announcement.scss
+// Thanh thông báo khẩn công khai toàn site — đồng bộ 5 hành × Light/Dark, không lệch Smart Sticky Header
+@use "../abstracts" as abs;
+
+.site-announcement {
+    width: 100%;
+    margin-bottom: 1.8rem;
+
+    @include abs.screen(md) {
+        margin-bottom: 1.2rem;
+    }
+
+    &--preview {
+        margin-bottom: 0;
+    }
+
+    &__card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.2rem;
+        width: 100%;
+        padding: 1.1rem 1.6rem;
+        border-radius: 1.6rem;
+        border: 1px solid var(--status-info-border);
+        background-color: var(--status-info-bg);
+        color: var(--status-info-text);
+        box-shadow: 0 0.4rem 1.4rem var(--shadow-color);
+        @extend %transTheme;
+
+        @include abs.screen(sm) {
+            align-items: flex-start;
+            padding: 1rem 1.2rem;
+            border-radius: 1.4rem;
+            gap: 0.9rem;
+        }
+
+        &--info {
+            border-color: var(--status-info-border);
+            background-color: var(--status-info-bg);
+            color: var(--status-info-text);
+        }
+
+        &--warning {
+            border-color: var(--status-warn-border);
+            background-color: var(--status-warn-bg);
+            color: var(--status-warn-text);
+        }
+
+        &--danger {
+            border-color: var(--status-bad-border);
+            background-color: var(--status-bad-bg);
+            color: var(--status-bad-text);
+        }
+
+        &--preview {
+            box-shadow: none;
+        }
+    }
+
+    &__body {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.7rem 1rem;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        padding: 0.25rem 0.9rem;
+        border-radius: 99.9rem;
+        border: 1px solid currentColor;
+        font-size: 1.15rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        line-height: 1.3;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    &__text {
+        margin: 0;
+        font-size: 1.36rem;
+        font-weight: 700;
+        line-height: 1.45;
+        color: var(--text-color);
+        overflow-wrap: anywhere;
+        min-width: 0;
+
+        @include abs.screen(sm) {
+            font-size: 1.3rem;
+        }
+    }
+
+    &__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 3rem;
+        height: 3rem;
+        border-radius: 99.9rem;
+        border: 1px solid transparent;
+        background-color: transparent;
+        color: currentColor;
+        font-size: 2rem;
+        line-height: 1;
+        cursor: pointer;
+        transition:
+            background-color 0.16s ease,
+            border-color 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--body-bg);
+            border-color: currentColor;
+        }
+    }
+}

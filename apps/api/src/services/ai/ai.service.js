@@ -3,6 +3,19 @@ const ApiError = require("#utils/ApiError.js");
 const { parseCursorRequest, buildCursorMeta } = require("#utils/cursor.js");
 const aiSessionRepository = require("#repositories/aiSession.repository.js");
 const cacheService = require("#services/cache.service.js");
+const systemSettingService = require("#services/systemSetting.service.js");
+const aiMetrics = require("#services/ai/aiMetrics.service.js");
+
+const AI_MAINTENANCE_MESSAGE = "Tính năng Trợ lý AI đang tạm bảo trì. Vui lòng thử lại sau.";
+
+async function assertAiFeatureEnabled() {
+  const enabled = await systemSettingService.isAiEnabled();
+  if (!enabled) {
+    throw ApiError.serviceUnavailable(AI_MAINTENANCE_MESSAGE, {
+      code: "AI_MAINTENANCE_DISABLED",
+    });
+  }
+}
 const {
   createAiProvider,
   createFallbackAiProvider,
@@ -287,6 +300,8 @@ async function generateStructuredReading({
   providerOptions = {},
   signal,
 } = {}) {
+  await assertAiFeatureEnabled();
+
   const serialized = await serializeConsultationContext({
     feature,
     subTopic,
@@ -338,6 +353,8 @@ async function streamStructuredReading({
   providerOptions = {},
   signal,
 } = {}) {
+  await assertAiFeatureEnabled();
+
   const serialized = await serializeConsultationContext({
     feature,
     subTopic,
@@ -433,6 +450,8 @@ function buildCrossTurnHistoryFromDb(dbMessages = []) {
  * Mọi lỗi 400 / 401 / 404 xảy ra ở pha này đều trả JSON chuẩn qua `errorHandler`.
  */
 async function prepareConsultSession(payload, authUserId = null) {
+  await assertAiFeatureEnabled();
+
   const cleanedQuestion = sanitizeUserQuestion(payload.question);
 
   const providerOptions =
@@ -824,10 +843,15 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
 
   try {
     let outcome;
+    aiMetrics.recordAttempt(adapter.name);
     try {
       outcome = await runAdapterLoop(adapter);
+      aiMetrics.recordSuccess(adapter.name);
     } catch (primaryErr) {
       const isAborted = signal?.aborted || primaryErr?.code === "AI_STREAM_ABORTED";
+      if (!isAborted) {
+        aiMetrics.recordError(adapter.name, primaryErr?.code || "AI_STREAM_ERROR");
+      }
       if (isAborted || hasEmittedVisibleDelta || !fallbackAdapter) {
         throw primaryErr;
       }
@@ -837,7 +861,18 @@ async function executeConsultSse(prepared, { emitEvent, signal }) {
           `[AI Fallback] Provider "${adapter.name}" thất bại (${primaryErr?.code || "ERROR"}), tự chuyển sang "${fallbackAdapter.name}".`
         );
       }
-      outcome = await runAdapterLoop(fallbackAdapter);
+      aiMetrics.recordAttempt(fallbackAdapter.name);
+      try {
+        outcome = await runAdapterLoop(fallbackAdapter);
+        aiMetrics.recordSuccess(fallbackAdapter.name);
+      } catch (fallbackErr) {
+        const isFallbackAborted =
+          signal?.aborted || fallbackErr?.code === "AI_STREAM_ABORTED";
+        if (!isFallbackAborted) {
+          aiMetrics.recordError(fallbackAdapter.name, fallbackErr?.code || "AI_STREAM_ERROR");
+        }
+        throw fallbackErr;
+      }
     }
 
     accumulatedText = outcome.text;

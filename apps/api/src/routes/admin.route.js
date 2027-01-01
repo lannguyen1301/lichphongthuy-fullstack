@@ -1,11 +1,42 @@
 const express = require("express");
 const adminController = require("#controllers/admin.controller.js");
-const { requireAuth, requireRole } = require("#middlewares/auth.middleware.js");
+const validate = require("#middlewares/validate.middleware.js");
+const { requireAdmin } = require("#middlewares/auth.middleware.js");
+const {
+  listAdminUsersQuerySchema,
+  adminUserIdParamsSchema,
+  updateUserStatusBodySchema,
+  updateSystemSettingsBodySchema,
+  listAuditLogsQuerySchema,
+} = require("#validations/admin.validation.js");
 
 const router = express.Router();
 
-router.use(requireAuth, requireRole("admin"));
+// Bảo vệ cứng 100% tuyến /api/v1/admin/* bằng requireAdmin (đã đăng nhập + không bị khóa + role === 'admin')
+router.use(requireAdmin);
 
 router.get("/system", adminController.getSystemOverview);
+router.get("/overview", adminController.getOverview);
+router.get(
+  "/users",
+  validate({ query: listAdminUsersQuerySchema }),
+  adminController.listUsers
+);
+router.patch(
+  "/users/:id/status",
+  validate({ params: adminUserIdParamsSchema, body: updateUserStatusBodySchema }),
+  adminController.updateUserStatus
+);
+router.get("/settings", adminController.getSettings);
+router.patch(
+  "/settings",
+  validate({ body: updateSystemSettingsBodySchema }),
+  adminController.updateSettings
+);
+router.get(
+  "/audit-logs",
+  validate({ query: listAuditLogsQuerySchema }),
+  adminController.listAuditLogs
+);
 
 module.exports = router;

@@ -9,6 +9,9 @@ export const ERROR_CODE_MESSAGES = Object.freeze({
   AUTH_SCHEME_INVALID: "Định dạng xác thực không hợp lệ, vui lòng đăng nhập lại.",
   AUTH_REQUIRED: "Vui lòng đăng nhập để tiếp tục sử dụng tính năng này.",
   INSUFFICIENT_PERMISSIONS: "Bạn không có quyền truy cập tài nguyên này.",
+  ACCOUNT_SUSPENDED:
+    "Tài khoản của bạn đã bị tạm khóa. Vui lòng liên hệ quản trị viên để được hỗ trợ.",
+  ADMIN_SELF_SUSPEND_FORBIDDEN: "Bạn không thể tự khóa tài khoản quản trị của chính mình.",
   ACCESS_TOKEN_EXPIRED: "Phiên truy cập đã hết hạn, hệ thống đang làm mới phiên...",
   ACCESS_TOKEN_INVALID: "Phiên đăng nhập không còn hợp lệ, vui lòng đăng nhập lại.",
   ACCESS_TOKEN_REVOKED: "Phiên đăng nhập đã được đăng xuất trước đó.",
@@ -69,6 +72,8 @@ export const ERROR_CODE_MESSAGES = Object.freeze({
     "Trợ lý AI đang quá tải tạm thời. Vui lòng chờ ít giây rồi thử lại.",
   AI_PROVIDER_ERROR:
     "Dịch vụ Trợ lý AI tạm thời gián đoạn. Vui lòng thử lại sau ít phút.",
+  AI_MAINTENANCE_DISABLED:
+    "Tính năng Trợ lý AI đang tạm bảo trì. Vui lòng thử lại sau.",
   INTERNAL_SERVER_ERROR: "Máy chủ đang gặp sự cố tạm thời, vui lòng thử lại sau.",
 });
 
