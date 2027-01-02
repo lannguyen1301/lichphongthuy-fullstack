@@ -25,7 +25,7 @@ export function AdminUsersTab() {
   const [page, setPage] = useState(1);
 
   const [feedback, setFeedback] = useState({ type: "success", message: "" });
-  const [pendingAction, setPendingAction] = useState(null); // { user, nextStatus }
+  const [pendingAction, setPendingAction] = useState(null);
   const [suspendReason, setSuspendReason] = useState("");
 
   const debouncedSearch = useDebounce(searchInput, 260);
@@ -45,7 +45,7 @@ export function AdminUsersTab() {
 
   const openConfirmModal = (targetUser, nextStatus) => {
     setFeedback({ type: "success", message: "" });
-    setSuspendReason(nextStatus === "SUSPENDED" ? "" : "");
+    setSuspendReason("");
     setPendingAction({ user: targetUser, nextStatus });
   };
 
@@ -104,22 +104,26 @@ export function AdminUsersTab() {
 
   return (
     <div className="admin-panel" data-admin-tab-panel="users">
-      <div className="admin-panel__bar">
-        <div>
-          <h2 className="admin-panel__title">Quản lý người dùng</h2>
-          <p className="admin-panel__sub">
-            Tìm kiếm theo email/tên, lọc theo vai trò và khóa/mở khóa tài khoản tức thì.
+      <header className="admin-page-header">
+        <div className="admin-page-header__copy">
+          <h1 className="admin-page-header__title">Người dùng</h1>
+          <p className="admin-page-header__desc">
+            Tìm kiếm theo email hoặc họ tên, lọc vai trò và quản lý trạng thái khóa/mở tài khoản.
           </p>
         </div>
-        <span className="admin-badge admin-badge--info">
-          Tổng: {formatNumberVi(meta.total)} tài khoản
-        </span>
-      </div>
+
+        <div className="admin-page-header__actions">
+          <span className="admin-badge admin-badge--info">
+            Tổng: {formatNumberVi(meta.total)} tài khoản
+          </span>
+        </div>
+      </header>
 
       <FormAlert type={feedback.type} message={feedback.message} />
 
-      <div className="admin-filters" role="search" aria-label="Tìm kiếm và lọc người dùng">
-        <div className="admin-filters__search">
+      {/* Toolbar 1 hàng 40px chuẩn Control Center */}
+      <div className="admin-toolbar" role="search" aria-label="Tìm kiếm và lọc người dùng">
+        <div className="admin-toolbar__search">
           <label htmlFor="admin-users-search" className="sr-only">
             Tìm theo email hoặc họ tên
           </label>
@@ -133,7 +137,7 @@ export function AdminUsersTab() {
           />
         </div>
 
-        <div className="admin-filters__selects">
+        <div className="admin-toolbar__controls">
           <select
             aria-label="Lọc theo vai trò"
             className="admin-select"
@@ -156,6 +160,17 @@ export function AdminUsersTab() {
             <option value="SUSPENDED">Đang bị khóa (SUSPENDED)</option>
           </select>
         </div>
+
+        <div className="admin-toolbar__actions">
+          <button
+            type="button"
+            className="btn admin-btn admin-btn--outline"
+            onClick={refetch}
+            disabled={isFetching}
+          >
+            {isFetching ? "Đang tải..." : "Làm mới"}
+          </button>
+        </div>
       </div>
 
       {error ? (
@@ -164,9 +179,11 @@ export function AdminUsersTab() {
             type="error"
             message={resolveErrorMessage(error, "Không thể tải danh sách người dùng.")}
           />
-          <button type="button" className="btn admin-btn admin-btn--outline" onClick={refetch}>
-            Thử lại
-          </button>
+          <div>
+            <button type="button" className="btn admin-btn admin-btn--outline" onClick={refetch}>
+              Thử lại
+            </button>
+          </div>
         </div>
       ) : isLoading && items.length === 0 ? (
         <div className="admin-surface admin-empty" aria-busy="true">
@@ -280,7 +297,7 @@ export function AdminUsersTab() {
             </table>
           </div>
 
-          {/* Thẻ Mobile/Tablet (< 992px) — 0 tràn ngang trên 360px/390px */}
+          {/* Thẻ Mobile/Tablet (< 992px) */}
           <div className="admin-user-cards">
             {items.map((item) => {
               const isSelf = currentAdmin?.id && item.id === currentAdmin.id;
@@ -367,7 +384,6 @@ export function AdminUsersTab() {
             })}
           </div>
 
-          {/* Phân trang */}
           {meta.totalPages > 1 ? (
             <nav className="admin-pagination" aria-label="Phân trang danh sách người dùng">
               <button

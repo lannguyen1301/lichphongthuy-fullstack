@@ -1,5 +1,5 @@
-import MainLayout from "@/layouts/MainLayout.jsx";
+import AdminLayout from "@/layouts/AdminLayout.jsx";
 
 export default function AdminRouteLayout({ children }) {
-  return <MainLayout>{children}</MainLayout>;
+  return <AdminLayout>{children}</AdminLayout>;
 }

@@ -177,7 +177,6 @@ export function UserGrowthSvgChart({
         >
           <title>{`Tăng trưởng người dùng mới (${days} ngày)`}</title>
 
-          {/* Lưới ngang & nhãn trục Y */}
           {geometry.yTicks.map((tickVal) => {
             const y = Number((BASELINE_Y - (tickVal / geometry.yMax) * PLOT_HEIGHT).toFixed(2));
             return (
@@ -203,12 +202,10 @@ export function UserGrowthSvgChart({
             );
           })}
 
-          {/* Vùng phủ mờ & đường xu hướng */}
           {geometry.areaPath ? (
             <path d={geometry.areaPath} className="admin-chart__area" />
           ) : null}
 
-          {/* Cột dữ liệu từng ngày + vùng tương tác rộng */}
           {geometry.points.map((pt) => {
             const isSelected = activeIndex === pt.idx;
             const dayTooltip = `${formatFullDayVi(pt.date)}: ${formatNumberVi(pt.count)} người dùng mới`;
@@ -263,7 +260,6 @@ export function UserGrowthSvgChart({
             );
           })}
 
-          {/* Đường xu hướng nối đỉnh các ngày */}
           {geometry.polylinePoints ? (
             <polyline
               points={geometry.polylinePoints}
@@ -272,7 +268,6 @@ export function UserGrowthSvgChart({
             />
           ) : null}
 
-          {/* Điểm nhấn cho ngày đang chọn hoặc ngày có đăng ký (khi <= 30 ngày) */}
           {geometry.points.map((pt) => {
             const isSelected = activeIndex === pt.idx;
             if (!isSelected && (geometry.points.length > 30 || pt.count === 0)) {
@@ -289,7 +284,6 @@ export function UserGrowthSvgChart({
             );
           })}
 
-          {/* Nhãn trục X cách đều để không đè chữ trên Mobile 360px */}
           {geometry.xTickIndices.map((idx) => {
             const pt = geometry.points[idx];
             if (!pt) return null;
@@ -367,7 +361,7 @@ export function AdminAnalyticsSection({
   };
 
   const peakCount = usersByDay.reduce((max, item) => Math.max(max, Number(item?.count) || 0), 0);
-  const topAuditActions = (auditActivity.byAction || []).slice(0, 6);
+  const topAuditActions = (auditActivity.byAction || []).slice(0, 5);
   const maxAuditActionCount = topAuditActions.reduce(
     (max, item) => Math.max(max, Number(item?.count) || 0),
     1
@@ -380,13 +374,13 @@ export function AdminAnalyticsSection({
       data-testid="admin-analytics-section"
       data-analytics-range-days={days}
     >
-      {/* Khối 1: Biểu đồ tăng trưởng người dùng + bộ chọn 7/30/90 ngày */}
+      {/* Hàng 2: Biểu đồ tăng trưởng người dùng (SVG 7/30/90 ngày) */}
       <article className="admin-surface">
         <header className="admin-surface__head">
           <div>
-            <h3 id="admin-analytics-heading" className="admin-surface__title">
+            <h2 id="admin-analytics-heading" className="admin-surface__title">
               Biểu đồ tăng trưởng người dùng ({days} ngày)
-            </h3>
+            </h2>
             <p className="admin-surface__sub">
               {range.from && range.to
                 ? `Từ ${formatFullDayVi(range.from)} đến ${formatFullDayVi(range.to)} (GMT+7)`
@@ -442,13 +436,13 @@ export function AdminAnalyticsSection({
                 </strong>
               </div>
               <div className="admin-analytics-stat">
-                <span className="admin-analytics-stat__label">Đang hoạt động (ACTIVE)</span>
+                <span className="admin-analytics-stat__label">Đang hoạt động</span>
                 <strong className="admin-analytics-stat__val">
                   {formatNumberVi(users.active)}
                 </strong>
               </div>
               <div className="admin-analytics-stat">
-                <span className="admin-analytics-stat__label">Đang tạm khóa (SUSPENDED)</span>
+                <span className="admin-analytics-stat__label">Đang tạm khóa</span>
                 <strong className="admin-analytics-stat__val">
                   {formatNumberVi(users.suspended)}
                 </strong>
@@ -477,17 +471,17 @@ export function AdminAnalyticsSection({
         )}
       </article>
 
-      {/* Khối 2: Tiến độ Nội dung CMS & Hoạt động Quản trị / AI */}
+      {/* Hàng 3 (2 cột cân đối): Tiến độ Nội dung (CMS) | Hoạt động Quản trị & Trợ lý AI */}
       <div className="admin-analytics-grid">
         <article className="admin-surface" aria-labelledby="admin-cms-progress-title">
           <header className="admin-surface__head">
             <div>
-              <h3 id="admin-cms-progress-title" className="admin-surface__title">
+              <h2 id="admin-cms-progress-title" className="admin-surface__title">
                 Tiến độ Nội dung (CMS)
-              </h3>
+              </h2>
               <p className="admin-surface__sub">
                 Tổng <strong>{formatNumberVi(cms.totals?.total)}</strong> mục:{" "}
-                <strong>{formatNumberVi(cms.totals?.published)}</strong> đã xuất bản,{" "}
+                <strong>{formatNumberVi(cms.totals?.published)}</strong> xuất bản,{" "}
                 <strong>{formatNumberVi(cms.totals?.draft)}</strong> bản nháp.
               </p>
             </div>
@@ -497,7 +491,7 @@ export function AdminAnalyticsSection({
               data-jump-cms="all"
               onClick={() => onNavigateTab?.("cms")}
             >
-              Mở Nội dung (CMS) →
+              Mở CMS →
             </button>
           </header>
 
@@ -559,9 +553,9 @@ export function AdminAnalyticsSection({
         <article className="admin-surface" aria-labelledby="admin-activity-analytics-title">
           <header className="admin-surface__head">
             <div>
-              <h3 id="admin-activity-analytics-title" className="admin-surface__title">
+              <h2 id="admin-activity-analytics-title" className="admin-surface__title">
                 Hoạt động Quản trị &amp; Trợ lý AI ({days} ngày)
-              </h3>
+              </h2>
               <p className="admin-surface__sub">
                 Ghi nhận <strong>{formatNumberVi(auditActivity.totalInPeriod)}</strong> thao tác
                 quản trị trong kỳ.

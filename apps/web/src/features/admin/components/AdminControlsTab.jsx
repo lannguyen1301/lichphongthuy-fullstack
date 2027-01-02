@@ -11,7 +11,7 @@ import { resolveErrorMessage } from "@/utils/errorMessages.js";
 import { formatAdminDateTime } from "@/features/admin/utils/adminFormatters.js";
 
 const TONE_OPTIONS = [
-  { key: "info", label: "Thông tin", desc: "Thông báo bảo trì lịch trình hoặc tính năng mới" },
+  { key: "info", label: "Thông tin", desc: "Thông báo lịch bảo trì hoặc tính năng mới" },
   { key: "warning", label: "Cảnh báo", desc: "Lưu ý chậm tạm thời hoặc giới hạn dịch vụ" },
   { key: "danger", label: "Khẩn cấp", desc: "Sự cố nghiêm trọng cần người dùng chú ý ngay" },
 ];
@@ -85,7 +85,15 @@ export function AdminControlsTab() {
 
   if (isLoading && !settings) {
     return (
-      <div className="admin-panel" aria-busy="true">
+      <div className="admin-panel" data-admin-tab-panel="controls" aria-busy="true">
+        <header className="admin-page-header">
+          <div className="admin-page-header__copy">
+            <h1 className="admin-page-header__title">Điều khiển Hệ thống</h1>
+            <p className="admin-page-header__desc">
+              Bật/tắt Trợ lý AI khẩn cấp và cấu hình Banner thông báo toàn site theo thời gian thực.
+            </p>
+          </div>
+        </header>
         <div className="admin-surface admin-empty">Đang tải cấu hình hệ thống...</div>
       </div>
     );
@@ -93,34 +101,49 @@ export function AdminControlsTab() {
 
   if (error) {
     return (
-      <div className="admin-panel">
-        <FormAlert
-          type="error"
-          message={resolveErrorMessage(error, "Không thể tải cấu hình điều khiển hệ thống.")}
-        />
-        <button type="button" className="btn admin-btn admin-btn--outline" onClick={refetch}>
-          Thử lại
-        </button>
+      <div className="admin-panel" data-admin-tab-panel="controls">
+        <header className="admin-page-header">
+          <div className="admin-page-header__copy">
+            <h1 className="admin-page-header__title">Điều khiển Hệ thống</h1>
+            <p className="admin-page-header__desc">
+              Bật/tắt Trợ lý AI khẩn cấp và cấu hình Banner thông báo toàn site theo thời gian thực.
+            </p>
+          </div>
+        </header>
+        <div className="admin-surface">
+          <FormAlert
+            type="error"
+            message={resolveErrorMessage(error, "Không thể tải cấu hình điều khiển hệ thống.")}
+          />
+          <div>
+            <button type="button" className="btn admin-btn admin-btn--outline" onClick={refetch}>
+              Thử lại
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
     <form className="admin-panel" data-admin-tab-panel="controls" onSubmit={handleSubmit} noValidate>
-      <div className="admin-panel__bar">
-        <div>
-          <h2 className="admin-panel__title">Điều khiển hệ thống toàn site</h2>
-          <p className="admin-panel__sub">
+      <header className="admin-page-header">
+        <div className="admin-page-header__copy">
+          <h1 className="admin-page-header__title">Điều khiển Hệ thống</h1>
+          <p className="admin-page-header__desc">
             Mọi thay đổi có hiệu lực ngay trên API công khai và được ghi nhận vào Nhật ký Quản trị.
           </p>
         </div>
+
         {settings?.updatedAt ? (
-          <span className="admin-panel__meta">
-            Cập nhật: {formatAdminDateTime(settings.updatedAt)}
-            {settings.updatedBy?.email ? ` • ${settings.updatedBy.email}` : ""}
-          </span>
+          <div className="admin-page-header__actions">
+            <span className="admin-panel__meta">
+              Cập nhật: {formatAdminDateTime(settings.updatedAt)}
+              {settings.updatedBy?.email ? ` • ${settings.updatedBy.email}` : ""}
+            </span>
+          </div>
         ) : null}
-      </div>
+      </header>
 
       <FormAlert type={feedback.type} message={feedback.message} />
 
@@ -129,9 +152,9 @@ export function AdminControlsTab() {
         <section className="admin-surface" aria-labelledby="admin-ai-switch-heading">
           <header className="admin-surface__head">
             <div>
-              <h3 id="admin-ai-switch-heading" className="admin-surface__title">
+              <h2 id="admin-ai-switch-heading" className="admin-surface__title">
                 Công tắc Trợ lý AI toàn site
-              </h3>
+              </h2>
               <p className="admin-surface__sub">
                 Khi tắt, mọi yêu cầu gọi Gemini / OpenRouter tại <code>/api/v1/ai/consult</code>{" "}
                 sẽ lập tức trả HTTP 503 thông báo bảo trì để bảo vệ ngân sách và trải nghiệm.
@@ -171,9 +194,9 @@ export function AdminControlsTab() {
         <section className="admin-surface" aria-labelledby="admin-banner-heading">
           <header className="admin-surface__head">
             <div>
-              <h3 id="admin-banner-heading" className="admin-surface__title">
+              <h2 id="admin-banner-heading" className="admin-surface__title">
                 Banner thông báo khẩn toàn site
-              </h3>
+              </h2>
               <p className="admin-surface__sub">
                 Hiển thị thanh thông báo gọn ngay bên dưới Header trên mọi trang công khai, hỗ trợ
                 người dùng đóng tạm trong phiên duyệt web.
@@ -249,7 +272,6 @@ export function AdminControlsTab() {
             />
           </div>
 
-          {/* Khung xem trước trực tiếp trước khi Lưu */}
           <div className="admin-preview-box">
             <span className="admin-preview-box__label">Xem trước trực tiếp trên giao diện hiện tại</span>
             {trimmedText ? (

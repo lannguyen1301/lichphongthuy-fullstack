@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { BentoModal } from "@/components/bento/index.js";
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { FormAlert } from "@/components/forms/index.js";
+import { useDismissibleLayer } from "@/hooks/useDismissibleLayer.js";
 import {
   CMS_CALENDAR_TYPES,
   CMS_HOLIDAY_CATEGORIES,
@@ -217,15 +218,32 @@ export function AdminCmsFormModal({
   item = null,
   isSaving = false,
   errorMessage = "",
+  disablePortal = false,
   onClose,
   onSubmit,
 }) {
+  const reactId = useId();
+  const titleId = `admin-cms-drawer-title-${reactId}`;
+  const bodyId = `admin-cms-drawer-body-${reactId}`;
+  const drawerRef = useRef(null);
+
   const isEdit = Boolean(item?.id);
   const [form, setForm] = useState(() => buildInitialState(contentType, item));
   const [slugTouched, setSlugTouched] = useState(isEdit);
   const [showPreview, setShowPreview] = useState(false);
   const [localError, setLocalError] = useState("");
   const [newListItem, setNewListItem] = useState("");
+
+  useDismissibleLayer({
+    open,
+    onClose: isSaving ? () => {} : onClose,
+    containerRef: drawerRef,
+    closeOnEsc: !isSaving,
+    closeOnOutsideClick: false,
+    trapFocus: true,
+    restoreFocus: true,
+    htmlLockClass: "is-mobile-overlay-open",
+  });
 
   useEffect(() => {
     setForm(buildInitialState(contentType, item));
@@ -410,59 +428,66 @@ export function AdminCmsFormModal({
     });
   };
 
-  return (
-    <BentoModal
-      open={open}
-      onClose={isSaving ? () => {} : onClose}
-      category={headerMeta.category}
-      title={headerMeta.title}
-      maxWidth="76rem"
-      closeOnBackdrop={!isSaving}
-      closeOnEsc={!isSaving}
-      footer={
-        <div className="admin-cms-modal-footer">
-          <button
-            type="button"
-            className="btn admin-btn admin-btn--outline"
-            data-cms-preview-toggle
-            onClick={() => setShowPreview((prev) => !prev)}
-            disabled={isSaving}
-          >
-            {showPreview ? "← Quay lại biểu mẫu" : "Xem trước nhanh"}
-          </button>
+  const drawerNode = (
+    <div
+      className="admin-drawer"
+      data-testid="admin-cms-drawer"
+      data-admin-drawer="cms"
+      data-cms-editor-mode="slide-over"
+    >
+      <div
+        className="admin-drawer__backdrop"
+        aria-hidden="true"
+        onClick={!isSaving ? () => onClose?.() : undefined}
+      />
 
-          <div className="admin-cms-modal-footer__right">
+      <div
+        ref={drawerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={bodyId}
+        tabIndex={-1}
+        className="admin-drawer__panel"
+      >
+        <header className="admin-drawer__header">
+          <div className="admin-drawer__title-group">
+            <span className="admin-drawer__category">{headerMeta.category}</span>
+            <h2 id={titleId} className="admin-drawer__title">
+              {headerMeta.title}
+            </h2>
+          </div>
+
+          <div className="admin-drawer__header-actions">
             <button
               type="button"
-              className="btn admin-btn admin-btn--outline"
-              onClick={onClose}
+              className="btn admin-btn admin-btn--outline admin-btn--sm"
+              data-cms-preview-toggle
+              onClick={() => setShowPreview((prev) => !prev)}
               disabled={isSaving}
             >
-              Hủy bỏ
+              {showPreview ? "← Quay lại biểu mẫu" : "Xem trước nhanh"}
             </button>
+
             <button
-              type="submit"
-              form="admin-cms-editor-form"
-              id="admin-cms-submit-btn"
-              className="btn admin-btn admin-btn--primary"
+              type="button"
+              className="admin-drawer__close"
+              onClick={!isSaving ? () => onClose?.() : undefined}
               disabled={isSaving}
+              aria-label="Đóng trình biên tập CMS"
             >
-              {isSaving
-                ? "Đang lưu..."
-                : isEdit
-                  ? "Lưu thay đổi & làm mới web"
-                  : "Tạo mới & làm mới web"}
+              ×
             </button>
           </div>
-        </div>
-      }
-    >
-      <form
-        id="admin-cms-editor-form"
-        className="admin-cms-form"
-        onSubmit={handleSubmitForm}
-        noValidate
-      >
+        </header>
+
+        <div id={bodyId} className="admin-drawer__body">
+          <form
+            id="admin-cms-editor-form"
+            className="admin-cms-form"
+            onSubmit={handleSubmitForm}
+            noValidate
+          >
         <FormAlert type="error" message={localError || errorMessage} />
 
         {showPreview ? (
@@ -1144,9 +1169,43 @@ export function AdminCmsFormModal({
             </div>
           </div>
         )}
-      </form>
-    </BentoModal>
+          </form>
+        </div>
+
+        <footer className="admin-drawer__footer">
+          <span className="admin-drawer__footer-hint">
+            Tự động làm mới trang công khai sau khi lưu
+          </span>
+
+          <div className="admin-drawer__footer-actions">
+            <button
+              type="button"
+              className="btn admin-btn admin-btn--outline"
+              onClick={onClose}
+              disabled={isSaving}
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              form="admin-cms-editor-form"
+              id="admin-cms-submit-btn"
+              className="btn admin-btn admin-btn--primary"
+              disabled={isSaving}
+            >
+              {isSaving ? "Đang lưu..." : "Lưu"}
+            </button>
+          </div>
+        </footer>
+      </div>
+    </div>
   );
+
+  if (disablePortal || typeof document === "undefined") {
+    return drawerNode;
+  }
+
+  return createPortal(drawerNode, document.body);
 }
 
 export default AdminCmsFormModal;

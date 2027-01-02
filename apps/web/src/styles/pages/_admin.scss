@@ -1,8 +1,15 @@
 // scss/pages/_admin.scss
-// Admin Ops Dashboard (/admin) — chuẩn Bento UI 5 hành × Light/Dark, BEM thuần, 0 tràn ngang PC & Mobile
+// Admin Control Center (/admin) — tách layout độc lập, bề mặt phẳng tinh gọn,
+// đồng bộ 5 hành × Light/Dark chuẩn WCAG AA (>= 4.5:1), BEM thuần, 0 tràn ngang PC & Mobile
 @use "../abstracts" as abs;
 
-// Lối vào Admin kín đáo trong Profile Dropdown & Mobile Sidebar
+$admin-sidebar-width: 24.8rem;
+$admin-desktop-bp: 1024px;
+$admin-wide-bp: 1200px;
+
+// ==========================================================================
+// 0. LỐI VÀO ADMIN KÍN ĐÁO TRÊN HEADER & MOBILE SIDEBAR CÔNG KHAI (GIỮ NGUYÊN)
+// ==========================================================================
 .header__profile-link--admin {
     background-color: var(--primary-soft-bg);
     border: 1px solid color-mix(in srgb, var(--primary-color) 32%, var(--border-color));
@@ -35,25 +42,90 @@
 }
 
 // ==========================================================================
-// 1. MÀN HÌNH 403 FORBIDDEN (AdminGuard)
+// 1. TOKEN BỀ MẶT CONTROL CENTER (LIGHT / DARK × 5 HÀNH)
+// ==========================================================================
+.admin-layout,
+.admin-shell,
+.admin-drawer {
+    --admin-canvas-bg: var(--bg-surface);
+    --admin-card-bg: var(--body-bg);
+    --admin-subtle-bg: color-mix(in srgb, var(--bg-surface) 62%, var(--body-bg));
+    --admin-hover-bg: color-mix(in srgb, var(--bg-surface) 82%, var(--body-bg));
+    --admin-border: color-mix(in srgb, var(--border-color) 78%, transparent);
+    --admin-border-strong: var(--border-color);
+    --admin-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+    --admin-shadow-drawer: -1.2rem 0 3.6rem rgba(15, 23, 42, 0.16);
+}
+
+:root[data-color-mode="dark"] {
+    .admin-layout,
+    .admin-shell,
+    .admin-drawer {
+        --admin-canvas-bg: var(--body-bg);
+        --admin-card-bg: var(--bg-surface);
+        --admin-subtle-bg: color-mix(in srgb, var(--body-bg) 56%, var(--bg-surface));
+        --admin-hover-bg: color-mix(in srgb, var(--body-bg) 34%, var(--bg-surface));
+        --admin-border: color-mix(in srgb, var(--border-color) 84%, transparent);
+        --admin-border-strong: var(--border-color);
+        --admin-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28), 0 4px 14px rgba(0, 0, 0, 0.18);
+        --admin-shadow-drawer: -1.6rem 0 4.4rem rgba(0, 0, 0, 0.56);
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-color-mode="light"]) {
+        .admin-layout,
+        .admin-shell,
+        .admin-drawer {
+            --admin-canvas-bg: var(--body-bg);
+            --admin-card-bg: var(--bg-surface);
+            --admin-subtle-bg: color-mix(in srgb, var(--body-bg) 56%, var(--bg-surface));
+            --admin-hover-bg: color-mix(in srgb, var(--body-bg) 34%, var(--bg-surface));
+            --admin-border: color-mix(in srgb, var(--border-color) 84%, transparent);
+            --admin-border-strong: var(--border-color);
+            --admin-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28), 0 4px 14px rgba(0, 0, 0, 0.18);
+            --admin-shadow-drawer: -1.6rem 0 4.4rem rgba(0, 0, 0, 0.56);
+        }
+    }
+}
+
+.admin-layout {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--admin-canvas-bg);
+    color: var(--text-color);
+    overflow-x: clip;
+}
+
+// ==========================================================================
+// 2. MÀN HÌNH 403 FORBIDDEN (AdminGuard)
 // ==========================================================================
 .admin-forbidden {
-    padding: 3.6rem 0 4.8rem;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3.2rem 1.6rem;
 
     &__card {
-        @extend %bentoCardElevated;
-        max-width: 56rem;
+        width: 100%;
+        max-width: 52rem;
         margin: 0 auto;
-        padding: 3.4rem 3.2rem;
+        padding: 3.2rem 3rem;
+        border-radius: 1.6rem;
+        background-color: var(--admin-card-bg, var(--body-bg));
+        border: 1px solid var(--admin-border-strong, var(--border-color));
+        box-shadow: var(--admin-shadow-sm, 0 0.4rem 1.6rem var(--shadow-color));
         text-align: center;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 1.4rem;
+        gap: 1.3rem;
 
         @include abs.screen(sm) {
             padding: 2.4rem 1.8rem;
-            border-radius: 2rem;
+            border-radius: 1.4rem;
         }
     }
 
@@ -66,7 +138,7 @@
 
     &__title {
         margin: 0;
-        font-size: clamp(2rem, 2.6vw, 2.6rem);
+        font-size: clamp(2rem, 2.5vw, 2.5rem);
         font-weight: 800;
         line-height: 1.3;
         color: var(--text-color);
@@ -74,8 +146,8 @@
 
     &__desc {
         margin: 0;
-        font-size: 1.45rem;
-        line-height: 1.65;
+        font-size: 1.42rem;
+        line-height: 1.62;
         color: var(--text-muted);
         overflow-wrap: anywhere;
     }
@@ -85,193 +157,525 @@
         flex-wrap: wrap;
         justify-content: center;
         gap: 1rem;
-        margin-top: 0.8rem;
+        margin-top: 0.6rem;
     }
 }
 
 // ==========================================================================
-// 2. TRANG ADMIN DASHBOARD CHÍNH
+// 3. ADMIN SHELL (SIDEBAR PC CỐ ĐỊNH 248px + TOPBAR & DRAWER MOBILE)
 // ==========================================================================
-.admin-page {
-    display: flex;
-    flex-direction: column;
-    gap: 2.2rem;
-    padding-bottom: abs.$gap-section-default;
+.admin-shell {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-left: $admin-sidebar-width;
+    background-color: var(--admin-canvas-bg);
+    color: var(--text-color);
     overflow-x: clip;
 
-    @include abs.screen(md) {
-        gap: 1.6rem;
-    }
-}
-
-.admin-hero {
-    @extend %bentoCard;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 2rem;
-    padding: 2.6rem 3rem;
-    background-color: var(--primary-color);
-    border-color: var(--primary-hover);
-    color: #ffffff;
-
-    @include abs.screen(md) {
-        padding: 2rem 1.8rem;
-        border-radius: 2rem;
-        gap: 1.4rem;
+    @media (max-width: ($admin-desktop-bp - 0.02px)) {
+        padding-left: 0;
     }
 
-    &__copy {
-        display: flex;
-        flex-direction: column;
-        gap: 0.7rem;
-        min-width: 0;
-        flex: 1 1 32rem;
-    }
+    &__backdrop {
+        display: none;
 
-    &__eyebrow-row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.8rem;
-    }
+        @media (max-width: ($admin-desktop-bp - 0.02px)) {
+            position: fixed;
+            inset: 0;
+            z-index: 1040;
+            display: block;
+            background-color: var(--overlay-bg);
+            backdrop-filter: blur(3px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition:
+                opacity 0.2s ease,
+                visibility 0.2s ease;
 
-    &__eyebrow,
-    &__role-pill {
-        display: inline-flex;
-        align-items: center;
-        padding: 0.3rem 1rem;
-        border-radius: 99.9rem;
-        font-size: 1.15rem;
-        font-weight: 800;
-        letter-spacing: 0.03em;
-        text-transform: uppercase;
-        background-color: rgba(255, 255, 255, 0.16);
-        border: 1px solid rgba(255, 255, 255, 0.32);
-        color: #ffffff;
-    }
-
-    &__title {
-        margin: 0;
-        font-size: clamp(2.1rem, 2.8vw, 2.9rem);
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        line-height: 1.25;
-        color: #ffffff;
-    }
-
-    &__desc {
-        margin: 0;
-        font-size: 1.42rem;
-        line-height: 1.55;
-        color: rgba(255, 255, 255, 0.9);
-        max-width: 66rem;
-    }
-
-    &__actor {
-        display: flex;
-        flex-direction: column;
-        gap: 0.35rem;
-        min-width: 0;
-        max-width: 100%;
-        padding: 1.3rem 1.7rem;
-        border-radius: 1.8rem;
-        background-color: rgba(0, 0, 0, 0.18);
-        border: 1px solid rgba(255, 255, 255, 0.22);
-
-        @include abs.screen(sm) {
-            width: 100%;
+            &.is-open {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+            }
         }
     }
 
-    &__actor-label {
-        font-size: 1.12rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: rgba(255, 255, 255, 0.78);
+    &__main {
+        min-width: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        width: 100%;
+
+        @media (max-width: ($admin-desktop-bp - 0.02px)) {
+            min-height: calc(100dvh - 5.6rem);
+        }
     }
 
-    &__actor-name {
-        font-size: 1.52rem;
-        font-weight: 800;
-        color: #ffffff;
-        overflow-wrap: anywhere;
-    }
+    &__canvas {
+        width: 100%;
+        max-width: 136rem;
+        margin: 0 auto;
+        padding: 2.2rem 2.8rem 4rem;
 
-    &__actor-email {
-        font-size: 1.28rem;
-        color: rgba(255, 255, 255, 0.88);
-        overflow-wrap: anywhere;
+        @media (max-width: ($admin-wide-bp - 0.02px)) {
+            padding: 2rem 2rem 3.2rem;
+        }
+
+        @include abs.screen(md) {
+            padding: 1.6rem 1.4rem 3rem;
+        }
     }
 }
 
-// Thanh 5 Tab Bento (4 tab Đợt 6 + tab Nội dung CMS Đợt 7)
-.admin-tabs {
-    @extend %bentoCard;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.6rem;
-    padding: 0.65rem;
-    border-radius: 1.8rem;
+// Topbar Mobile & Tablet (< 1024px)
+.admin-topbar {
+    display: none;
 
-    @include abs.screen(lg) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    @media (max-width: ($admin-desktop-bp - 0.02px)) {
+        position: sticky;
+        top: 0;
+        z-index: 900;
+        display: grid;
+        grid-template-columns: 4rem minmax(0, 1fr) 4rem;
+        align-items: center;
+        gap: 0.8rem;
+        min-height: calc(5.6rem + env(safe-area-inset-top, 0px));
+        padding: env(safe-area-inset-top, 0px) 1.2rem 0;
+        background-color: color-mix(in srgb, var(--admin-card-bg) 94%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--admin-border-strong);
     }
 
-    @include abs.screen(md) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        border-radius: 1.6rem;
-    }
-
-    &__btn {
+    &__icon-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-height: 4.4rem;
-        padding: 0.8rem 1rem;
-        border-radius: 1.25rem;
-        border: 1px solid transparent;
-        background-color: transparent;
-        font-size: 1.36rem;
-        font-weight: 700;
-        color: var(--text-muted);
-        text-align: center;
+        width: 3.8rem;
+        height: 3.8rem;
+        padding: 0;
+        border-radius: 0.9rem;
+        border: 1px solid var(--admin-border-strong);
+        background-color: var(--admin-subtle-bg);
+        color: var(--text-color);
         cursor: pointer;
         transition:
-            background-color 0.18s ease,
-            color 0.18s ease,
-            border-color 0.18s ease;
+            border-color 0.16s ease,
+            color 0.16s ease,
+            background-color 0.16s ease;
 
-        @include abs.screen(md) {
-            &:last-child:nth-child(odd) {
-                grid-column: 1 / -1;
-            }
-        }
-
-        @include abs.screen(sm) {
-            min-height: 4rem;
-            padding: 0.65rem 0.8rem;
-            font-size: 1.26rem;
+        svg {
+            width: 1.9rem;
+            height: 1.9rem;
         }
 
         &:hover,
         &:focus-visible {
+            border-color: var(--primary-color);
             color: var(--primary-text, var(--primary-color));
-            background-color: var(--bg-surface);
+            background-color: var(--admin-card-bg);
+        }
+    }
+
+    &__center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        text-align: center;
+    }
+
+    &__kicker {
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        line-height: 1.15;
+    }
+
+    &__title {
+        max-width: 100%;
+        font-size: 1.46rem;
+        font-weight: 800;
+        color: var(--text-color);
+        line-height: 1.25;
+        @extend %textEllipsis;
+    }
+}
+
+// Sidebar trái cố định 248px (PC) / Slide-in Drawer (Mobile < 1024px)
+.admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1050;
+    width: $admin-sidebar-width;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--admin-card-bg);
+    border-right: 1px solid var(--admin-border-strong);
+    color: var(--text-color);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+
+    @media (max-width: ($admin-desktop-bp - 0.02px)) {
+        width: min(28rem, 84vw);
+        transform: translateX(-100%);
+        visibility: hidden;
+        box-shadow: 1.2rem 0 3.6rem var(--shadow-color);
+        transition:
+            transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 0.24s ease;
+
+        &.is-open {
+            transform: translateX(0);
+            visibility: visible;
+        }
+    }
+
+    &__head {
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+        padding: calc(1.6rem + env(safe-area-inset-top, 0px)) 1.6rem 1.4rem;
+        border-bottom: 1px solid var(--admin-border);
+        flex-shrink: 0;
+    }
+
+    &__brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+    }
+
+    &__brand {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        min-width: 0;
+    }
+
+    &__logo-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3.6rem;
+        height: 3.6rem;
+        flex-shrink: 0;
+        border-radius: 1rem;
+        background-color: var(--primary-soft-bg);
+        border: 1px solid color-mix(in srgb, var(--primary-color) 30%, var(--admin-border-strong));
+    }
+
+    &__logo-img {
+        width: 2.2rem;
+        height: 2.2rem;
+        object-fit: contain;
+    }
+
+    &__brand-copy {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        gap: 0.15rem;
+    }
+
+    &__brand-name {
+        font-size: 1.42rem;
+        font-weight: 800;
+        letter-spacing: -0.015em;
+        line-height: 1.2;
+        color: var(--text-color);
+        @extend %textEllipsis;
+    }
+
+    &__console-tag {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        font-size: 1.12rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        color: var(--primary-text, var(--primary-color));
+    }
+
+    &__close-btn {
+        display: none;
+
+        @media (max-width: ($admin-desktop-bp - 0.02px)) {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 3.4rem;
+            height: 3.4rem;
+            flex-shrink: 0;
+            padding: 0;
+            border-radius: 0.85rem;
+            border: 1px solid var(--admin-border-strong);
+            background-color: var(--admin-subtle-bg);
+            color: var(--text-color);
+            cursor: pointer;
+
+            svg {
+                width: 1.7rem;
+                height: 1.7rem;
+            }
+
+            &:hover,
+            &:focus-visible {
+                border-color: var(--primary-color);
+                color: var(--primary-text, var(--primary-color));
+            }
+        }
+    }
+
+    &__back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        width: 100%;
+        height: 3.4rem;
+        padding: 0 1rem;
+        border-radius: 0.85rem;
+        border: 1px solid var(--admin-border);
+        background-color: var(--admin-subtle-bg);
+        font-size: 1.24rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition:
+            border-color 0.16s ease,
+            color 0.16s ease,
+            background-color 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            background-color: var(--admin-card-bg);
+            color: var(--primary-text, var(--primary-color));
+        }
+    }
+
+    &__nav {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        padding: 1.4rem 1.2rem;
+        min-height: 0;
+    }
+
+    &__section-label {
+        padding: 0 0.8rem 0.2rem;
+        font-size: 1.1rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+    }
+
+    &__menu {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    &__item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        width: 100%;
+        min-height: 4rem;
+        padding: 0.8rem 1.1rem;
+        border-radius: 0.95rem;
+        border: 1px solid transparent;
+        background-color: transparent;
+        font-size: 1.36rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-align: left;
+        cursor: pointer;
+        transition:
+            background-color 0.16s ease,
+            color 0.16s ease,
+            border-color 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--admin-hover-bg);
+            color: var(--text-color);
         }
 
         &.is-active {
-            background-color: var(--primary-color);
-            border-color: var(--primary-hover);
-            color: #ffffff;
+            background-color: var(--primary-soft-bg);
+            border-color: color-mix(in srgb, var(--primary-color) 28%, transparent);
+            color: var(--primary-text, var(--primary-color));
             font-weight: 800;
-            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+
+            &::before {
+                content: "";
+                position: absolute;
+                left: 0;
+                top: 0.8rem;
+                bottom: 0.8rem;
+                width: 0.32rem;
+                border-radius: 0 0.4rem 0.4rem 0;
+                background-color: var(--primary-color);
+            }
+
+            .admin-sidebar__item-icon {
+                color: var(--primary-text, var(--primary-color));
+            }
+        }
+    }
+
+    &__item-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.9rem;
+        height: 1.9rem;
+        flex-shrink: 0;
+        color: var(--text-muted);
+
+        svg {
+            width: 1.8rem;
+            height: 1.8rem;
+        }
+    }
+
+    &__item-label {
+        min-width: 0;
+        @extend %textEllipsis;
+    }
+
+    &__foot {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.4rem 1.4rem calc(1.4rem + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--admin-border);
+        background-color: var(--admin-subtle-bg);
+    }
+
+    &__account {
+        display: flex;
+        align-items: center;
+        gap: 0.95rem;
+        min-width: 0;
+    }
+
+    &__avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3.4rem;
+        height: 3.4rem;
+        border-radius: 0.9rem;
+        flex-shrink: 0;
+        background-color: var(--primary-soft-bg);
+        border: 1px solid color-mix(in srgb, var(--primary-color) 32%, var(--admin-border-strong));
+        color: var(--primary-text, var(--primary-color));
+        font-size: 1.24rem;
+        font-weight: 800;
+        overflow: hidden;
+    }
+
+    &__account-copy {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        gap: 0.12rem;
+    }
+
+    &__account-name {
+        font-size: 1.32rem;
+        font-weight: 800;
+        color: var(--text-color);
+        line-height: 1.25;
+        @extend %textEllipsis;
+    }
+
+    &__account-email {
+        font-size: 1.16rem;
+        color: var(--text-muted);
+        line-height: 1.25;
+        @extend %textEllipsis;
+    }
+
+    &__foot-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+    }
+
+    &__foot-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        height: 3.4rem;
+        padding: 0 0.85rem;
+        border-radius: 0.85rem;
+        border: 1px solid var(--admin-border-strong);
+        background-color: var(--admin-card-bg);
+        font-size: 1.22rem;
+        font-weight: 700;
+        color: var(--text-color);
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+            border-color 0.16s ease,
+            color 0.16s ease,
+            background-color 0.16s ease;
+
+        &:hover:not(:disabled),
+        &:focus-visible:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-text, var(--primary-color));
+        }
+
+        &:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        &--logout {
+            &:hover:not(:disabled),
+            &:focus-visible:not(:disabled) {
+                border-color: var(--status-bad-border);
+                background-color: var(--status-bad-bg);
+                color: var(--status-bad-text);
+            }
+        }
+    }
+
+    &__foot-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        svg {
+            width: 1.5rem;
+            height: 1.5rem;
         }
     }
 }
 
+// ==========================================================================
+// 4. PAGE HEADER PHẲNG GỌN & WORKSPACE PANEL
+// ==========================================================================
 .admin-tabpanel {
     min-width: 0;
 }
@@ -279,34 +683,8 @@
 .admin-panel {
     display: flex;
     flex-direction: column;
-    gap: 1.8rem;
+    gap: 1.6rem;
     min-width: 0;
-
-    &__bar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem 1.6rem;
-    }
-
-    &__title {
-        margin: 0 0 0.35rem;
-        font-size: 2rem;
-        font-weight: 800;
-        color: var(--text-color);
-
-        @include abs.screen(sm) {
-            font-size: 1.8rem;
-        }
-    }
-
-    &__sub {
-        margin: 0;
-        font-size: 1.38rem;
-        line-height: 1.5;
-        color: var(--text-muted);
-    }
 
     &__meta {
         font-size: 1.24rem;
@@ -316,20 +694,65 @@
     }
 }
 
+.admin-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.2rem 1.8rem;
+    padding-bottom: 1.4rem;
+    border-bottom: 1px solid var(--admin-border);
+
+    &__copy {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        min-width: 0;
+        flex: 1 1 28rem;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: clamp(2rem, 2.2vw, 2.4rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.22;
+        color: var(--text-color);
+    }
+
+    &__desc {
+        margin: 0;
+        font-size: 1.35rem;
+        line-height: 1.48;
+        color: var(--text-muted);
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.8rem;
+        flex-shrink: 0;
+    }
+}
+
 // ==========================================================================
-// 3. SHARED ADMIN PRIMITIVES (SURFACE, BADGE, BUTTON, INPUT)
+// 5. SHARED PRIMITIVES (SURFACE PHẲNG, BADGE, BUTTON, INPUT, TOOLBAR 40px)
 // ==========================================================================
 .admin-surface {
-    @extend %bentoCard;
     display: flex;
     flex-direction: column;
-    gap: 1.6rem;
-    padding: 2.2rem 2.4rem;
+    gap: 1.4rem;
+    padding: 1.8rem 2rem;
+    border-radius: 1.4rem;
+    background-color: var(--admin-card-bg);
+    border: 1px solid var(--admin-border);
+    box-shadow: var(--admin-shadow-sm);
     min-width: 0;
 
     @include abs.screen(sm) {
-        padding: 1.7rem 1.5rem;
-        border-radius: 1.8rem;
+        padding: 1.5rem 1.4rem;
+        border-radius: 1.2rem;
     }
 
     &__head {
@@ -337,28 +760,29 @@
         flex-wrap: wrap;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 1rem 1.4rem;
+        gap: 0.85rem 1.2rem;
     }
 
     &__title {
-        margin: 0 0 0.35rem;
-        font-size: 1.72rem;
+        margin: 0 0 0.25rem;
+        font-size: 1.56rem;
         font-weight: 800;
+        letter-spacing: -0.01em;
         color: var(--text-color);
     }
 
     &__sub {
         margin: 0;
-        font-size: 1.34rem;
-        line-height: 1.55;
+        font-size: 1.28rem;
+        line-height: 1.48;
         color: var(--text-muted);
 
         code {
             padding: 0.1rem 0.45rem;
-            border-radius: 0.5rem;
-            background-color: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            font-size: 1.2rem;
+            border-radius: 0.45rem;
+            background-color: var(--admin-subtle-bg);
+            border: 1px solid var(--admin-border);
+            font-size: 1.18rem;
         }
     }
 }
@@ -368,15 +792,18 @@
     justify-content: center;
     text-align: center;
     min-height: 14rem;
-    font-size: 1.42rem;
+    font-size: 1.38rem;
     font-weight: 600;
     color: var(--text-muted);
 }
 
 .admin-badge {
     @extend %pillBadge;
-    border: 1px solid var(--border-color);
-    background-color: var(--bg-surface);
+    padding: 0.28rem 0.85rem;
+    font-size: 1.16rem;
+    font-weight: 700;
+    border: 1px solid var(--admin-border-strong);
+    background-color: var(--admin-subtle-bg);
     color: var(--text-color);
 
     &--good {
@@ -404,8 +831,8 @@
     }
 
     &--neutral {
-        background-color: var(--bg-surface);
-        border-color: var(--border-color);
+        background-color: var(--admin-subtle-bg);
+        border-color: var(--admin-border-strong);
         color: var(--text-muted);
     }
 }
@@ -414,14 +841,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    min-height: 4.2rem;
-    padding: 0 1.6rem;
-    border-radius: 1.25rem;
-    border: 1.5px solid var(--border-color);
-    background-color: var(--bg-surface);
-    font-size: 1.36rem;
-    font-weight: 800;
+    gap: 0.55rem;
+    height: 4rem;
+    min-height: 4rem;
+    padding: 0 1.4rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--admin-border-strong);
+    background-color: var(--admin-card-bg);
+    font-size: 1.32rem;
+    font-weight: 700;
     color: var(--text-color);
     cursor: pointer;
     white-space: nowrap;
@@ -437,16 +865,18 @@
     }
 
     &--sm {
-        min-height: 3.5rem;
-        padding: 0 1.2rem;
-        border-radius: 1rem;
-        font-size: 1.26rem;
+        height: 3.3rem;
+        min-height: 3.3rem;
+        padding: 0 1.05rem;
+        border-radius: 0.8rem;
+        font-size: 1.24rem;
     }
 
     &--primary {
         background-color: var(--primary-color);
         border-color: var(--primary-color);
         color: #ffffff;
+        font-weight: 800;
 
         &:hover:not(:disabled),
         &:focus-visible:not(:disabled) {
@@ -456,14 +886,15 @@
     }
 
     &--outline {
-        background-color: var(--body-bg);
-        border-color: var(--border-color);
+        background-color: var(--admin-card-bg);
+        border-color: var(--admin-border-strong);
         color: var(--text-color);
 
         &:hover:not(:disabled),
         &:focus-visible:not(:disabled) {
             border-color: var(--primary-color);
             color: var(--primary-text, var(--primary-color));
+            background-color: var(--admin-subtle-bg);
         }
     }
 
@@ -474,7 +905,7 @@
 
         &:hover:not(:disabled),
         &:focus-visible:not(:disabled) {
-            filter: brightness(0.96);
+            filter: brightness(0.95);
         }
     }
 
@@ -482,6 +913,7 @@
         background-color: var(--color-danger);
         border-color: var(--color-danger);
         color: #ffffff;
+        font-weight: 800;
 
         &:hover:not(:disabled),
         &:focus-visible:not(:disabled) {
@@ -498,23 +930,21 @@
 
 .admin-input,
 .admin-select {
-    @extend %bentoInput;
-}
-
-.admin-textarea {
     width: 100%;
-    padding: 1.2rem 1.4rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.4rem;
+    height: 4rem;
+    min-height: 4rem;
+    padding: 0 1.2rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--admin-border-strong);
+    background-color: var(--admin-subtle-bg);
     font-family: inherit;
-    font-size: 1.4rem;
+    font-size: 1.32rem;
     font-weight: 600;
-    line-height: 1.55;
     color: var(--text-color);
-    resize: vertical;
-    min-height: 8.8rem;
-    @extend %transTheme;
+    transition:
+        border-color 0.16s ease,
+        background-color 0.16s ease,
+        box-shadow 0.16s ease;
 
     @include abs.screen(md) {
         font-size: 1.6rem;
@@ -523,39 +953,184 @@
     &:focus {
         outline: none;
         border-color: var(--primary-color);
-        background-color: var(--body-bg);
+        background-color: var(--admin-card-bg);
         box-shadow: 0 0 0 3px var(--primary-soft-bg);
     }
 }
 
+.admin-textarea {
+    width: 100%;
+    padding: 1.1rem 1.3rem;
+    background-color: var(--admin-subtle-bg);
+    border: 1px solid var(--admin-border-strong);
+    border-radius: 0.95rem;
+    font-family: inherit;
+    font-size: 1.36rem;
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--text-color);
+    resize: vertical;
+    min-height: 8.6rem;
+    transition:
+        border-color 0.16s ease,
+        background-color 0.16s ease,
+        box-shadow 0.16s ease;
+
+    @include abs.screen(md) {
+        font-size: 1.6rem;
+    }
+
+    &:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        background-color: var(--admin-card-bg);
+        box-shadow: 0 0 0 3px var(--primary-soft-bg);
+    }
+}
+
+// Toolbar 1 hàng duy nhất (cùng chiều cao 40px trên PC, tự xếp lưới gọn trên Mobile)
+.admin-toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem 1.2rem;
+    border-radius: 1.2rem;
+    background-color: var(--admin-card-bg);
+    border: 1px solid var(--admin-border);
+    box-shadow: var(--admin-shadow-sm);
+    min-width: 0;
+
+    @media (max-width: ($admin-wide-bp - 0.02px)) {
+        flex-wrap: wrap;
+    }
+
+    @include abs.screen(md) {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+        padding: 1.1rem;
+    }
+
+    &__search {
+        flex: 1 1 20rem;
+        min-width: 15rem;
+
+        @include abs.screen(md) {
+            min-width: 0;
+        }
+    }
+
+    &__controls {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex: 0 1 auto;
+        min-width: 0;
+
+        .admin-select {
+            width: auto;
+            min-width: 12.4rem;
+            max-width: 18rem;
+        }
+
+        @media (max-width: ($admin-wide-bp - 0.02px)) {
+            flex-wrap: wrap;
+            flex: 1 1 26rem;
+
+            .admin-select {
+                flex: 1 1 13rem;
+                max-width: none;
+            }
+        }
+
+        @include abs.screen(md) {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+
+            .admin-select {
+                width: 100%;
+                min-width: 0;
+            }
+        }
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+
+        &--audit {
+            flex: 1 1 auto;
+
+            .admin-toolbar__action-select {
+                flex: 1 1 18rem;
+                min-width: 17rem;
+                max-width: 26rem;
+
+                @include abs.screen(md) {
+                    grid-column: 1 / -1;
+                    max-width: none;
+                }
+            }
+        }
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-left: auto;
+        flex-shrink: 0;
+
+        @media (max-width: ($admin-wide-bp - 0.02px)) {
+            margin-left: 0;
+        }
+
+        @include abs.screen(md) {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            width: 100%;
+            gap: 0.75rem;
+
+            .admin-btn:only-child {
+                grid-column: 1 / -1;
+            }
+        }
+    }
+}
+
 // ==========================================================================
-// 4. TAB 1 — OVERVIEW KPI & PROVIDER CARDS
+// 6. TAB 1 — TỔNG QUAN (4 HÀNG CÂN ĐỐI TRÊN DESKTOP >= 1200px)
 // ==========================================================================
 .admin-kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.6rem;
+    gap: 1.4rem;
+    align-items: stretch;
 
-    @include abs.screen(xl) {
+    @media (max-width: ($admin-wide-bp - 0.02px)) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     @include abs.screen(sm) {
         grid-template-columns: 1fr;
-        gap: 1.2rem;
+        gap: 1rem;
     }
 }
 
 .admin-kpi-card {
-    @extend %bentoCard;
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
-    padding: 2rem;
+    gap: 0.75rem;
+    padding: 1.6rem 1.8rem;
+    border-radius: 1.3rem;
+    background-color: var(--admin-card-bg);
+    border: 1px solid var(--admin-border);
+    box-shadow: var(--admin-shadow-sm);
     min-width: 0;
 
     &__label {
-        font-size: 1.22rem;
+        font-size: 1.18rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
@@ -563,9 +1138,10 @@
     }
 
     &__value {
-        font-size: clamp(2.6rem, 3vw, 3.2rem);
+        font-size: clamp(2.4rem, 2.5vw, 2.9rem);
         font-weight: 800;
         line-height: 1.1;
+        letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
         color: var(--text-color);
     }
@@ -574,12 +1150,13 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.6rem;
+        gap: 0.55rem;
         margin-top: auto;
+        padding-top: 0.25rem;
     }
 
     &__hint {
-        font-size: 1.24rem;
+        font-size: 1.2rem;
         font-weight: 600;
         color: var(--text-muted);
     }
@@ -587,48 +1164,50 @@
     &__chip {
         display: inline-flex;
         align-items: center;
-        padding: 0.25rem 0.85rem;
+        padding: 0.22rem 0.75rem;
         border-radius: 99.9rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.18rem;
+        background-color: var(--admin-subtle-bg);
+        border: 1px solid var(--admin-border);
+        font-size: 1.14rem;
         font-weight: 700;
         color: var(--text-color);
     }
 
     &--skeleton {
-        min-height: 14rem;
+        min-height: 12.6rem;
     }
 }
 
 .admin-skeleton {
     display: block;
-    border-radius: 0.8rem;
-    background-color: var(--bg-surface);
+    border-radius: 0.6rem;
+    background-color: var(--admin-subtle-bg);
 
     &--sm {
         width: 55%;
-        height: 1.4rem;
+        height: 1.3rem;
     }
 
     &--lg {
         width: 40%;
-        height: 3rem;
+        height: 2.8rem;
     }
 
     &--md {
         width: 80%;
-        height: 1.8rem;
+        height: 1.6rem;
         margin-top: auto;
     }
 }
 
+// Hàng 4 (2 cột cân đối >= 1200px): Hiệu năng AI theo Provider | DB & Hạ tầng
 .admin-overview-split {
     display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: 1.8rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6rem;
+    align-items: stretch;
 
-    @include abs.screen(lg) {
+    @media (max-width: ($admin-wide-bp - 0.02px)) {
         grid-template-columns: 1fr;
     }
 }
@@ -636,7 +1215,7 @@
 .admin-provider-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.4rem;
+    gap: 1.1rem;
 
     @include abs.screen(sm) {
         grid-template-columns: 1fr;
@@ -644,11 +1223,13 @@
 }
 
 .admin-provider-card {
-    @extend %bentoSubCard;
     display: flex;
     flex-direction: column;
-    gap: 1.4rem;
-    padding: 1.6rem;
+    gap: 1.2rem;
+    padding: 1.4rem;
+    border-radius: 1.1rem;
+    background-color: var(--admin-subtle-bg);
+    border: 1px solid var(--admin-border);
     min-width: 0;
 
     &__top {
@@ -656,18 +1237,18 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 0.8rem;
+        gap: 0.65rem;
     }
 
     &__title-wrap {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.6rem;
+        gap: 0.5rem;
     }
 
     &__name {
-        font-size: 1.54rem;
+        font-size: 1.42rem;
         font-weight: 800;
         color: var(--text-color);
     }
@@ -675,19 +1256,19 @@
     &__stats {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1rem;
+        gap: 0.9rem;
         margin: 0;
 
         dt {
-            font-size: 1.16rem;
+            font-size: 1.14rem;
             font-weight: 700;
             color: var(--text-muted);
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.2rem;
         }
 
         dd {
             margin: 0;
-            font-size: 1.62rem;
+            font-size: 1.52rem;
             font-weight: 800;
             font-variant-numeric: tabular-nums;
             color: var(--text-color);
@@ -701,32 +1282,40 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
 
     &__item {
-        @extend %bentoSubCard;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 1rem;
-        padding: 1.35rem 1.5rem;
+        gap: 0.9rem;
+        padding: 1.15rem 0;
+        border-bottom: 1px solid var(--admin-border);
+
+        &:first-child {
+            padding-top: 0.3rem;
+        }
+
+        &:last-child {
+            padding-bottom: 0;
+            border-bottom: none;
+        }
 
         > div {
             display: flex;
             flex-direction: column;
-            gap: 0.25rem;
+            gap: 0.2rem;
             min-width: 0;
             flex: 1 1 18rem;
 
             strong {
-                font-size: 1.42rem;
-                font-weight: 800;
+                font-size: 1.38rem;
+                font-weight: 700;
                 color: var(--text-color);
             }
 
             span {
-                font-size: 1.24rem;
+                font-size: 1.22rem;
                 color: var(--text-muted);
                 overflow-wrap: anywhere;
             }
@@ -735,1048 +1324,23 @@
 }
 
 // ==========================================================================
-// 5. TAB 2 — USERS MANAGEMENT (DESKTOP TABLE + MOBILE CARDS)
+// 7. ANALYTICS (HÀNG 2 BIỂU ĐỒ SVG & HÀNG 3 CMS + HOẠT ĐỘNG QUẢN TRỊ)
 // ==========================================================================
-.admin-filters {
-    @extend %bentoCard;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.2rem;
-    padding: 1.5rem 1.8rem;
-    border-radius: 1.8rem;
-
-    @include abs.screen(sm) {
-        padding: 1.3rem;
-    }
-
-    &__search {
-        flex: 1 1 24rem;
-        min-width: 0;
-    }
-
-    &__selects {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1rem;
-        flex: 0 1 38rem;
-
-        @include abs.screen(md) {
-            flex: 1 1 100%;
-        }
-
-        @include abs.screen(sm) {
-            grid-template-columns: 1fr;
-        }
-    }
-}
-
-.admin-table-wrap {
-    @extend %bentoCard;
-    overflow: hidden;
-
-    @include abs.screen(lg) {
-        display: none;
-    }
-}
-
-.admin-table {
-    width: 100%;
-    border-collapse: collapse;
-
-    th,
-    td {
-        padding: 1.4rem 1.6rem;
-        text-align: left;
-        border-bottom: 1px solid var(--border-color);
-        font-size: 1.35rem;
-        color: var(--text-color);
-        vertical-align: middle;
-    }
-
-    th {
-        background-color: var(--bg-surface);
-        font-size: 1.2rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--text-muted);
-    }
-
-    tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    tbody tr.is-suspended {
-        background-color: color-mix(in srgb, var(--status-bad-bg) 35%, transparent);
-    }
-
-    &__actions-col {
-        text-align: right !important;
-        white-space: nowrap;
-    }
-}
-
-.admin-user-cell {
-    display: flex;
-    align-items: center;
-    gap: 1.1rem;
-    min-width: 0;
-
-    &__avatar {
-        width: 4rem;
-        height: 4rem;
-        border-radius: 1.2rem;
-        flex-shrink: 0;
-        font-size: 1.38rem;
-        font-weight: 800;
-    }
-
-    &__copy {
-        display: flex;
-        flex-direction: column;
-        gap: 0.2rem;
-        min-width: 0;
-
-        strong {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 1.42rem;
-            font-weight: 800;
-            color: var(--text-color);
-            overflow-wrap: anywhere;
-        }
-
-        span {
-            font-size: 1.26rem;
-            color: var(--text-muted);
-            overflow-wrap: anywhere;
-        }
-    }
-
-    &__reason {
-        margin: 0.2rem 0 0;
-        font-size: 1.2rem;
-        font-weight: 600;
-        color: var(--status-bad-text);
-        overflow-wrap: anywhere;
-    }
-}
-
-.admin-user-metrics {
-    font-size: 1.28rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-muted);
-    white-space: nowrap;
-}
-
-.admin-user-cards {
-    display: none;
-
-    @include abs.screen(lg) {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.4rem;
-    }
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-}
-
-.admin-user-card {
-    @extend %bentoCard;
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
-    padding: 1.6rem;
-    border-radius: 1.8rem;
-    min-width: 0;
-
-    &.is-suspended {
-        border-color: var(--status-bad-border);
-    }
-
-    &__badges {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.6rem;
-    }
-
-    &__foot {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.8rem;
-        padding-top: 1rem;
-        border-top: 1px dashed var(--border-color);
-    }
-
-    &__date {
-        font-size: 1.22rem;
-        color: var(--text-muted);
-    }
-}
-
-.admin-pagination {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 1.2rem;
-
-    &__info {
-        font-size: 1.34rem;
-        color: var(--text-muted);
-
-        strong {
-            color: var(--text-color);
-        }
-    }
-}
-
-.admin-modal-body {
-    display: flex;
-    flex-direction: column;
-    gap: 1.4rem;
-
-    &__desc {
-        margin: 0;
-        font-size: 1.42rem;
-        line-height: 1.6;
-        color: var(--text-muted);
-
-        strong {
-            color: var(--text-color);
-            overflow-wrap: anywhere;
-        }
-    }
-}
-
-// ==========================================================================
-// 6. TAB 3 — SYSTEM CONTROLS & LIVE ANNOUNCEMENT PREVIEW
-// ==========================================================================
-.admin-controls-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-    gap: 1.8rem;
-
-    @include abs.screen(lg) {
-        grid-template-columns: 1fr;
-    }
-}
-
-.admin-toggle-row {
-    @extend %bentoSubCard;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.4rem;
-    padding: 1.5rem 1.7rem;
-
-    &__copy {
-        display: flex;
-        flex-direction: column;
-        gap: 0.35rem;
-        min-width: 0;
-
-        strong {
-            font-size: 1.46rem;
-            font-weight: 800;
-            color: var(--text-color);
-        }
-
-        span {
-            font-size: 1.28rem;
-            line-height: 1.45;
-            color: var(--text-muted);
-        }
-    }
-}
-
-.admin-switch {
-    position: relative;
-    flex-shrink: 0;
-    width: 5.4rem;
-    height: 3rem;
-    padding: 0;
-    border-radius: 99.9rem;
-    border: 1.5px solid var(--border-color);
-    background-color: var(--body-bg);
-    cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease;
-
-    &__thumb {
-        position: absolute;
-        top: 0.3rem;
-        left: 0.35rem;
-        width: 2.1rem;
-        height: 2.1rem;
-        border-radius: 50%;
-        background-color: var(--text-muted);
-        transition:
-            transform 0.2s ease,
-            background-color 0.2s ease;
-    }
-
-    &.is-checked {
-        background-color: var(--primary-color);
-        border-color: var(--primary-color);
-
-        .admin-switch__thumb {
-            transform: translateX(2.35rem);
-            background-color: #ffffff;
-        }
-    }
-}
-
-.admin-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-
-    &__label-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-    }
-
-    &__label {
-        font-size: 1.32rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__counter {
-        font-size: 1.2rem;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        color: var(--text-muted);
-    }
-}
-
-.admin-tone-pills {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.9rem;
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-}
-
-.admin-tone-pill {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.3rem;
-    padding: 1.1rem 1.25rem;
-    border-radius: 1.4rem;
-    border: 1.5px solid var(--border-color);
-    background-color: var(--bg-surface);
-    text-align: left;
-    cursor: pointer;
-    transition:
-        border-color 0.16s ease,
-        background-color 0.16s ease;
-
-    strong {
-        font-size: 1.34rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    span {
-        font-size: 1.18rem;
-        line-height: 1.35;
-        color: var(--text-muted);
-    }
-
-    &--info.is-active {
-        border-color: var(--status-info-border);
-        background-color: var(--status-info-bg);
-
-        strong {
-            color: var(--status-info-text);
-        }
-    }
-
-    &--warning.is-active {
-        border-color: var(--status-warn-border);
-        background-color: var(--status-warn-bg);
-
-        strong {
-            color: var(--status-warn-text);
-        }
-    }
-
-    &--danger.is-active {
-        border-color: var(--status-bad-border);
-        background-color: var(--status-bad-bg);
-
-        strong {
-            color: var(--status-bad-text);
-        }
-    }
-}
-
-.admin-preview-box {
-    @extend %bentoSubCard;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1.4rem 1.6rem;
-    border-style: dashed;
-
-    &__label {
-        font-size: 1.18rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--text-muted);
-    }
-
-    &__empty {
-        margin: 0;
-        font-size: 1.3rem;
-        color: var(--text-muted);
-    }
-}
-
-.admin-controls-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 1rem;
-
-    @include abs.screen(sm) {
-        flex-direction: column-reverse;
-
-        .admin-btn {
-            width: 100%;
-        }
-    }
-}
-
-// ==========================================================================
-// 7. TAB 4 — AUDIT LOGS TIMELINE
-// ==========================================================================
-.admin-audit-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-}
-
-.admin-chip {
-    @extend %filterChip;
-}
-
-.admin-audit-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
-}
-
-.admin-audit-item {
-    @extend %bentoCard;
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-    padding: 1.7rem 2rem;
-    border-radius: 1.8rem;
-    min-width: 0;
-
-    @include abs.screen(sm) {
-        padding: 1.4rem;
-    }
-
-    &__top {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.8rem;
-    }
-
-    &__left {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.7rem;
-    }
-
-    &__code {
-        padding: 0.2rem 0.7rem;
-        border-radius: 0.7rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: var(--text-muted);
-    }
-
-    &__time {
-        font-size: 1.24rem;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        color: var(--text-muted);
-    }
-
-    &__detail {
-        margin: 0;
-        font-size: 1.4rem;
-        font-weight: 600;
-        line-height: 1.5;
-        color: var(--text-color);
-        overflow-wrap: anywhere;
-    }
-
-    &__meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem 1.4rem;
-        padding-top: 0.8rem;
-        border-top: 1px dashed var(--border-color);
-        font-size: 1.24rem;
-        color: var(--text-muted);
-
-        strong {
-            color: var(--text-color);
-        }
-
-        code {
-            font-size: 1.18rem;
-            color: var(--text-color);
-        }
-    }
-}
-
-// ==========================================================================
-// 8. TAB 5 — CONTENT CMS (VĂN KHẤN, DANH NHÂN, NGÀY LỄ)
-// ==========================================================================
-.admin-cms-bar-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.8rem;
-
-    @include abs.screen(sm) {
-        width: 100%;
-
-        .admin-btn {
-            flex: 1 1 14rem;
-        }
-    }
-}
-
-.admin-cms-subtabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.8rem;
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-        gap: 0.6rem;
-    }
-
-    &__btn {
-        @extend %bentoSubCard;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.7rem;
-        min-height: 4.4rem;
-        padding: 0.85rem 1.4rem;
-        font-size: 1.4rem;
-        font-weight: 700;
-        color: var(--text-muted);
-        cursor: pointer;
-        transition:
-            background-color 0.18s ease,
-            border-color 0.18s ease,
-            color 0.18s ease;
-
-        &:hover,
-        &:focus-visible {
-            border-color: var(--primary-color);
-            color: var(--primary-text, var(--primary-color));
-        }
-
-        &.is-active {
-            background-color: var(--primary-soft-bg);
-            border-color: var(--primary-color);
-            color: var(--primary-text, var(--primary-color));
-            font-weight: 800;
-        }
-    }
-
-    &__count {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 2.4rem;
-        padding: 0.15rem 0.65rem;
-        border-radius: 99.9rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        font-size: 1.16rem;
-        font-weight: 800;
-        font-variant-numeric: tabular-nums;
-    }
-}
-
-.admin-cms-filters__selects {
-    display: flex;
-    flex-wrap: wrap;
-    flex: 1 1 32rem;
-    gap: 0.9rem;
-
-    .admin-select {
-        flex: 1 1 15rem;
-        min-width: 0;
-    }
-}
-
-.admin-cms-empty-hint {
-    margin: 0.4rem 0 0;
-    font-size: 1.32rem;
-    font-weight: 500;
-    color: var(--text-muted);
-}
-
-.admin-cms-title-cell {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    min-width: 0;
-
-    strong {
-        font-size: 1.42rem;
-        font-weight: 800;
-        line-height: 1.35;
-        color: var(--text-color);
-        overflow-wrap: anywhere;
-    }
-
-    code {
-        font-size: 1.2rem;
-        color: var(--text-muted);
-        overflow-wrap: anywhere;
-    }
-}
-
-.admin-cms-meta-cell {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.4rem;
-    min-width: 0;
-
-    small {
-        font-size: 1.22rem;
-        color: var(--text-muted);
-        overflow-wrap: anywhere;
-    }
-}
-
-.admin-cms-row-actions {
-    display: inline-flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.6rem;
-}
-
-.admin-cms-cards {
-    display: none;
-
-    @include abs.screen(lg) {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.4rem;
-    }
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-}
-
-.admin-cms-card {
-    @extend %bentoCard;
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
-    padding: 1.6rem;
-    border-radius: 1.8rem;
-    min-width: 0;
-
-    &__top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 0.9rem;
-    }
-
-    &__meta {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.6rem;
-    }
-
-    &__foot {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-        padding-top: 1rem;
-        border-top: 1px dashed var(--border-color);
-    }
-
-    &__actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.65rem;
-
-        .admin-btn {
-            flex: 1 1 8.5rem;
-        }
-    }
-}
-
-// Modal biểu mẫu CMS & Xem trước nhanh
-.admin-cms-modal-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    width: 100%;
-
-    &__right {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.8rem;
-        margin-left: auto;
-    }
-
-    @include abs.screen(sm) {
-        flex-direction: column;
-        align-items: stretch;
-
-        &__right {
-            margin-left: 0;
-            width: 100%;
-
-            .admin-btn {
-                flex: 1 1 12rem;
-            }
-        }
-    }
-}
-
-.admin-cms-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.4rem;
-
-    &__stack {
-        display: flex;
-        flex-direction: column;
-        gap: 1.4rem;
-    }
-
-    &__grid-2 {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.2rem;
-
-        @include abs.screen(sm) {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    &__grid-3 {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1.2rem;
-
-        @include abs.screen(md) {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    &__grid-4 {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 1rem;
-
-        @include abs.screen(md) {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        @include abs.screen(sm) {
-            grid-template-columns: 1fr;
-        }
-    }
-}
-
-.admin-textarea--tall {
-    min-height: 18rem;
-}
-
-.admin-cms-inline-toggle {
-    padding: 1rem 1.3rem;
-}
-
-.admin-cms-list-editor {
-    @extend %bentoSubCard;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1.25rem;
-
-    &__add {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.8rem;
-
-        .admin-input {
-            flex: 1 1 20rem;
-            min-width: 0;
-        }
-    }
-
-    &__items {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 0.7rem;
-    }
-
-    &__row {
-        display: flex;
-        align-items: center;
-        gap: 0.7rem;
-
-        .admin-input {
-            flex: 1 1 auto;
-            min-width: 0;
-        }
-    }
-
-    &__hint {
-        margin: 0;
-        font-size: 1.24rem;
-        color: var(--text-muted);
-    }
-}
-
-.admin-cms-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-}
-
-.admin-cms-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.45rem 0.9rem;
-    border-radius: 99.9rem;
-    background-color: var(--primary-soft-bg);
-    border: 1px solid color-mix(in srgb, var(--primary-color) 35%, var(--border-color));
-    font-size: 1.26rem;
-    font-weight: 700;
-    color: var(--text-color);
-
-    button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 2rem;
-        height: 2rem;
-        padding: 0;
-        border: none;
-        border-radius: 50%;
-        background-color: transparent;
-        color: var(--text-muted);
-        font-size: 1.5rem;
-        cursor: pointer;
-
-        &:hover {
-            color: var(--status-bad-text);
-            background-color: var(--status-bad-bg);
-        }
-    }
-}
-
-.admin-cms-bio-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.admin-cms-bio-row {
-    @extend %bentoSubCard;
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-    padding: 1.1rem;
-
-    &__head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.8rem;
-        font-size: 1.24rem;
-        font-weight: 800;
-        color: var(--text-muted);
-    }
-}
-
-.admin-cms-preview {
-    @extend %bentoSubCard;
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
-    padding: 1.8rem;
-
-    &__head {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.6rem;
-    }
-
-    &__title {
-        margin: 0;
-        font-size: 2rem;
-        font-weight: 800;
-        line-height: 1.3;
-        color: var(--text-color);
-    }
-
-    &__meta {
-        margin: 0;
-        font-size: 1.32rem;
-        font-weight: 700;
-        color: var(--primary-text, var(--primary-color));
-    }
-
-    &__summary {
-        margin: 0;
-        font-size: 1.42rem;
-        line-height: 1.6;
-        color: var(--text-muted);
-    }
-
-    &__box {
-        padding: 1.3rem 1.5rem;
-        border-radius: 1.4rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-
-        strong {
-            display: block;
-            margin-bottom: 0.7rem;
-            font-size: 1.34rem;
-            color: var(--text-color);
-        }
-
-        ul {
-            margin: 0;
-            padding-left: 1.8rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.45rem;
-            font-size: 1.36rem;
-            color: var(--text-color);
-        }
-
-        p {
-            margin: 0;
-            font-size: 1.36rem;
-            line-height: 1.6;
-            color: var(--text-color);
-            white-space: pre-line;
-        }
-    }
-
-    &__sheet {
-        padding: 1.6rem;
-        border-radius: 1.4rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        display: flex;
-        flex-direction: column;
-        gap: 0.9rem;
-
-        p {
-            margin: 0;
-            font-size: 1.44rem;
-            line-height: 1.72;
-            color: var(--text-color);
-        }
-    }
-
-    &__quote {
-        margin: 0;
-        padding: 1.2rem 1.5rem;
-        border-left: 0.35rem solid var(--primary-color);
-        border-radius: 0.8rem;
-        background-color: var(--primary-soft-bg);
-        font-size: 1.42rem;
-        font-style: italic;
-        color: var(--text-color);
-    }
-
-    &__empty {
-        color: var(--text-muted) !important;
-        font-style: italic;
-    }
-}
-
-// ==========================================================================
-// 9. ĐỢT 9 — ADMIN ANALYTICS (SVG THUẦN, TIẾN ĐỘ CMS) & XUẤT CSV NHẬT KÝ
-// ==========================================================================
-.admin-panel__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.85rem;
-
-    @include abs.screen(sm) {
-        width: 100%;
-
-        .admin-btn {
-            flex: 1 1 13rem;
-        }
-    }
-}
-
 .admin-analytics-section {
     display: flex;
     flex-direction: column;
-    gap: 1.8rem;
+    gap: 1.6rem;
     min-width: 0;
 }
 
 .admin-range-switcher {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.4rem;
-    border-radius: 1.4rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
+    gap: 0.3rem;
+    padding: 0.3rem;
+    border-radius: 1rem;
+    background-color: var(--admin-subtle-bg);
+    border: 1px solid var(--admin-border);
     max-width: 100%;
 
     @include abs.screen(sm) {
@@ -1784,13 +1348,13 @@
     }
 
     &__btn {
-        min-height: 3.4rem;
-        padding: 0 1.25rem;
-        border-radius: 1rem;
+        height: 3.2rem;
+        padding: 0 1.15rem;
+        border-radius: 0.75rem;
         border: 1px solid transparent;
         background-color: transparent;
-        font-size: 1.26rem;
-        font-weight: 800;
+        font-size: 1.24rem;
+        font-weight: 700;
         color: var(--text-muted);
         cursor: pointer;
         white-space: nowrap;
@@ -1801,19 +1365,20 @@
 
         @include abs.screen(sm) {
             flex: 1 1 0;
-            padding: 0 0.8rem;
+            padding: 0 0.7rem;
         }
 
         &:hover,
         &:focus-visible {
             color: var(--primary-text, var(--primary-color));
-            background-color: var(--body-bg);
+            background-color: var(--admin-card-bg);
         }
 
         &.is-active {
             background-color: var(--primary-color);
             border-color: var(--primary-hover);
             color: #ffffff;
+            font-weight: 800;
         }
     }
 }
@@ -1825,37 +1390,53 @@
     gap: 1rem;
 }
 
+// Dải 4 chỉ số tóm tắt phẳng có đường kẻ chia dọc tinh tế (không hộp lồng hộp)
 .admin-analytics-summary {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.2rem;
+    border-radius: 1rem;
+    background-color: var(--admin-subtle-bg);
+    border: 1px solid var(--admin-border);
+    overflow: hidden;
 
     @include abs.screen(md) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
-    @include abs.screen(sm) {
-        gap: 0.9rem;
-    }
 }
 
 .admin-analytics-stat {
-    @extend %bentoSubCard;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    padding: 1.2rem 1.4rem;
+    gap: 0.25rem;
+    padding: 1rem 1.3rem;
     min-width: 0;
+    border-right: 1px solid var(--admin-border);
+
+    &:last-child {
+        border-right: none;
+    }
+
+    @include abs.screen(md) {
+        border-bottom: 1px solid var(--admin-border);
+
+        &:nth-child(2n) {
+            border-right: none;
+        }
+
+        &:nth-last-child(-n + 2) {
+            border-bottom: none;
+        }
+    }
 
     &__label {
-        font-size: 1.18rem;
+        font-size: 1.16rem;
         font-weight: 700;
         color: var(--text-muted);
-        line-height: 1.35;
+        line-height: 1.3;
     }
 
     &__val {
-        font-size: 2rem;
+        font-size: 1.85rem;
         font-weight: 800;
         font-variant-numeric: tabular-nums;
         color: var(--text-color);
@@ -1866,22 +1447,24 @@
 .admin-chart {
     display: flex;
     flex-direction: column;
-    gap: 1.1rem;
+    gap: 0.9rem;
     min-width: 0;
 
     &--empty,
     &--loading {
-        @extend %bentoSubCard;
-        min-height: 18rem;
+        min-height: 16rem;
         align-items: center;
         justify-content: center;
-        padding: 2rem;
+        padding: 1.8rem;
+        border-radius: 1.1rem;
+        background-color: var(--admin-subtle-bg);
+        border: 1px solid var(--admin-border);
         text-align: center;
     }
 
     &__empty-text {
         margin: 0;
-        font-size: 1.36rem;
+        font-size: 1.34rem;
         font-weight: 600;
         color: var(--text-muted);
     }
@@ -1890,23 +1473,23 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.65rem 1rem;
-        padding: 0.9rem 1.3rem;
-        border-radius: 1.3rem;
+        gap: 0.55rem 0.9rem;
+        padding: 0.7rem 1.15rem;
+        border-radius: 0.95rem;
         background-color: var(--tooltip-bg);
         border: 1px solid var(--tooltip-border);
         color: var(--tooltip-text);
-        font-size: 1.3rem;
+        font-size: 1.26rem;
     }
 
     &__tooltip-badge {
         display: inline-flex;
         align-items: center;
-        padding: 0.2rem 0.75rem;
+        padding: 0.16rem 0.7rem;
         border-radius: 99.9rem;
         background-color: var(--primary-color);
         color: #ffffff;
-        font-size: 1.1rem;
+        font-size: 1.08rem;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.03em;
@@ -1923,13 +1506,15 @@
     }
 
     &__canvas {
-        @extend %bentoSubCard;
-        padding: 1.2rem 1rem 0.8rem;
+        padding: 1rem 0.8rem 0.6rem;
+        border-radius: 1.1rem;
+        background-color: var(--admin-subtle-bg);
+        border: 1px solid var(--admin-border);
         overflow: hidden;
         min-width: 0;
 
         @include abs.screen(sm) {
-            padding: 0.9rem 0.5rem 0.5rem;
+            padding: 0.8rem 0.4rem 0.4rem;
         }
     }
 
@@ -1938,6 +1523,7 @@
         width: 100%;
         height: auto;
         max-width: 100%;
+        max-height: 24rem;
         overflow: visible;
     }
 
@@ -2012,25 +1598,27 @@
     }
 
     &__point-dot {
-        fill: var(--body-bg);
+        fill: var(--admin-card-bg);
         stroke: var(--primary-text, var(--primary-color));
         stroke-width: 2;
         pointer-events: none;
 
         &.is-active {
             fill: var(--primary-text, var(--primary-color));
-            stroke: var(--body-bg);
+            stroke: var(--admin-card-bg);
             stroke-width: 2.5;
         }
     }
 }
 
+// Hàng 3 (2 cột cân đối >= 1200px): Tiến độ CMS | Hoạt động Quản trị & AI
 .admin-analytics-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.8rem;
+    gap: 1.6rem;
+    align-items: stretch;
 
-    @include abs.screen(lg) {
+    @media (max-width: ($admin-wide-bp - 0.02px)) {
         grid-template-columns: 1fr;
     }
 }
@@ -2041,33 +1629,41 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 1.1rem;
 }
 
 .admin-cms-progress-item {
-    @extend %bentoSubCard;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding: 1.35rem 1.5rem;
+    gap: 0.8rem;
+    padding: 1.15rem 0;
+    border-bottom: 1px solid var(--admin-border);
     min-width: 0;
+
+    &:first-child {
+        padding-top: 0.25rem;
+    }
+
+    &:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+    }
 
     &__top {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 0.9rem;
+        gap: 0.8rem;
     }
 
     &__info {
         display: flex;
         flex-direction: column;
-        gap: 0.55rem;
+        gap: 0.45rem;
         min-width: 0;
 
         strong {
-            font-size: 1.44rem;
+            font-size: 1.4rem;
             font-weight: 800;
             color: var(--text-color);
         }
@@ -2076,20 +1672,20 @@
     &__badges {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.55rem;
+        gap: 0.45rem;
     }
 }
 
 .admin-progress-bar {
     width: 100%;
-    height: 0.85rem;
+    height: 0.72rem;
     border-radius: 99.9rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
+    background-color: var(--admin-subtle-bg);
+    border: 1px solid var(--admin-border);
     overflow: hidden;
 
     &--slim {
-        height: 0.65rem;
+        height: 0.56rem;
     }
 
     &__fill {
@@ -2103,11 +1699,11 @@
 
 .admin-activity-empty {
     margin: 0;
-    padding: 1.3rem 1.5rem;
-    border-radius: 1.4rem;
-    background-color: var(--bg-surface);
-    border: 1px dashed var(--border-color);
-    font-size: 1.34rem;
+    padding: 1.2rem 1.4rem;
+    border-radius: 1rem;
+    background-color: var(--admin-subtle-bg);
+    border: 1px dashed var(--admin-border-strong);
+    font-size: 1.3rem;
     font-weight: 600;
     color: var(--text-muted);
 }
@@ -2118,15 +1714,23 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.95rem;
 }
 
 .admin-activity-row {
-    @extend %bentoSubCard;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
-    padding: 1.05rem 1.3rem;
+    gap: 0.55rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--admin-border);
+
+    &:first-child {
+        padding-top: 0.2rem;
+    }
+
+    &:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+    }
 
     &__head {
         display: flex;
@@ -2136,7 +1740,7 @@
     }
 
     &__count {
-        font-size: 1.42rem;
+        font-size: 1.38rem;
         font-weight: 800;
         font-variant-numeric: tabular-nums;
         color: var(--text-color);
@@ -2144,22 +1748,24 @@
 }
 
 .admin-ai-period-box {
-    @extend %bentoSubCard;
     display: flex;
     flex-direction: column;
-    gap: 0.95rem;
-    padding: 1.35rem 1.5rem;
+    gap: 0.8rem;
+    padding: 1.2rem 1.35rem;
     margin-top: auto;
+    border-radius: 1rem;
+    background-color: var(--admin-subtle-bg);
+    border: 1px solid var(--admin-border);
 
     &__head {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 0.7rem;
+        gap: 0.6rem;
 
         strong {
-            font-size: 1.4rem;
+            font-size: 1.36rem;
             font-weight: 800;
             color: var(--text-color);
         }
@@ -2168,73 +1774,1266 @@
     &__metrics {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.6rem;
+        gap: 0.5rem;
     }
 
     &__note {
         margin: 0;
-        font-size: 1.24rem;
-        line-height: 1.5;
+        font-size: 1.22rem;
+        line-height: 1.48;
         color: var(--text-muted);
     }
 }
 
-.admin-audit-export-bar {
-    @extend %bentoCard;
+// ==========================================================================
+// 8. BẢNG DỮ LIỆU PHẲNG (USERS & CMS) + THẺ MOBILE
+// ==========================================================================
+.admin-table-wrap {
+    border-radius: 1.4rem;
+    background-color: var(--admin-card-bg);
+    border: 1px solid var(--admin-border);
+    box-shadow: var(--admin-shadow-sm);
+    overflow-x: auto;
+
+    @include abs.screen(lg) {
+        display: none;
+    }
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+        padding: 1.2rem 1.5rem;
+        text-align: left;
+        border-bottom: 1px solid var(--admin-border);
+        font-size: 1.32rem;
+        color: var(--text-color);
+        vertical-align: middle;
+    }
+
+    th {
+        background-color: var(--admin-subtle-bg);
+        font-size: 1.14rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    tbody tr {
+        transition: background-color 0.14s ease;
+
+        &:hover {
+            background-color: var(--admin-hover-bg);
+        }
+
+        &:last-child td {
+            border-bottom: none;
+        }
+
+        &.is-suspended {
+            background-color: color-mix(in srgb, var(--status-bad-bg) 35%, transparent);
+        }
+    }
+
+    &__actions-col {
+        text-align: right !important;
+        white-space: nowrap;
+    }
+}
+
+.admin-user-cell {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 1.1rem 1.4rem;
-    padding: 1.4rem 1.8rem;
-    border-radius: 1.8rem;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+
+    &__avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3.6rem;
+        height: 3.6rem;
+        border-radius: 0.95rem;
+        flex-shrink: 0;
+        background-color: var(--primary-soft-bg);
+        border: 1px solid color-mix(in srgb, var(--primary-color) 32%, var(--admin-border-strong));
+        color: var(--primary-text, var(--primary-color));
+        font-size: 1.3rem;
+        font-weight: 800;
+        overflow: hidden;
+    }
+
+    &__copy {
+        display: flex;
+        flex-direction: column;
+        gap: 0.18rem;
+        min-width: 0;
+
+        strong {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 1.36rem;
+            font-weight: 800;
+            color: var(--text-color);
+            overflow-wrap: anywhere;
+        }
+
+        span {
+            font-size: 1.22rem;
+            color: var(--text-muted);
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__reason {
+        margin: 0.18rem 0 0;
+        font-size: 1.18rem;
+        font-weight: 600;
+        color: var(--status-bad-text);
+        overflow-wrap: anywhere;
+    }
+}
+
+.admin-user-metrics {
+    font-size: 1.24rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.admin-user-cards {
+    display: none;
+
+    @include abs.screen(lg) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.2rem;
+    }
 
     @include abs.screen(sm) {
-        padding: 1.3rem;
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-user-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1.5rem;
+    border-radius: 1.3rem;
+    background-color: var(--admin-card-bg);
+    border: 1px solid var(--admin-border);
+    box-shadow: var(--admin-shadow-sm);
+    min-width: 0;
+
+    &.is-suspended {
+        border-color: var(--status-bad-border);
+    }
+
+    &__badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    &__foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid var(--admin-border);
+    }
+
+    &__date {
+        font-size: 1.2rem;
+        color: var(--text-muted);
+    }
+}
+
+.admin-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+
+    &__info {
+        font-size: 1.3rem;
+        color: var(--text-muted);
+
+        strong {
+            color: var(--text-color);
+        }
+    }
+}
+
+.admin-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+
+    &__desc {
+        margin: 0;
+        font-size: 1.38rem;
+        line-height: 1.6;
+        color: var(--text-muted);
+
+        strong {
+            color: var(--text-color);
+            overflow-wrap: anywhere;
+        }
+    }
+}
+
+// ==========================================================================
+// 9. TAB 4 — ĐIỀU KHIỂN HỆ THỐNG & LIVE ANNOUNCEMENT PREVIEW
+// ==========================================================================
+.admin-controls-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 1.6rem;
+    align-items: start;
+
+    @media (max-width: ($admin-wide-bp - 0.02px)) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.3rem;
+    padding: 1.35rem 1.5rem;
+    border-radius: 1.1rem;
+    background-color: var(--admin-subtle-bg);
+    border: 1px solid var(--admin-border);
+
+    &__copy {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+
+        strong {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+
+        span {
+            font-size: 1.24rem;
+            line-height: 1.45;
+            color: var(--text-muted);
+        }
+    }
+}
+
+.admin-switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 5rem;
+    height: 2.8rem;
+    padding: 0;
+    border-radius: 99.9rem;
+    border: 1.5px solid var(--admin-border-strong);
+    background-color: var(--admin-card-bg);
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+
+    &__thumb {
+        position: absolute;
+        top: 0.25rem;
+        left: 0.3rem;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        background-color: var(--text-muted);
+        transition:
+            transform 0.2s ease,
+            background-color 0.2s ease;
+    }
+
+    &.is-checked {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+
+        .admin-switch__thumb {
+            transform: translateX(2.15rem);
+            background-color: #ffffff;
+        }
+    }
+}
+
+.admin-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+
+    &__label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         gap: 1rem;
     }
 
-    &__hint {
-        margin-left: auto;
-        font-size: 1.22rem;
-        font-weight: 600;
-        color: var(--text-muted);
-        align-self: center;
+    &__label {
+        font-size: 1.28rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
 
-        @include abs.screen(md) {
-            margin-left: 0;
+    &__counter {
+        font-size: 1.18rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-muted);
+    }
+}
+
+.admin-tone-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-tone-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    padding: 1rem 1.15rem;
+    border-radius: 1rem;
+    border: 1px solid var(--admin-border-strong);
+    background-color: var(--admin-subtle-bg);
+    text-align: left;
+    cursor: pointer;
+    transition:
+        border-color 0.16s ease,
+        background-color 0.16s ease;
+
+    strong {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    span {
+        font-size: 1.16rem;
+        line-height: 1.35;
+        color: var(--text-muted);
+    }
+
+    &--info.is-active {
+        border-color: var(--status-info-border);
+        background-color: var(--status-info-bg);
+
+        strong {
+            color: var(--status-info-text);
+        }
+    }
+
+    &--warning.is-active {
+        border-color: var(--status-warn-border);
+        background-color: var(--status-warn-bg);
+
+        strong {
+            color: var(--status-warn-text);
+        }
+    }
+
+    &--danger.is-active {
+        border-color: var(--status-bad-border);
+        background-color: var(--status-bad-bg);
+
+        strong {
+            color: var(--status-bad-text);
+        }
+    }
+}
+
+.admin-preview-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.3rem 1.45rem;
+    border-radius: 1.1rem;
+    background-color: var(--admin-subtle-bg);
+    border: 1px dashed var(--admin-border-strong);
+
+    &__label {
+        font-size: 1.14rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+
+    &__empty {
+        margin: 0;
+        font-size: 1.28rem;
+        color: var(--text-muted);
+    }
+}
+
+.admin-controls-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.9rem;
+
+    @include abs.screen(sm) {
+        flex-direction: column-reverse;
+
+        .admin-btn {
             width: 100%;
         }
     }
 }
 
-.admin-date-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    flex: 0 1 20rem;
-    min-width: 0;
+// ==========================================================================
+// 10. TAB 5 — NHẬT KÝ QUẢN TRỊ & XUẤT CSV
+// ==========================================================================
+.admin-audit-export-bar {
+    &__hint {
+        margin: -0.7rem 0 0;
+        font-size: 1.2rem;
+        font-weight: 500;
+        color: var(--text-muted);
+    }
+}
 
-    @include abs.screen(sm) {
-        flex: 1 1 100%;
+.admin-date-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 4rem;
+    min-height: 4rem;
+    padding: 0 0.75rem 0 1rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--admin-border-strong);
+    background-color: var(--admin-subtle-bg);
+    flex: 0 1 18rem;
+    min-width: 0;
+    transition:
+        border-color 0.16s ease,
+        background-color 0.16s ease;
+
+    &:focus-within {
+        border-color: var(--primary-color);
+        background-color: var(--admin-card-bg);
+        box-shadow: 0 0 0 3px var(--primary-soft-bg);
     }
 
-    span {
+    @include abs.screen(md) {
+        width: 100%;
+        flex: 1 1 auto;
+    }
+
+    &__prefix {
         font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .admin-input {
+        height: 100%;
+        min-height: 0;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background-color: transparent;
+        box-shadow: none;
+        font-size: 1.28rem;
+
+        @include abs.screen(md) {
+            font-size: 1.5rem;
+        }
+
+        &:focus {
+            box-shadow: none;
+            background-color: transparent;
+        }
+    }
+}
+
+.admin-audit-feed {
+    border-radius: 1.4rem;
+    background-color: var(--admin-card-bg);
+    border: 1px solid var(--admin-border);
+    box-shadow: var(--admin-shadow-sm);
+    overflow: hidden;
+}
+
+.admin-audit-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-audit-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 1.4rem 1.8rem;
+    border-bottom: 1px solid var(--admin-border);
+    min-width: 0;
+    transition: background-color 0.14s ease;
+
+    &:hover {
+        background-color: var(--admin-hover-bg);
+    }
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    @include abs.screen(sm) {
+        padding: 1.3rem 1.35rem;
+    }
+
+    &__top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.7rem;
+    }
+
+    &__left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    &__code {
+        padding: 0.16rem 0.6rem;
+        border-radius: 0.55rem;
+        background-color: var(--admin-subtle-bg);
+        border: 1px solid var(--admin-border);
+        font-size: 1.12rem;
         font-weight: 700;
         color: var(--text-muted);
     }
 
-    .admin-input {
-        height: 4rem;
+    &__time {
+        font-size: 1.2rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-muted);
+    }
+
+    &__detail {
+        margin: 0;
+        font-size: 1.36rem;
+        font-weight: 600;
+        line-height: 1.48;
+        color: var(--text-color);
+        overflow-wrap: anywhere;
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 1.3rem;
+        font-size: 1.2rem;
+        color: var(--text-muted);
+
+        strong {
+            color: var(--text-color);
+        }
+
+        code {
+            font-size: 1.15rem;
+            color: var(--text-color);
+        }
+    }
+}
+
+// ==========================================================================
+// 11. TAB 3 — NỘI DUNG CMS (SUBTABS + BẢNG + THẺ MOBILE)
+// ==========================================================================
+.admin-cms-subtabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem;
+    border-radius: 1.05rem;
+    background-color: var(--admin-card-bg);
+    border: 1px solid var(--admin-border-strong);
+    max-width: 100%;
+
+    @include abs.screen(md) {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+
+    &__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        height: 3.4rem;
         padding: 0 1.2rem;
-        font-size: 1.32rem;
+        border-radius: 0.78rem;
+        border: 1px solid transparent;
+        background-color: transparent;
+        font-size: 1.28rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+            background-color 0.16s ease,
+            border-color 0.16s ease,
+            color 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--primary-text, var(--primary-color));
+            background-color: var(--admin-subtle-bg);
+        }
+
+        &.is-active {
+            background-color: var(--primary-soft-bg);
+            border-color: color-mix(in srgb, var(--primary-color) 32%, transparent);
+            color: var(--primary-text, var(--primary-color));
+            font-weight: 800;
+        }
+    }
+
+    &__count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 2.1rem;
+        padding: 0.1rem 0.55rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.12rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.admin-cms-empty-hint {
+    margin: 0.35rem 0 0;
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.admin-cms-title-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    min-width: 0;
+
+    strong {
+        font-size: 1.36rem;
+        font-weight: 800;
+        line-height: 1.35;
+        color: var(--text-color);
+        overflow-wrap: anywhere;
+    }
+
+    code {
+        font-size: 1.18rem;
+        color: var(--text-muted);
+        overflow-wrap: anywhere;
+    }
+}
+
+.admin-cms-meta-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    min-width: 0;
+
+    small {
+        font-size: 1.18rem;
+        color: var(--text-muted);
+        overflow-wrap: anywhere;
+    }
+}
+
+.admin-cms-row-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.55rem;
+}
+
+.admin-cms-cards {
+    display: none;
+
+    @include abs.screen(lg) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.2rem;
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-cms-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1.5rem;
+    border-radius: 1.3rem;
+    background-color: var(--admin-card-bg);
+    border: 1px solid var(--admin-border);
+    box-shadow: var(--admin-shadow-sm);
+    min-width: 0;
+
+    &__top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.8rem;
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    &__foot {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid var(--admin-border);
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+
+        .admin-btn {
+            flex: 1 1 8rem;
+        }
+    }
+}
+
+// ==========================================================================
+// 12. SLIDE-OVER DRAWER TRÌNH BIÊN TẬP CMS (TRƯỢT TỪ CẠNH PHẢI)
+// ==========================================================================
+@keyframes adminDrawerFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes adminDrawerSlideIn {
+    from {
+        transform: translateX(100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+.admin-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    justify-content: flex-end;
+
+    &__backdrop {
+        position: fixed;
+        inset: 0;
+        background-color: var(--overlay-bg);
+        backdrop-filter: blur(4px);
+        touch-action: none;
+        animation: adminDrawerFadeIn 0.2s ease both;
+    }
+
+    &__panel {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        width: min(680px, 100vw);
+        max-width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        background-color: var(--admin-card-bg);
+        border-left: 1px solid var(--admin-border-strong);
+        box-shadow: var(--admin-shadow-drawer);
+        color: var(--text-color);
+        outline: none;
+        overflow: hidden;
+        animation: adminDrawerSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    &__header {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.2rem;
+        padding: calc(1.5rem + env(safe-area-inset-top, 0px)) 2.2rem 1.4rem;
+        background-color: var(--admin-card-bg);
+        border-bottom: 1px solid var(--admin-border-strong);
+
+        @include abs.screen(sm) {
+            flex-wrap: wrap;
+            padding: calc(1.2rem + env(safe-area-inset-top, 0px)) 1.5rem 1.2rem;
+            gap: 0.85rem;
+        }
+    }
+
+    &__title-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+    }
+
+    &__category {
+        font-size: 1.12rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--primary-text, var(--primary-color));
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 1.85rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--text-color);
+        overflow-wrap: anywhere;
+
+        @include abs.screen(sm) {
+            font-size: 1.65rem;
+        }
+    }
+
+    &__header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-shrink: 0;
+
+        @include abs.screen(sm) {
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+
+    &__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3.4rem;
+        height: 3.4rem;
+        flex-shrink: 0;
+        padding: 0;
+        border-radius: 0.85rem;
+        border: 1px solid var(--admin-border-strong);
+        background-color: var(--admin-subtle-bg);
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--text-color);
+        cursor: pointer;
+        transition:
+            border-color 0.16s ease,
+            color 0.16s ease,
+            background-color 0.16s ease;
+
+        &:hover:not(:disabled),
+        &:focus-visible:not(:disabled) {
+            border-color: var(--primary-color);
+            background-color: var(--primary-soft-bg);
+            color: var(--primary-text, var(--primary-color));
+        }
+
+        &:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+    }
+
+    &__body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        padding: 2rem 2.2rem;
+
+        @include abs.screen(sm) {
+            padding: 1.6rem 1.5rem;
+        }
+    }
+
+    &__footer {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.2rem;
+        padding: 1.3rem 2.2rem calc(1.3rem + env(safe-area-inset-bottom, 0px));
+        background-color: var(--admin-card-bg);
+        border-top: 1px solid var(--admin-border-strong);
+
+        @include abs.screen(sm) {
+            padding: 1.15rem 1.5rem calc(1.15rem + env(safe-area-inset-bottom, 0px));
+        }
+    }
+
+    &__footer-hint {
+        font-size: 1.2rem;
+        color: var(--text-muted);
+
+        @include abs.screen(sm) {
+            display: none;
+        }
+    }
+
+    &__footer-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin-left: auto;
+
+        @include abs.screen(sm) {
+            width: 100%;
+            margin-left: 0;
+
+            .admin-btn {
+                flex: 1 1 0;
+            }
+        }
+    }
+}
+
+// Form biên tập CMS bên trong Slide-over Drawer
+.admin-cms-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+
+    &__stack {
+        display: flex;
+        flex-direction: column;
+        gap: 1.4rem;
+    }
+
+    &__grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.2rem;
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.1rem;
+
+        @include abs.screen(md) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.95rem;
+
+        @include abs.screen(md) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+.admin-textarea--tall {
+    min-height: 20rem;
+}
+
+.admin-cms-inline-toggle {
+    padding: 0.95rem 1.25rem;
+}
+
+.admin-cms-list-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.2rem;
+    border-radius: 1rem;
+    background-color: var(--admin-subtle-bg);
+    border: 1px solid var(--admin-border);
+
+    &__add {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+
+        .admin-input {
+            flex: 1 1 18rem;
+            min-width: 0;
+            background-color: var(--admin-card-bg);
+        }
+    }
+
+    &__items {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+
+        .admin-input {
+            flex: 1 1 auto;
+            min-width: 0;
+            background-color: var(--admin-card-bg);
+        }
+    }
+
+    &__hint {
+        margin: 0;
+        font-size: 1.22rem;
+        color: var(--text-muted);
+    }
+}
+
+.admin-cms-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.admin-cms-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 99.9rem;
+    background-color: var(--primary-soft-bg);
+    border: 1px solid color-mix(in srgb, var(--primary-color) 32%, var(--admin-border-strong));
+    font-size: 1.24rem;
+    font-weight: 700;
+    color: var(--text-color);
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.9rem;
+        height: 1.9rem;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background-color: transparent;
+        color: var(--text-muted);
+        font-size: 1.45rem;
+        cursor: pointer;
+
+        &:hover {
+            color: var(--status-bad-text);
+            background-color: var(--status-bad-bg);
+        }
+    }
+}
+
+.admin-cms-bio-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.admin-cms-bio-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.1rem;
+    border-radius: 1rem;
+    background-color: var(--admin-subtle-bg);
+    border: 1px solid var(--admin-border);
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        font-size: 1.22rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+
+    .admin-textarea {
+        background-color: var(--admin-card-bg);
+    }
+}
+
+.admin-cms-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    padding: 1.6rem;
+    border-radius: 1.2rem;
+    background-color: var(--admin-subtle-bg);
+    border: 1px solid var(--admin-border);
+
+    &__head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 1.9rem;
+        font-weight: 800;
+        line-height: 1.3;
+        color: var(--text-color);
+    }
+
+    &__meta {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--primary-text, var(--primary-color));
+    }
+
+    &__summary {
+        margin: 0;
+        font-size: 1.38rem;
+        line-height: 1.6;
+        color: var(--text-muted);
+    }
+
+    &__box {
+        padding: 1.25rem 1.45rem;
+        border-radius: 1rem;
+        background-color: var(--admin-card-bg);
+        border: 1px solid var(--admin-border);
+
+        strong {
+            display: block;
+            margin-bottom: 0.65rem;
+            font-size: 1.32rem;
+            color: var(--text-color);
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 1.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            font-size: 1.34rem;
+            color: var(--text-color);
+        }
+
+        p {
+            margin: 0;
+            font-size: 1.34rem;
+            line-height: 1.6;
+            color: var(--text-color);
+            white-space: pre-line;
+        }
+    }
+
+    &__sheet {
+        padding: 1.5rem;
+        border-radius: 1rem;
+        background-color: var(--admin-card-bg);
+        border: 1px solid var(--admin-border);
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+
+        p {
+            margin: 0;
+            font-size: 1.42rem;
+            line-height: 1.72;
+            color: var(--text-color);
+        }
+    }
+
+    &__quote {
+        margin: 0;
+        padding: 1.15rem 1.4rem;
+        border-left: 0.35rem solid var(--primary-color);
+        border-radius: 0.7rem;
+        background-color: var(--primary-soft-bg);
+        font-size: 1.38rem;
+        font-style: italic;
+        color: var(--text-color);
+    }
+
+    &__empty {
+        color: var(--text-muted) !important;
+        font-style: italic;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .admin-sidebar,
+    .admin-shell__backdrop,
+    .admin-drawer__backdrop,
+    .admin-drawer__panel,
     .admin-range-switcher__btn,
     .admin-chart__bar,
     .admin-progress-bar__fill {
-        transition: none;
+        animation: none !important;
+        transition: none !important;
     }
 }

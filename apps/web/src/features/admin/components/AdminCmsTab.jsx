@@ -254,64 +254,47 @@ export function AdminCmsTab({ initialSubTab = "prayers" }) {
 
   return (
     <div className="admin-panel" data-admin-tab-panel="cms">
-      <div className="admin-panel__bar">
-        <div>
-          <h2 className="admin-panel__title">Quản lý Nội dung (Content CMS)</h2>
-          <p className="admin-panel__sub">
-            Biên tập Văn khấn, Danh nhân &amp; Ngày lễ ngay trên trình duyệt — tự động đồng bộ
-            trang công khai và ghi nhật ký quản trị.
+      <header className="admin-page-header">
+        <div className="admin-page-header__copy">
+          <h1 className="admin-page-header__title">Nội dung (CMS)</h1>
+          <p className="admin-page-header__desc">
+            Biên tập Văn khấn, Danh nhân và Ngày lễ — tự động đồng bộ trang công khai và ghi nhật ký.
           </p>
         </div>
 
-        <div className="admin-cms-bar-actions">
-          <button
-            type="button"
-            id="admin-cms-import-btn"
-            className="btn admin-btn admin-btn--outline"
-            onClick={handleImportDefaults}
-            disabled={isImporting}
-          >
-            {isImporting ? "Đang đồng bộ..." : "Đồng bộ dữ liệu gốc"}
-          </button>
-          <button
-            type="button"
-            id="admin-cms-create-btn"
-            className="btn admin-btn admin-btn--primary"
-            onClick={openCreateModal}
-          >
-            + Thêm mới
-          </button>
+        {/* 3 mục con dạng segmented control gọn thẳng hàng bên phải */}
+        <div className="admin-cms-subtabs" role="tablist" aria-label="Loại nội dung CMS">
+          {CMS_SUBTABS.map((tab) => {
+            const isActive = subTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                data-cms-subtab={tab.id}
+                className={`admin-cms-subtabs__btn${isActive ? " is-active" : ""}`}
+                onClick={() => handleSwitchSubTab(tab.id)}
+              >
+                <span>{tab.label}</span>
+                {isActive ? (
+                  <span className="admin-cms-subtabs__count">{formatNumberVi(meta.total)}</span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
-      </div>
-
-      {/* 3 mục con: Văn khấn / Danh nhân / Ngày lễ */}
-      <div className="admin-cms-subtabs" role="tablist" aria-label="Loại nội dung CMS">
-        {CMS_SUBTABS.map((tab) => {
-          const isActive = subTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              data-cms-subtab={tab.id}
-              className={`admin-cms-subtabs__btn${isActive ? " is-active" : ""}`}
-              onClick={() => handleSwitchSubTab(tab.id)}
-            >
-              <span>{tab.label}</span>
-              {isActive ? (
-                <span className="admin-cms-subtabs__count">{formatNumberVi(meta.total)}</span>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
+      </header>
 
       <FormAlert type={feedback.type} message={feedback.message} />
 
-      {/* Thanh tìm kiếm & bộ lọc */}
-      <div className="admin-filters" role="search" aria-label={`Tìm kiếm và lọc ${activeTabInfo.label}`}>
-        <div className="admin-filters__search">
+      {/* Toolbar 1 hàng 40px: Tìm kiếm + Lọc + Đồng bộ dữ liệu gốc + Thêm mới */}
+      <div
+        className="admin-toolbar admin-toolbar--cms"
+        role="search"
+        aria-label={`Tìm kiếm và lọc ${activeTabInfo.label}`}
+      >
+        <div className="admin-toolbar__search">
           <label htmlFor="admin-cms-search" className="sr-only">
             Tìm theo tiêu đề hoặc slug
           </label>
@@ -332,7 +315,7 @@ export function AdminCmsTab({ initialSubTab = "prayers" }) {
           />
         </div>
 
-        <div className="admin-filters__selects admin-cms-filters__selects">
+        <div className="admin-toolbar__controls">
           <select
             aria-label="Lọc theo trạng thái xuất bản"
             className="admin-select"
@@ -342,7 +325,7 @@ export function AdminCmsTab({ initialSubTab = "prayers" }) {
               setPage(1);
             }}
           >
-            <option value="all">Tất cả trạng thái</option>
+            <option value="all">Mọi trạng thái</option>
             <option value="PUBLISHED">Đã xuất bản</option>
             <option value="DRAFT">Bản nháp</option>
           </select>
@@ -423,6 +406,26 @@ export function AdminCmsTab({ initialSubTab = "prayers" }) {
             </>
           ) : null}
         </div>
+
+        <div className="admin-toolbar__actions">
+          <button
+            type="button"
+            id="admin-cms-import-btn"
+            className="btn admin-btn admin-btn--outline"
+            onClick={handleImportDefaults}
+            disabled={isImporting}
+          >
+            {isImporting ? "Đang đồng bộ..." : "Đồng bộ dữ liệu gốc"}
+          </button>
+          <button
+            type="button"
+            id="admin-cms-create-btn"
+            className="btn admin-btn admin-btn--primary"
+            onClick={openCreateModal}
+          >
+            + Thêm mới
+          </button>
+        </div>
       </div>
 
       {/* Danh sách dữ liệu */}
@@ -432,13 +435,15 @@ export function AdminCmsTab({ initialSubTab = "prayers" }) {
             type="error"
             message={resolveErrorMessage(activeQuery.error, "Không thể tải danh sách nội dung CMS.")}
           />
-          <button
-            type="button"
-            className="btn admin-btn admin-btn--outline"
-            onClick={activeQuery.refetch}
-          >
-            Thử lại
-          </button>
+          <div>
+            <button
+              type="button"
+              className="btn admin-btn admin-btn--outline"
+              onClick={activeQuery.refetch}
+            >
+              Thử lại
+            </button>
+          </div>
         </div>
       ) : activeQuery.isLoading && items.length === 0 ? (
         <div className="admin-surface admin-empty" aria-busy="true">
@@ -577,7 +582,7 @@ export function AdminCmsTab({ initialSubTab = "prayers" }) {
             </table>
           </div>
 
-          {/* Thẻ Mobile / Tablet (< 992px) — 0 tràn ngang trên 360px/390px */}
+          {/* Thẻ Mobile / Tablet (< 992px) */}
           <div className="admin-cms-cards">
             {items.map((item) => {
               const isPublished = item.status === "PUBLISHED";
@@ -704,7 +709,7 @@ export function AdminCmsTab({ initialSubTab = "prayers" }) {
         </>
       )}
 
-      {/* Modal Thêm / Sửa nội dung CMS */}
+      {/* Slide-over Drawer Thêm / Sửa nội dung CMS */}
       <AdminCmsFormModal
         key={subTab}
         open={modalState.open}
