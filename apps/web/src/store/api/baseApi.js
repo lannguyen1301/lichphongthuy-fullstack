@@ -13,6 +13,7 @@ export const API_TAG_TYPES = [
   "Floorplans",
   "PublicConfig",
   "AdminOverview",
+  "AdminAnalytics",
   "AdminUsers",
   "AdminSettings",
   "AdminAuditLogs",

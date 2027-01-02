@@ -376,6 +376,61 @@ async function getUserOverviewStats(tx = null) {
 }
 
 /**
+ * Đếm tổng người dùng theo trạng thái ACTIVE / SUSPENDED phục vụ Analytics.
+ */
+async function getUserStatusCounts(tx = null) {
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  const grouped = await executor.user.groupBy({
+    by: ["status"],
+    _count: { _all: true },
+  });
+
+  let active = 0;
+  let suspended = 0;
+  for (const row of grouped) {
+    const count = Number(row._count?._all) || 0;
+    if (row.status === "SUSPENDED") {
+      suspended += count;
+    } else if (row.status === "ACTIVE") {
+      active += count;
+    }
+  }
+
+  return {
+    total: active + suspended,
+    active,
+    suspended,
+  };
+}
+
+/**
+ * Thống kê số lượng người dùng đăng ký mới theo từng ngày (GMT+7) trong khoảng [startAt, endExclusive).
+ * @param {{ startAt: Date, endExclusive: Date, timeZone?: string }} params
+ * @param {any} [tx=null]
+ */
+async function getUserGrowthByDay(
+  { startAt, endExclusive, timeZone = "Asia/Ho_Chi_Minh" },
+  tx = null
+) {
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  const rows = await executor.$queryRaw`
+    SELECT
+      to_char(created_at AT TIME ZONE ${timeZone}, 'YYYY-MM-DD') AS day,
+      COUNT(*)::int AS count
+    FROM users
+    WHERE created_at >= ${startAt}
+      AND created_at < ${endExclusive}
+    GROUP BY 1
+    ORDER BY 1 ASC
+  `;
+
+  return rows.map((row) => ({
+    date: String(row.day),
+    count: Number(row.count) || 0,
+  }));
+}
+
+/**
  * Đọc hồ sơ của chính user (kèm số người thân qua _count)
  * @param {string} userId
  * @param {any} [tx=null]
@@ -476,4 +531,6 @@ module.exports = {
   listAdminUsers,
   updateUserStatus,
   getUserOverviewStats,
+  getUserStatusCounts,
+  getUserGrowthByDay,
 };

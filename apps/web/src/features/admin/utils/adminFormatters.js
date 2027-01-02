@@ -16,7 +16,14 @@ export const AUDIT_ACTION_META = Object.freeze({
   CMS_UPDATED: { label: "Cập nhật CMS", tone: "info" },
   CMS_DELETED: { label: "Xóa nội dung CMS", tone: "bad" },
   CMS_IMPORTED: { label: "Đồng bộ CMS gốc", tone: "warn" },
+  AUDIT_EXPORTED: { label: "Xuất báo cáo CSV", tone: "info" },
 });
+
+export const ANALYTICS_DAY_OPTIONS = Object.freeze([
+  { days: 7, label: "7 ngày" },
+  { days: 30, label: "30 ngày" },
+  { days: 90, label: "90 ngày" },
+]);
 
 export const CMS_PRAYER_CATEGORIES = Object.freeze([
   { id: "dinh-ky", label: "Mùng 1 & Rằm" },
@@ -108,6 +115,59 @@ export function formatNumberVi(value) {
   }
 }
 
+export function formatShortDayVi(dateStr) {
+  const raw = String(dateStr || "").trim();
+  const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return raw || "—";
+  return `${match[3]}/${match[2]}`;
+}
+
+export function formatFullDayVi(dateStr) {
+  const raw = String(dateStr || "").trim();
+  const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return raw || "—";
+  return `${match[3]}/${match[2]}/${match[1]}`;
+}
+
+export function extractCsvFilename(disposition, fallbackFilename = "audit-logs.csv") {
+  const raw = String(disposition || "");
+  const match = raw.match(/filename\*?=(?:UTF-8''|")?([^";\r\n]+)"?/i);
+  if (match && match[1]) {
+    const cleaned = match[1]
+      .trim()
+      .replace(/[/\\?%*:|"<>]/g, "-")
+      .slice(0, 120);
+    if (cleaned) return cleaned;
+  }
+  return fallbackFilename;
+}
+
+export function triggerCsvDownload({
+  csvText,
+  filename = "audit-logs.csv",
+  doc = typeof document !== "undefined" ? document : null,
+  urlApi = typeof URL !== "undefined" ? URL : null,
+} = {}) {
+  if (!doc || !urlApi || typeof urlApi.createObjectURL !== "function") {
+    return false;
+  }
+  const content = String(csvText ?? "");
+  const withBom = content.startsWith("\uFEFF") ? content : `\uFEFF${content}`;
+  const blob = new Blob([withBom], { type: "text/csv;charset=utf-8;" });
+  const objectUrl = urlApi.createObjectURL(blob);
+  const link = doc.createElement("a");
+  link.href = objectUrl;
+  link.download = filename;
+  link.style.display = "none";
+  doc.body.appendChild(link);
+  link.click();
+  doc.body.removeChild(link);
+  if (typeof urlApi.revokeObjectURL === "function") {
+    setTimeout(() => urlApi.revokeObjectURL(objectUrl), 100);
+  }
+  return true;
+}
+
 export function formatAuditMetadataSummary(log) {
   const meta = log?.metadata;
   if (!meta || typeof meta !== "object") return "—";
@@ -172,6 +232,21 @@ export function formatAuditMetadataSummary(log) {
 
   if (action === "CMS_IMPORTED") {
     return `Đồng bộ dữ liệu gốc CMS: thêm mới ${formatNumberVi(meta.created)}, bỏ qua ${formatNumberVi(meta.skipped)} bản ghi đã tồn tại`;
+  }
+
+  if (action === "AUDIT_EXPORTED") {
+    const filters = meta.filters && typeof meta.filters === "object" ? meta.filters : {};
+    const parts = [`Xuất ${formatNumberVi(meta.rowCount)} dòng nhật ký CSV`];
+    if (filters.action) {
+      parts.push(`Lọc hành động: ${getAuditActionMeta(filters.action).label}`);
+    }
+    if (filters.from || filters.to) {
+      parts.push(`Khoảng ngày: ${filters.from || "..."} → ${filters.to || "..."}`);
+    }
+    if (meta.truncated) {
+      parts.push(`Giới hạn tối đa ${formatNumberVi(meta.maxRows || 2000)} dòng`);
+    }
+    return parts.join(" • ");
   }
 
   try {

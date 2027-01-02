@@ -75,6 +75,7 @@ function createApp(options = {}) {
         );
       },
       credentials: true,
+      exposedHeaders: ["Content-Disposition", "X-Export-Row-Count", "X-Export-Truncated"],
     })
   );
 

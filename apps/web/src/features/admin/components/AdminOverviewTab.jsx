@@ -1,6 +1,7 @@
 "use client";
 
 import { FormAlert } from "@/components/forms/index.js";
+import AdminAnalyticsSection from "@/features/admin/components/AdminAnalyticsSection.jsx";
 import { useGetAdminOverviewQuery } from "@/store/api/adminApi.js";
 import { resolveErrorMessage } from "@/utils/errorMessages.js";
 import {
@@ -21,7 +22,7 @@ function StatusBadge({ status, label }) {
   return <span className={`admin-badge ${toneClass}`}>{label}</span>;
 }
 
-export function AdminOverviewTab() {
+export function AdminOverviewTab({ onNavigateTab = null } = {}) {
   const { data, isLoading, isFetching, error, refetch } = useGetAdminOverviewQuery();
 
   if (isLoading && !data) {
@@ -204,7 +205,10 @@ export function AdminOverviewTab() {
         </article>
       </div>
 
-      {/* Hàng 2: Thống kê theo Provider Gemini / OpenRouter + Trạng thái kết nối DB/AI */}
+      {/* Hàng 2: Phân tích tăng trưởng SVG thuần (7/30/90 ngày), Tiến độ CMS & Hoạt động Quản trị */}
+      <AdminAnalyticsSection onNavigateTab={onNavigateTab} />
+
+      {/* Hàng 3: Thống kê theo Provider Gemini / OpenRouter + Trạng thái kết nối DB/AI */}
       <div className="admin-overview-split">
         <section className="admin-surface" aria-labelledby="admin-ai-providers-title">
           <header className="admin-surface__head">

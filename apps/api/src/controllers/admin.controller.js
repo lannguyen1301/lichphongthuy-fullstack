@@ -1,6 +1,7 @@
 const env = require("#config/env.js");
 const healthService = require("#services/health.service.js");
 const adminService = require("#services/admin.service.js");
+const adminAnalyticsService = require("#services/adminAnalytics.service.js");
 const asyncHandler = require("#utils/asyncHandler.js");
 const { resolveClientIp } = require("#utils/clientIp.js");
 const { sendSuccess } = require("#utils/response.js");
@@ -139,6 +140,46 @@ const listAuditLogs = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * GET /api/v1/admin/analytics/overview?days=7|30|90 — Phân tích tăng trưởng người dùng, CMS, hoạt động quản trị & AI.
+ */
+const getAnalyticsOverview = asyncHandler(async (req, res) => {
+  setAdminNoStore(res);
+  const data = await adminAnalyticsService.getAnalyticsOverview({
+    days: req.query.days,
+  });
+  return sendSuccess(res, {
+    statusCode: 200,
+    data,
+    message: "Lấy dữ liệu phân tích vận hành quản trị thành công",
+  });
+});
+
+/**
+ * GET /api/v1/admin/audit-logs/export — Xuất file CSV UTF-8 BOM chống Formula Injection (tối đa 2000 dòng)
+ * và ghi nhận sự kiện AUDIT_EXPORTED vào AdminAuditLog.
+ */
+const exportAuditLogsCsv = asyncHandler(async (req, res) => {
+  setAdminNoStore(res);
+  const { csv, filename, rowCount, truncated } = await adminAnalyticsService.exportAuditLogsCsv({
+    action: req.query.action,
+    from: req.query.from,
+    to: req.query.to,
+    fromRaw: req.query.fromRaw,
+    toRaw: req.query.toRaw,
+    actor: req.user,
+    ip: resolveClientIp(req),
+  });
+
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Export-Row-Count", String(rowCount));
+  res.setHeader("X-Export-Truncated", truncated ? "true" : "false");
+
+  return res.status(200).send(Buffer.from(csv, "utf8"));
+});
+
 module.exports = {
   getSystemOverview,
   getOverview,
@@ -147,4 +188,6 @@ module.exports = {
   getSettings,
   updateSettings,
   listAuditLogs,
+  getAnalyticsOverview,
+  exportAuditLogsCsv,
 };

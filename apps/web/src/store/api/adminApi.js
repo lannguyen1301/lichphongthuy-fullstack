@@ -8,6 +8,15 @@ export const adminApi = baseApi.injectEndpoints({
       transformResponse: (response) => response?.data || null,
     }),
 
+    getAdminAnalyticsOverview: builder.query({
+      query: ({ days = 30 } = {}) => ({
+        url: "/admin/analytics/overview",
+        params: { days },
+      }),
+      providesTags: ["AdminAnalytics"],
+      transformResponse: (response) => response?.data || null,
+    }),
+
     getAdminUsers: builder.query({
       query: ({ page = 1, limit = 10, search = "", role = "all", status = "all" } = {}) => {
         const params = { page, limit };
@@ -35,7 +44,7 @@ export const adminApi = baseApi.injectEndpoints({
           ...(reason ? { reason } : {}),
         },
       }),
-      invalidatesTags: ["AdminUsers", "AdminOverview", "AdminAuditLogs"],
+      invalidatesTags: ["AdminUsers", "AdminOverview", "AdminAnalytics", "AdminAuditLogs"],
       transformResponse: (response) => ({
         ...(response?.data || {}),
         message: response?.message || "Cập nhật trạng thái tài khoản thành công",
@@ -54,7 +63,13 @@ export const adminApi = baseApi.injectEndpoints({
         method: "PATCH",
         body,
       }),
-      invalidatesTags: ["AdminSettings", "AdminOverview", "AdminAuditLogs", "PublicConfig"],
+      invalidatesTags: [
+        "AdminSettings",
+        "AdminOverview",
+        "AdminAnalytics",
+        "AdminAuditLogs",
+        "PublicConfig",
+      ],
       transformResponse: (response) => ({
         ...(response?.data || {}),
         message: response?.message || "Cập nhật cấu hình hệ thống thành công",
@@ -81,6 +96,40 @@ export const adminApi = baseApi.injectEndpoints({
           availableActions: [],
         },
       }),
+    }),
+
+    exportAdminAuditLogsCsv: builder.mutation({
+      query: ({ action = "all", from = "", to = "" } = {}) => {
+        const params = {};
+        if (action && action !== "all") params.action = action;
+        if (from && String(from).trim()) params.from = String(from).trim();
+        if (to && String(to).trim()) params.to = String(to).trim();
+        return {
+          url: "/admin/audit-logs/export",
+          method: "GET",
+          params,
+          headers: { Accept: "text/csv, application/json" },
+          responseHandler: async (response) => {
+            const contentType = response.headers.get("content-type") || "";
+            if (!response.ok && contentType.includes("application/json")) {
+              return response.json();
+            }
+            if (!response.ok) {
+              const errText = await response.text();
+              return { message: errText || "Không thể xuất báo cáo CSV." };
+            }
+            const rawBuffer = await response.arrayBuffer();
+            const csvText = new TextDecoder("utf-8", { ignoreBOM: true }).decode(rawBuffer);
+            return {
+              csvText,
+              disposition: response.headers.get("content-disposition") || "",
+              rowCount: Number(response.headers.get("x-export-row-count") || 0),
+              truncated: response.headers.get("x-export-truncated") === "true",
+            };
+          },
+        };
+      },
+      invalidatesTags: ["AdminAuditLogs", "AdminAnalytics"],
     }),
 
     // ==================== CMS: VĂN KHẤN ====================
@@ -111,7 +160,7 @@ export const adminApi = baseApi.injectEndpoints({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["AdminCmsPrayers", "AdminAuditLogs"],
+      invalidatesTags: ["AdminCmsPrayers", "AdminAnalytics", "AdminAuditLogs"],
       transformResponse: (response) => ({
         ...(response?.data || {}),
         message: response?.message || "Đã lưu & làm mới trang công khai",
@@ -124,7 +173,7 @@ export const adminApi = baseApi.injectEndpoints({
         method: "PATCH",
         body,
       }),
-      invalidatesTags: ["AdminCmsPrayers", "AdminAuditLogs"],
+      invalidatesTags: ["AdminCmsPrayers", "AdminAnalytics", "AdminAuditLogs"],
       transformResponse: (response) => ({
         ...(response?.data || {}),
         message: response?.message || "Đã lưu & làm mới trang công khai",
@@ -136,7 +185,7 @@ export const adminApi = baseApi.injectEndpoints({
         url: `/admin/cms/prayers/${encodeURIComponent(id)}`,
         method: "DELETE",
       }),
-      invalidatesTags: ["AdminCmsPrayers", "AdminAuditLogs"],
+      invalidatesTags: ["AdminCmsPrayers", "AdminAnalytics", "AdminAuditLogs"],
       transformResponse: (response) => ({
         ...(response?.data || {}),
         message: response?.message || "Đã xóa bài văn khấn & làm mới trang công khai",
@@ -165,7 +214,7 @@ export const adminApi = baseApi.injectEndpoints({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["AdminCmsFigures", "AdminAuditLogs"],
+      invalidatesTags: ["AdminCmsFigures", "AdminAnalytics", "AdminAuditLogs"],
       transformResponse: (response) => ({
         ...(response?.data || {}),
         message: response?.message || "Đã lưu & làm mới trang công khai",
@@ -178,7 +227,7 @@ export const adminApi = baseApi.injectEndpoints({
         method: "PATCH",
         body,
       }),
-      invalidatesTags: ["AdminCmsFigures", "AdminAuditLogs"],
+      invalidatesTags: ["AdminCmsFigures", "AdminAnalytics", "AdminAuditLogs"],
       transformResponse: (response) => ({
         ...(response?.data || {}),
         message: response?.message || "Đã lưu & làm mới trang công khai",
@@ -190,7 +239,7 @@ export const adminApi = baseApi.injectEndpoints({
         url: `/admin/cms/figures/${encodeURIComponent(id)}`,
         method: "DELETE",
       }),
-      invalidatesTags: ["AdminCmsFigures", "AdminAuditLogs"],
+      invalidatesTags: ["AdminCmsFigures", "AdminAnalytics", "AdminAuditLogs"],
       transformResponse: (response) => ({
         ...(response?.data || {}),
         message: response?.message || "Đã xóa hồ sơ danh nhân & làm mới trang công khai",
@@ -227,7 +276,7 @@ export const adminApi = baseApi.injectEndpoints({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["AdminCmsHolidays", "AdminAuditLogs"],
+      invalidatesTags: ["AdminCmsHolidays", "AdminAnalytics", "AdminAuditLogs"],
       transformResponse: (response) => ({
         ...(response?.data || {}),
         message: response?.message || "Đã lưu & làm mới trang công khai",
@@ -240,7 +289,7 @@ export const adminApi = baseApi.injectEndpoints({
         method: "PATCH",
         body,
       }),
-      invalidatesTags: ["AdminCmsHolidays", "AdminAuditLogs"],
+      invalidatesTags: ["AdminCmsHolidays", "AdminAnalytics", "AdminAuditLogs"],
       transformResponse: (response) => ({
         ...(response?.data || {}),
         message: response?.message || "Đã lưu & làm mới trang công khai",
@@ -252,7 +301,7 @@ export const adminApi = baseApi.injectEndpoints({
         url: `/admin/cms/holidays/${encodeURIComponent(id)}`,
         method: "DELETE",
       }),
-      invalidatesTags: ["AdminCmsHolidays", "AdminAuditLogs"],
+      invalidatesTags: ["AdminCmsHolidays", "AdminAnalytics", "AdminAuditLogs"],
       transformResponse: (response) => ({
         ...(response?.data || {}),
         message: response?.message || "Đã xóa ngày lễ / sự kiện & làm mới trang công khai",
@@ -269,6 +318,7 @@ export const adminApi = baseApi.injectEndpoints({
         "AdminCmsPrayers",
         "AdminCmsFigures",
         "AdminCmsHolidays",
+        "AdminAnalytics",
         "AdminAuditLogs",
       ],
       transformResponse: (response) => ({
@@ -282,11 +332,13 @@ export const adminApi = baseApi.injectEndpoints({
 
 export const {
   useGetAdminOverviewQuery,
+  useGetAdminAnalyticsOverviewQuery,
   useGetAdminUsersQuery,
   useUpdateAdminUserStatusMutation,
   useGetAdminSettingsQuery,
   useUpdateAdminSettingsMutation,
   useGetAdminAuditLogsQuery,
+  useExportAdminAuditLogsCsvMutation,
   useGetAdminCmsPrayersQuery,
   useCreateAdminCmsPrayerMutation,
   useUpdateAdminCmsPrayerMutation,

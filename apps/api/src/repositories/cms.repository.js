@@ -386,6 +386,48 @@ async function listPublicHolidays({ calendarType = null, month = null } = {}, tx
   return records.map((row) => toHolidayDto(row, { includeAdminMeta: false }));
 }
 
+function summarizeCmsStatusRows(rows) {
+  let published = 0;
+  let draft = 0;
+  for (const row of rows || []) {
+    const count = Number(row._count?._all) || 0;
+    if (row.status === "PUBLISHED") published += count;
+    else if (row.status === "DRAFT") draft += count;
+  }
+  return {
+    total: published + draft,
+    published,
+    draft,
+  };
+}
+
+/**
+ * Tổng hợp số lượng nội dung CMS theo trạng thái PUBLISHED / DRAFT cho Văn khấn, Danh nhân, Ngày lễ.
+ */
+async function getCmsStatusSummary(tx = null) {
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  const [prayerRows, figureRows, holidayRows] = await Promise.all([
+    executor.cmsPrayer.groupBy({ by: ["status"], _count: { _all: true } }),
+    executor.cmsFigure.groupBy({ by: ["status"], _count: { _all: true } }),
+    executor.cmsHoliday.groupBy({ by: ["status"], _count: { _all: true } }),
+  ]);
+
+  const prayers = summarizeCmsStatusRows(prayerRows);
+  const figures = summarizeCmsStatusRows(figureRows);
+  const holidays = summarizeCmsStatusRows(holidayRows);
+
+  return {
+    prayers,
+    figures,
+    holidays,
+    totals: {
+      total: prayers.total + figures.total + holidays.total,
+      published: prayers.published + figures.published + holidays.published,
+      draft: prayers.draft + figures.draft + holidays.draft,
+    },
+  };
+}
+
 module.exports = {
   toPrayerDto,
   toFigureDto,
@@ -410,4 +452,5 @@ module.exports = {
   updateHoliday,
   deleteHoliday,
   listPublicHolidays,
+  getCmsStatusSummary,
 };

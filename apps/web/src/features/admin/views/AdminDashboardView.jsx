@@ -21,6 +21,15 @@ export function AdminDashboardView({ initialTab = "overview" }) {
   const [activeTab, setActiveTab] = useState(
     ADMIN_TABS.some((t) => t.id === initialTab) ? initialTab : "overview"
   );
+  const [cmsSubTab, setCmsSubTab] = useState("prayers");
+
+  const handleNavigateTab = (tabId, options = {}) => {
+    if (!ADMIN_TABS.some((t) => t.id === tabId)) return;
+    if (tabId === "cms" && options?.subTab) {
+      setCmsSubTab(options.subTab);
+    }
+    setActiveTab(tabId);
+  };
 
   return (
     <section className="admin-page container" aria-labelledby="admin-dashboard-heading">
@@ -75,11 +84,13 @@ export function AdminDashboardView({ initialTab = "overview" }) {
         aria-labelledby={`admin-tab-${activeTab}`}
         className="admin-tabpanel"
       >
-        {activeTab === "overview" ? <AdminOverviewTab /> : null}
+        {activeTab === "overview" ? (
+          <AdminOverviewTab onNavigateTab={handleNavigateTab} />
+        ) : null}
         {activeTab === "users" ? <AdminUsersTab /> : null}
         {activeTab === "controls" ? <AdminControlsTab /> : null}
         {activeTab === "audit" ? <AdminAuditLogsTab /> : null}
-        {activeTab === "cms" ? <AdminCmsTab /> : null}
+        {activeTab === "cms" ? <AdminCmsTab key={cmsSubTab} initialSubTab={cmsSubTab} /> : null}
       </div>
     </section>
   );

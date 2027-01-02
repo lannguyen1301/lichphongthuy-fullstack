@@ -9,6 +9,8 @@ const {
   updateUserStatusBodySchema,
   updateSystemSettingsBodySchema,
   listAuditLogsQuerySchema,
+  analyticsOverviewQuerySchema,
+  exportAuditLogsQuerySchema,
 } = require("#validations/admin.validation.js");
 
 const router = express.Router();
@@ -18,6 +20,11 @@ router.use(requireAdmin);
 
 router.get("/system", adminController.getSystemOverview);
 router.get("/overview", adminController.getOverview);
+router.get(
+  "/analytics/overview",
+  validate({ query: analyticsOverviewQuerySchema }),
+  adminController.getAnalyticsOverview
+);
 router.get(
   "/users",
   validate({ query: listAdminUsersQuerySchema }),
@@ -38,6 +45,11 @@ router.get(
   "/audit-logs",
   validate({ query: listAuditLogsQuerySchema }),
   adminController.listAuditLogs
+);
+router.get(
+  "/audit-logs/export",
+  validate({ query: exportAuditLogsQuerySchema }),
+  adminController.exportAuditLogsCsv
 );
 
 // Phân hệ Content CMS (Văn khấn, Danh nhân, Ngày lễ)

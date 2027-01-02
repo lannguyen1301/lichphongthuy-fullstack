@@ -2,13 +2,18 @@
 
 import { useState } from "react";
 import { FormAlert } from "@/components/forms/index.js";
-import { useGetAdminAuditLogsQuery } from "@/store/api/adminApi.js";
+import {
+  useExportAdminAuditLogsCsvMutation,
+  useGetAdminAuditLogsQuery,
+} from "@/store/api/adminApi.js";
 import { resolveErrorMessage } from "@/utils/errorMessages.js";
 import {
+  extractCsvFilename,
   formatAdminDateTime,
   formatAuditMetadataSummary,
   formatNumberVi,
   getAuditActionMeta,
+  triggerCsvDownload,
 } from "@/features/admin/utils/adminFormatters.js";
 
 const DEFAULT_FILTER_ACTIONS = [
@@ -20,19 +25,24 @@ const DEFAULT_FILTER_ACTIONS = [
   "CMS_UPDATED",
   "CMS_DELETED",
   "CMS_IMPORTED",
+  "AUDIT_EXPORTED",
 ];
 
 const PAGE_SIZE = 15;
 
 export function AdminAuditLogsTab() {
   const [actionFilter, setActionFilter] = useState("all");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [page, setPage] = useState(1);
+  const [exportFeedback, setExportFeedback] = useState({ type: "success", message: "" });
 
   const { data, isLoading, isFetching, error, refetch } = useGetAdminAuditLogsQuery({
     page,
     limit: PAGE_SIZE,
     action: actionFilter,
   });
+  const [exportCsv, { isLoading: isExporting }] = useExportAdminAuditLogsCsvMutation();
 
   const items = data?.items || [];
   const meta = data?.meta || {
@@ -52,6 +62,43 @@ export function AdminAuditLogsTab() {
     setPage(1);
   };
 
+  const handleExportCsv = async () => {
+    setExportFeedback({ type: "success", message: "" });
+
+    if (fromDate && toDate && fromDate > toDate) {
+      setExportFeedback({
+        type: "error",
+        message: "Ngày bắt đầu không được lớn hơn ngày kết thúc.",
+      });
+      return;
+    }
+
+    try {
+      const result = await exportCsv({
+        action: actionFilter,
+        from: fromDate,
+        to: toDate,
+      }).unwrap();
+
+      const filename = extractCsvFilename(result?.disposition, "audit-logs.csv");
+      triggerCsvDownload({
+        csvText: result?.csvText || "",
+        filename,
+      });
+
+      const truncatedNote = result?.truncated ? " (đạt giới hạn tối đa 2.000 dòng)" : "";
+      setExportFeedback({
+        type: "success",
+        message: `Đã tải xuống tệp ${filename} (${formatNumberVi(result?.rowCount)} dòng)${truncatedNote}.`,
+      });
+    } catch (err) {
+      setExportFeedback({
+        type: "error",
+        message: resolveErrorMessage(err, "Không thể xuất tệp CSV nhật ký quản trị."),
+      });
+    }
+  };
+
   return (
     <div className="admin-panel" data-admin-tab-panel="audit">
       <div className="admin-panel__bar">
@@ -61,15 +108,68 @@ export function AdminAuditLogsTab() {
             Lịch sử bất biến mọi thao tác khóa/mở tài khoản, cấp quyền và cập nhật cấu hình hệ thống.
           </p>
         </div>
-        <button
-          type="button"
-          className="btn admin-btn admin-btn--outline"
-          onClick={refetch}
-          disabled={isFetching}
-        >
-          {isFetching ? "Đang tải..." : "Làm mới"}
-        </button>
+        <div className="admin-panel__actions">
+          <button
+            type="button"
+            className="btn admin-btn admin-btn--primary"
+            data-testid="admin-audit-export-btn"
+            onClick={handleExportCsv}
+            disabled={isExporting}
+          >
+            {isExporting ? "Đang xuất CSV..." : "Xuất CSV"}
+          </button>
+          <button
+            type="button"
+            className="btn admin-btn admin-btn--outline"
+            onClick={refetch}
+            disabled={isFetching}
+          >
+            {isFetching ? "Đang tải..." : "Làm mới"}
+          </button>
+        </div>
       </div>
+
+      <div className="admin-audit-export-bar" role="region" aria-label="Tùy chọn lọc ngày xuất CSV">
+        <label className="admin-date-field">
+          <span>Từ ngày (xuất CSV)</span>
+          <input
+            type="date"
+            className="admin-input"
+            value={fromDate}
+            onChange={(e) => setFromDate(e.target.value)}
+            aria-label="Từ ngày xuất CSV"
+          />
+        </label>
+        <label className="admin-date-field">
+          <span>Đến ngày (xuất CSV)</span>
+          <input
+            type="date"
+            className="admin-input"
+            value={toDate}
+            onChange={(e) => setToDate(e.target.value)}
+            aria-label="Đến ngày xuất CSV"
+          />
+        </label>
+        {fromDate || toDate ? (
+          <button
+            type="button"
+            className="btn admin-btn admin-btn--outline admin-btn--sm"
+            onClick={() => {
+              setFromDate("");
+              setToDate("");
+            }}
+          >
+            Xóa lọc ngày
+          </button>
+        ) : null}
+        <span className="admin-audit-export-bar__hint">
+          Xuất tối đa 2.000 dòng • UTF-8 BOM mở chuẩn trên Excel
+        </span>
+      </div>
+
+      {exportFeedback.message ? (
+        <FormAlert type={exportFeedback.type} message={exportFeedback.message} />
+      ) : null}
 
       <div className="admin-audit-filters" role="group" aria-label="Lọc nhật ký theo hành động">
         <button

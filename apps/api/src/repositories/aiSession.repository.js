@@ -344,6 +344,74 @@ async function deleteExpiredCacheBefore(cutoffDate = new Date(), tx = null) {
   return result.count;
 }
 
+/**
+ * Thống kê lượt sử dụng Trợ lý AI trực tiếp từ các bảng hiện có (`ai_sessions`, `ai_messages`, `ai_response_cache`)
+ * trong khoảng thời gian [startAt, endExclusive) và tổng tích lũy.
+ */
+async function getAiUsageAnalytics({ startAt, endExclusive }, tx = null) {
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  const periodWhere = {
+    createdAt: {
+      gte: startAt,
+      lt: endExclusive,
+    },
+  };
+
+  const [
+    sessionsInPeriod,
+    sessionsByFeatureRows,
+    messagesInPeriodRows,
+    totalSessions,
+    totalMessages,
+    cacheAggregate,
+  ] = await Promise.all([
+    executor.aiSession.count({ where: periodWhere }),
+    executor.aiSession.groupBy({
+      by: ["feature"],
+      where: periodWhere,
+      _count: { _all: true },
+    }),
+    executor.aiMessage.groupBy({
+      by: ["role"],
+      where: periodWhere,
+      _count: { _all: true },
+    }),
+    executor.aiSession.count(),
+    executor.aiMessage.count(),
+    executor.aiResponseCache.aggregate({
+      _count: { _all: true },
+      _sum: { hitCount: true },
+    }),
+  ]);
+
+  let userTurnsInPeriod = 0;
+  let assistantRepliesInPeriod = 0;
+  for (const row of messagesInPeriodRows) {
+    const count = Number(row._count?._all) || 0;
+    if (row.role === "user") userTurnsInPeriod += count;
+    else if (row.role === "assistant") assistantRepliesInPeriod += count;
+  }
+
+  const byFeature = sessionsByFeatureRows
+    .map((row) => ({
+      feature: row.feature,
+      sessions: Number(row._count?._all) || 0,
+    }))
+    .filter((row) => row.sessions > 0)
+    .sort((a, b) => b.sessions - a.sessions || String(a.feature).localeCompare(String(b.feature)));
+
+  return {
+    sessionsInPeriod,
+    userTurnsInPeriod,
+    assistantRepliesInPeriod,
+    totalSessions,
+    totalMessages,
+    cacheEntries: Number(cacheAggregate?._count?._all) || 0,
+    cacheTotalHits: Number(cacheAggregate?._sum?.hitCount) || 0,
+    byFeature,
+  };
+}
+
 module.exports = {
   signGuestSessionToken,
   verifyGuestSessionToken,
@@ -357,4 +425,5 @@ module.exports = {
   upsertCache,
   incrementCacheHitCount,
   deleteExpiredCacheBefore,
+  getAiUsageAnalytics,
 };

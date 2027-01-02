@@ -85,8 +85,78 @@ async function listLogs({ page = 1, limit = 20, action = null } = {}, tx = null)
   };
 }
 
+/**
+ * Thống kê số lượng thao tác quản trị theo loại hành động (action) trong khoảng [startAt, endExclusive).
+ */
+async function getActionCountsInRange({ startAt, endExclusive }, tx = null) {
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  const grouped = await executor.adminAuditLog.groupBy({
+    by: ["action"],
+    where: {
+      createdAt: {
+        gte: startAt,
+        lt: endExclusive,
+      },
+    },
+    _count: { _all: true },
+  });
+
+  const byAction = grouped
+    .map((row) => ({
+      action: row.action,
+      count: Number(row._count?._all) || 0,
+    }))
+    .filter((row) => row.action && row.count > 0)
+    .sort((a, b) => b.count - a.count || a.action.localeCompare(b.action));
+
+  const totalInPeriod = byAction.reduce((sum, item) => sum + item.count, 0);
+
+  return {
+    totalInPeriod,
+    byAction,
+  };
+}
+
+/**
+ * Lấy danh sách nhật ký quản trị để xuất báo cáo CSV (lọc theo action, from, to; giới hạn tối đa 2000 dòng).
+ */
+async function listLogsForExport(
+  { action = null, from = null, to = null, limit = 2000 } = {},
+  tx = null
+) {
+  const executor = prismaConfig.getPrismaExecutor(tx);
+  const safeLimit = Math.min(2000, Math.max(1, Number(limit) || 2000));
+
+  const where = {};
+  if (action) {
+    where.action = action;
+  }
+  if (from || to) {
+    where.createdAt = {};
+    if (from) where.createdAt.gte = from;
+    if (to) where.createdAt.lte = to;
+  }
+
+  const records = await executor.adminAuditLog.findMany({
+    where,
+    include: AUDIT_LOG_INCLUDE,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: safeLimit + 1,
+  });
+
+  const truncated = records.length > safeLimit;
+  const pageRecords = truncated ? records.slice(0, safeLimit) : records;
+
+  return {
+    items: pageRecords.map(toAuditLogDto),
+    truncated,
+  };
+}
+
 module.exports = {
   toAuditLogDto,
   createLog,
   listLogs,
+  getActionCountsInRange,
+  listLogsForExport,
 };
